@@ -54,21 +54,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 	## The test rules of the Application check.
 	problems : List(Test) -> List(Str)
-	problems = |tests| {
-		var $named = []
-		var $found = []
-		var $position = 0.U64
-		for test in tests {
-			$position = $position + 1
-			label = "test ${$position.to_str()}"
-			if test.name.is_empty() {
-				$found = $found.append("${label} has an empty name")
-			} else {
-				$named = $named.append({ label, name: test.name })
-			}
-		}
-		$found.concat(Problems.repeated($named))
-	}
+	problems = |tests| Problems.names(Problems.labelled(tests.map(|test| test.name), "test"))
 }
 
 pass! : {} => Try({}, Laravel.Error)

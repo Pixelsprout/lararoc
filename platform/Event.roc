@@ -48,14 +48,8 @@ Event := { name : Str, handle : Str => Try({}, Laravel.Error) }.{
 	## The event rules of the Application check.
 	problems : List(Event) -> List(Str)
 	problems = |events| {
-		var $found = []
-		var $position = 0.U64
-		for listener in events {
-			$position = $position + 1
-			if listener.name.is_empty() {
-				$found = $found.append("listener ${$position.to_str()} listens to an event with an empty name")
-			}
-		}
-		$found
+		Problems.labelled(events.map(|listener| listener.name), "listener")
+			.keep_if(|item| item.name.is_empty())
+			.map(|item| "${item.label} listens to an event with an empty name")
 	}
 }

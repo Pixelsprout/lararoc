@@ -2,6 +2,17 @@
 Problems := [].{
 	Named : { label : Str, name : Str }
 
+	## Gives item n of the list the label "${noun} n".
+	labelled : List(Str), Str -> List(Named)
+	labelled = |texts, noun| texts.map_with_index(|name, index| { label: "${noun} ${(index + 1).to_str()}", name })
+
+	## One problem for each item with an empty name, then one for each repeated name.
+	names : List(Named) -> List(Str)
+	names = |items| {
+		empty = items.keep_if(|item| item.name.is_empty())
+		empty.map(|item| "${item.label} has an empty name").concat(repeated(items.drop_if(|item| item.name.is_empty())))
+	}
+
 	## One problem for each item whose name an earlier item already has.
 	repeated : List(Named) -> List(Str)
 	repeated = |items| {
@@ -48,3 +59,4 @@ expect Problems.message(["a"]) == "The Application has 1 problem.\n- a"
 expect Problems.repeated([{ label: "x", name: "n" }, { label: "y", name: "m" }, { label: "z", name: "n" }]) == ["x and z both have the name \"n\""]
 expect Problems.too_many(1025, 1024, "routes") == ["the app has 1025 routes; the limit is 1024"]
 expect Problems.too_many(1024, 1024, "routes") == []
+expect Problems.names(Problems.labelled(["a", "", "a"], "test")) == ["test 2 has an empty name", "test 1 and test 3 both have the name \"a\""]

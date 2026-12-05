@@ -19,21 +19,7 @@ Channel := { name : Str, authorize : Request => Try(Bool, Laravel.Error) }.{
 
 	## The channel rules of the Application check.
 	problems : List(Channel) -> List(Str)
-	problems = |channels| {
-		var $named = []
-		var $found = []
-		var $position = 0.U64
-		for channel in channels {
-			$position = $position + 1
-			label = "channel ${$position.to_str()}"
-			if channel.name.is_empty() {
-				$found = $found.append("${label} has an empty name")
-			} else {
-				$named = $named.append({ label, name: channel.name })
-			}
-		}
-		$found.concat(Problems.repeated($named))
-	}
+	problems = |channels| Problems.names(Problems.labelled(channels.map(|channel| channel.name), "channel"))
 }
 
 allow! : Request => Try(Bool, Laravel.Error)

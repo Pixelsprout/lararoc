@@ -3,6 +3,7 @@ import Schema
 
 ## A migration is pure schema data. Roc does not run during `migrate`.
 Migration := { name : Str, schemas : List(Schema) }.{
+	## Keep equal to `POOL_SIZE` in `host/src/migrations.rs`.
 	limit : U64
 	limit = 1024
 
@@ -23,20 +24,7 @@ Migration := { name : Str, schemas : List(Schema) }.{
 	## The migration rules of the Application check.
 	problems : List(Migration) -> List(Str)
 	problems = |migrations| {
-		var $named = []
-		var $found = []
-		var $position = 0.U64
-		for migration in migrations {
-			$position = $position + 1
-			label = "migration ${$position.to_str()}"
-			if migration.name.is_empty() {
-				$found = $found.append("${label} has an empty name")
-			} else {
-				$named = $named.append({ label, name: migration.name })
-			}
-		}
-		$found
-			.concat(Problems.repeated($named))
+		Problems.names(Problems.labelled(migrations.map(|migration| migration.name), "migration"))
 			.concat(Problems.too_many(migrations.len(), limit, "migrations"))
 	}
 }

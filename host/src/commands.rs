@@ -11,6 +11,7 @@ use serde::Deserialize;
 use crate::bridge::{self, Reply};
 use crate::context::{self, Context};
 
+// Keep equal to `Command.limit` in `platform/Command.roc`.
 pub const POOL_SIZE: usize = 256;
 
 #[derive(Clone, Default, Deserialize)]

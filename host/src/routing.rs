@@ -19,6 +19,7 @@ use crate::bridge::{self, Reply, Snapshot, Target};
 use crate::roc_platform_abi::Group;
 use crate::context::{self, Context};
 
+// Keep equal to `Route.limit` in `platform/Route.roc`.
 pub const POOL_SIZE: usize = 1024;
 
 struct Slot {

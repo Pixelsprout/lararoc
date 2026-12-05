@@ -17,6 +17,7 @@ mod queue_tables {
     laravel::queue::tables!();
 }
 
+// Keep equal to `Migration.limit` in `platform/Migration.roc`.
 pub const POOL_SIZE: usize = 1024;
 
 #[derive(Clone, Default, Deserialize, Serialize)]

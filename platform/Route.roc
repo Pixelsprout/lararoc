@@ -14,6 +14,7 @@ Route := {
 }.{
 	Handler : Request => Try(Response, Laravel.Error)
 
+	## Keep equal to `POOL_SIZE` in `host/src/routing.rs`.
 	limit : U64
 	limit = 1024
 
@@ -61,23 +62,21 @@ Route := {
 	problems = |web, api| {
 		labelled = web.map(|route| { group: "web", prefix: "", route }).concat(api.map(|route| { group: "api", prefix: "/api", route }))
 		var $named = []
-		var $found = []
+		var $fallbacks = []
 		for item in labelled {
 			label = label_of(item.group, item.prefix, item.route)
 			match item.route.name {
 				Unnamed => {}
 				Named(text) =>
-					if text.is_empty() {
-						$found = $found.append("${label} has an empty name")
-					} else if item.route.method == "FALLBACK" {
-						$found = $found.append("${label} has the name \"${text}\"; a fallback route cannot have a name")
+					if item.route.method == "FALLBACK" and !text.is_empty() {
+						$fallbacks = $fallbacks.append("${label} has the name \"${text}\"; a fallback route cannot have a name")
 					} else {
 						$named = $named.append({ label, name: text })
 					}
 			}
 		}
-		$found
-			.concat(Problems.repeated($named))
+		$fallbacks
+			.concat(Problems.names($named))
 			.concat(Problems.too_many(labelled.len(), limit, "routes"))
 	}
 }

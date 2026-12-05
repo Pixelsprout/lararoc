@@ -11,6 +11,7 @@ Command := { name : Str, description : Str, handle : Input => Try({}, Laravel.Er
 		for_host = Input
 	}
 
+	## Keep equal to `POOL_SIZE` in `host/src/commands.rs`.
 	limit : U64
 	limit = 256
 
@@ -30,23 +31,9 @@ Command := { name : Str, description : Str, handle : Input => Try({}, Laravel.Er
 	## The command rules of the Application check. A framework name is a start check of the host.
 	problems : List(Command) -> List(Str)
 	problems = |commands| {
-		var $named = []
-		var $found = []
-		var $position = 0.U64
-		for command in commands {
-			$position = $position + 1
-			label = "command ${$position.to_str()}"
-			if command.name.is_empty() {
-				$found = $found.append("${label} has an empty name")
-			} else {
-				if command.name.contains(" ") {
-					$found = $found.append("the command \"${command.name}\" has a space in its name")
-				}
-				$named = $named.append({ label, name: command.name })
-			}
-		}
-		$found
-			.concat(Problems.repeated($named))
+		spaced = commands.keep_if(|command| command.name.contains(" ")).map(|command| "the command \"${command.name}\" has a space in its name")
+		spaced
+			.concat(Problems.names(Problems.labelled(commands.map(|command| command.name), "command")))
 			.concat(Problems.too_many(commands.len(), limit, "commands"))
 	}
 }
