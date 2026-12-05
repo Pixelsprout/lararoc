@@ -4,6 +4,7 @@
 //! and its hosted effects.
 
 pub mod channels;
+pub mod config;
 pub mod database;
 pub mod describe;
 pub mod events;

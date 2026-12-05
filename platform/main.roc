@@ -7,6 +7,7 @@ platform ""
 		Auth,
 		Cache,
 		Channel,
+		Config,
 		DB,
 		Event,
 		Factory,
@@ -34,6 +35,7 @@ platform ""
 	packages {}
 	provides {
 		"roc_authorize": authorize_for_host!,
+		"roc_config": config_for_host!,
 		"roc_describe": describe_for_host,
 		"roc_handle": handle_for_host!,
 		"roc_listen": listen_for_host!,
@@ -41,6 +43,8 @@ platform ""
 		"roc_seed": seed_for_host!,
 	}
 	hosted {
+		"roc_config_app": HostConfig.app!,
+		"roc_config_env": HostConfig.env!,
 		"roc_db_begin": HostDb.begin!,
 		"roc_db_commit": HostDb.commit!,
 		"roc_db_create": HostDb.create!,
@@ -67,6 +71,7 @@ import Auth
 import Cache
 import Channel
 import Check
+import Config
 import DB
 import Describe
 import Event
@@ -74,6 +79,7 @@ import Factory
 import FactoryMany
 import Fake
 import Hash
+import HostConfig
 import HostDb
 import HostEvent
 import HostFake
@@ -134,3 +140,6 @@ listen_for_host! = |index, payload| Event.run_for_host!(application.events, inde
 
 authorize_for_host! : U64, Request => Reply
 authorize_for_host! = |index, request| Channel.run_for_host!(application.routing.channels, index, request)
+
+config_for_host! : {} => Str
+config_for_host! = |{}| Config.sections_for_host!(application.config.cors, application.config.database)
