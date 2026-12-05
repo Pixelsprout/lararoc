@@ -2,6 +2,8 @@ app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
 import pf.Event
+import pf.Schedule
+import console/Commands
 import database/Seeder
 import database/Users
 import listeners/Writers
@@ -23,5 +25,7 @@ application = Application.{
 	],
 	migrations: [Users.migration],
 	seeder: Seeder.run!,
+	commands: Commands.all,
+	schedule: [Schedule.command("proofs:write").every_minute()],
 	tests: Tests.all,
 }
