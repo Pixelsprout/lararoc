@@ -2,6 +2,7 @@ import pf.Test
 import Events
 import Factories
 import Failure
+import Input
 import Reads
 import Routes
 import Sections
@@ -44,6 +45,9 @@ Tests := [].{
 		Routes.status_and_header_reach_the_response,
 		Routes.the_request_reads_a_route_parameter,
 		Routes.the_request_reads_input_and_headers,
+		Input.a_form_body_comes_before_the_query,
+		Input.a_json_body_gives_scalars_as_text,
+		Input.the_query_answers_what_the_body_lacks,
 		Routes.each_method_registers_its_route,
 		Routes.the_forgery_check_refuses_a_cross_site_post,
 		Routes.without_middleware_skips_the_forgery_check,

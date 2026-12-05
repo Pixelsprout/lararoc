@@ -18,6 +18,7 @@ Web := [].{
 		Route.get("/users/{id}/redirect", Users.redirect!),
 		Route.get("/users", Users.store!),
 		Route.get("/echo", Users.echo!),
+		Route.post("/echo", Users.echo!),
 		Route.get("/links", Links.show!),
 		Route.get("/links/unknown", Links.unknown!),
 		Route.get("/links/missing", Links.missing!),

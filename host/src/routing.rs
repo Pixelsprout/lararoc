@@ -79,8 +79,44 @@ pub fn snapshot(request: &Request) -> Snapshot {
         .filter_map(|(name, value)| Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned())))
         .collect();
     let params = request.current_route().map(|route| route.params().to_vec()).unwrap_or_default();
-    let input = form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes()).into_owned().collect();
+    let mut input = body_input(request);
+    input.extend(form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes()).into_owned());
     Snapshot { method: request.method().to_string(), path: request.path().to_string(), headers, params, input }
+}
+
+/// The fields of a form body or a JSON object body, which Laravel `input` reads before the query.
+/// A JSON value that is not a string, a number, or a bool is left out.
+fn body_input(request: &Request) -> Vec<(String, String)> {
+    let Some(bytes) = request.content() else {
+        return Vec::new();
+    };
+    let media_type = request
+        .header("content-type")
+        .and_then(|value| value.split(';').next())
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if media_type == "application/x-www-form-urlencoded" {
+        return form_urlencoded::parse(bytes).into_owned().collect();
+    }
+    if media_type != "application/json" && !media_type.ends_with("+json") {
+        return Vec::new();
+    }
+    let Ok(serde_json::Value::Object(fields)) = serde_json::from_slice(bytes) else {
+        return Vec::new();
+    };
+    fields
+        .into_iter()
+        .filter_map(|(name, value)| {
+            let text = match value {
+                serde_json::Value::String(text) => text,
+                serde_json::Value::Number(number) => number.to_string(),
+                serde_json::Value::Bool(flag) => flag.to_string(),
+                _ => return None,
+            };
+            Some((name, text))
+        })
+        .collect()
 }
 
 async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Response> {
