@@ -7,6 +7,7 @@ HostTest := [].{
 	## Sends a GET request from JSON text: `{ path, headers: [{ name, value }], cookies_from: [id] }`.
 	send! : Str => U64
 
-	## kind: 0 ok, 1 json (value = JSON text), 2 inertia page, 3 inertia component (value = name)
+	## kind: 0 ok, 1 json (value = JSON text), 2 inertia page, 3 inertia component (value = name),
+	## 4 status (value = the code), 5 see (value = text), 6 dont see (value = text)
 	assert! : U64, U8, Str => {}
 }

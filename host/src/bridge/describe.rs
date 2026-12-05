@@ -14,7 +14,7 @@ pub struct AppDescription {
     pub listeners: Vec<String>,
     pub migrations: Vec<crate::migrations::MigrationDescription>,
     pub channels: Vec<String>,
-    pub tests: Vec<String>,
+    pub tests: Vec<TestDescription>,
     pub middleware: GroupsDescription,
 }
 
@@ -42,6 +42,20 @@ pub struct RouteDescription {
     pub uri: String,
     /// Empty for a route with no name.
     pub name: String,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct TestDescription {
+    pub name: String,
+    pub env: Vec<EnvDescription>,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct EnvDescription {
+    pub name: String,
+    pub value: String,
 }
 
 #[derive(Clone, Default, Deserialize)]

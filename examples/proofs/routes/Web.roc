@@ -3,6 +3,7 @@ import pf.Nullable
 import pf.Response
 import pf.Route
 import pf.Session
+import ../models/MissingRow as MissingRow
 
 Web := [].{
 	routes : List(Route)
@@ -28,5 +29,15 @@ Web := [].{
 		}),
 		Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
 		Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
+		Route.get("/framework-failure", |_request| {
+			_ = MissingRow.find!(1)?
+			Ok(Response.json({}))
+		}),
+		Route.get("/ignored-failures", |_request| {
+			for _ in List.repeat({}, 100) {
+				_ = MissingRow.find!(1)
+			}
+			Ok(Response.json({ ignored: 100.U64 }))
+		}),
 	]
 }

@@ -1,5 +1,5 @@
 //! The state that a hosted effect reads on the Roc thread: the Laravel context of the request,
-//! the runtime handle, and the open transaction of `DB.transaction!`.
+//! the runtime handle, the open transaction of `DB.transaction!`, and the failure handles of the entry.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -21,6 +21,7 @@ pub struct Context {
     /// The response of `next.run!`, which the middleware entry returns to the framework.
     held: Option<Response>,
     threads: Option<Arc<Threads>>,
+    failures: Vec<u64>,
 }
 
 impl Context {
@@ -38,6 +39,7 @@ impl Context {
             next: None,
             held: None,
             threads,
+            failures: Vec::new(),
         }
     }
 
@@ -82,7 +84,23 @@ pub fn with_held<T>(context: Context, call: impl FnOnce() -> T) -> (T, Option<Re
     }
     // A transaction that is still open here drops, and the framework rolls it back.
     let inner = CURRENT.with(|current| current.replace(outer));
-    (result, inner.and_then(|context| context.held))
+    // `bridge::reply` took the failure that left Roc, so the rest are unreachable.
+    let held = inner.and_then(|inner| {
+        crate::failure::release(&inner.failures);
+        inner.held
+    });
+    (result, held)
+}
+
+/// Gives the handle to the current entry. False outside a Roc entry.
+pub fn own_failure(handle: u64) -> bool {
+    CURRENT.with(|current| match current.borrow_mut().as_mut() {
+        Some(context) => {
+            context.failures.push(handle);
+            true
+        }
+        None => false,
+    })
 }
 
 /// Runs a Roc entry from inside a framework future. On a Roc thread (an effect's `block_on` polls
@@ -120,16 +138,16 @@ pub fn run_next() -> Option<u16> {
 }
 
 thread_local! {
-    /// The Roc error of the listener that stopped a dispatch, for `Event.dispatch!` on this thread.
-    static LISTENER_ERROR: RefCell<Option<crate::bridge::Reply>> = const { RefCell::new(None) };
+    /// The `Abort` status of the listener that stopped a dispatch, for `Event.dispatch!` on this thread.
+    static LISTENER_ABORT: RefCell<Option<u16>> = const { RefCell::new(None) };
 }
 
-pub fn keep_listener_error(reply: crate::bridge::Reply) {
-    LISTENER_ERROR.with(|slot| slot.replace(Some(reply)));
+pub fn keep_listener_abort(status: u16) {
+    LISTENER_ABORT.with(|slot| slot.replace(Some(status)));
 }
 
-pub fn take_listener_error() -> Option<crate::bridge::Reply> {
-    LISTENER_ERROR.with(|slot| slot.take())
+pub fn take_listener_abort() -> Option<u16> {
+    LISTENER_ABORT.with(|slot| slot.take())
 }
 
 fn parts() -> Result<(laravel::context::Context, Handle, Option<AnyTransaction<'static>>), String> {
@@ -153,7 +171,7 @@ fn keep(transaction: Option<AnyTransaction<'static>>) {
 /// Runs an async Laravel call on the Roc thread, inside the request's Laravel context. When
 /// `DB.transaction!` is open, the call runs inside `tx.scope`, so each query joins the transaction.
 pub fn block_on<T>(future: impl Future<Output = laravel::Result<T>>) -> laravel::Result<T> {
-    let (laravel, runtime, transaction) = parts().map_err(|message| laravel::abort_with(500, message))?;
+    let (laravel, runtime, transaction) = parts().map_err(laravel::Error::msg)?;
     let (result, transaction) = runtime.block_on(laravel.scope(async move {
         match transaction {
             Some(mut tx) => {
@@ -167,29 +185,22 @@ pub fn block_on<T>(future: impl Future<Output = laravel::Result<T>>) -> laravel:
     result
 }
 
-pub fn begin() -> Result<(), String> {
-    let (laravel, runtime, transaction) = parts()?;
+pub fn begin() -> laravel::Result<()> {
+    let (laravel, runtime, transaction) = parts().map_err(laravel::Error::msg)?;
     if transaction.is_some() {
         keep(transaction);
-        return Err("a nested DB.transaction! is not supported".into());
+        return Err(laravel::Error::msg("a nested DB.transaction! is not supported"));
     }
     // `db::begin` reads the database manager when it is called, so the call must be inside the scope.
     let begun = runtime.block_on(laravel.scope(async { laravel::db::begin().await }));
-    match begun {
-        Ok(tx) => {
-            keep(Some(tx));
-            Ok(())
-        }
-        Err(error) => Err(error.to_string()),
-    }
+    keep(Some(begun?));
+    Ok(())
 }
 
-pub fn finish(commit: bool) -> Result<(), String> {
-    let (laravel, runtime, transaction) = parts()?;
+pub fn finish(commit: bool) -> laravel::Result<()> {
+    let (laravel, runtime, transaction) = parts().map_err(laravel::Error::msg)?;
     let Some(tx) = transaction else {
-        return Err("no transaction is open".into());
+        return Err(laravel::Error::msg("no transaction is open"));
     };
-    runtime
-        .block_on(laravel.scope(async move { if commit { tx.commit().await } else { tx.rollback().await } }))
-        .map_err(|error| error.to_string())
+    runtime.block_on(laravel.scope(async move { if commit { tx.commit().await } else { tx.rollback().await } }))
 }

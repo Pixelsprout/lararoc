@@ -13,7 +13,7 @@ use laravel::Application;
 use laravel::testing::{MakesHttpRequests, TestResponse};
 use tokio::runtime::Runtime;
 
-use crate::bridge::{self, describe::AppDescription};
+use crate::bridge::{self, describe::{AppDescription, TestDescription}};
 use crate::context;
 
 struct Slot {
@@ -93,10 +93,11 @@ pub fn run(description: AppDescription) -> ExitCode {
 
     let started = Instant::now();
     let mut failed = 0;
-    let names = description.tests.clone();
-    for (index, name) in names.iter().enumerate() {
+    let tests = description.tests.clone();
+    for (index, test) in tests.iter().enumerate() {
+        let name = &test.name;
         let test_started = Instant::now();
-        let failures = run_one(&runtime, &base, &description, index as u64, name);
+        let failures = run_one(&runtime, &base, &description, index as u64, test);
         let took = millis(test_started.elapsed());
         if failures.is_empty() {
             println!("PASS  {name}  ({took})");
@@ -112,8 +113,8 @@ pub fn run(description: AppDescription) -> ExitCode {
     }
     println!(
         "\nTests: {failed} failed, {} passed, {} total ({})",
-        names.len() - failed,
-        names.len(),
+        tests.len() - failed,
+        tests.len(),
         millis(started.elapsed())
     );
     if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
@@ -123,9 +124,11 @@ fn millis(duration: Duration) -> String {
     format!("{} ms", duration.as_millis())
 }
 
-fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: u64, name: &str) -> Vec<String> {
+fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: u64, test: &TestDescription) -> Vec<String> {
+    let name = test.name.as_str();
+    let env = test.env.iter().map(|pair| (pair.name.clone(), pair.value.clone()));
     let built = quietly(|| {
-        crate::laravel_app::configure(description.clone()).for_testing(base).refresh_database().create()
+        crate::laravel_app::configure(description.clone()).for_testing(base).with_envs(env).refresh_database().create()
     });
     let application = match built {
         Ok(application) => application,
@@ -145,7 +148,7 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
         Ok(Ok(reply)) => match reply.kind {
             0 => {}
             4 => failures.push(format!("the body returned Err(Abort({}))", reply.status)),
-            _ => failures.push(format!("the body returned Err: {}", reply.a)),
+            _ => failures.push(format!("the body returned Err: {}", reply.into_error())),
         },
         Ok(Err(error)) => failures.push(format!("the test did not run: {error}")),
         Err(message) => failures.push(format!("the test panicked: {message}")),
@@ -168,6 +171,10 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
     }
     drop(application);
     crate::fake_values::unseed();
+    let kept = crate::failure::live();
+    if kept > 0 {
+        failures.push(format!("the host still keeps {kept} failure handles after the test"));
+    }
     failures
 }
 
@@ -237,7 +244,7 @@ pub fn send(call: Call) -> u64 {
     }
 }
 
-/// kind: 0 ok, 1 json, 2 inertia page, 3 inertia component, 4 status. A failure is recorded, and the test goes on.
+/// kind: 0 ok, 1 json, 2 inertia page, 3 inertia component, 4 status, 5 see, 6 dont see. A failure is recorded, and the test goes on.
 pub fn assert(id: u64, kind: u8, value: &str) {
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
@@ -257,11 +264,17 @@ pub fn assert(id: u64, kind: u8, value: &str) {
         2 => {
             response.assert_inertia();
         }
+        3 => {
+            response.assert_inertia().component(value);
+        }
         4 => {
             response.assert_status(value.parse::<u16>().expect("the platform sends a status"));
         }
-        3 => {
-            response.assert_inertia().component(value);
+        5 => {
+            response.assert_see(value);
+        }
+        6 => {
+            response.assert_dont_see(value);
         }
         _ => panic!("the platform sent an unknown assertion kind {kind}"),
     });

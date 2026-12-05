@@ -36,10 +36,10 @@ Session := [].{
 
 write! : U8, Str, Str => Try({}, Laravel.Error)
 write! = |kind, key, value| {
-	failure = HostSession.write!(kind, key, value)
-	if failure.is_empty() {
+	handle = HostSession.write!(kind, key, value)
+	if handle == 0 {
 		Ok({})
 	} else {
-		Err(Framework(Laravel.Failure.{ message: failure }))
+		Err(Framework(Laravel.Failure.from_host(handle)))
 	}
 }

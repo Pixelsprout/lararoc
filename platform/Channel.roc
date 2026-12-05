@@ -20,6 +20,7 @@ Channel := { name : Str, authorize : Request => Try(Bool, Laravel.Error) }.{
 				},
 				a: "",
 				b: "",
+				failure: 0,
 			}
 			Err(error) => Reply.from_error(error)
 		}

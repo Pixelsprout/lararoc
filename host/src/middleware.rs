@@ -8,7 +8,7 @@ use laravel::http::{Middleware, MiddlewareConfig, MiddlewareGroup, Next, Request
 use laravel::inertia::{self, Props};
 
 use crate::bridge::describe::{GroupsDescription, MiddlewareDescription};
-use crate::bridge::{self, Reply, Snapshot};
+use crate::bridge::{self, Snapshot};
 use crate::context::{self, Context};
 
 const GLOBAL: u8 = 0;
@@ -85,7 +85,7 @@ impl inertia::Middleware for RocInertia {
         async move {
             let (reply, _) = context::enter_with(context, move || bridge::middleware::share(group, index, snapshot)).await?;
             if reply.kind != 6 {
-                return Err(error(reply));
+                return Err(reply.into_error());
             }
             let shared: serde_json::Value =
                 serde_json::from_str(&reply.a).map_err(|_| laravel::abort_with(500, "share! did not give JSON"))?;
@@ -102,13 +102,6 @@ impl inertia::Middleware for RocInertia {
 
     fn error_page(&self) -> Option<&str> {
         self.error_page.as_deref()
-    }
-}
-
-fn error(reply: Reply) -> laravel::Error {
-    match reply.kind {
-        4 => laravel::abort(reply.status),
-        _ => laravel::abort_with(500, reply.a),
     }
 }
 

@@ -1,6 +1,6 @@
 use super::{roc_str, take_str};
-use crate::context;
 use crate::roc_platform_abi::RocStr;
+use crate::{context, failure};
 
 const NO_SESSION: &str = "there's no session: only routes in the `web` group have one, started by StartSession";
 
@@ -17,31 +17,24 @@ pub extern "C" fn roc_session_has(key: RocStr) -> bool {
     context::session().is_some_and(|session| session.has(&key))
 }
 
-/// kind: 0 put, 1 flash, 2 forget. Returns the failure message, or an empty string.
+/// kind: 0 put, 1 flash, 2 forget. Returns 0, or the handle of the framework error.
 #[unsafe(no_mangle)]
-pub extern "C" fn roc_session_write(kind: u8, key: RocStr, value: RocStr) -> RocStr {
+pub extern "C" fn roc_session_write(kind: u8, key: RocStr, value: RocStr) -> u64 {
     let (key, value) = (take_str(key), take_str(value));
-    let Some(session) = context::session() else {
-        return roc_str(NO_SESSION);
-    };
-    let parsed = || serde_json::from_str::<serde_json::Value>(&value);
-    let failure = match kind {
-        0 | 1 => match parsed() {
-            Ok(value) if kind == 0 => {
-                session.put(&key, value);
-                String::new()
-            }
-            Ok(value) => {
-                session.flash(&key, value);
-                String::new()
-            }
-            Err(error) => format!("the session value of {key} is not JSON: {error}"),
-        },
-        2 => {
-            session.forget(&key);
-            String::new()
-        }
-        _ => format!("the platform sent an unknown session write {kind}"),
-    };
-    roc_str(&failure)
+    match write(kind, &key, &value) {
+        Ok(()) => failure::NONE,
+        Err(message) => failure::keep(laravel::Error::msg(message)),
+    }
+}
+
+fn write(kind: u8, key: &str, value: &str) -> Result<(), String> {
+    let session = context::session().ok_or(NO_SESSION)?;
+    let parsed = || serde_json::from_str::<serde_json::Value>(value).map_err(|error| format!("the session value of {key} is not JSON: {error}"));
+    match kind {
+        0 => session.put(key, parsed()?),
+        1 => session.flash(key, parsed()?),
+        2 => session.forget(key),
+        _ => return Err(format!("the platform sent an unknown session write {kind}")),
+    }
+    Ok(())
 }

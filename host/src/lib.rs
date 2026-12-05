@@ -7,6 +7,7 @@ mod config;
 mod context;
 mod database;
 mod events;
+mod failure;
 mod fake_values;
 mod laravel_app;
 mod middleware;

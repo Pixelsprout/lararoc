@@ -1,7 +1,7 @@
 use std::mem::ManuallyDrop;
 
 use super::{roc_host, roc_str};
-use crate::context;
+use crate::{context, failure};
 use crate::database::{self, Cell, Column, Kind, Pair};
 use crate::roc_platform_abi::{
     self as abi, BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp as RocCell,
@@ -96,7 +96,7 @@ pub extern "C" fn roc_db_first(
             HostDbFirstResult { payload: HostDbFirstResultPayload { ok: ManuallyDrop::new(list) }, tag: HostDbFirstResultTag::Ok }
         }
         Err(error) => HostDbFirstResult {
-            payload: HostDbFirstResultPayload { err: ManuallyDrop::new(roc_str(&database::message(&error))) },
+            payload: HostDbFirstResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostDbFirstResultTag::Err,
         },
     }
@@ -115,17 +115,17 @@ pub extern "C" fn roc_db_create(
             tag: HostDbCreateResultTag::Ok,
         },
         Err(error) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(roc_str(&database::message(&error))) },
+            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostDbCreateResultTag::Err,
         },
     }
 }
 
-fn unit_result(result: Result<(), String>) -> HostDbBeginResult {
+fn unit_result(result: laravel::Result<()>) -> HostDbBeginResult {
     match result {
         Ok(()) => HostDbBeginResult { payload: HostDbBeginResultPayload { ok: [] }, tag: HostDbBeginResultTag::Ok },
-        Err(message) => HostDbBeginResult {
-            payload: HostDbBeginResultPayload { err: ManuallyDrop::new(roc_str(&message)) },
+        Err(error) => HostDbBeginResult {
+            payload: HostDbBeginResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostDbBeginResultTag::Err,
         },
     }
