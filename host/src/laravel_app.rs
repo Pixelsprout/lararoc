@@ -30,7 +30,7 @@ pub fn run() -> ExitCode {
 pub fn configure(description: AppDescription) -> ApplicationBuilder {
     let AppDescription { web, api, guard, listeners, migrations, channels, tests: _ } = description;
 
-    let builder = crate::routing::install(Application::configure(), web, api);
+    let builder = crate::routing::install(Application::configure().with_config(crate::config::replay), web, api);
     crate::migrations::install(builder, migrations)
         .with_seeders(|seeders, _| {
             seeders.discover(crate::seeder::CRATE);

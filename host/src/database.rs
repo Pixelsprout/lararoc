@@ -26,11 +26,6 @@ pub enum Cell {
 pub type Column = (String, Kind);
 pub type Pair = (String, Cell);
 
-/// A unique violation gets a marker, so the test can see that the host knows the cause.
-pub fn message(error: &laravel::Error) -> String {
-    if db::is_unique_violation(error) { format!("unique violation: {error}") } else { error.to_string() }
-}
-
 fn read(row: &AnyRow, columns: &[Column]) -> laravel::Result<Vec<Cell>> {
     columns
         .iter()

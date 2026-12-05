@@ -22,6 +22,19 @@ cd "$ROOT/examples/example-app"
 step "the test gate refuses APP_ENV=local"
 if APP_ENV=local roc App.roc test >/dev/null 2>&1; then fail "the test gate"; else echo "refused"; fi
 
+step "the database section adds the postgres connection"
+# The host builds only the sqlite driver, so a defined postgres connection fails on its driver.
+if APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
+	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc App.roc migrate:status --database=postgres 2>&1 \
+	| grep -q 'connection `postgres` uses an unsupported or disabled driver'; then
+	echo "defined"
+else
+	fail "the postgres connection"
+fi
+
+step "a CORS preflight to /api/version"
+"$ROOT/tests/cors/preflight.sh" || fail "the CORS preflight"
+
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
 cd "$ROOT/examples/example-app"
@@ -46,6 +59,36 @@ if migrate make:migration create_posts_table >/dev/null; then fail "make:migrati
 if migrate schema:dump --prune --path "$MIGRATE_DIR/schema.sql" >/dev/null; then fail "schema:dump --prune exit code"; else echo "ok: schema:dump --prune exits 1"; fi
 expect_output "schema:dump works" "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
 rm -rf "$MIGRATE_DIR"
+
+cd "$ROOT/examples/example-app"
+SEED_DIR=$(mktemp -d)
+seed() {
+	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$SEED_DIR/database.sqlite?mode=rwc" roc App.roc "$@" 2>&1
+}
+seeded_user() {
+	sqlite3 "$SEED_DIR/database.sqlite" "select count(*), min(name), min(email), min(substr(password, 1, 4)), count(created_at), count(updated_at) from users"
+}
+expect_user() {
+	if [ "$(seeded_user)" = "1|Test User|test@example.com|\$2y\$|1|1" ]; then echo "ok: $1"; else fail "$1"; seeded_user; fi
+}
+step "seeder: db:seed, migrate --seed, migrate:fresh --seed"
+seed migrate >/dev/null
+seed db:seed >/dev/null || fail "db:seed exit code"
+expect_user "db:seed creates Test User"
+seed migrate:fresh --seed >/dev/null || fail "migrate:fresh --seed exit code"
+expect_user "migrate:fresh --seed creates Test User"
+rm -f "$SEED_DIR/database.sqlite"
+seed migrate --seed >/dev/null || fail "migrate --seed exit code"
+expect_user "migrate --seed creates Test User"
+rm -f "$SEED_DIR/database.sqlite"
+
+# The proofs seeder writes rows and then returns Err.
+cd "$ROOT/examples/proofs"
+step "seeder: an Err rolls back every row"
+seed migrate >/dev/null
+if seed db:seed >/dev/null; then fail "a failed db:seed exits 0"; else echo "ok: a failed db:seed exits 1"; fi
+if [ "$(sqlite3 "$SEED_DIR/database.sqlite" "select count(*) from users")" = 0 ]; then echo "ok: no row"; else fail "rows outside the seeding transaction"; fi
+rm -rf "$SEED_DIR"
 
 # The host replaces route:list. A Roc route shows its name, or Closure when it has none.
 cd "$ROOT/examples/example-app"
@@ -72,6 +115,21 @@ for case in "$ROOT"/tests/check/*/; do
 	else
 		fail "$(basename "$case") message"
 		diff <(printf '%s\n' "$message") expected.txt
+	fi
+done
+
+# Each case is an app with a type error. `roc check` must fail and print the line in <case>.txt.
+cd "$ROOT/tests/compile"
+for case in *.roc; do
+	name=${case%.roc}
+	step "compile error: $name"
+	if output=$(roc check --no-cache "$case" 2>&1); then
+		fail "$name passed roc check"
+	elif printf '%s\n' "$output" | grep -qF "$(cat "$name.txt")"; then
+		echo "same error"
+	else
+		fail "$name error"
+		printf '%s\n' "$output"
 	fi
 done
 

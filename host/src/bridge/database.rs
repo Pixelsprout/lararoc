@@ -96,7 +96,7 @@ pub extern "C" fn roc_db_first(
             HostDbFirstResult { payload: HostDbFirstResultPayload { ok: ManuallyDrop::new(list) }, tag: HostDbFirstResultTag::Ok }
         }
         Err(error) => HostDbFirstResult {
-            payload: HostDbFirstResultPayload { err: ManuallyDrop::new(roc_str(&database::message(&error))) },
+            payload: HostDbFirstResultPayload { err: ManuallyDrop::new(roc_str(&error.to_string())) },
             tag: HostDbFirstResultTag::Err,
         },
     }
@@ -115,7 +115,7 @@ pub extern "C" fn roc_db_create(
             tag: HostDbCreateResultTag::Ok,
         },
         Err(error) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(roc_str(&database::message(&error))) },
+            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(roc_str(&error.to_string())) },
             tag: HostDbCreateResultTag::Err,
         },
     }
