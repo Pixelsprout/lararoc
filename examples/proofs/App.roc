@@ -3,6 +3,8 @@ app [application] { pf: platform "../../platform/main.roc" }
 import pf.Application
 import pf.Event
 import database/Notes
+import pf.Schedule
+import console/Commands
 import database/Seeder
 import database/Users
 import listeners/Writers
@@ -29,5 +31,7 @@ application = Application.{
 	middleware: Application.Groups.{
 		web: [PfMiddleware.append(Middleware.inertia), PfMiddleware.append(Middleware.pass)],
 	},
+	commands: Commands.all,
+	schedule: [Schedule.command("proofs:write").every_minute()],
 	tests: Tests.all,
 }

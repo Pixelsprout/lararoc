@@ -3,6 +3,7 @@
 mod auth;
 mod bridge;
 mod channels;
+mod commands;
 mod config;
 mod context;
 mod database;

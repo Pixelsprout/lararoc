@@ -2,6 +2,7 @@ import Application
 import Middleware
 import Migration
 import Route
+import Schedule
 
 ## The description of the Application that the host reads one time at start, as JSON text.
 ## The host reads it into `AppDescription` in `host/src/bridge/describe.rs`.
@@ -17,6 +18,8 @@ Describe := [].{
 		listeners: application.events.map(|listener| listener.name),
 		migrations: application.migrations.map(Migration.describe),
 		channels: application.routing.channels.map(|channel| channel.name),
+		commands: application.commands.map(|command| { name: command.name, description: command.description }),
+		schedule: application.schedule.map(Schedule.describe),
 		tests: application.tests.map(|test| { name: test.name(), env: test.env() }),
 		middleware: {
 			global: Middleware.describe(application.middleware.global),

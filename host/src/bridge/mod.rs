@@ -5,6 +5,7 @@
 
 pub mod channels;
 pub mod config;
+pub mod console;
 pub mod database;
 pub mod describe;
 pub mod events;
