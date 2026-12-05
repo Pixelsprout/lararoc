@@ -169,6 +169,7 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
             failures.push(message);
         }
     }
+    close_connections(runtime, &application);
     drop(application);
     crate::fake_values::unseed();
     let kept = crate::failure::live();
@@ -176,6 +177,20 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
         failures.push(format!("the host still keeps {kept} failure handles after the test"));
     }
     failures
+}
+
+/// The slot lock goes when the application drops, but pooled connections close later and keep
+/// their uncommitted write. The next test on the same slot then gets "database is locked".
+fn close_connections(runtime: &Runtime, application: &Application) {
+    let _ = runtime.block_on(application.scope(async || {
+        let manager = laravel::db::manager();
+        for name in manager.connection_names() {
+            if let Ok(connection) = manager.connection(&name) {
+                connection.close().await;
+            }
+        }
+        Ok::<_, laravel::Error>(())
+    }));
 }
 
 fn excerpt(text: &str) -> String {
