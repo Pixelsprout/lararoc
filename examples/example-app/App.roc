@@ -1,13 +1,18 @@
 app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
+import pf.Auth
+import pf.Event
 import config/Cors
 import config/Database
 import config/Services
 import database/migrations/Migrations
 import database/seeders/DatabaseSeeder
+import listeners/Example
+import models/User
 import routes/Web
 import routes/Api
+import routes/Channels
 import tests/Tests
 
 application : Application
@@ -15,12 +20,15 @@ application = Application.{
 	routing: Application.Routing.{
 		web: Web.routes,
 		api: Api.routes,
+		channels: Channels.routes,
 	},
 	config: Application.Sections.{
 		cors: Cors.cors,
 		database: Database.database,
 	},
+	auth: Auth.session(User.auth),
 	migrations: Migrations.all,
 	seeder: DatabaseSeeder.run!,
+	events: [Event.listen(Example.handle!)],
 	tests: Tests.all,
 }

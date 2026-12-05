@@ -1,4 +1,5 @@
 import pf.Test
+import Events
 import Factories
 import Failure
 import Reads
@@ -7,6 +8,9 @@ import Sections
 Tests := [].{
 	all : List(Test)
 	all = [
+		Events.dispatch_runs_the_listeners_in_order,
+		Events.an_err_stops_the_later_listeners_and_is_the_result,
+		Events.a_listener_joins_the_transaction_of_its_dispatcher,
 		Factories.count_creates_a_list,
 		Factories.the_next_test_sees_no_row,
 		Failure.the_debug_page_shows_the_original_error,

@@ -35,6 +35,30 @@ fi
 step "a CORS preflight to /api/version"
 "$ROOT/tests/cors/preflight.sh" || fail "the CORS preflight"
 
+step "the session guard: example-app starts with it"
+if APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" roc App.roc route:list >/dev/null 2>&1; then
+	echo "started"
+else
+	fail "example-app with the guard"
+fi
+
+step "the session guard: a model without remember_token stops at start"
+cd "$ROOT/examples/proofs"
+if output=$(APP_ENV=local roc BadGuard.roc route:list 2>&1); then
+	fail "BadGuard started"
+elif printf '%s\n' "$output" | grep -qF 'on the model of table `users`; it has no remember_token'; then
+	echo "stopped"
+else
+	fail "BadGuard message"
+	printf '%s\n' "$output"
+fi
+
+step "a private channel with a Reverb connection"
+"$ROOT/tests/serve/channels.sh" || fail "the channels"
+
+step "Log.info! writes one JSON line"
+"$ROOT/tests/serve/log.sh" || fail "the log line"
+
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
 cd "$ROOT/examples/example-app"
