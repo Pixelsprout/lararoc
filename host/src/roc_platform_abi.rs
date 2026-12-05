@@ -1216,6 +1216,64 @@ unsafe impl<T> RocRelease<*mut T> for RocBoxSpineRelease<T> {
     }
 }
 
+/// Element type for __AnonStruct_dc65e65c6eae34f9
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructDc65e65c6eae34f9 {
+    pub key: RocStr,
+    pub value: RocStr,
+}
+
+/// Element type for __AnonStruct_dc65e65c6eae34f9
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructDc65e65c6eae34f9 {
+    pub key: RocStr,
+    pub value: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStructDc65e65c6eae34f9>() == 48, "AnonStructDc65e65c6eae34f9 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStructDc65e65c6eae34f9>() == 8, "AnonStructDc65e65c6eae34f9 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStructDc65e65c6eae34f9>() == 24, "AnonStructDc65e65c6eae34f9 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStructDc65e65c6eae34f9>() == 4, "AnonStructDc65e65c6eae34f9 alignment mismatch");
+
+/// Element type for __AnonStruct_af09992161e2a1da
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructAf09992161e2a1da {
+    pub env: RocStr,
+    pub name: RocStr,
+    pub url: RocStr,
+    pub debug: bool,
+}
+
+/// Element type for __AnonStruct_af09992161e2a1da
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructAf09992161e2a1da {
+    pub env: RocStr,
+    pub name: RocStr,
+    pub url: RocStr,
+    pub debug: bool,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStructAf09992161e2a1da>() == 80, "AnonStructAf09992161e2a1da size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStructAf09992161e2a1da>() == 8, "AnonStructAf09992161e2a1da alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStructAf09992161e2a1da>() == 40, "AnonStructAf09992161e2a1da size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStructAf09992161e2a1da>() == 4, "AnonStructAf09992161e2a1da alignment mismatch");
+
 /// Element type for __AnonStruct_1b1e6a6e86dde882
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
@@ -2119,6 +2177,39 @@ const _: () = assert!(core::mem::align_of::<HostHashMakeResult>() == 4, "HostHas
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 12, "HostHashMakeResult tag offset mismatch");
 
+/// Return type record for HostConfig.app!
+/// Fields ordered by compiler-emitted ABI offsets.
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostConfigAppRetRecord {
+    pub env: RocStr,
+    pub name: RocStr,
+    pub url: RocStr,
+    pub debug: bool,
+}
+
+/// Return type record for HostConfig.app!
+/// Fields ordered by compiler-emitted ABI offsets.
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostConfigAppRetRecord {
+    pub env: RocStr,
+    pub name: RocStr,
+    pub url: RocStr,
+    pub debug: bool,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostConfigAppRetRecord>() == 80, "HostConfigAppRetRecord size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostConfigAppRetRecord>() == 8, "HostConfigAppRetRecord alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostConfigAppRetRecord>() == 40, "HostConfigAppRetRecord size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostConfigAppRetRecord>() == 4, "HostConfigAppRetRecord alignment mismatch");
+
 /// Return type record for HostEvent.dispatch!
 /// Fields ordered by compiler-emitted ABI offsets.
 #[cfg(target_pointer_width = "32")]
@@ -2253,6 +2344,8 @@ pub struct HostTestGetArgs {
 
 // Platform Type Aliases
 
+pub type HostConfigApp = AnonStructAf09992161e2a1da;
+pub type HostConfigEnv = AnonStructDc65e65c6eae34f9;
 pub type HostDbCommitResult = HostDbBeginResult;
 pub type HostDbCommitResultPayload = HostDbBeginResultPayload;
 pub type HostDbCommitResultTag = HostDbBeginResultTag;
@@ -2276,6 +2369,70 @@ pub type HostEventDispatch = AnonStruct7b00fcb4ddba57e6;
 pub type HostTimeNow = AnonStruct1b1e6a6e86dde882;
 
 // Generated Refcount Helpers
+
+impl AnonStructDc65e65c6eae34f9 {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.key.decref(roc_host); }
+        unsafe { value.value.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.key.incref(amount); }
+        unsafe { value.value.incref(amount); }
+    }
+}
+
+pub struct AnonStructDc65e65c6eae34f9Release;
+
+unsafe impl RocRelease<AnonStructDc65e65c6eae34f9> for AnonStructDc65e65c6eae34f9Release {
+    unsafe fn release(value: AnonStructDc65e65c6eae34f9, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStructAf09992161e2a1da {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.env.decref(roc_host); }
+        unsafe { value.name.decref(roc_host); }
+        unsafe { value.url.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.env.incref(amount); }
+        unsafe { value.name.incref(amount); }
+        unsafe { value.url.incref(amount); }
+    }
+}
+
+pub struct AnonStructAf09992161e2a1daRelease;
+
+unsafe impl RocRelease<AnonStructAf09992161e2a1da> for AnonStructAf09992161e2a1daRelease {
+    unsafe fn release(value: AnonStructAf09992161e2a1da, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
 
 impl HostDbFirstResult {
     /// Recursively decrement Roc-owned payloads.
@@ -2737,6 +2894,17 @@ unsafe impl RocRelease<Request> for RequestRelease {
     }
 }
 
+/// Release one owned reference to a `RocList<AnonStructDc65e65c6eae34f9>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct_dc65e65c6eae34f9(value: RocList<AnonStructDc65e65c6eae34f9>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStructDc65e65c6eae34f9Release>(roc_host); }
+}
+
 /// Release one owned reference to a `RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>`.
 ///
 /// The allocation's final reference is claimed atomically before any element
@@ -2845,6 +3013,16 @@ fn direct_roc_host() -> RocHost {
 
 #[allow(improper_ctypes)]
 unsafe extern "C" {
+    /// Hosted symbol for HostConfig.app!
+    /// Roc signature: {} => { debug : Bool, env : Str, name : Str, url : Str }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_config_app() -> AnonStructAf09992161e2a1da;
+
+    /// Hosted symbol for HostConfig.env!
+    /// Roc signature: {} => List({ key : Str, value : Str })
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_config_env() -> RocList<AnonStructDc65e65c6eae34f9>;
+
     /// Hosted symbol for HostDb.begin!
     /// Roc signature: {} => Try({}, Str)
     /// The result is owned by Roc: return exactly one owned reference.
@@ -3080,6 +3258,9 @@ unsafe extern "C" {
     /// Entrypoint: authorize_for_host!
     pub fn roc_authorize(arg0: u64, arg1: Request) -> Reply;
 
+    /// Entrypoint: config_for_host!
+    pub fn roc_config() -> RocStr;
+
     /// Entrypoint: describe_for_host
     pub fn roc_describe() -> RocStr;
 
@@ -3107,6 +3288,19 @@ const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == 
 /// The raw entrypoint and its arguments must satisfy the generated host ABI.
 pub unsafe fn roc_authorize_owned(arg0: u64, arg1: Request) -> RocOwned<Reply, ReplyRelease> {
     let value = unsafe { roc_authorize(arg0, arg1) };
+    unsafe { RocOwned::from_raw(value) }
+}
+
+const _: () = assert!(core::mem::size_of::<RocOwned<RocStr, RocStrRelease>>() == core::mem::size_of::<RocStr>(), "roc_config owned result size mismatch");
+const _: () = assert!(core::mem::align_of::<RocOwned<RocStr, RocStrRelease>>() == core::mem::align_of::<RocStr>(), "roc_config owned result alignment mismatch");
+
+/// Owning wrapper for `roc_config`. The returned value is recursively
+/// released on Drop with no runtime descriptor or extra storage.
+///
+/// # Safety
+/// The raw entrypoint and its arguments must satisfy the generated host ABI.
+pub unsafe fn roc_config_owned() -> RocOwned<RocStr, RocStrRelease> {
+    let value = unsafe { roc_config() };
     unsafe { RocOwned::from_raw(value) }
 }
 

@@ -205,7 +205,7 @@ pub fn get(path: String) -> u64 {
     }
 }
 
-/// kind: 0 ok, 1 json, 2 inertia page, 3 inertia component. A failure is recorded, and the test goes on.
+/// kind: 0 ok, 1 json, 2 inertia page, 3 inertia component, 4 status. A failure is recorded, and the test goes on.
 pub fn assert(id: u64, kind: u8, value: &str) {
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
@@ -225,9 +225,13 @@ pub fn assert(id: u64, kind: u8, value: &str) {
         2 => {
             response.assert_inertia();
         }
-        _ => {
+        4 => {
+            response.assert_status(value.parse::<u16>().expect("the platform sends a status"));
+        }
+        3 => {
             response.assert_inertia().component(value);
         }
+        _ => panic!("the platform sent an unknown assertion kind {kind}"),
     });
     if let Err(message) = checked {
         running.failures.push(message);

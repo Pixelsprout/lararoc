@@ -53,6 +53,7 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
     );
 
     Application::configure()
+        .with_config(crate::config::replay)
         .with_migrations(migrations)
         .with_seeders(|seeders, _| {
             seeders.discover(crate::seeder::CRATE);

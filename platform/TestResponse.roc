@@ -12,6 +12,12 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	assert_status! : TestResponse, U16 => TestResponse
+	assert_status! = |response, status| {
+		HostTest.assert!(response.id, 4, status.to_str())
+		response
+	}
+
 	## The response JSON must contain the record, as `assert_json` of the framework checks.
 	assert_json! : TestResponse, a => TestResponse where [a.Json.Encodable([])]
 	assert_json! = |response, expected| {
