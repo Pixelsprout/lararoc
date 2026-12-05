@@ -21,6 +21,7 @@ platform ""
 		Nullable,
 		PasswordHash,
 		Queue,
+		Redirect,
 		RememberToken,
 		Request,
 		Response,
@@ -30,6 +31,7 @@ platform ""
 		Test,
 		TestResponse,
 		Timestamp,
+		Url,
 	]
 	packages {}
 	provides {
@@ -56,6 +58,8 @@ platform ""
 		"roc_test_assert": HostTest.assert!,
 		"roc_test_get": HostTest.get!,
 		"roc_time_now": HostTime.now!,
+		"roc_url_route": HostUrl.route!,
+		"roc_url_to": HostUrl.to!,
 	}
 	targets: {
 		inputs_dir: "targets/",
@@ -82,6 +86,7 @@ import HostLaravel
 import HostLog
 import HostTest
 import HostTime
+import HostUrl
 import Inertia
 import Laravel
 import Log
@@ -90,6 +95,7 @@ import Model
 import Nullable
 import PasswordHash
 import Queue
+import Redirect
 import RememberToken
 import Reply
 import Request
@@ -100,6 +106,7 @@ import Table
 import Test
 import TestResponse
 import Timestamp
+import Url
 
 # `roc check` evaluates this constant, so a broken rule fails the check of the app. The host
 # calls `roc_describe` first, so a built app stops at start with the same message.

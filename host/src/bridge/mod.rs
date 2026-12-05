@@ -15,16 +15,21 @@ pub mod routing;
 pub mod seeder;
 pub mod testing;
 pub mod time;
+pub mod url;
 
 use std::ffi::c_void;
 use std::sync::OnceLock;
 
-use crate::roc_platform_abi::{self as abi, DefaultAllocators, DefaultHandlers, RocHost, RocStr, make_roc_host};
+use crate::roc_platform_abi::{self as abi, DefaultAllocators, DefaultHandlers, RocHost, RocList, RocStr, make_roc_host};
 
 /// The request fields that a Roc entry reads.
 pub struct Snapshot {
     pub method: String,
     pub path: String,
+    /// Names in lower case.
+    pub headers: Vec<(String, String)>,
+    pub params: Vec<(String, String)>,
+    pub input: Vec<(String, String)>,
 }
 
 /// The kinds match `Reply` in `platform/Reply.roc`.
@@ -33,6 +38,7 @@ pub struct Reply {
     pub status: u16,
     pub a: String,
     pub b: String,
+    pub headers: String,
 }
 
 // The default allocators and handlers ignore the host pointer and keep no state, so one
@@ -68,7 +74,20 @@ fn take_str(value: RocStr) -> String {
 
 // A provided function takes ownership of its arguments, so the host does not release them.
 fn request(snapshot: &Snapshot) -> abi::Request {
-    abi::Request { method: roc_str(&snapshot.method), path: roc_str(&snapshot.path) }
+    abi::Request {
+        method: roc_str(&snapshot.method),
+        path: roc_str(&snapshot.path),
+        headers: fields(&snapshot.headers),
+        params: fields(&snapshot.params),
+        input: fields(&snapshot.input),
+    }
+}
+
+fn fields(pairs: &[(String, String)]) -> RocList<abi::RequestHeaders> {
+    let fields: Vec<abi::RequestHeaders> =
+        pairs.iter().map(|(name, value)| abi::RequestHeaders { name: roc_str(name), value: roc_str(value) }).collect();
+    // Each field moves into the list, so the shallow copy of `from_slice` makes no second owner.
+    unsafe { RocList::from_slice(&fields, roc_host()) }
 }
 
 fn reply(response: &abi::Reply) -> Reply {
@@ -77,6 +96,7 @@ fn reply(response: &abi::Reply) -> Reply {
         status: response.status,
         a: response.a.as_str().to_owned(),
         b: response.b.as_str().to_owned(),
+        headers: response.headers.as_str().to_owned(),
     }
 }
 

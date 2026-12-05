@@ -1,0 +1,10 @@
+┌───────────────┬────────────────────┬────────────────────────────────────────┐
+│ Method        ┆ URI                ┆ Name                                   │
+╞═══════════════╪════════════════════╪════════════════════════════════════════╡
+│ GET|HEAD      ┆ /                  ┆ Closure                                │
+│ GET|HEAD      ┆ /api/version       ┆ Closure                                │
+│ POST          ┆ /broadcasting/auth ┆ laravel::broadcast::channels::Channels │
+│ GET|POST|HEAD ┆ /_workflow/resume  ┆ laravel::workflow::url::accept         │
+│ ANY           ┆ /{fallback}        ┆ Closure                                │
+│ ANY           ┆ /api/{fallback}    ┆ Closure                                │
+└───────────────┴────────────────────┴────────────────────────────────────────┘

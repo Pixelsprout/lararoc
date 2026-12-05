@@ -12,6 +12,32 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	assert_status! : TestResponse, U16 => TestResponse
+	assert_status! = |response, status| {
+		HostTest.assert!(response.id, 4, status.to_str())
+		response
+	}
+
+	assert_header! : TestResponse, Str, Str => TestResponse
+	assert_header! = |response, name, value| {
+		HostTest.assert!(response.id, 5, "${name}\n${value}")
+		response
+	}
+
+	## A path resolves against the origin of the request.
+	assert_redirect_to! : TestResponse, Str => TestResponse
+	assert_redirect_to! = |response, target| {
+		HostTest.assert!(response.id, 6, target)
+		response
+	}
+
+	## The body must contain the text.
+	assert_see! : TestResponse, Str => TestResponse
+	assert_see! = |response, text| {
+		HostTest.assert!(response.id, 7, text)
+		response
+	}
+
 	## The response JSON must contain the record, as `assert_json` of the framework checks.
 	assert_json! : TestResponse, a => TestResponse where [a.Json.Encodable([])]
 	assert_json! = |response, expected| {

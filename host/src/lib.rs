@@ -11,5 +11,6 @@ mod laravel_app;
 mod migrations;
 #[allow(warnings, clippy::all)]
 mod roc_platform_abi;
+mod routing;
 mod seeder;
 mod testing;

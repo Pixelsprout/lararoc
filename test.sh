@@ -47,6 +47,17 @@ if migrate schema:dump --prune --path "$MIGRATE_DIR/schema.sql" >/dev/null; then
 expect_output "schema:dump works" "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
 rm -rf "$MIGRATE_DIR"
 
+# The host replaces route:list. A Roc route shows its name, or Closure when it has none.
+cd "$ROOT/examples/example-app"
+step "route:list"
+if [ "$(APP_ENV=local roc App.roc route:list 2>&1)" = "$(cat "$ROOT/tests/routes/example-app.txt")" ]; then echo "ok: route:list"; else fail "route:list"; diff <(APP_ENV=local roc App.roc route:list 2>&1) "$ROOT/tests/routes/example-app.txt"; fi
+cd "$ROOT/examples/proofs"
+expect_output "route:list names a route" "$(APP_ENV=local roc App.roc route:list 2>&1)" "/users/{id} *┆ users.show "
+ROUTES_JSON=$(APP_ENV=local roc App.roc route:list --json 2>&1)
+expect_output "route:list --json adds a name" "$ROUTES_JSON" '"name":"users.show"'
+expect_output "route:list --json adds a null name" "$ROUTES_JSON" '"name":null'
+expect_output "route:list --json keeps the framework fields" "$ROUTES_JSON" '"middleware":\['
+
 # Each case is an app that breaks rules. `roc check` must fail with the message in expected.txt.
 for case in "$ROOT"/tests/check/*/; do
 	cd "$case"

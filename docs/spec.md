@@ -266,7 +266,7 @@ with the Rust port's names.
 | `request.path()` | `Str` |
 | `request.header(name)` | `Try(Str, [NotFound])` |
 | `request.route(name)` | `Try(Str, [NotFound])`, a route parameter |
-| `request.input(name)` | `Try(Str, [NotFound])` |
+| `request.input(name)` | `Try(Str, [NotFound])`, a query string value. The body is not read yet. |
 
 The request has no setter, no `session()`, and no `user()`. State outside the request message is
 a subsystem effect.
@@ -1412,7 +1412,7 @@ means `roc check`, `roc test`, or a probe on Roc 0.1.0 accepted it, with no host
 | `Response.json`, `Inertia.render`, shared props, fallback, `without_middleware` | proven on a host | `prototype/walking-skeleton/` |
 | App middleware and `next.run!` | proven on a host | `prototype/walking-skeleton/`, `prototype/bridge-cost/` |
 | The bridge rule, inline entry, `block_in_place` in a transaction | proven on a host | `prototype/bridge-cost/` |
-| Route pool and URL building | proven in a Rust host, not from Roc | `prototype/route-identity/` |
+| Route pool, URL building, `route:list`, response modifiers | run on the platform host from Roc, sqlite | `examples/proofs/`, `test.sh` |
 | Model verbs, `Hash.make!`, `DB.transaction!` | proven on a host | `prototype/first-query/` |
 | Migration pool, `migrate`, `migrate:fresh`, `migrate:status` | run on the platform host with Roc migration data, sqlite | `test.sh` |
 | Factory, `Fake`, seeder, `db:seed`, `migrate --seed` | proven on a host | `prototype/seeder/` |

@@ -1333,6 +1333,7 @@ const _: () = assert!(core::mem::align_of::<AnonStruct7b00fcb4ddba57e6>() == 4, 
 pub struct Reply {
     pub a: RocStr,
     pub b: RocStr,
+    pub headers: RocStr,
     pub status: u16,
     pub kind: u8,
 }
@@ -1344,16 +1345,17 @@ pub struct Reply {
 pub struct Reply {
     pub a: RocStr,
     pub b: RocStr,
+    pub headers: RocStr,
     pub status: u16,
     pub kind: u8,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 56, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 80, "Reply size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<Reply>() == 8, "Reply alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 28, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 40, "Reply size mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<Reply>() == 4, "Reply alignment mismatch");
 
@@ -1362,7 +1364,10 @@ const _: () = assert!(core::mem::align_of::<Reply>() == 4, "Reply alignment mism
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Request {
+    pub headers: RocList<AnonStruct82a96c5d55d63488>,
+    pub input: RocList<AnonStruct82a96c5d55d63488>,
     pub method: RocStr,
+    pub params: RocList<AnonStruct82a96c5d55d63488>,
     pub path: RocStr,
 }
 
@@ -1371,18 +1376,48 @@ pub struct Request {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Request {
+    pub headers: RocList<AnonStruct82a96c5d55d63488>,
+    pub input: RocList<AnonStruct82a96c5d55d63488>,
     pub method: RocStr,
+    pub params: RocList<AnonStruct82a96c5d55d63488>,
     pub path: RocStr,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<Request>() == 48, "Request size mismatch");
+const _: () = assert!(core::mem::size_of::<Request>() == 120, "Request size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<Request>() == 8, "Request alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<Request>() == 24, "Request size mismatch");
+const _: () = assert!(core::mem::size_of::<Request>() == 60, "Request size mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<Request>() == 4, "Request alignment mismatch");
+
+/// Element type for __AnonStruct_82a96c5d55d63488
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct82a96c5d55d63488 {
+    pub name: RocStr,
+    pub value: RocStr,
+}
+
+/// Element type for __AnonStruct_82a96c5d55d63488
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct82a96c5d55d63488 {
+    pub name: RocStr,
+    pub value: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 48, "AnonStruct82a96c5d55d63488 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 8, "AnonStruct82a96c5d55d63488 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 24, "AnonStruct82a96c5d55d63488 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 4, "AnonStruct82a96c5d55d63488 alignment mismatch");
 
 /// Tag discriminant for Try.
 #[repr(u8)]
@@ -2119,6 +2154,133 @@ const _: () = assert!(core::mem::align_of::<HostHashMakeResult>() == 4, "HostHas
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 12, "HostHashMakeResult tag offset mismatch");
 
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostUrlRouteResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostUrlRouteResultPayload {
+    pub err: core::mem::ManuallyDrop<RocStr>,
+    pub ok: core::mem::ManuallyDrop<RocStr>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(4))]
+#[derive(Clone, Copy)]
+pub struct HostUrlRouteResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostUrlRouteResult {
+    pub _payload_alignment: [HostUrlRouteResultPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: HostUrlRouteResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostUrlRouteResult {
+    pub payload: HostUrlRouteResultPayload,
+    pub tag: HostUrlRouteResultTag,
+}
+
+impl HostUrlRouteResult {
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Err` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Err` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostUrlRouteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostUrlRouteResult>() == 32, "HostUrlRouteResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostUrlRouteResult>() == 8, "HostUrlRouteResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostUrlRouteResult, tag) == 24, "HostUrlRouteResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostUrlRouteResult>() == 16, "HostUrlRouteResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostUrlRouteResult>() == 4, "HostUrlRouteResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostUrlRouteResult, tag) == 12, "HostUrlRouteResult tag offset mismatch");
+
 /// Return type record for HostEvent.dispatch!
 /// Fields ordered by compiler-emitted ABI offsets.
 #[cfg(target_pointer_width = "32")]
@@ -2251,6 +2413,25 @@ pub struct HostTestGetArgs {
     pub arg0: RocStr,
 }
 
+/// Arguments for HostUrl.route!
+/// Roc signature: Str, Str => Try(Str, Str)
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostUrlRouteArgs {
+    pub arg0: RocStr,
+    pub arg1: RocStr,
+}
+
+/// Arguments for HostUrl.to!
+/// Roc signature: Str => Str
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostUrlToArgs {
+    pub arg0: RocStr,
+}
+
 // Platform Type Aliases
 
 pub type HostDbCommitResult = HostDbBeginResult;
@@ -2274,6 +2455,9 @@ pub type HostDbRollbackResultPayload = HostDbBeginResultPayload;
 pub type HostDbRollbackResultTag = HostDbBeginResultTag;
 pub type HostEventDispatch = AnonStruct7b00fcb4ddba57e6;
 pub type HostTimeNow = AnonStruct1b1e6a6e86dde882;
+pub type RequestHeaders = AnonStruct82a96c5d55d63488;
+pub type RequestInput = AnonStruct82a96c5d55d63488;
+pub type RequestParams = AnonStruct82a96c5d55d63488;
 
 // Generated Refcount Helpers
 
@@ -2675,6 +2859,55 @@ unsafe impl RocRelease<HostHashMakeResult> for HostHashMakeResultRelease {
     }
 }
 
+impl HostUrlRouteResult {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostUrlRouteResultTag::Err => {
+                let payload = unsafe { value.take_payload_err_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+            HostUrlRouteResultTag::Ok => {
+                let payload = unsafe { value.take_payload_ok_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostUrlRouteResultTag::Err => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_err_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+            HostUrlRouteResultTag::Ok => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct HostUrlRouteResultRelease;
+
+unsafe impl RocRelease<HostUrlRouteResult> for HostUrlRouteResultRelease {
+    unsafe fn release(value: HostUrlRouteResult, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
 impl Reply {
     /// Recursively decrement Roc-owned fields.
     ///
@@ -2684,6 +2917,7 @@ impl Reply {
         let value = self;
         unsafe { value.a.decref(roc_host); }
         unsafe { value.b.decref(roc_host); }
+        unsafe { value.headers.decref(roc_host); }
     }
 
     /// Increment Roc-owned fields.
@@ -2695,6 +2929,7 @@ impl Reply {
         let value = self;
         unsafe { value.a.incref(amount); }
         unsafe { value.b.incref(amount); }
+        unsafe { value.headers.incref(amount); }
     }
 }
 
@@ -2713,7 +2948,10 @@ impl Request {
     /// `self` must own one live Roc reference for each refcounted field.
     pub unsafe fn decref(self, roc_host: &RocHost) {
         let value = self;
+        unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.headers, roc_host); }
+        unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.input, roc_host); }
         unsafe { value.method.decref(roc_host); }
+        unsafe { decref_list_of_anon_struct82a96c5d55d63488(value.params, roc_host); }
         unsafe { value.path.decref(roc_host); }
     }
 
@@ -2724,7 +2962,10 @@ impl Request {
     /// be balanced by later decrefs.
     pub unsafe fn incref(self, amount: isize) {
         let value = self;
+        unsafe { value.headers.incref(amount); }
+        unsafe { value.input.incref(amount); }
         unsafe { value.method.incref(amount); }
+        unsafe { value.params.incref(amount); }
         unsafe { value.path.incref(amount); }
     }
 }
@@ -2733,6 +2974,37 @@ pub struct RequestRelease;
 
 unsafe impl RocRelease<Request> for RequestRelease {
     unsafe fn release(value: Request, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStruct82a96c5d55d63488 {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.name.decref(roc_host); }
+        unsafe { value.value.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.name.incref(amount); }
+        unsafe { value.value.incref(amount); }
+    }
+}
+
+pub struct AnonStruct82a96c5d55d63488Release;
+
+unsafe impl RocRelease<AnonStruct82a96c5d55d63488> for AnonStruct82a96c5d55d63488Release {
+    unsafe fn release(value: AnonStruct82a96c5d55d63488, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -2779,6 +3051,17 @@ pub unsafe fn decref_list_of_anon_struct7ab8752fd5873470(value: RocList<AnonStru
 /// `value` must own one live Roc list reference.
 pub unsafe fn decref_list_of_anon_struct6ff20c899bbc9eab(value: RocList<AnonStruct6ff20c899bbc9eab>, roc_host: &RocHost) {
     unsafe { value.release_with::<AnonStruct6ff20c899bbc9eabRelease>(roc_host); }
+}
+
+/// Release one owned reference to a `RocList<AnonStruct82a96c5d55d63488>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStruct82a96c5d55d63488>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStruct82a96c5d55d63488Release>(roc_host); }
 }
 
 
@@ -2942,6 +3225,23 @@ unsafe extern "C" {
     /// Hosted symbol for HostTime.now!
     /// Roc signature: {} => { nanos : U32, seconds : I64 }
     pub fn roc_time_now() -> AnonStruct1b1e6a6e86dde882;
+
+    /// Hosted symbol for HostUrl.route!
+    /// Roc signature: Str, Str => Try(Str, Str)
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    ///     unsafe { arg1.decref(roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_url_route(arg0: RocStr, arg1: RocStr) -> HostUrlRouteResult;
+
+    /// Hosted symbol for HostUrl.to!
+    /// Roc signature: Str => Str
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_url_to(arg0: RocStr) -> RocStr;
 
 }
 

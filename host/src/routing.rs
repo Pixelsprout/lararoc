@@ -1,0 +1,253 @@
+//! The Roc routes. Each route takes one slot of a pool of const generic handlers, so each has its
+//! own framework identity, and `laravel::url::route` builds its URL (ADR 0006).
+
+use std::sync::OnceLock;
+
+use laravel::Application;
+use laravel::console::{Commands, Console, clap};
+use laravel::foundation::ApplicationBuilder;
+use laravel::http::{IntoResponse, Json, Redirect, Request, Response};
+use laravel::inertia;
+use laravel::routing::Router;
+use serde::Deserialize;
+
+use crate::bridge::describe::RouteDescription;
+use crate::bridge::{self, Reply, Snapshot};
+use crate::context::{self, Context};
+
+pub const POOL_SIZE: usize = 1024;
+
+struct Slot {
+    group: u8,
+    index: u64,
+    method: String,
+    uri: String,
+    name: Option<String>,
+}
+
+// The command `test` configures one application per test from the same description, so the
+// first one fills the table.
+static TABLE: OnceLock<Vec<Slot>> = OnceLock::new();
+
+/// Fills the slot table, web routes first, and replaces `route:list`.
+pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec<RouteDescription>) -> ApplicationBuilder {
+    TABLE.get_or_init(|| {
+        let slots = |group: u8, routes: Vec<RouteDescription>| {
+            routes.into_iter().enumerate().map(move |(index, route)| Slot {
+                group,
+                index: index as u64,
+                method: route.method,
+                uri: route.uri,
+                name: Some(route.name).filter(|name| !name.is_empty()),
+            })
+        };
+        let table: Vec<Slot> = slots(0, web).chain(slots(1, api)).collect();
+        assert!(table.len() <= POOL_SIZE, "{} routes, and the pool has {POOL_SIZE} slots", table.len());
+        table
+    });
+    builder.with_commands(|commands: &mut Commands, _| {
+        commands.add::<RouteList>();
+    })
+}
+
+/// group: 0 web, 1 api.
+pub fn register(group: u8, router: &mut Router) {
+    let table = TABLE.get().expect("routing::install runs before the routes register");
+    for (slot, route) in table.iter().enumerate().filter(|(_, route)| route.group == group) {
+        add(slot, router, route.method == "FALLBACK", &route.uri);
+    }
+}
+
+pub fn snapshot(request: &Request) -> Snapshot {
+    let headers = request
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned())))
+        .collect();
+    let params = request.current_route().map(|route| route.params().to_vec()).unwrap_or_default();
+    let input = form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes()).into_owned().collect();
+    Snapshot { method: request.method().to_string(), path: request.path().to_string(), headers, params, input }
+}
+
+async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Response> {
+    let route = &TABLE.get().expect("a route ran before the table was filled")[SLOT];
+    let (group, index) = (route.group, route.index);
+    let snapshot = snapshot(&request);
+    let context = Context::capture();
+    let reply = tokio::task::spawn_blocking(move || {
+        crate::testing::trace("handler", &snapshot.path);
+        context::with(context, || bridge::routing::handle(group, index, snapshot))
+    })
+    .await
+    .map_err(|_| laravel::abort(500))?;
+    respond(reply)
+}
+
+/// The URL of a named route. `params` is the JSON object of `Url.route!` or `Redirect.route`.
+pub fn url(name: &str, params: &str) -> laravel::Result<String> {
+    let table = TABLE.get().expect("a URL was built before the table was filled");
+    let Some(slot) = table.iter().position(|route| route.name.as_deref() == Some(name)) else {
+        return Err(laravel::Error::msg(format!("Route [{name}] not defined.")));
+    };
+    let params: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(params).map_err(|error| laravel::Error::msg(format!("the route parameters are not a JSON object: {error}")))?;
+    let pairs: Vec<(String, String)> = params
+        .into_iter()
+        .filter_map(|(key, value)| {
+            let text = match value {
+                serde_json::Value::Null => return None,
+                serde_json::Value::String(text) => text,
+                other => other.to_string(),
+            };
+            Some((key, text))
+        })
+        .collect();
+    route_url(slot, pairs)
+}
+
+#[derive(Deserialize)]
+struct Header {
+    name: String,
+    value: String,
+}
+
+fn respond(reply: Reply) -> laravel::Result<Response> {
+    let response = match reply.kind {
+        0 => {
+            let body: serde_json::Value = serde_json::from_str(&reply.a).map_err(|_| laravel::abort(500))?;
+            Json(body).with_status(reply.status)
+        }
+        1 => {
+            let props: serde_json::Value = serde_json::from_str(&reply.b).map_err(|_| laravel::abort(500))?;
+            inertia::render(reply.a, props).into_response().with_status(reply.status)
+        }
+        2 => reply.a.into_response().with_status(reply.status),
+        3 => {
+            let target = if reply.b.is_empty() { reply.a } else { url(&reply.a, &reply.b)? };
+            Redirect::to(target).status(reply.status).into_response()
+        }
+        4 => return Err(laravel::abort(reply.status)),
+        // The message is in the body until `Laravel.Failure` is a host handle.
+        _ => return Ok(Json(serde_json::json!({ "framework_failure": reply.a })).with_status(500).into_response()),
+    };
+    if reply.headers.is_empty() {
+        return Ok(response);
+    }
+    let headers: Vec<Header> = serde_json::from_str(&reply.headers).map_err(|_| laravel::abort(500))?;
+    Ok(headers.into_iter().fold(response, |response, header| response.with_header(header.name, header.value)))
+}
+
+fn route_name(handler: &str) -> Option<Option<&'static str>> {
+    let slot: usize = handler
+        .strip_prefix(concat!(module_path!(), "::roc_route<"))?
+        .strip_suffix('>')?
+        .parse()
+        .ok()?;
+    let route = TABLE.get()?.get(slot)?;
+    Some(route.name.as_deref())
+}
+
+/// List registered routes.
+#[derive(clap::Parser)]
+#[command(name = "route:list")]
+struct RouteList {
+    /// Print the routes as JSON.
+    #[arg(long)]
+    json: bool,
+    /// Only include URIs containing this text.
+    #[arg(long, value_name = "TEXT")]
+    path: Option<String>,
+    /// Only include routes that answer this method.
+    #[arg(long, value_name = "METHOD")]
+    method: Option<String>,
+}
+
+#[laravel::console::command]
+impl RouteList {
+    async fn handle(self, app: &Application, console: &mut Console) -> laravel::Result<()> {
+        let routes: Vec<_> = app
+            .routes()
+            .iter()
+            .filter(|route| self.path.as_ref().is_none_or(|path| route.uri.contains(path.as_str())))
+            .filter(|route| {
+                self.method.as_ref().is_none_or(|method| {
+                    route.methods.iter().any(|candidate| candidate.eq_ignore_ascii_case("ANY") || candidate.eq_ignore_ascii_case(method))
+                })
+            })
+            .collect();
+
+        if self.json {
+            let mut listed = Vec::with_capacity(routes.len());
+            for route in &routes {
+                let mut value = serde_json::to_value(route)?;
+                value["name"] = route_name(&route.handler).flatten().into();
+                listed.push(value);
+            }
+            console.line(serde_json::to_string(&listed)?);
+            return Ok(());
+        }
+
+        if routes.is_empty() {
+            console.info("No routes found.");
+            return Ok(());
+        }
+
+        let rows = routes.iter().map(|route| {
+            let name = match route_name(&route.handler) {
+                Some(name) => name.unwrap_or("Closure").to_owned(),
+                None => route.handler.clone(),
+            };
+            [route.methods.join("|"), route.uri.clone(), name]
+        });
+        console.table(["Method", "URI", "Name"], rows);
+        Ok(())
+    }
+}
+
+struct Entry {
+    add: fn(&mut Router, bool, &str),
+    url: fn(Vec<(String, String)>) -> laravel::Result<String>,
+}
+
+fn add_slot<const SLOT: usize>(router: &mut Router, fallback: bool, uri: &str) {
+    if fallback {
+        router.fallback(roc_route::<SLOT>);
+    } else {
+        router.get(uri, roc_route::<SLOT>);
+    }
+}
+
+fn url_slot<const SLOT: usize>(params: Vec<(String, String)>) -> laravel::Result<String> {
+    laravel::url::route(roc_route::<SLOT>, params)
+}
+
+fn add(slot: usize, router: &mut Router, fallback: bool, uri: &str) {
+    (pool()[slot].add)(router, fallback, uri);
+}
+
+fn route_url(slot: usize, params: Vec<(String, String)>) -> laravel::Result<String> {
+    (pool()[slot].url)(params)
+}
+
+fn pool() -> &'static [Entry] {
+    static POOL: OnceLock<Vec<Entry>> = OnceLock::new();
+    POOL.get_or_init(entries)
+}
+
+macro_rules! block {
+    ($entries:ident, $high:literal, $($low:literal)*) => {
+        $( $entries.push(Entry { add: add_slot::<{ $high * 32 + $low }>, url: url_slot::<{ $high * 32 + $low }> }); )*
+    };
+}
+
+macro_rules! entries {
+    ($($high:literal)*) => {
+        fn entries() -> Vec<Entry> {
+            let mut entries = Vec::with_capacity(POOL_SIZE);
+            $( block!(entries, $high, 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31); )*
+            entries
+        }
+    };
+}
+
+entries!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31);

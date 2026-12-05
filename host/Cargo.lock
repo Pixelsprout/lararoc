@@ -3370,6 +3370,7 @@ name = "roc_host"
 version = "0.0.1"
 dependencies = [
  "fake",
+ "form_urlencoded",
  "inventory",
  "laravel-rust",
  "rand 0.10.4",
