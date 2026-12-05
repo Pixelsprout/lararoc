@@ -513,6 +513,13 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
 - Proven items: `id`, `string`, `text`, `long_text`, `big_integer`, `timestamp`,
   `remember_token`, `timestamps`. Proven modifiers: `unique`, `nullable`, `primary`, `index`,
   `length`. Every other Laravel schema method takes its Laravel name in Roc casing.
+- Built items beyond the proven ones: `increments`, `big_increments`, `integer`, `small_integer`,
+  `tiny_integer`, `float`, `double`, `boolean`, `char`, `medium_text`, `json`, `date`, `date_time`,
+  `time`, `binary`, `uuid`, `ulid`, `foreign_id`, `soft_deletes()`. Built modifiers beyond the
+  proven ones: `unsigned`, `use_current`. `length` takes a `U64`.
+- Schema operations: `Schema.create`, `Schema.table` (alter), `Schema.drop`, `Schema.drop_if_exists`.
+- The platform sends the migrations to the host as part of the description JSON. An unknown item or
+  modifier fails the migration with a message that names the migration and the table.
 - `Cache.tables` and `Queue.tables` are the framework's own table lists, of type `List(Schema)`.
 - `database/migrations/Migrations.roc` holds `all : List(Migration)`. A migration that is not in
   `all` does not run, and no check finds it.
@@ -520,7 +527,9 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
 - The framework owns `migrate`, `migrate:fresh`, `migrate:status`, batches, and the test database
   refresh.
 - `make:migration` prints how to add a Roc migration and exits with an error.
-- `schema:dump` works. `schema:dump --prune` exits with an error.
+- `schema:dump` works. `schema:dump --prune` exits with an error. The framework command is private,
+  so the host refuses `--prune` before the framework reads the arguments.
+- Check labels are `migration 1`, `migration 2`, in list order.
 
 ### Factories
 
@@ -1405,14 +1414,14 @@ means `roc check`, `roc test`, or a probe on Roc 0.1.0 accepted it, with no host
 | The bridge rule, inline entry, `block_in_place` in a transaction | proven on a host | `prototype/bridge-cost/` |
 | Route pool and URL building | proven in a Rust host, not from Roc | `prototype/route-identity/` |
 | Model verbs, `Hash.make!`, `DB.transaction!` | proven on a host | `prototype/first-query/` |
-| Migration pool, `migrate`, `migrate:fresh`, `migrate:status` | proven in a Rust host with Rust step bodies | `prototype/migration-registration/` |
+| Migration pool, `migrate`, `migrate:fresh`, `migrate:status` | run on the platform host with Roc migration data, sqlite | `test.sh` |
 | Factory, `Fake`, seeder, `db:seed`, `migrate --seed` | proven on a host | `prototype/seeder/` |
 | Session guard, events, listeners in a transaction, `Log`, channels | proven on a host | `prototype/auth-events-channels/` |
 | Feature tests, assertions, test database | proven on a host | `prototype/feature-test/` |
 | Typed rows | proven in Roc | `docs/research/typed-rows.md` |
 | Command pool | proven in a Rust check that was not kept | ADR 0008 |
 | The Application check | proven in Roc for routes; other rules not written | the compile-time checks decision |
-| Migration data (`Schema`, `Table`) replayed by the host | proven in Roc, not run on a host | ADR 0009 |
+| Migration data (`Schema`, `Table`) replayed by the host | run on the platform host, sqlite: the schema equals the Rust `example-app` schema | `test.sh` |
 | `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | `Config.app!` on a host; the rest proven in Roc | ADR 0003 |
 | `Session` effects | proven in Roc, not run on a host | the session decision |
 | `error_page` | proven in Roc, not run on a host | ADR 0007 |

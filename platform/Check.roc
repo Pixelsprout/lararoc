@@ -1,4 +1,5 @@
 import Application
+import Migration
 import Problems
 import Route
 import Test
@@ -7,6 +8,7 @@ import Test
 Check := [].{
 	problems : Application -> List(Str)
 	problems = |application| [
+		Migration.problems(application.migrations),
 		Route.problems(application.routing.web, application.routing.api),
 		Test.problems(application.tests),
 	].join()

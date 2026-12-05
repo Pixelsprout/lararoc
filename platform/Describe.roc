@@ -1,4 +1,5 @@
 import Application
+import Migration
 import Route
 
 ## The description of the Application that the host reads one time at start, as JSON text.
@@ -13,6 +14,7 @@ Describe := [].{
 			Session({ table, columns }) => { enabled: Bool.True, table, columns }
 		},
 		listeners: application.events.map(|listener| listener.name),
+		migrations: application.migrations.map(Migration.describe),
 		channels: application.routing.channels.map(|channel| channel.name),
 		tests: application.tests.map(|test| test.name()),
 	})
