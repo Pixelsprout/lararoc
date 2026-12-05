@@ -27,7 +27,8 @@ Each decision has one source of detail. The spec gives the rule and points at th
 
 - `docs/adr/` holds the 15 decision records (ADR 0001 to ADR 0015).
 - `docs/research/` holds the six research reports.
-- `prototype/*/README.md` holds the proof of each prototype.
+- `prototype/*/README.md` holds the proof of each prototype. Each prototype is on its own
+  branch, `prototype/<name>`, at the path `prototype/<name>/`.
 - `GLOSSARY.md` holds the terms. The spec uses them with the same meaning.
 
 The spec names a version where it matters: Roc 0.1.0, `laravel-rust` 0.1.6, rustc 1.100.1, arm64
