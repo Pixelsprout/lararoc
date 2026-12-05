@@ -2,6 +2,7 @@ import pf.Test
 import Events
 import Factories
 import Failure
+import Reads
 import Sections
 import Sessions
 
@@ -17,6 +18,20 @@ Tests := [].{
 		Failure.without_debug_a_failure_is_the_plain_500,
 		Failure.an_ignored_failure_does_not_fail_the_request,
 		Failure.ten_thousand_failing_requests_keep_no_failure,
+		Reads.find_returns_a_found_row,
+		Reads.find_returns_not_found_inside_ok,
+		Reads.find_or_fail_aborts_with_404,
+		Reads.find_or_fail_returns_the_row,
+		Reads.first_where_matches_every_field,
+		Reads.a_unique_violation_is_a_framework_failure,
+		Reads.an_err_from_the_body_leaves_no_row,
+		Reads.an_ok_from_the_body_keeps_its_rows,
+		Reads.a_read_in_the_body_sees_the_insert,
+		Reads.a_failure_in_the_body_rolls_back,
+		Reads.a_nested_transaction_is_a_framework_failure,
+		Reads.find_or_fail_in_a_route_returns_404,
+		Reads.a_unique_violation_shows_the_original_error,
+		Reads.a_nested_transaction_shows_its_failure,
 		Sections.the_app_section_comes_from_the_framework,
 		Sections.an_app_section_reads_the_env,
 		Sections.a_missing_required_variable_returns_500,
