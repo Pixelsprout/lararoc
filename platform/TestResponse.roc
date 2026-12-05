@@ -1,0 +1,40 @@
+import HostTest
+
+## A handle to a response that the host keeps until the test ends. Each assertion
+## records a failure in the host and returns the response, so the chain continues.
+TestResponse := { id : U64 }.{
+	from_host : U64 -> TestResponse
+	from_host = |id| TestResponse.{ id }
+
+	assert_ok! : TestResponse => TestResponse
+	assert_ok! = |response| {
+		HostTest.assert!(response.id, 0, "")
+		response
+	}
+
+	## The response JSON must contain the record, as `assert_json` of the framework checks.
+	assert_json! : TestResponse, a => TestResponse where [a.Json.Encodable([])]
+	assert_json! = |response, expected| {
+		HostTest.assert!(response.id, 1, Json.to_str(expected))
+		response
+	}
+
+	assert_inertia! : TestResponse, (Page -> Page) => TestResponse
+	assert_inertia! = |response, describe| {
+		page = describe(Page.{ components: [] })
+		if page.components.is_empty() {
+			HostTest.assert!(response.id, 2, "")
+		} else {
+			for component in page.components {
+				HostTest.assert!(response.id, 3, component)
+			}
+		}
+		response
+	}
+
+	## A pure chain of page checks. The host runs each check on the Inertia page.
+	Page := { components : List(Str) }.{
+		component : Page, Str -> Page
+		component = |page, name| Page.{ components: page.components.append(name) }
+	}
+}

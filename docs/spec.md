@@ -1,0 +1,1512 @@
+# Spec: a Roc platform over Laravel Rust
+
+This spec describes a Roc platform whose Rust host wraps `laravel-rust`. It also describes the Roc
+API with which a developer authors a Laravel-style web application.
+
+The spec is complete for one purpose. A developer can re-author `example-app` in Roc with zero
+Rust. Part 2 gives each file of that app.
+
+## Verdict
+
+**Go.** A Roc app with zero Rust can do every job that `example-app` does through a host that
+wraps `laravel-rust` 0.1.6. Eight prototypes proved each risky part on a real host. Section 24
+lists the parts that no prototype ran.
+
+The cost is the thread hop between tokio and Roc. It costs 13% to 16% of native throughput on a
+route with no database call. One database write hides it.
+
+## How to read this spec
+
+- Part 1 is for the app developer: the toolchain, the app root, the bootstrap file, and each
+  platform module.
+- Part 2 is `example-app` in Roc, file by file.
+- Part 3 is for the platform developer: the host, its bridge rule, its pools, and its hidden API.
+- Part 4 is the proof status, the limits, and the scope.
+
+Each decision has one source of detail. The spec gives the rule and points at the source:
+
+- `docs/adr/` holds the 15 decision records (ADR 0001 to ADR 0015).
+- `docs/research/` holds the six research reports.
+- `prototype/*/README.md` holds the proof of each prototype.
+- `GLOSSARY.md` holds the terms. The spec uses them with the same meaning.
+
+The spec names a version where it matters: Roc 0.1.0, `laravel-rust` 0.1.6, rustc 1.100.1, arm64
+macOS.
+
+---
+
+# Part 1: the app developer
+
+## 1. Principles
+
+These rules decide every name and shape in the API.
+
+1. **Laravel decides what the developer sees.** Names, the file tree, and the call shape are
+   Laravel's. Roc decides the mechanism: purity, tags and records in place of strings, `Try` and
+   `?` for errors, and no ambient mutable state.
+2. **The fixed surface is what both ports kept.** The Rust port and the Go port both kept the
+   vocabulary, the route files, the router API, the command names, the schema names, `.env`
+   config, and the directory layout. Where the ports differ, the Rust port's names win.
+3. **Names are Laravel names in Roc casing.** `Route.get`, `Schema.create`, `foreign_id`,
+   `migrate:fresh`. An effectful function adds `!` and nothing else.
+4. **A subsystem call has no context argument.** It reads `<Subsystem>.<verb>!`, such as
+   `Session.get!("status")`. The request is an explicit handler argument.
+5. **A collection is a list. One item is a fluent chain.**
+   `[Route.get("/", Welcome.show!), Route.fallback(not_found).without_middleware(PreventRequestForgery)]`.
+6. **The app is data.** `App.roc` exports one pure `Application` value. The host reads it one time
+   at start and is the only driver (ADR 0001).
+7. **Registration is explicit.** Roc has no discovery. Each route list, middleware, command,
+   migration, listener, and test is in a field of the one bootstrap file.
+8. **A zero-argument effect takes `()`.** `Laravel.version!()`, `Config.app!()`,
+   `Timestamp.now!()`, `Inspiring.quote!()`.
+
+Source: the fidelity rules (twelve rules), `docs/research/idiom-translation-prior-art.md`, and
+ADR 0001.
+
+## 2. Toolchain and commands
+
+The app developer installs Roc 0.1.0, Node, and Rust. Rust is necessary only to build the host one
+time for each platform version.
+
+1. Clone the platform repository next to the app.
+2. Run `./build.sh` in the platform repository. The first build takes about 85 s.
+3. Name the platform in the app header by a relative path:
+   `app [application] { pf: platform "../roc-laravel/platform/main.roc" }`.
+
+The developer runs every command from the app root.
+
+| Job | Command |
+| --- | --- |
+| Serve during development | `roc App.roc serve`, and `npm run dev` in a second terminal |
+| Run any framework command | `roc App.roc migrate`, `roc App.roc route:list`, `roc App.roc db:seed` |
+| Run an app command | `roc App.roc inspire` |
+| Check the app | `roc check App.roc` |
+| Run the pure tests | `roc test App.roc` |
+| Run the feature tests | `roc App.roc test` |
+| Format | `roc fmt` |
+| Build the executable | `roc build App.roc --output=app`, then `./app serve` |
+
+Rules:
+
+- `roc check App.roc` is the gate. `roc build` writes an executable for a broken app, and that
+  executable stops at start with the same message.
+- `roc App.roc -- route:list` does not work. Write `roc App.roc route:list`.
+- The app executable is the only entry point. The spec does not support the `laravel` CLI.
+- Later, CI can make prebuilt host binaries, so that an app developer needs only Roc. This is
+  intent only.
+
+## 3. The app root
+
+The app root is one flat directory. It has no `src/` and no `Cargo.toml`.
+
+```
+App.roc                      the bootstrap file
+routes/                      Web.roc, Api.roc, Channels.roc
+http/handlers/               one file per handler group
+http/middleware/             one file per middleware
+config/                      one file per config section: Cors.roc, Database.roc, Services.roc
+console/                     one file per command: Inspire.roc
+models/                      one file per model: User.roc
+events/                      one file per event: ExampleEvent.roc
+listeners/                   one file per listener group: Example.roc
+database/migrations/         M<timestamp>_<name>.roc files and Migrations.roc
+database/seeders/            DatabaseSeeder.roc
+database/schema/             the schema dump, if there is one
+tests/                       one file per resource, and Tests.roc
+resources/  public/  storage/   unchanged from a Laravel app
+package.json  vite.config.ts  tsconfig.json   unchanged
+.env  .env.testing
+```
+
+File rules:
+
+- A file has the Laravel name with a capital first letter: `routes/Web.roc`,
+  `http/handlers/Welcome.roc`, `models/User.roc`.
+- A file must define a nominal type with the file's name. A file of values only uses the line
+  `Web := [].{ ... }`.
+- A migration file has an `M` prefix, because a module name cannot start with a digit:
+  `M0001_01_01_000000_create_users_table.roc`.
+- Two files with the same name in different directories need `import ... as`. For example,
+  `tests/Welcome.roc` and `http/handlers/Welcome.roc`.
+- The host reads `.env`, `resources/`, and `public/` from the working directory.
+
+The app `.gitignore` keeps `/node_modules`, `/.vite`, `/public/build`, `/public/hot`,
+`/bootstrap/ssr`, and `.env`. It adds `/app`, the built executable. It drops `/target` and
+`/.cargo/config.local.toml`.
+
+## 4. The bootstrap file and the Application
+
+`App.roc` exports `application : Application`. `Application` is a nominal record with defaulted
+fields. The app writes it as one literal and names the type, so that the defaults apply.
+
+| Field | Type | Default | Laravel source |
+| --- | --- | --- | --- |
+| `routing` | `Application.Routing` | no routes | `with_routing` |
+| `routing.web` | `List(Route)` | `[]` | `routing.web(..)` |
+| `routing.api` | `List(Route)` | `[]` | `routing.api(..)`, prefix `/api` |
+| `routing.channels` | `List(Channel)` | `[]` | `routing.channels(..)` |
+| `routing.health` | `Str` | `""`, no health route | `routing.health("/up")` |
+| `middleware` | `Application.Groups` | no app middleware | `with_middleware` |
+| `middleware.global`, `.web`, `.api` | `List(Middleware.Operation)` | `[]` | `middleware.web(..)` |
+| `config` | `Application.Sections` | the `laravel-rust` defaults | `#[config::section]` |
+| `config.cors` | `Config.Env -> Config.Cors` | framework default | `config/cors.rs` |
+| `config.database` | `Config.Env -> Config.Database` | framework default | `config/database.rs` |
+| `auth` | `Auth.Guard` | `Auth.none` | `with_auth` |
+| `migrations` | `List(Migration)` | `[]` | `with_migrations` |
+| `seeder` | `{} => Try({}, Laravel.Error)` | does nothing | `#[seeder(default)]` |
+| `commands` | `List(Command)` | `[]` | `#[command]` |
+| `schedule` | `List(Schedule)` | `[]` | `#[schedule::tasks]` |
+| `events` | `List(Event)` | `[]` | `#[listener]` |
+| `tests` | `List(Test)` | `[]` | `#[laravel::test]` |
+
+The app has no `models` field. The platform knows a model only when a query names it (ADR 0010).
+The app has no schema field. The framework reads the schema dump from its default path.
+
+Boot runs no app effect. A value that depends on `.env` is a pure function of the Env, which the
+host runs.
+
+## 5. The Application check and the start checks
+
+### The Application check
+
+The platform runs a pure check on `application` in a top-level constant of `platform/main.roc`.
+The app writes nothing for it.
+
+- `roc check App.roc` fails with `compile time crash` and the message. The exit code is 1.
+- The same check stops the app at start with `[ROC CRASHED]` and the same message.
+- The compiler points at `platform/main.roc`. So each line of the message names the item.
+
+The check collects every problem into one message. Line 1 is a count. Each later line starts with
+`- ` and names the group, the method, the URI, and the name:
+
+```
+The Application has 2 problems.
+- web: GET /users and api: GET /api/users both have the name "users.index"
+- the command "make thing" has a space in its name
+```
+
+The check reports these rules. No rule has a Rust copy.
+
+| Item | Rule |
+| --- | --- |
+| Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. |
+| Command | A name is empty, has a space, or occurs twice. The app has more than 256 commands. |
+| Migration | A name is empty or occurs twice. The app has more than 1,024 migrations. |
+| Event | A name is empty. |
+| Channel | A name is empty or occurs twice. |
+| Test | A name is empty or occurs twice. |
+
+### The start checks
+
+The host makes these checks at start, because they need Laravel or the Env. Each uses the same
+line form.
+
+- A command name equals a framework command name, such as `serve`.
+- A schedule item names an unknown command. The framework makes this check.
+- A framework section has a missing variable. The framework validation makes this check.
+- A URI has a syntax error. The framework owns the URI grammar.
+- The model of the session guard has no `email`, `password`, or `remember_token` column.
+- The two pool bounds, as a plain assertion.
+
+A typing error in a route name inside `Url.route!` or `Redirect.route` is a failure at run time,
+not a check.
+
+## 6. Handlers, errors, and responses
+
+### The handler type
+
+Every handler has one type (ADR 0002):
+
+```roc
+Handler : Request => Try(Response, Laravel.Error)
+```
+
+A handler that does not read the request still takes it: `|_request|`. An inline lambda is legal
+in a route.
+
+### The error union
+
+`Laravel.Error` is a closed tag union alias, not a nominal type:
+
+```roc
+Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
+```
+
+- `Abort(status)`: the host calls `laravel::abort(status)`, and Laravel picks the form.
+- `MissingEnv(name)`: a required variable of an app-owned config section is missing. Status 500.
+- `Framework(failure)`: a framework error inside a hosted effect. `Failure` is opaque. It holds a
+  host handle to the original Laravel error, and the host renders it as Laravel does. An app can
+  pass it up and cannot read it.
+
+Because the alias is closed, `?` passes the narrower error union of each effect with no
+conversion. An app's own error tag cannot leave a handler. Convert it where it occurs:
+
+```roc
+reserve!(id) ? |OutOfStock| Abort(409)
+```
+
+`Laravel.abort : U16 -> Try(a, [Abort(U16)])` works as a whole body and inside a body:
+
+```roc
+Route.fallback(|_request| Laravel.abort(404))
+if !allowed { Laravel.abort(403)? }
+```
+
+A Roc `crash` is not contained. The host reports the message and the route through the Laravel
+reporter, and ends the process. `Try` is the only recoverable path.
+
+### The request
+
+`Request` is an immutable snapshot that the host builds before the call. It has pure accessors
+with the Rust port's names.
+
+| Accessor | Type |
+| --- | --- |
+| `request.method()` | `Str` |
+| `request.path()` | `Str` |
+| `request.header(name)` | `Try(Str, [NotFound])` |
+| `request.route(name)` | `Try(Str, [NotFound])`, a route parameter |
+| `request.input(name)` | `Try(Str, [NotFound])` |
+
+The request has no setter, no `session()`, and no `user()`. State outside the request message is
+a subsystem effect.
+
+### The response
+
+`Response` is pure data. A constructor returns a bare `Response`, so a handler wraps it:
+`Ok(Inertia.render(..))`.
+
+| Constructor or modifier | Result |
+| --- | --- |
+| `Response.json(value)` | JSON body. `value` satisfies `Json.Encodable([])`. |
+| `Response.text(text)` | Plain text body. |
+| `Inertia.render(component, props)` | An Inertia page. See section 7. |
+| `Redirect.to(path)` | A redirect to a path. |
+| `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
+| `.status(code)` | Sets the status. |
+| `.header(name, value)` | Adds a header. |
+
+JSON rules for `Response.json`, props, session values, and event payloads:
+
+- A plain record is the JSON form. The field name is the key, unchanged: `{ laravelVersion: .. }`.
+- An `F32` or `F64` field is a compile error. Use `Dec` or an integer type.
+- An unsuffixed number literal is a `Dec` and encodes as `1.0`. Write `1.U64` for `1`.
+- A nominal type is JSON only if it defines `encoder_for`.
+- Tags, tuples, and `Dict` keep the builtin `Json` form. For `null`, use `Nullable`.
+
+### Routes and route names
+
+```roc
+Route.get("/", Welcome.show!).name("welcome")
+Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery)
+```
+
+- `Route.get` is proven. `post`, `put`, `patch`, `delete`, and `any` take the same form.
+- `.name(name)` gives an optional dotted string name. A second `.name` replaces the first.
+- `.without_middleware(tag)` takes a `Middleware.BuiltIn` tag only, such as
+  `PreventRequestForgery`. An app middleware cannot be excluded (ADR 0004).
+- The host replaces `route:list`. It prints `Method | URI | Name`. A Roc route with no name shows
+  `Closure`. `--json` adds `name`.
+
+URL building (ADR 0006):
+
+- `Url.route!(name, params) : Try(Str, Laravel.Error)`. The parameters are a plain record. A field
+  that matches no placeholder becomes a query string value.
+- `Url.to!(path) : Str` returns the absolute URL of a path.
+- An unknown name or a missing parameter is `Framework(failure)`.
+
+## 7. Inertia, middleware, and session
+
+### Inertia
+
+```roc
+Inertia.render : Str, props -> Response where [props.Json.Encodable([])]
+Inertia.middleware : Inertia.Options(props) -> Middleware
+Inertia.Options(props) : { share! : Request => Try(props, Laravel.Error), error_page : Str ?? "" }
+```
+
+- The props must encode as a JSON object. `Inertia.render("About", {})` is a page with no props.
+- A page prop wins over a shared prop with the same key.
+- `error_page: "Error"` names the page component for an HTTP error. An absent field means the
+  framework error views. The host calls `share!` a second time for the error page.
+- The Inertia middleware must be in the `web` group. `Inertia.render` outside it is a 500.
+- Each page keeps its hand-written TypeScript `interface Props`.
+
+### Nullable
+
+The builtin `Json` writes no `null` for a tag. So the platform type `Nullable(a)` has the tags
+`Null` and `Value(a)`, and encodes as `null` or the bare value (ADR 0007).
+
+- `Nullable.from_try` maps `Ok(x)` to `Value(x)` and any `Err` to `Null`.
+- A bare `Null` needs a type annotation when the compiler cannot infer `a`.
+- `Nullable` is also the column type for a nullable column.
+
+### Middleware
+
+```roc
+handle! : Request, Next => Try(Response, Laravel.Error)
+handle! = |request, next| Ok(next.run!(request))
+```
+
+- `Middleware.new(handle!)` makes an app middleware. `Middleware.append(m)` is the one operation
+  on a group.
+- `next.run!(request)` returns a plain `Response`. A downstream error arrives as a response with an
+  error status.
+- A middleware can read and change the status and headers of a response from `next.run!`. It
+  cannot read the body.
+- The host continues with the original request after `next.run!(request)`.
+
+### Session
+
+Only a request in the `web` group has a session.
+
+| Effect | Type |
+| --- | --- |
+| `Session.get!(key)` | `Try(a, [NotFound])`, `a` satisfies `Json.Parseable` |
+| `Session.has!(key)` | `Bool`, true for a value that is not null |
+| `Session.put!(key, value)` | `Try({}, Laravel.Error)` |
+| `Session.flash!(key, value)` | `Try({}, Laravel.Error)` |
+| `Session.forget!(key)` | `Try({}, Laravel.Error)` |
+
+- A key is a plain `Str` with dot notation. A value is any JSON value.
+- The caller's annotation selects the decoded type of `get!`.
+- A missing key, a wrong type, and a request with no session all give `NotFound`. `NotFound` is
+  not in `Laravel.Error`, so a bare `?` does not compile and the app must decide.
+- A write with no session is `Framework(failure)`.
+
+## 8. Config and the Env
+
+A section is a pure function of the Env, one file per Laravel config file (ADR 0003).
+
+```roc
+sentry : Config.Env -> { dsn : Nullable(Str) }
+sentry = |env| { dsn: Nullable.from_try(env.get("SENTRY_DSN")) }
+```
+
+The Env:
+
+- The host reads the Env one time at start, from the process and from `./.env`.
+- `env.get(key) : Try(Str, [Missing])`, `env.get_or(key, default) : Str`,
+  `env.require(key) : Try(Str, [MissingEnv(Str)])`.
+- Typed forms: `bool`, `bool_or`, `require_bool`, `u64`, `u64_or`, `require_u64`.
+- `Config.Env.from_pairs(pairs)` builds an Env for an `expect`.
+
+Reads:
+
+- `Config.get!(Services.sentry)` returns the typed app-owned section. The function is the key.
+- A section with a required variable returns a `Try`. `Config.get!(Services.sentry)?` then gives
+  `MissingEnv(name)` at the first read.
+- `Config.app!()` returns `Config.App`, a record with `name`, `env`, `debug`, and `url`.
+- No effect returns the Env or one variable. `Config.get!` is the only door.
+
+Framework sections:
+
+- `config.cors` returns `Config.Cors`, a record with defaulted fields: `paths`, `methods`,
+  `origins`, `origin_patterns`, `headers`, `exposed_headers`, `max_age`, `credentials`. `Any` and
+  `Seconds(n)` are tags.
+- `config.database` returns `Config.Database`, an opaque list of steps that the host replays:
+  `Config.Database.from_env(env).add_connection(name, Config.Connection.new(url)).apply_env(env)`.
+  An app cannot read its fields.
+- Every other framework section keeps its `.env` default and has no Roc API.
+
+The platform types are nested in the one `Config` module, because an app module named `Cors`
+cannot import a platform module named `Cors`.
+
+## 9. Models and queries
+
+### The model
+
+A model is a nominal record that states its table (ADR 0010):
+
+```roc
+User := { id : I64, name : Str, .. }.{
+	parser_for : _
+	table = || "users"
+}
+```
+
+- `parser_for : _` asks the compiler for the function that reads a `User` from a row.
+- `table = || "users"` is a zero-argument function, because a `where` clause can require only a
+  function.
+- The primary key is the column `id`.
+- Column types: `I64`, `Str`, `Timestamp`, `PasswordHash`, `RememberToken`, and `Nullable(a)`.
+- A write through a model fills `created_at` and `updated_at` by field name.
+
+Hidden columns: a model with a hidden column has no `encoder_for`, so it cannot be a prop. It has a
+method, by convention `to_props`, that returns the visible record. A model with no hidden column
+adds `encoder_for : _` and is a prop as it is.
+
+The three derive lines:
+
+| Line | Gives |
+| --- | --- |
+| `parser_for : _` | The type reads from a row, a session value, or an event payload. |
+| `encoder_for : _` | The type writes to JSON, props, or an event payload. |
+| `is_eq : _` | `==` on the type. |
+
+### The model verbs
+
+A model takes a verb with a forwarding entry of two lines (ADR 0012). The annotation line is
+required.
+
+```roc
+find! : Model.Find(User)
+find! = Model.find!
+```
+
+| Verb | Forwarding type | Result |
+| --- | --- | --- |
+| `User.find!(id)` | `Model.Find(User)` | `Try(Try(User, [NotFound]), Laravel.Error)` |
+| `User.find_or_fail!(id)` | `Model.FindOrFail(User)` | `Try(User, Laravel.Error)`, `Abort(404)` for no row |
+| `User.first_where!(filter)` | `Model.FirstWhere(User, _)` | `Try(Try(User, [NotFound]), Laravel.Error)` |
+| `User.create!(fields)` | `Model.Create(User, Fillable)` | `Try(User, Laravel.Error)` |
+
+- The first `?` on a read passes a failure up and leaves `Try(User, [NotFound])`.
+- A filter is a plain record. Several fields mean AND. Write `{ email: email }`. The form
+  `{ email }` is a block in Roc, not a record.
+- The `create!` annotation states the fillable columns. A wrong or missing field is a compile
+  error. The model states them one time, as `Fillable`.
+- Every database failure is `Framework(failure)`. An app cannot tell a unique violation from a
+  lost connection.
+- A write fires no model event.
+- `Hash.make!(text) : Try(PasswordHash, Laravel.Error)`. A hash is explicit:
+  `password: Hash.make!("password")?`.
+
+### Transactions
+
+```roc
+DB.transaction! : (() => Try(a, Laravel.Error)) => Try(a, Laravel.Error)
+```
+
+- An `Err` from the body rolls back. The body takes no transaction argument.
+- Each effect inside the body joins the transaction, a listener included.
+- A `DB.transaction!` inside a `DB.transaction!` returns `Framework(failure)`.
+
+### Timestamps
+
+- `Timestamp.now!()` returns the current time and cannot fail.
+- `Timestamp` has no JSON form. Call the pure `timestamp.to_rfc3339()` in `to_props`. It gives the
+  same text as the Rust app, such as `2026-12-05T02:16:02.123456Z`.
+
+## 10. Migrations, factories, and the seeder
+
+### Migrations
+
+A migration is pure schema data. The host replays it, and Roc does not run during `migrate`
+(ADR 0009).
+
+```roc
+migration : Migration
+migration = Migration.new("0001_01_01_000000_create_users_table", [
+	Schema.create("users", [
+		Table.id(),
+		Table.string("email").unique(),
+	]),
+])
+```
+
+- `Migration.new : Str, List(Schema) -> Migration`. `Schema.create : Str, List(Table) -> Schema`.
+- Every item of a table list has the type `Table`. Every modifier is `Table -> Table`. The
+  framework rejects a wrong modifier when `migrate` runs.
+- A zero-argument item has parentheses: `Table.id()`, `Table.timestamps()`,
+  `Table.remember_token()`.
+- Proven items: `id`, `string`, `text`, `long_text`, `big_integer`, `timestamp`,
+  `remember_token`, `timestamps`. Proven modifiers: `unique`, `nullable`, `primary`, `index`,
+  `length`. Every other Laravel schema method takes its Laravel name in Roc casing.
+- `Cache.tables` and `Queue.tables` are the framework's own table lists, of type `List(Schema)`.
+- `database/migrations/Migrations.roc` holds `all : List(Migration)`. A migration that is not in
+  `all` does not run, and no check finds it.
+- The host runs migrations in name order. Migrations are forward-only.
+- The framework owns `migrate`, `migrate:fresh`, `migrate:status`, batches, and the test database
+  refresh.
+- `make:migration` prints how to add a Roc migration and exits with an error.
+- `schema:dump` works. `schema:dump --prune` exits with an error.
+
+### Factories
+
+A factory lives in its model, because Roc has no circular imports (ADR 0013).
+
+```roc
+factory : () -> Factory(User, Fillable)
+factory = || Factory.new(definition!, User.create!)
+
+definition! : () => Try(Fillable, Laravel.Error)
+
+unverified : Fillable -> Fillable
+unverified = |user| { ..user, email_verified_at: Null }
+```
+
+- `User.factory().create!()` returns one model. `.count(10).create!()` returns a list.
+- A state and an override are one mechanism: a pure function on the fillable record, given to
+  `.state`. `.state(User.unverified)`, `.state(|user| { ..user, name: "Test User" })`.
+- Fake values are hosted effects: `Fake.name!()`, `Fake.email!()`, `Fake.unique_email!()`. The
+  unique history lasts for one process.
+- `Hash.make!` in a definition runs bcrypt for each row, about 170 ms outside a test.
+
+### The seeder
+
+The app has one seeder, `DatabaseSeeder.run! : {} => Try({}, Laravel.Error)`, in the `seeder`
+field.
+
+- `db:seed`, `migrate --seed`, and `migrate:fresh --seed` run it.
+- Each write joins the seeding transaction. An `Err` from `run!` rolls back every row, and the
+  command exits with 1.
+- A second seeder is a plain Roc function that `run!` calls. `db:seed <name>` does not exist.
+
+## 11. Commands, schedule, auth, events, log, and channels
+
+### Commands
+
+```roc
+command : Command
+command = Command.new("inspire", handle!).description("Display an inspiring quote")
+
+handle! : Command.Input => Try({}, Laravel.Error)
+```
+
+- A command is in `console/`, listed in the `commands` field.
+- `Ok({})` exits with code 0. An `Err` prints one line in the Console error style and exits with
+  code 1.
+- `Command.Input` is opaque and has no accessor yet.
+- Output: `Console.line!`, `Console.info!`, `Console.warn!`, `Console.error!`. Each takes a `Str`
+  and returns `{}`. A call outside a command is a `crash`.
+- `Inspiring.quote!() : Try(Str, Laravel.Error)`.
+- `./app inspire`, `list`, and `help` work by the framework's own rules.
+
+### Schedule
+
+```roc
+schedule: [Schedule.command("inspire").hourly()]
+```
+
+- Each frequency method of `laravel-rust` with plain arguments is a chain method with the same
+  name: `.hourly()`, `.daily()`, `.daily_at("13:00")`, `.cron("* * * * *")`.
+- `schedule:run` starts the same executable for each due command.
+
+### Auth
+
+The spec covers the declaration of the session guard only.
+
+```roc
+# models/User.roc
+auth : Auth.Provider(User)
+auth = Auth.provider()
+
+# App.roc
+auth: Auth.session(User.auth),
+```
+
+- The guard reads the columns `id`, `email`, `password`, and `remember_token` by convention. The
+  login field is `email`.
+- A model without one of these columns stops the app at start.
+
+### Events and listeners
+
+An event is a nominal record that states its name (ADR 0014):
+
+```roc
+ExampleEvent := { id : U64 }.{
+	name = || "example-event"
+	encoder_for : _
+	parser_for : _
+}
+```
+
+- A listener is `handle! : ExampleEvent => Try({}, Laravel.Error)` in `listeners/`.
+- The bootstrap file lists each listener: `events: [Event.listen(Example.handle!)]`.
+  `Event.listen` reads the event name from the argument type.
+- `Event.dispatch!(ExampleEvent.{ id: 1 }) : Try({}, Laravel.Error)` runs each listener inline,
+  in list order, before it returns.
+- An `Err` from a listener stops the later listeners and is the result. The tag is kept, so
+  `Abort(422)` stays `Abort(422)`.
+- A listener inside `DB.transaction!` joins that transaction.
+- A dispatch with no listener does nothing. Several listeners for one event are legal.
+- Use one name for each event type. Two types with one name make the dispatch return
+  `Framework(failure)`.
+
+### Log
+
+`Log.debug!`, `Log.info!`, `Log.warn!`, `Log.error!` each take a message and a plain record of
+fields, and return `{}`.
+
+```roc
+Log.info!("Example event received", { id: event.id })
+```
+
+The fields reach `tracing` as one JSON value under one field, not as separate fields. The level,
+the message, and the request fields are correct. `Log` writes nothing in a feature test.
+
+### Broadcast channels
+
+```roc
+Channel.private("example-channel", |_request| Ok(Bool.True))
+```
+
+- The authorize function is `Request => Try(Bool, Laravel.Error)`. `Ok(Bool.False)` is 403. An
+  `Err` maps as in a handler.
+- `routes/Channels.roc` holds the list, in the field `routing.channels`.
+- Authorization needs a Reverb connection. With `BROADCAST_CONNECTION=log`, every subscription is
+  403.
+
+## 12. Testing
+
+Two kinds of test, run by two commands (ADR 0015).
+
+**A pure test** is a top-level `expect` in any app module. `roc test App.roc` runs it with no
+host. Use it for a config section with `Config.Env.from_pairs`, for `to_props`, and for any pure
+function.
+
+**A feature test** sends a request through the host.
+
+```roc
+the_api_reports_laravels_version : Test
+the_api_reports_laravels_version = Test.new("the api reports laravels version", |{}| {
+	_ = Test.get!("/api/version")
+		.assert_ok!()
+		.assert_json!({ laravel: Laravel.version!() })
+	Ok({})
+})
+```
+
+- One file per resource in `tests/`. `tests/Tests.roc` holds `all`. The bootstrap file has
+  `tests: Tests.all`.
+- `roc App.roc test` runs the feature tests. It starts only when `APP_ENV` is `testing`. Keep a
+  `.env.testing` with `APP_ENV=testing`.
+- `Test.get!(path)` returns a test response.
+- Assertions: `assert_ok!()`, `assert_json!(record)`, `assert_inertia!(|page| page.component("Welcome"))`.
+  An assertion records a failure and returns the response, so the chain continues.
+- A test continues after a failed assertion. An `Err` from the body fails the test. A server error
+  that no assertion read fails the test.
+- Each feature test gets a new application and a migrated test database. The host discards the
+  changes.
+- The tests run one at a time, in list order. Each takes 1 ms to 7 ms.
+- The test name is the report text and the seed of the fake values.
+- A test must not send a request from inside `DB.transaction!`. The request waits and fails.
+- The report has one `PASS` or `FAIL` line per test, each failure message, and a total. The exit
+  code is 1 if a test failed.
+
+## 13. Roc 0.1.0 traps for an app author
+
+| Trap | What to write |
+| --- | --- |
+| `{ email }` is a block, not a record. | `{ email: email }` |
+| `?` on the last expression of a function is a type error. | Bind the value, then return `Ok(value)`. |
+| An unsuffixed number literal is a `Dec`. | `1.U64`, `0.I64` |
+| `roc build` writes an executable for a broken app. | Run `roc check App.roc` first. |
+| `roc check` gives wrong errors after a check of one platform module. | `roc check --no-cache App.roc` |
+| `roc check` of the app can crash with a segmentation fault when a platform module has a type error. | Check the platform module alone. |
+| `==` on a nominal type does not compile. | Add `is_eq : _` to the type. |
+| `==` on `Try(_, Laravel.Error)` does not compile. | Match on the result. |
+| A bare `Nullable.Null` has no type. | Annotate the value. |
+| A list cannot hold a zero-argument and a one-argument function. | Each handler takes the request. |
+| A constant whose type has a type variable is rejected. | Write a zero-argument function, such as `Auth.provider()`. |
+| `expect` inside an effectful body is dropped by a `speed` build. | Use a feature test assertion. |
+
+---
+
+# Part 2: `example-app` in Roc
+
+## 14. File map
+
+No platform compiles every file of Part 2 yet. A prototype compiled and ran these files in this form:
+`Web.roc`, `Api.roc`, `Channels.roc`, `Welcome.roc`, `ExampleMiddleware.roc`, `User.roc`,
+`ExampleEvent.roc`, `Example.roc`, `DatabaseSeeder.roc`, and the three files in `tests/`. The
+other files follow the decisions in section 24 that no host ran.
+
+
+| Rust file | Roc file |
+| --- | --- |
+| `src/main.rs`, `src/lib.rs`, `src/app.rs` | `App.roc` |
+| `src/routes/web.rs`, `api.rs`, `channels.rs` | `routes/Web.roc`, `Api.roc`, `Channels.roc` |
+| `src/http/handlers/welcome.rs` | `http/handlers/Welcome.roc` |
+| `src/http/middleware/handle_inertia_requests.rs` | `http/middleware/HandleInertiaRequests.roc` |
+| `src/http/middleware/mod.rs` (`example_middleware`) | `http/middleware/ExampleMiddleware.roc` |
+| `src/config/cors.rs`, `database.rs`, `services.rs` | `config/Cors.roc`, `Database.roc`, `Services.roc` |
+| `src/console/inspire.rs`, `console/mod.rs` (schedule) | `console/Inspire.roc`, the `schedule` field |
+| `src/models/user.rs` | `models/User.roc` |
+| `src/events/mod.rs` | `events/ExampleEvent.roc` |
+| `src/listeners/mod.rs` | `listeners/Example.roc` |
+| `database/migrations/*.rs` | `database/migrations/M*.roc`, `Migrations.roc` |
+| `database/seeders/mod.rs` | `database/seeders/DatabaseSeeder.roc` |
+| `tests/api.rs`, `tests/welcome.rs` | `tests/Api.roc`, `tests/Welcome.roc`, `tests/Tests.roc` |
+| `src/testing.rs` | `.env.testing`. The host calls `for_testing`. |
+| `build.rs`, `Cargo.toml`, `Cargo.lock`, `rustfmt.toml`, `.cargo/` | removed |
+| `resources/`, `public/`, `storage/`, `package.json`, `vite.config.ts`, `tsconfig.json` | unchanged |
+
+## 15. The files
+
+### `App.roc`
+
+```roc
+app [application] { pf: platform "../roc-laravel/platform/main.roc" }
+
+import pf.Application
+import pf.Auth
+import pf.Event
+import pf.Middleware
+import pf.Schedule
+import routes/Web
+import routes/Api
+import routes/Channels
+import http/middleware/HandleInertiaRequests
+import http/middleware/ExampleMiddleware
+import config/Cors
+import config/Database
+import console/Inspire
+import database/migrations/Migrations
+import database/seeders/DatabaseSeeder
+import listeners/Example
+import models/User
+import tests/Tests
+
+application : Application
+application = Application.{
+	routing: Application.Routing.{
+		web: Web.routes,
+		api: Api.routes,
+		channels: Channels.routes,
+		health: "/up",
+	},
+	middleware: Application.Groups.{
+		web: [
+			Middleware.append(HandleInertiaRequests.middleware),
+			Middleware.append(ExampleMiddleware.middleware),
+		],
+	},
+	config: Application.Sections.{
+		cors: Cors.cors,
+		database: Database.database,
+	},
+	auth: Auth.session(User.auth),
+	migrations: Migrations.all,
+	seeder: DatabaseSeeder.run!,
+	commands: [Inspire.command],
+	schedule: [Schedule.command("inspire").hourly()],
+	events: [Event.listen(Example.handle!)],
+	tests: Tests.all,
+}
+```
+
+### `routes/Web.roc`
+
+```roc
+import pf.Laravel
+import pf.Route
+import ../http/handlers/Welcome as Welcome
+
+Web := [].{
+	routes : List(Route)
+	routes = [
+		Route.get("/", Welcome.show!),
+		Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery),
+	]
+}
+```
+
+### `routes/Api.roc`
+
+```roc
+import pf.Laravel
+import pf.Response
+import pf.Route
+
+Api := [].{
+	routes : List(Route)
+	routes = [
+		Route.get("/version", |_request| Ok(Response.json({ laravel: Laravel.version!() }))),
+		Route.fallback(|_request| Laravel.abort(404)),
+	]
+}
+```
+
+### `routes/Channels.roc`
+
+```roc
+import pf.Channel
+
+Channels := [].{
+	routes : List(Channel)
+	routes = [
+		Channel.private("example-channel", |_request| Ok(Bool.True)),
+	]
+}
+```
+
+### `http/handlers/Welcome.roc`
+
+```roc
+import pf.Inertia
+import pf.Laravel
+import pf.Request
+import pf.Response
+
+Welcome := [].{
+	show! : Request => Try(Response, Laravel.Error)
+	show! = |_request| Ok(Inertia.render("Welcome", { laravelVersion: Laravel.version!() }))
+}
+```
+
+### `http/middleware/HandleInertiaRequests.roc`
+
+```roc
+import pf.Config
+import pf.Inertia
+import pf.Laravel
+import pf.Middleware
+import pf.Nullable
+import pf.Request
+import pf.Session
+
+HandleInertiaRequests := [].{
+	middleware : Middleware
+	middleware = Inertia.middleware({ share!, error_page: "Error" })
+
+	share! : Request => Try({ name : Str, status : Nullable(Str) }, Laravel.Error)
+	share! = |_request| {
+		status : Try(Str, [NotFound])
+		status = Session.get!("status")
+		Ok({ name: Config.app!().name, status: Nullable.from_try(status) })
+	}
+}
+```
+
+### `http/middleware/ExampleMiddleware.roc`
+
+```roc
+import pf.Laravel
+import pf.Middleware
+import pf.Next
+import pf.Request
+import pf.Response
+
+ExampleMiddleware := [].{
+	middleware : Middleware
+	middleware = Middleware.new(handle!)
+
+	handle! : Request, Next => Try(Response, Laravel.Error)
+	handle! = |request, next| Ok(next.run!(request))
+}
+```
+
+### `config/Cors.roc`
+
+```roc
+import pf.Config
+
+Cors := [].{
+	cors : Config.Env -> Config.Cors
+	cors = |_env| Config.Cors.{
+		paths: ["api/*"],
+		methods: Any,
+		origins: Any,
+		origin_patterns: [],
+		headers: Any,
+		exposed_headers: [],
+		max_age: Seconds(0),
+		credentials: Bool.False,
+	}
+}
+```
+
+### `config/Database.roc`
+
+```roc
+import pf.Config
+
+Database := [].{
+	database : Config.Env -> Config.Database
+	database = |env|
+		Config.Database.from_env(env)
+			.add_connection("postgres", Config.Connection.new("postgres://postgres@127.0.0.1/laravel"))
+			.apply_env(env)
+}
+```
+
+### `config/Services.roc`
+
+`example-app` declares this section and never reads it. A handler reads it with
+`Config.get!(Services.sentry)`.
+
+```roc
+import pf.Config
+import pf.Nullable
+
+Services := [].{
+	sentry : Config.Env -> { dsn : Nullable(Str) }
+	sentry = |env| { dsn: Nullable.from_try(env.get("SENTRY_DSN")) }
+}
+```
+
+### `console/Inspire.roc`
+
+```roc
+import pf.Command
+import pf.Console
+import pf.Inspiring
+import pf.Laravel
+
+Inspire := [].{
+	command : Command
+	command = Command.new("inspire", handle!).description("Display an inspiring quote")
+
+	handle! : Command.Input => Try({}, Laravel.Error)
+	handle! = |_input| {
+		quote = Inspiring.quote!()?
+		Console.line!(quote)
+		Ok({})
+	}
+}
+```
+
+### `models/User.roc`
+
+```roc
+import pf.Auth
+import pf.Factory
+import pf.Fake
+import pf.Hash
+import pf.Laravel
+import pf.Model
+import pf.Nullable
+import pf.PasswordHash
+import pf.RememberToken
+import pf.Timestamp
+
+User := {
+	id : I64,
+	name : Str,
+	email : Str,
+	email_verified_at : Nullable(Timestamp),
+	password : PasswordHash,
+	remember_token : Nullable(RememberToken),
+	created_at : Timestamp,
+	updated_at : Timestamp,
+}.{
+	parser_for : _
+	table = || "users"
+
+	auth : Auth.Provider(User)
+	auth = Auth.provider()
+
+	Fillable : {
+		name : Str,
+		email : Str,
+		email_verified_at : Nullable(Timestamp),
+		password : PasswordHash,
+	}
+
+	create! : Model.Create(User, Fillable)
+	create! = Model.create!
+
+	factory : () -> Factory(User, Fillable)
+	factory = || Factory.new(definition!, User.create!)
+
+	definition! : () => Try(Fillable, Laravel.Error)
+	definition! = || Ok({
+		name: Fake.name!(),
+		email: Fake.unique_email!(),
+		email_verified_at: Value(Timestamp.now!()),
+		password: Hash.make!("password")?,
+	})
+
+	unverified : Fillable -> Fillable
+	unverified = |user| { ..user, email_verified_at: Null }
+}
+```
+
+`example-app` reads no user, so the model has no read verb and no `to_props`. Section 9 shows how
+to add each.
+
+### `events/ExampleEvent.roc`
+
+```roc
+ExampleEvent := { id : U64 }.{
+	name = || "example-event"
+	encoder_for : _
+	parser_for : _
+}
+```
+
+### `listeners/Example.roc`
+
+```roc
+import pf.Laravel
+import pf.Log
+import ../events/ExampleEvent as ExampleEvent
+
+Example := [].{
+	handle! : ExampleEvent => Try({}, Laravel.Error)
+	handle! = |event| {
+		Log.info!("Example event received", { id: event.id })
+		Ok({})
+	}
+}
+```
+
+### `database/migrations/M0001_01_01_000000_create_users_table.roc`
+
+```roc
+import pf.Migration
+import pf.Schema
+import pf.Table
+
+M0001_01_01_000000_create_users_table := [].{
+	migration : Migration
+	migration = Migration.new("0001_01_01_000000_create_users_table", [
+		Schema.create("users", [
+			Table.id(),
+			Table.string("name"),
+			Table.string("email").unique(),
+			Table.timestamp("email_verified_at").nullable(),
+			Table.string("password"),
+			Table.remember_token(),
+			Table.timestamps(),
+		]),
+		Schema.create("sessions", [
+			Table.string("id").primary(),
+			Table.big_integer("user_id").nullable().index(),
+			Table.string("ip_address").length(45).nullable(),
+			Table.text("user_agent").nullable(),
+			Table.long_text("payload"),
+			Table.timestamp("last_activity").index(),
+		]),
+	])
+}
+```
+
+### `database/migrations/M0001_01_01_000001_create_cache_table.roc`
+
+```roc
+import pf.Cache
+import pf.Migration
+
+M0001_01_01_000001_create_cache_table := [].{
+	migration : Migration
+	migration = Migration.new("0001_01_01_000001_create_cache_table", Cache.tables)
+}
+```
+
+### `database/migrations/M0001_01_01_000002_create_jobs_table.roc`
+
+```roc
+import pf.Migration
+import pf.Queue
+
+M0001_01_01_000002_create_jobs_table := [].{
+	migration : Migration
+	migration = Migration.new("0001_01_01_000002_create_jobs_table", Queue.tables)
+}
+```
+
+### `database/migrations/Migrations.roc`
+
+```roc
+import pf.Migration
+import M0001_01_01_000000_create_users_table
+import M0001_01_01_000001_create_cache_table
+import M0001_01_01_000002_create_jobs_table
+
+Migrations := [].{
+	all : List(Migration)
+	all = [
+		M0001_01_01_000000_create_users_table.migration,
+		M0001_01_01_000001_create_cache_table.migration,
+		M0001_01_01_000002_create_jobs_table.migration,
+	]
+}
+```
+
+### `database/seeders/DatabaseSeeder.roc`
+
+```roc
+import pf.Laravel
+import ../../models/User as User
+
+DatabaseSeeder := [].{
+	run! : {} => Try({}, Laravel.Error)
+	run! = |{}| {
+		_user = User.factory()
+			.state(|user| { ..user, name: "Test User", email: "test@example.com" })
+			.create!()?
+		Ok({})
+	}
+}
+```
+
+### `tests/Api.roc`
+
+```roc
+import pf.Laravel
+import pf.Test
+
+Api := [].{
+	the_api_reports_laravels_version : Test
+	the_api_reports_laravels_version = Test.new("the api reports laravels version", |{}| {
+		_ = Test.get!("/api/version")
+			.assert_ok!()
+			.assert_json!({ laravel: Laravel.version!() })
+		Ok({})
+	})
+}
+```
+
+### `tests/Welcome.roc`
+
+```roc
+import pf.Test
+
+Welcome := [].{
+	the_welcome_page_renders : Test
+	the_welcome_page_renders = Test.new("the welcome page renders", |{}| {
+		_ = Test.get!("/").assert_ok!()
+		Ok({})
+	})
+}
+```
+
+### `tests/Tests.roc`
+
+```roc
+import pf.Test
+import Api
+import Welcome
+
+Tests := [].{
+	all : List(Test)
+	all = [
+		Api.the_api_reports_laravels_version,
+		Welcome.the_welcome_page_renders,
+	]
+}
+```
+
+### `.env.testing`
+
+The host calls `for_testing`, which reads this file and sets the framework fallbacks. The values
+below are the overrides of `src/testing.rs`.
+
+```
+APP_ENV=testing
+APP_DEBUG=true
+BCRYPT_ROUNDS=4
+BROADCAST_CONNECTION=discard
+CACHE_STORE=memory
+FEATURE_STORE=memory
+INERTIA_SSR=false
+MAIL_MAILER=log
+OTEL_SDK_DISABLED=true
+QUEUE_CONNECTION=sync
+SEARCH_ENGINE=database
+SESSION_DRIVER=memory
+SMS_SENDER=log
+WORKFLOW_STORE=memory
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+```
+
+The last two lines are not in `src/testing.rs`. The host builds only the sqlite driver of the
+test database, and the framework default connection is `postgres`. So a clean checkout with no
+`.env` runs its feature tests on sqlite.
+
+## 16. Differences a user of `example-app` can see
+
+| Area | Rust `example-app` | Roc `example-app` |
+| --- | --- | --- |
+| `route:list` | handler path | route name, or `Closure` |
+| `Log` fields | `"fields":{"id":1}` | one JSON string under one field |
+| Seeder events | `without_events` | a write fires no model event in any case |
+| Laravel version | `example-app` pins 0.1.5 | the platform pins `=0.1.6` |
+| Throughput, `GET /` with a cookie session | 39,417 requests/s | 33,229 requests/s |
+| `make:migration`, `schema:dump --prune` | write and delete `.rs` files | exit with an error |
+
+---
+
+# Part 3: the platform developer
+
+## 17. The platform repository
+
+```
+build.sh                 the one platform entry point
+test.sh                  runs every test suite: both example apps and the check cases
+make-sysroot.sh          the record of how the sysroot stubs were made
+glue/                    the glue spec of the Roc source at commit 2dd7d7498c (committed)
+platform/
+  main.roc               the platform header, the dispatch functions, the Application check
+  *.roc                  one flat module per subsystem and type
+  Host<Subsystem>.roc    the hosted effects of one subsystem; not exposed to an app
+  Check.roc              the Application check; each subsystem module has its `problems` rules
+  Describe.roc           the description of the Application, as JSON text
+  Reply.roc              the reply of a dispatch entry
+  targets/
+    macos-sysroot/       .tbd stubs for CoreFoundation and Security, from MacOSX26.5.sdk (committed)
+    arm64mac/libhost.a   the built host (not committed, 401 MB)
+host/
+  Cargo.toml             laravel = "=0.1.6", panic = "unwind"
+  Cargo.lock             committed
+  src/roc_platform_abi.rs  the roc glue output (committed)
+  src/bridge/            the only module that touches Roc; one file per subsystem
+examples/example-app/    Part 2
+examples/proofs/         feature tests of spec behaviour that `example-app` does not use
+tests/check/<case>/      an app that breaks rules, and the `roc check` message it must give
+```
+
+`./build.sh` runs three steps. It links no app.
+
+1. Run `roc glue` with the spec in `glue/` to write `host/src/roc_platform_abi.rs`.
+2. Run `cargo build --release --lib --locked` in `host/`.
+3. Copy `libhost.a` to `platform/targets/arm64mac/`.
+
+Rules:
+
+- No `build.rs` runs `roc glue`, so cargo does not depend on the `roc` binary.
+- Use the glue spec `src/glue/src/RustGlue.roc` of the Roc source at commit `2dd7d7498c`. A newer
+  spec does not compile on Roc 0.1.0.
+- Roc 0.1.0 cannot read the `MacOSX27.2.sdk` stubs. So the platform ships its own sysroot.
+- The `stub` feature (`cargo run --features stub --bin stub`) runs the Laravel half with no Roc. It
+  is a platform developer tool with no contract.
+- A module in the `exposes` list of `platform/main.roc` must also be imported there.
+- The glue names a type of a hosted effect from the module and the function: `HostDb.first!` gives
+  `HostDbFirstResult`. So a hosted function does not repeat its module name.
+
+## 18. Boot and dispatch
+
+1. The host calls `roc_describe` one time. It returns a description of the Application as JSON
+   text, which the host reads with `serde`. So a new field needs no new glue. The description has each
+   route's method, URI, and name; each command, migration, listener, channel, and test name; the
+   guard table and columns; the schedule; and the replayed config steps.
+2. The host fills its static tables from the description.
+3. The host builds the Laravel application with `Application::configure()` and calls
+   `Application::run()`, which owns argv and the tokio runtime.
+4. The host enters Roc through one dispatch function per kind, by group and index. It stores no
+   Roc function.
+
+| Entry | Called for |
+| --- | --- |
+| `roc_handle(group, index, request)` | a route handler |
+| a middleware entry | an app middleware, with a `Next` handle |
+| a share entry | `share!` of the Inertia middleware |
+| a command entry | an app command |
+| `roc_seed` | the seeder |
+| `roc_listen(index, payload)` | a listener, with the event as JSON |
+| `roc_authorize(index, request)` | a channel authorize function |
+| `roc_run_test(index)` | a feature test |
+| a config entry | a framework section function, with the Env |
+
+The reply of an entry can be a flat record (a kind number and two strings) or a tag union. The
+walking skeleton found the flat record simpler in Rust.
+
+## 19. The bridge rule
+
+Roc has no async construct. A hosted effect is a synchronous call. The Laravel context is a tokio
+task-local, so a blocking thread does not have it (ADR 0005).
+
+1. Before each entry into Roc, the host captures `Context::current()`, the runtime handle, and a
+   clone of the request's session.
+2. The first entry of a unit of work runs on `spawn_blocking`.
+3. Each hosted effect runs its async call with `handle.block_on(context.scope(..))` on the Roc
+   thread.
+4. An entry from a Roc thread runs inline inside `tokio::task::block_in_place`. `next.run!` and a
+   listener are such entries. The host keeps the captured contexts as a stack.
+5. The seeder entry runs inline with `block_in_place` on the seeding task. A `spawn_blocking`
+   thread cannot join the seeding transaction.
+6. The host registers each Roc listener with `listen_at_dispatch`, not `listen`. A plain listener
+   waits for the commit.
+7. While a transaction is open, each effect runs its call inside `tx.scope(..)`.
+   `DB.transaction!` is Roc code over `db_begin!`, `db_commit!`, and `db_rollback!`. The host
+   keeps the `AnyTransaction<'static>` in the thread-local context. Call `db::begin()` inside
+   `context.scope(async { .. })`.
+8. An effect that reads the Laravel clock, such as `Timestamp.now!()`, must run inside the captured
+   context.
+
+Consequences:
+
+- One request holds one blocking thread at any middleware depth. The tokio blocking pool limit (512)
+  bounds the Roc calls in flight.
+- A Roc call cannot be cancelled. After a client disconnects, the host drops the result.
+- The session effects need the session clone, because `SessionInternals::of` is not public.
+
+The rejected mode runs the first entry on the tokio worker inside `block_in_place`. It reaches
+native throughput, but has a p99 3 to 6 times higher, doubles the threads and memory, and panics on
+a `current_thread` runtime.
+
+## 20. Pools
+
+The framework identifies a route, a command, and a migration by a Rust type or a function pointer.
+So each Roc item takes one slot from a fixed pool of const generic items. The host fills a static
+table before `configure()`.
+
+| Item | Pool | Size | Mechanism | Source |
+| --- | --- | --- | --- | --- |
+| Route | `roc_route::<N>` | 1,024 | `url::route(roc_route::<N>, params)` builds each URL | ADR 0006 |
+| Command | `RocCommand<N>` | 256 | hand-written `clap` impls read the name and description from the table | ADR 0008 |
+| Migration | `step::<N>` | 1,024 | each step replays migration `N`; `Cache.tables` and `Queue.tables` call the framework table functions | ADR 0011 |
+
+- The Application check owns each pool limit.
+- A command slot costs about 3 KB in the release binary.
+- The `build` argument of `Migrations::__new` is a hash of the Roc migration data. A changed
+  migration then rebuilds the test database.
+- Every migration step is `Step::Transaction`.
+
+## 21. Hidden API and the version pin
+
+The host depends on these hidden items of `laravel-rust`. It pins `=0.1.6`, so a change can only
+arrive with a deliberate version change.
+
+| Item | Used for |
+| --- | --- |
+| `Migrations::__new`, `__Migration::__new`, `__Step`, `__StepFuture` | migration registration |
+| `__Seeder`, `__seed`, and the `inventory` crate 0.3 | the one seeder record |
+| `UserProvider::__resolve` | the session guard provider with the table name from Roc |
+
+## 22. Host parts by subsystem
+
+| Subsystem | Host mechanism |
+| --- | --- |
+| Commands it replaces | `route:list` (name column), `make:migration` (error), `schema:dump --prune` (error), and the new command `test` |
+| Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. |
+| Rows | A platform decode format, driven by the compiler-derived `parser_for`. A probe mode reads the column names and kinds from the record type. The host reads each column with `try_get::<Option<T>>` by that kind. |
+| Writes | A second format turns a record into column and cell pairs. `insert_get_id`, then a second query reads the new row. The host selects only the model's columns. |
+| Timestamp cell | `{ seconds : I64, nanos : U32 }`. `roc glue` 0.1.0 gives an `I128` payload a wrong Rust layout. |
+| Auth | A host-written user type and provider. It selects `id`, `email`, `password`, `remember_token` from the Roc table. |
+| Events | One host event type for every Roc event, routed by name. The payload crosses as JSON. A listener's Roc error keeps its tag through a thread-local slot. |
+| Log | `tracing` with the fields as one JSON value. |
+| Fake values | The `fake` crate, with the unique history in the host. In a test, the seed is an FNV-1a hash of the test name. |
+| Testing | `panic = "unwind"`. The host catches each assertion panic at the effect boundary and silences the panic hook for it. Each test runs `configure(..).for_testing(cwd).refresh_database().create()` on a host multi-thread runtime with `Application::scope`. The gate reads `APP_ENV` from the process, then `.env.testing`, then `.env`. |
+
+## 23. Performance
+
+Apple Silicon, 10 cores, 64 connections, release builds with LTO. Source:
+`prototype/bridge-cost/README.md`.
+
+| Route | Native `example-app` | Roc host | Change |
+| --- | --- | --- | --- |
+| `GET /api/version` | 110,073 requests/s | 94,010 requests/s | -15% |
+| `GET /`, cookie session | 39,417 requests/s | 33,229 requests/s | -16% |
+| `GET /`, database session | about 2,000 requests/s | about 2,000 requests/s | not visible |
+
+- Roc and the value conversion cost nothing that a load test can see.
+- `users/find` on sqlite gave 59,597 requests/s at 34.7 MB of memory.
+- A feature test takes 1 ms to 7 ms, a new application included.
+
+---
+
+# Part 4: status and scope
+
+## 24. Proof status
+
+**Proven on a host** means a prototype ran it through a real host on sqlite. **Proven in Roc**
+means `roc check`, `roc test`, or a probe on Roc 0.1.0 accepted it, with no host.
+
+| Part | Status | Source |
+| --- | --- | --- |
+| App as data, dispatch by index, the handler type | proven on a host | `prototype/walking-skeleton/` |
+| `Response.json`, `Inertia.render`, shared props, fallback, `without_middleware` | proven on a host | `prototype/walking-skeleton/` |
+| App middleware and `next.run!` | proven on a host | `prototype/walking-skeleton/`, `prototype/bridge-cost/` |
+| The bridge rule, inline entry, `block_in_place` in a transaction | proven on a host | `prototype/bridge-cost/` |
+| Route pool and URL building | proven in a Rust host, not from Roc | `prototype/route-identity/` |
+| Model verbs, `Hash.make!`, `DB.transaction!` | proven on a host | `prototype/first-query/` |
+| Migration pool, `migrate`, `migrate:fresh`, `migrate:status` | proven in a Rust host with Rust step bodies | `prototype/migration-registration/` |
+| Factory, `Fake`, seeder, `db:seed`, `migrate --seed` | proven on a host | `prototype/seeder/` |
+| Session guard, events, listeners in a transaction, `Log`, channels | proven on a host | `prototype/auth-events-channels/` |
+| Feature tests, assertions, test database | proven on a host | `prototype/feature-test/` |
+| Typed rows | proven in Roc | `docs/research/typed-rows.md` |
+| Command pool | proven in a Rust check that was not kept | ADR 0008 |
+| The Application check | proven in Roc for routes; other rules not written | the compile-time checks decision |
+| Migration data (`Schema`, `Table`) replayed by the host | proven in Roc, not run on a host | ADR 0009 |
+| `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | `Config.app!` on a host; the rest proven in Roc | ADR 0003 |
+| `Session` effects | proven in Roc, not run on a host | the session decision |
+| `error_page` | proven in Roc, not run on a host | ADR 0007 |
+| `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | not run | ADR 0006 |
+| `Request.header`, `route`, `input` | not run | the handler shape decision |
+| `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | not run | ADR 0008 |
+| `Cache.tables`, `Queue.tables` | proven in a Rust host | ADR 0011 |
+| `schema:dump` | not run | the open edges decision |
+| `Laravel.Failure` as a host handle | not built; prototypes hold the message | ADR 0005 |
+| Postgres | not run; every prototype used sqlite | |
+| An event dispatched by Rust code into a Roc listener | not run | `prototype/auth-events-channels/` |
+| A `current_thread` runtime | not run | `prototype/bridge-cost/` |
+
+## 25. Settled differences between the sources
+
+The sources disagree in these places. The spec takes the later decision.
+
+| Topic | Earlier text | The spec |
+| --- | --- | --- |
+| Laravel version | `Laravel.version` | `Laravel.version!()`, as every prototype ran it |
+| Error union | `Abort` plus one tag per subsystem | `[Abort(U16), MissingEnv(Str), Framework(Failure)]` (ADR 0005) |
+| Command name checks | the host checks at start | the Application check, except a framework name (ADR 0008) |
+| Pure tests | the host runs them first | two commands: `roc test App.roc`, then `roc App.roc test` |
+| Auth provider | `auth = Auth.provider` | `auth = Auth.provider()` |
+| `Failure` | the prototypes hold the message | an opaque host handle (ADR 0005) |
+| Zero-argument effects | `Inspiring.quote! : {} => ..` | `()`, as `Laravel.version!()` and `Config.app!()` ran |
+| `config` field type | not named | `Application.Sections`, because a nested type named `Config` collides with the module `Config`. Not run. |
+| `Cache.tables` type | an opaque step list | a `List(Schema)` that the host maps to the framework table function |
+
+## 26. Known limits
+
+- A Roc `crash` ends the process.
+- A handler cannot run two effects at the same time.
+- An app has at most 1,024 routes, 256 commands, and 1,024 migrations.
+- Each Roc entry costs one thread hop.
+- A typing error in a route name is a failure at run time.
+- A wrong filter column, a missing column, or a model that does not match the migrations fails at
+  the first run. A feature test finds it.
+- Two event types with one name fail at the first dispatch.
+- An app cannot tell one database error from another.
+- The host depends on hidden API of `laravel-rust`, pinned to `=0.1.6`.
+- The only target is macOS on Apple Silicon, with a platform sysroot from `MacOSX26.5.sdk`.
+- The app developer needs Rust to build the host.
+
+## 27. Out of scope
+
+The scope is the features that `example-app` uses. These are out of scope. Where a type must not
+prevent a later addition, the line says so.
+
+- Framework features that `example-app` does not use: queues, mail, cache, notifications, search,
+  and others.
+- Frontend authoring in Roc, TypeScript prop types from Roc types, and hot reload of Roc code.
+- `.middleware(..)` on a route or group, and exclusion of an app middleware. Both need an identity
+  for app middleware. The `Middleware` type must not prevent them.
+- `request.route_name()` and `route_is`.
+- Lazy, optional, deferred, merge, once, scroll, and live props, and large integer precision. The
+  `Response` type must not prevent `Inertia.render(..).defer(..)`.
+- The session methods `pull`, `now`, `reflash`, `keep`, `all`, `flush`, `old`, and
+  `Redirect.to(..).with(..)`. The `Response` type must not prevent `.with`.
+- A Roc `make:migration`, a schema squash in Roc, `schema:dump --prune`, a `down` migration, and
+  an effectful migration body. `Migration` is opaque, so `Migration.run(name, migrate!)` can come
+  later.
+- Command arguments and options, exit codes, tables, prompts, progress bars, `Schedule.call`, and
+  the `laravel` CLI. `Command.Input` is opaque, so arguments do not change the body type.
+- The `DB.table` chain, rows with no model, the verbs `update`, `delete`, `all`, `count`,
+  ordering, limits, and route model binding. `where` is a reserved word in Roc, so a chain needs a
+  different name.
+- A database error tag that an app can read, and model events.
+- A nested `DB.transaction!` (a savepoint) and `next.run!` inside a Roc transaction. The host store
+  must not prevent a savepoint.
+- Named seeders and `db:seed <name>`.
+- The factory features `make`, relations, sequences, and a direct state method.
+- The auth effects `Auth.user!`, `check!`, `attempt!`, `login!`, `logout!`, `Hash.check!`,
+  `Session.regenerate!`, `invalidate!`, `token!`, and the auth pages. The host user type must not
+  prevent them.
+- Queued listeners, typed broadcast events, presence channels, and `Broadcast.send!`.
+- The test requests `post`, `put`, `patch`, `delete`, `form`, `json`, `acting_as`; the assertions
+  `assert_redirect`, `assert_status`, the database assertions, and `has`, `missing`, `prop`; each
+  subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test filter.
+- A check that a model's columns match the migrations.
+- Changes to or forks of `laravel-rust`.
+- Packaging, distribution, prebuilt host binaries, other targets, documentation sites, and
+  performance tuning.
+
+## 28. What to build first
+
+This order follows the proof status. Each step removes the largest open risk first.
+
+1. Fork `prototype/feature-test/` into the platform repository layout of section 17.
+2. Build the `Laravel.Failure` host handle.
+3. Run the migration data (`Schema`, `Table`, `Cache.tables`, `Queue.tables`) through the step pool.
+4. Run the `Config` sections and the `Session` effects through the host.
+5. Add the command pool, `Console`, `Inspiring`, and `Schedule`.
+6. Add the middleware entry, `error_page`, and the URL effects.
+7. Write the full Application check.
+8. Build `examples/example-app/` from Part 2, and run both test commands.
+9. Run the app on Postgres.

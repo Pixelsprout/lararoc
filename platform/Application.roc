@@ -1,0 +1,20 @@
+import Auth
+import Channel
+import Event
+import Laravel
+import Route
+import Test
+
+Application := {
+	routing : Routing ?? Routing.{},
+	seeder : ({} => Try({}, Laravel.Error)) ?? |{}| Ok({}),
+	auth : Auth.Guard ?? Auth.none,
+	events : List(Event) ?? [],
+	tests : List(Test) ?? [],
+}.{
+	Routing := {
+		web : List(Route) ?? [],
+		api : List(Route) ?? [],
+		channels : List(Channel) ?? [],
+	}
+}

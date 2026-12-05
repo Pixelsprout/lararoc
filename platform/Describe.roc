@@ -1,0 +1,29 @@
+import Application
+import Route
+
+## The description of the Application that the host reads one time at start, as JSON text.
+## The host reads it into `AppDescription` in `host/src/bridge/describe.rs`.
+Describe := [].{
+	describe : Application -> Str
+	describe = |application| Json.to_str({
+		web: application.routing.web.map(route),
+		api: application.routing.api.map(route),
+		guard: match application.auth {
+			NoGuard => { enabled: Bool.False, table: "", columns: [] }
+			Session({ table, columns }) => { enabled: Bool.True, table, columns }
+		},
+		listeners: application.events.map(|listener| listener.name),
+		channels: application.routing.channels.map(|channel| channel.name),
+		tests: application.tests.map(|test| test.name()),
+	})
+}
+
+route : Route -> { method : Str, uri : Str, name : Str }
+route = |r| {
+	method: r.method,
+	uri: r.uri,
+	name: match r.name {
+		Unnamed => ""
+		Named(text) => text
+	},
+}

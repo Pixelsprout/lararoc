@@ -1,0 +1,39 @@
+//! The description of the Application, which `platform/Describe.roc` writes as JSON text.
+//! A field that an older platform does not write takes its default.
+
+use serde::Deserialize;
+
+use crate::roc_platform_abi as abi;
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct AppDescription {
+    pub web: Vec<RouteDescription>,
+    pub api: Vec<RouteDescription>,
+    pub guard: GuardDescription,
+    pub listeners: Vec<String>,
+    pub channels: Vec<String>,
+    pub tests: Vec<String>,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct RouteDescription {
+    pub method: String,
+    pub uri: String,
+    /// Empty for a route with no name.
+    pub name: String,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct GuardDescription {
+    pub enabled: bool,
+    pub table: String,
+    pub columns: Vec<String>,
+}
+
+pub fn describe() -> AppDescription {
+    let text = unsafe { abi::roc_describe_owned() };
+    serde_json::from_str(text.as_str()).unwrap_or_else(|error| panic!("the platform wrote a description the host cannot read: {error}"))
+}

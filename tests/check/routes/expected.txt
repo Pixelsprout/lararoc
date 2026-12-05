@@ -1,0 +1,3 @@
+The Application has 2 problems.
+- web: fallback has the name "missing"; a fallback route cannot have a name
+- web: GET /users and api: GET /api/users both have the name "users.index"

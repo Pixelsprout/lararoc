@@ -1,0 +1,52 @@
+import HostTest
+import Laravel
+import Problems
+import Reply
+import TestResponse
+
+## A feature test: a name and a body that the host command `test` runs.
+Test := { name : Str, run! : {} => Try({}, Laravel.Error) }.{
+	new : Str, ({} => Try({}, Laravel.Error)) -> Test
+	new = |text, body!| Test.{ name: text, run!: body! }
+
+	name : Test -> Str
+	name = |test| test.name
+
+	run! : Test => Try({}, Laravel.Error)
+	run! = |test| (test.run!)({})
+
+	## Sends a GET request through the application of the test, with no socket.
+	get! : Str => TestResponse
+	get! = |path| TestResponse.from_host(HostTest.get!(path))
+
+	run_for_host! : List(Test), U64 => Reply
+	run_for_host! = |tests, index| match tests.get(index) {
+		Ok(test) => Reply.from_try(test.run!())
+		Err(_) => Reply.no_item("test")
+	}
+
+	## The test rules of the Application check.
+	problems : List(Test) -> List(Str)
+	problems = |tests| {
+		var $named = []
+		var $found = []
+		var $position = 0.U64
+		for test in tests {
+			$position = $position + 1
+			label = "test ${$position.to_str()}"
+			if test.name.is_empty() {
+				$found = $found.append("${label} has an empty name")
+			} else {
+				$named = $named.append({ label, name: test.name })
+			}
+		}
+		$found.concat(Problems.repeated($named))
+	}
+}
+
+pass! : {} => Try({}, Laravel.Error)
+pass! = |{}| Ok({})
+
+expect Test.problems([Test.new("a", pass!), Test.new("b", pass!)]) == []
+expect Test.problems([Test.new("a", pass!), Test.new("", pass!)]) == ["test 2 has an empty name"]
+expect Test.problems([Test.new("a", pass!), Test.new("a", pass!)]) == ["test 1 and test 2 both have the name \"a\""]

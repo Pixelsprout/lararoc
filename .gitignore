@@ -1,0 +1,6 @@
+/host/target
+/platform/targets/arm64mac
+*.sqlite
+*.sqlite-journal
+node_modules/
+/examples/*/app

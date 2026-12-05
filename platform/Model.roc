@@ -1,0 +1,83 @@
+import HostDb
+import Laravel
+import Row
+import Values
+
+## The generic model verbs. Each one finds the table from its result type.
+Model := [].{
+	Find(a) : I64 => Try(Try(a, [NotFound]), Laravel.Error)
+	FindOrFail(a) : I64 => Try(a, Laravel.Error)
+	FirstWhere(a, filter) : filter => Try(Try(a, [NotFound]), Laravel.Error)
+	Create(a, fields) : fields => Try(a, Laravel.Error)
+
+	find! : I64 => Try(Try(a, [NotFound]), Laravel.Error)
+		where [
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	find! = |id| {
+		A : a
+		first!(A.table(), [{ column: "id", cell: BigInteger(id) }], A.parser_for(Row.Format.Cells))
+	}
+
+	find_or_fail! : I64 => Try(a, Laravel.Error)
+		where [
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	find_or_fail! = |id| {
+		A : a
+		match first!(A.table(), [{ column: "id", cell: BigInteger(id) }], A.parser_for(Row.Format.Cells))? {
+			Ok(model) => Ok(model)
+			Err(NotFound) => Err(Abort(404))
+		}
+	}
+
+	first_where! : filter => Try(Try(a, [NotFound]), Laravel.Error)
+		where [
+			filter.encoder_for : Values.Format -> Values.Encoder(filter),
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	first_where! = |filter| {
+		A : a
+		Filter : filter
+		pairs = Values.pairs(Filter.encoder_for(Values.Format.Pairs), filter).map_err(not_a_record)?
+		first!(A.table(), pairs, A.parser_for(Row.Format.Cells))
+	}
+
+	create! : fields => Try(a, Laravel.Error)
+		where [
+			fields.encoder_for : Values.Format -> Values.Encoder(fields),
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	create! = |fields| {
+		A : a
+		Fields : fields
+		parse = A.parser_for(Row.Format.Cells)
+		columns = Row.probe(parse)
+		pairs = Values.pairs(Fields.encoder_for(Values.Format.Pairs), fields).map_err(not_a_record)?
+		cells = HostDb.create!(A.table(), pairs, columns).map_err(failure)?
+		Row.read(parse, columns, cells).map_err(|error| failure(Row.describe(error)))
+	}
+
+	first! : Str, List(Values.Pair), Row.Parser(a) => Try(Try(a, [NotFound]), Laravel.Error)
+	first! = |table, pairs, parse| {
+		columns = Row.probe(parse)
+		rows = HostDb.first!(table, pairs, columns).map_err(failure)?
+		match rows.first() {
+			Ok(cells) => match Row.read(parse, columns, cells) {
+				Ok(model) => Ok(Ok(model))
+				Err(error) => Err(failure(Row.describe(error)))
+			}
+			Err(_) => Ok(Err(NotFound))
+		}
+	}
+
+	not_a_record : [NotARecord] -> Laravel.Error
+	not_a_record = |_| failure("the value is not a record; write { email: email }, because { email } is a block")
+
+	failure : Str -> Laravel.Error
+	failure = |message| Framework(Laravel.Failure.{ message })
+}
