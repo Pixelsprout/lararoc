@@ -9,8 +9,8 @@ Rust. Part 2 gives each file of that app.
 ## Verdict
 
 **Go.** A Roc app with zero Rust can do every job that `example-app` does through a host that
-wraps `laravel-rust` 0.1.6. Eight prototypes proved each risky part on a real host. Section 24
-lists the parts that no prototype ran.
+wraps `laravel-rust` 0.1.6. The platform repository builds that host, and `example-app` runs on it
+on sqlite and on Postgres. Section 24 gives the proof of each part.
 
 The cost is the thread hop between tokio and Roc. It costs 13% to 16% of native throughput on a
 route with no database call. One database write hides it.
@@ -145,7 +145,7 @@ fields. The app writes it as one literal and names the type, so that the default
 | `routing.web` | `List(Route)` | `[]` | `routing.web(..)` |
 | `routing.api` | `List(Route)` | `[]` | `routing.api(..)`, prefix `/api` |
 | `routing.channels` | `List(Channel)` | `[]` | `routing.channels(..)` |
-| `routing.health` | `Str` | `""`, no health route | `routing.health("/up")` |
+| `routing.health` | `Str` | `""`, no health check | `routing.health("/up")` |
 | `middleware` | `Application.Groups` | no app middleware | `with_middleware` |
 | `middleware.global`, `.web`, `.api` | `List(Middleware.Operation)` | `[]` | `middleware.web(..)` |
 | `config` | `Application.Sections` | the `laravel-rust` defaults | `#[config::section]` |
@@ -185,23 +185,37 @@ The Application has 2 problems.
 - the command "make thing" has a space in its name
 ```
 
-The check reports these rules. No rule has a Rust copy.
+The check reports these rules. No rule has a Rust copy. The label of a route is `web: GET /users`,
+`api: GET /api/users`, or `web: fallback`. Other items have a position label, such as `command 2`.
 
 | Item | Rule |
 | --- | --- |
 | Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. |
 | Command | A name is empty, has a space, or occurs twice. The app has more than 256 commands. |
 | Migration | A name is empty or occurs twice. The app has more than 1,024 migrations. |
-| Event | A name is empty. |
+| Event | The event of a listener has an empty name. |
 | Channel | A name is empty or occurs twice. |
 | Test | A name is empty or occurs twice. |
+
+The lines of these rules have these forms:
+
+```
+- command 3 has an empty name
+- the command "make thing" has a space in its name
+- command 1 and command 4 both have the name "inspire"
+- listener 2 listens to an event with an empty name
+- channel 2 has an empty name
+- channel 1 and channel 3 both have the name "orders"
+- web: fallback has the name "missing"; a fallback route cannot have a name
+```
 
 ### The start checks
 
 The host makes these checks at start, because they need Laravel or the Env. Each uses the same
 line form.
 
-- A command name equals a framework command name, such as `serve`.
+- A command name equals a framework command name, such as `serve`. The host also treats `test` as a
+  framework name. The line is `the command "serve" has the name of a framework command`.
 - A schedule item names an unknown command. The framework makes this check.
 - A framework section has a missing variable. The framework validation makes this check.
 - A URI has a syntax error. The framework owns the URI grammar.
@@ -233,10 +247,16 @@ Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
 ```
 
 - `Abort(status)`: the host calls `laravel::abort(status)`, and Laravel picks the form.
-- `MissingEnv(name)`: a required variable of an app-owned config section is missing. Status 500.
-- `Framework(failure)`: a framework error inside a hosted effect. `Failure` is opaque. It holds a
-  host handle to the original Laravel error, and the host renders it as Laravel does. An app can
-  pass it up and cannot read it.
+- `MissingEnv(name)`: a required variable of an app-owned config section is missing. The host
+  renders it as the framework failure `Error::msg("missing env NAME")`, with status 500.
+- `Framework(failure)`: a framework error inside a hosted effect. The host renders it as Laravel
+  does. An app can pass it up and cannot read it.
+
+`Laravel.Failure :: [Host(U64), Message(Str)]` is opaque. `Host(handle)` holds a host handle to the
+original Laravel error. `Message(text)` is a failure that the platform finds in Roc, such as a row
+that does not decode. An app cannot construct a tag or match on a failure. Roc 0.1.0 has no private
+method, so `Failure.from_host`, `Failure.from_message`, and `Failure.to_host` are visible to an app.
+Only the platform calls them.
 
 Because the alias is closed, `?` passes the narrower error union of each effect with no
 conversion. An app's own error tag cannot leave a handler. Convert it where it occurs:
@@ -284,7 +304,11 @@ a subsystem effect.
 | `Redirect.to(path)` | A redirect to a path. |
 | `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
 | `.status(code)` | Sets the status. |
-| `.header(name, value)` | Adds a header. |
+| `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
+| `response.find_header(name)` | `Try(Str, [NotFound])`, the first value of a header. Names match in any case. |
+
+`response.status` and `response.headers` are the fields that a middleware reads. `headers` is a
+`List({ name : Str, value : Str })`.
 
 JSON rules for `Response.json`, props, session values, and event payloads:
 
@@ -301,10 +325,11 @@ Route.get("/", Welcome.show!).name("welcome")
 Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery)
 ```
 
-- `Route.get` is proven. `post`, `put`, `patch`, `delete`, and `any` take the same form.
+- `Route.get`, `post`, `put`, `patch`, `delete`, and `any` take the same form.
 - `.name(name)` gives an optional dotted string name. A second `.name` replaces the first.
-- `.without_middleware(tag)` takes a `Middleware.BuiltIn` tag only, such as
-  `PreventRequestForgery`. An app middleware cannot be excluded (ADR 0004).
+- `.without_middleware(tag)` takes a `Middleware.BuiltIn` tag only. ADR 0004 gives the reason: an
+  app middleware has no identity, so a route cannot exclude it.
+  `Middleware.BuiltIn : [EncryptCookies, PreventRequestForgery, StartSession]`.
 - The host replaces `route:list`. It prints `Method | URI | Name`. A Roc route with no name shows
   `Closure`. `--json` adds `name`.
 
@@ -322,13 +347,16 @@ URL building (ADR 0006):
 ```roc
 Inertia.render : Str, props -> Response where [props.Json.Encodable([])]
 Inertia.middleware : Inertia.Options(props) -> Middleware
-Inertia.Options(props) : { share! : Request => Try(props, Laravel.Error), error_page : Str ?? "" }
+Inertia.Options(props) : { share! : Request => Try(props, Laravel.Error), error_page : Str }
 ```
 
 - The props must encode as a JSON object. `Inertia.render("About", {})` is a page with no props.
 - A page prop wins over a shared prop with the same key.
-- `error_page: "Error"` names the page component for an HTTP error. An absent field means the
-  framework error views. The host calls `share!` a second time for the error page.
+- `error_page: "Error"` names the page component for an HTTP error. An empty string means the
+  framework error views. The field has no default, because Roc 0.1.0 allows `??` only in a nominal
+  record, and the app writes the options as a plain record.
+- The framework calls `share!` a second time only when a page render fails. A 404 in the `web`
+  group renders the error page with the props of the first call.
 - The Inertia middleware must be in the `web` group. `Inertia.render` outside it is a 500.
 - Each page keeps its hand-written TypeScript `interface Props`.
 
@@ -352,8 +380,12 @@ handle! = |request, next| Ok(next.run!(request))
   on a group.
 - `next.run!(request)` returns a plain `Response`. A downstream error arrives as a response with an
   error status.
-- A middleware can read and change the status and headers of a response from `next.run!`. It
-  cannot read the body.
+- A middleware reads the status and headers of the response from `next.run!` with
+  `response.status`, `response.headers`, and `response.find_header(name)`. It changes them with
+  `.status(code)` and `.header(name, value)`. It cannot read or change the body.
+- The response from `next.run!` has the body tag `Downstream`. The host holds the body. The
+  headers that the middleware returns replace the headers of the held response, so a repeated
+  header such as `set-cookie` stays repeated.
 - The host continues with the original request after `next.run!(request)`.
 
 ### Session
@@ -362,7 +394,7 @@ Only a request in the `web` group has a session.
 
 | Effect | Type |
 | --- | --- |
-| `Session.get!(key)` | `Try(a, [NotFound])`, `a` satisfies `Json.Parseable` |
+| `Session.get!(key)` | `Try(a, [NotFound])`, `a` satisfies `Json.Parseable([InvalidJson(Str)])` |
 | `Session.has!(key)` | `Bool`, true for a value that is not null |
 | `Session.put!(key, value)` | `Try({}, Laravel.Error)` |
 | `Session.flash!(key, value)` | `Try({}, Laravel.Error)` |
@@ -372,7 +404,8 @@ Only a request in the `web` group has a session.
 - The caller's annotation selects the decoded type of `get!`.
 - A missing key, a wrong type, and a request with no session all give `NotFound`. `NotFound` is
   not in `Laravel.Error`, so a bare `?` does not compile and the app must decide.
-- A write with no session is `Framework(failure)`.
+- A write with no session is `Framework(failure)`. The failure holds an `Error::msg`, not the
+  framework's own error, because `session::missing()` is not public.
 
 ## 8. Config and the Env
 
@@ -388,7 +421,8 @@ The Env:
 - The host reads the Env one time at start, from the process and from `./.env`.
 - `env.get(key) : Try(Str, [Missing])`, `env.get_or(key, default) : Str`,
   `env.require(key) : Try(Str, [MissingEnv(Str)])`.
-- Typed forms: `bool`, `bool_or`, `require_bool`, `u64`, `u64_or`, `require_u64`.
+- Typed forms: `bool`, `bool_or`, `require_bool`, `u64`, `u64_or`, `require_u64`. `bool` and `u64`
+  give `Missing` for a value that does not parse. The `require_*` forms then give `MissingEnv(key)`.
 - `Config.Env.from_pairs(pairs)` builds an Env for an `expect`.
 
 Reads:
@@ -402,8 +436,9 @@ Reads:
 Framework sections:
 
 - `config.cors` returns `Config.Cors`, a record with defaulted fields: `paths`, `methods`,
-  `origins`, `origin_patterns`, `headers`, `exposed_headers`, `max_age`, `credentials`. `Any` and
-  `Seconds(n)` are tags.
+  `origins`, `origin_patterns`, `headers`, `exposed_headers`, `max_age`, `credentials`.
+  `Config.Allowed : [Any, Only(List(Str))]`. `max_age : [NoMaxAge, Seconds(U64)]`, with the default
+  `NoMaxAge`.
 - `config.database` returns `Config.Database`, an opaque list of steps that the host replays:
   `Config.Database.from_env(env).add_connection(name, Config.Connection.new(url)).apply_env(env)`.
   An app cannot read its fields.
@@ -575,8 +610,10 @@ handle! : Command.Input => Try({}, Laravel.Error)
 
 - A command is in `console/`, listed in the `commands` field.
 - `Ok({})` exits with code 0. An `Err` prints one line in the Console error style and exits with
-  code 1.
-- `Command.Input` is opaque and has no accessor yet.
+  code 1. `Err(Abort(n))` prints `the command stopped with Abort(n)`. An abort status is not an exit
+  code. `Err(Framework(failure))` prints the framework message.
+- `Command.Input :: [Input]` is opaque and has no accessor yet. The command takes no argument, so an
+  extra argument exits with code 2.
 - Output: `Console.line!`, `Console.info!`, `Console.warn!`, `Console.error!`. Each takes a `Str`
   and returns `{}`. A call outside a command is a `crash`.
 - `Inspiring.quote!() : Try(Str, Laravel.Error)`.
@@ -590,6 +627,9 @@ schedule: [Schedule.command("inspire").hourly()]
 
 - Each frequency method of `laravel-rust` with plain arguments is a chain method with the same
   name: `.hourly()`, `.daily()`, `.daily_at("13:00")`, `.cron("* * * * *")`.
+- The built methods are the zero-argument frequencies, `hourly_at`, `daily_at`, `at`, `twice_daily`,
+  `twice_daily_at`, `monthly_on`, and `cron`. A method with a `Weekday` or a list argument, such as
+  `weekly_on` or `days`, is not built.
 - `schedule:run` starts the same executable for each due command.
 
 ### Auth
@@ -642,8 +682,10 @@ fields, and return `{}`.
 Log.info!("Example event received", { id: event.id })
 ```
 
-The fields reach `tracing` as one JSON value under one field, not as separate fields. The level,
-the message, and the request fields are correct. `Log` writes nothing in a feature test.
+The fields reach `tracing` as JSON text in one field named `fields`, not as separate fields. With
+`LOG_FORMAT=json` the line has `"fields":{"fields":"{\"id\":1}"}`. The level, the message, and the
+request fields are correct. An unsuffixed number literal in the fields is a `Dec` and writes `7.0`.
+`Log` writes nothing in a feature test.
 
 ### Broadcast channels
 
@@ -682,8 +724,17 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
 - `roc App.roc test` runs the feature tests. It starts only when `APP_ENV` is `testing`. Keep a
   `.env.testing` with `APP_ENV=testing`.
 - `Test.get!(path)` returns a test response.
-- Assertions: `assert_ok!()`, `assert_json!(record)`, `assert_inertia!(|page| page.component("Welcome"))`.
-  An assertion records a failure and returns the response, so the chain continues.
+- `Test.request(path)` returns a `Test.Call`. The chain methods are `.method("POST")`,
+  `.header(name, value)`, and `.with_cookies_from(response)`. `.send!()` sends the request. A call
+  with cookies from an earlier response continues its session.
+- The framework test client sends `sec-fetch-site: same-origin`, so a `POST` passes the forgery
+  check. Send `sec-fetch-site: cross-site` to test the check.
+- `Test.new(name, body).with_env(name, value)` sets an environment variable for the application of
+  that test.
+- Assertions: `assert_ok!()`, `assert_status!(code)`, `assert_json!(record)`, `assert_see!(text)`,
+  `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
+  `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
+  the response, so the chain continues.
 - A test continues after a failed assertion. An `Err` from the body fails the test. A server error
   that no assertion read fails the test.
 - Each feature test gets a new application and a migrated test database. The host discards the
@@ -693,6 +744,10 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
 - A test must not send a request from inside `DB.transaction!`. The request waits and fails.
 - The report has one `PASS` or `FAIL` line per test, each failure message, and a total. The exit
   code is 1 if a test failed.
+- A test fails when the host still keeps a failure handle after the test.
+- `.env.testing` selects the test database. With `DB_CONNECTION=postgres` in the process
+  environment, the tests run on Postgres. The framework makes numbered copies of the database for
+  the tests, such as `laravel_1` for the database `laravel`.
 
 ## 13. Roc 0.1.0 traps for an app author
 
@@ -717,11 +772,9 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
 
 ## 14. File map
 
-No platform compiles every file of Part 2 yet. A prototype compiled and ran these files in this form:
-`Web.roc`, `Api.roc`, `Channels.roc`, `Welcome.roc`, `ExampleMiddleware.roc`, `User.roc`,
-`ExampleEvent.roc`, `Example.roc`, `DatabaseSeeder.roc`, and the three files in `tests/`. The
-other files follow the decisions in section 24 that no host ran.
-
+`examples/example-app/` in the platform repository holds every file of Part 2. Section 15 gives
+each file as it is there. `roc check App.roc`, `roc test App.roc`, and `roc App.roc test` pass, on
+sqlite and on Postgres.
 
 | Rust file | Roc file |
 | --- | --- |
@@ -747,25 +800,26 @@ other files follow the decisions in section 24 that no host ran.
 ### `App.roc`
 
 ```roc
-app [application] { pf: platform "../roc-laravel/platform/main.roc" }
+app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
 import pf.Auth
 import pf.Event
 import pf.Middleware
 import pf.Schedule
-import routes/Web
-import routes/Api
-import routes/Channels
-import http/middleware/HandleInertiaRequests
-import http/middleware/ExampleMiddleware
 import config/Cors
 import config/Database
+import config/Services
 import console/Inspire
 import database/migrations/Migrations
 import database/seeders/DatabaseSeeder
 import listeners/Example
 import models/User
+import routes/Web
+import routes/Api
+import routes/Channels
+import http/middleware/HandleInertiaRequests
+import http/middleware/ExampleMiddleware
 import tests/Tests
 
 application : Application
@@ -795,6 +849,12 @@ application = Application.{
 	tests: Tests.all,
 }
 ```
+
+- The header names the platform at `../../platform/main.roc`, because the app is in
+  `examples/example-app/` of the platform repository. An app next to the platform repository
+  names `../roc-laravel/platform/main.roc`.
+- `App.roc` imports `config/Services`, but no field uses it. Without the import, Roc does not
+  compile the module, and `roc test App.roc` does not run its `expect` lines.
 
 ### `routes/Web.roc`
 
@@ -915,6 +975,11 @@ Cors := [].{
 		credentials: Bool.False,
 	}
 }
+
+expect {
+	cors = Cors.cors(Config.Env.from_pairs([]))
+	cors.paths == ["api/*"] and cors.max_age == Seconds(0) and cors.origins == Any and !cors.credentials
+}
 ```
 
 ### `config/Database.roc`
@@ -934,7 +999,7 @@ Database := [].{
 ### `config/Services.roc`
 
 `example-app` declares this section and never reads it. A handler reads it with
-`Config.get!(Services.sentry)`.
+`Config.get!(Services.sentry)`. The `expect` lines are pure tests of the section (section 12).
 
 ```roc
 import pf.Config
@@ -944,6 +1009,16 @@ Services := [].{
 	sentry : Config.Env -> { dsn : Nullable(Str) }
 	sentry = |env| { dsn: Nullable.from_try(env.get("SENTRY_DSN")) }
 }
+
+dsn_of : List((Str, Str)) -> Str
+dsn_of = |pairs| match Services.sentry(Config.Env.from_pairs(pairs)).dsn {
+	Value(text) => text
+	Null => "null"
+}
+
+expect dsn_of([("SENTRY_DSN", "https://key@sentry.example/1")]) == "https://key@sentry.example/1"
+expect dsn_of([("SENTRY_DSN", "")]) == "null"
+expect dsn_of([]) == "null"
 ```
 
 ### `console/Inspire.roc`
@@ -1150,26 +1225,66 @@ import pf.Test
 
 Api := [].{
 	the_api_reports_laravels_version : Test
-	the_api_reports_laravels_version = Test.new("the api reports laravels version", |{}| {
-		_ = Test.get!("/api/version")
-			.assert_ok!()
-			.assert_json!({ laravel: Laravel.version!() })
-		Ok({})
-	})
+	the_api_reports_laravels_version = Test.new(
+		"the api reports laravels version",
+		|{}| {
+			_ = Test.get!("/api/version")
+				.assert_ok!()
+				.assert_json!({ laravel: Laravel.version!() })
+			Ok({})
+		},
+	)
+
+	the_health_route_answers : Test
+	the_health_route_answers = Test.new(
+		"the health route answers",
+		|{}| {
+			_ = Test.get!("/up").assert_ok!()
+			Ok({})
+		},
+	)
 }
 ```
 
 ### `tests/Welcome.roc`
 
 ```roc
+import pf.Nullable
 import pf.Test
 
 Welcome := [].{
 	the_welcome_page_renders : Test
-	the_welcome_page_renders = Test.new("the welcome page renders", |{}| {
-		_ = Test.get!("/").assert_ok!()
-		Ok({})
-	})
+	the_welcome_page_renders = Test.new(
+		"the welcome page renders",
+		|{}| {
+			_ = Test.get!("/").assert_ok!()
+			Ok({})
+		},
+	)
+
+	every_page_shares_the_app_name_and_status : Test
+	every_page_shares_the_app_name_and_status = Test.new(
+		"every page shares the app name and status",
+		|{}| {
+			status : Nullable(Str)
+			status = Null
+			_ = Test.request("/").header("X-Inertia", "true").send!()
+				.assert_ok!()
+				.assert_json!({ component: "Welcome", props: { name: "Laravel", status } })
+			Ok({})
+		},
+	)
+
+	an_unknown_page_renders_the_error_page : Test
+	an_unknown_page_renders_the_error_page = Test.new(
+		"an unknown page renders the error page",
+		|{}| {
+			_ = Test.request("/nope").header("X-Inertia", "true").send!()
+				.assert_status!(404)
+				.assert_json!({ component: "Error", props: { name: "Laravel", error: { status: 404.U16 } } })
+			Ok({})
+		},
+	)
 }
 ```
 
@@ -1184,10 +1299,17 @@ Tests := [].{
 	all : List(Test)
 	all = [
 		Api.the_api_reports_laravels_version,
+		Api.the_health_route_answers,
 		Welcome.the_welcome_page_renders,
+		Welcome.every_page_shares_the_app_name_and_status,
+		Welcome.an_unknown_page_renders_the_error_page,
 	]
 }
 ```
+
+The Rust `example-app` has two feature tests. The Roc app adds three: the health check, the shared
+props, and the error page. These parts have no Rust code in the app, so a test of the app is their
+only proof.
 
 ### `.env.testing`
 
@@ -1213,20 +1335,30 @@ DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
 ```
 
-The last two lines are not in `src/testing.rs`. The host builds only the sqlite driver of the
-test database, and the framework default connection is `postgres`. So a clean checkout with no
-`.env` runs its feature tests on sqlite.
+The last two lines are not in `src/testing.rs`. The framework default connection is `postgres`,
+and a clean checkout has no Postgres server. So a clean checkout with no `.env` runs its feature
+tests on sqlite. To run them on Postgres, set `DB_CONNECTION=postgres` and `DATABASE_URL` in the
+process environment. The process environment wins over `.env.testing`.
 
 ## 16. Differences a user of `example-app` can see
 
+`tests/inertia/parity.sh` and `tests/postgres/parity.sh` compare the Roc app with the Rust
+`example-app` binary. On Postgres, with the `.env` of the Rust app, these are the same:
+`migrate:fresh --seed` output, the schema, the seeded user, `GET /`, `GET /nope`,
+`GET /api/version`, `GET /api/nope`, `GET /up`, the cookie names, the database sessions, and the
+form of the `inspire` output. The version numbers differ, as the table shows. The Rust binary for
+Postgres is a copy of the app with the `database-postgres` feature, because the app itself builds
+only the sqlite driver.
+
 | Area | Rust `example-app` | Roc `example-app` |
 | --- | --- | --- |
-| `route:list` | handler path | route name, or `Closure` |
-| `Log` fields | `"fields":{"id":1}` | one JSON string under one field |
+| `route:list` | columns `Method`, `URI`, `Handler`; a handler path | a table with `Method`, `URI`, `Name`; the route name, or `Closure` |
+| `Log` fields | each field as a JSON field, such as `"id":1` | one field `fields` that holds JSON text |
 | Seeder events | `without_events` | a write fires no model event in any case |
 | Laravel version | `example-app` pins 0.1.5 | the platform pins `=0.1.6` |
-| Throughput, `GET /` with a cookie session | 39,417 requests/s | 33,229 requests/s |
+| Throughput, `GET /` with a cookie session | 39,417 requests/s | 33,229 requests/s, measured on the prototype host |
 | `make:migration`, `schema:dump --prune` | write and delete `.rs` files | exit with an error |
+| Database drivers | sqlite | sqlite and Postgres |
 
 ---
 
@@ -1248,15 +1380,18 @@ platform/
   Reply.roc              the reply of a dispatch entry
   targets/
     macos-sysroot/       .tbd stubs for CoreFoundation and Security, from MacOSX26.5.sdk (committed)
-    arm64mac/libhost.a   the built host (not committed, 401 MB)
+    arm64mac/libhost.a   the built host (not committed, about 75 MB)
 host/
-  Cargo.toml             laravel = "=0.1.6", panic = "unwind"
+  Cargo.toml             laravel-rust = "=0.1.6" with sqlite and Postgres, panic = "unwind"
   Cargo.lock             committed
   src/roc_platform_abi.rs  the roc glue output (committed)
   src/bridge/            the only module that touches Roc; one file per subsystem
 examples/example-app/    Part 2
 examples/proofs/         feature tests of spec behaviour that `example-app` does not use
 tests/check/<case>/      an app that breaks rules, and the `roc check` message it must give
+tests/compile/           apps with a type error, and a line that the `roc check` output must contain
+tests/cors/  tests/inertia/  tests/postgres/   comparisons with the Rust example-app binary
+tests/migrate/  tests/routes/  tests/serve/    expected output and serve checks that test.sh runs
 ```
 
 `./build.sh` runs three steps. It links no app.
@@ -1271,8 +1406,6 @@ Rules:
 - Use the glue spec `src/glue/src/RustGlue.roc` of the Roc source at commit `2dd7d7498c`. A newer
   spec does not compile on Roc 0.1.0.
 - Roc 0.1.0 cannot read the `MacOSX27.2.sdk` stubs. So the platform ships its own sysroot.
-- The `stub` feature (`cargo run --features stub --bin stub`) runs the Laravel half with no Roc. It
-  is a platform developer tool with no contract.
 - A module in the `exposes` list of `platform/main.roc` must also be imported there.
 - The glue names a type of a hosted effect from the module and the function: `HostDb.first!` gives
   `HostDbFirstResult`. So a hosted function does not repeat its module name.
@@ -1281,8 +1414,10 @@ Rules:
 
 1. The host calls `roc_describe` one time. It returns a description of the Application as JSON
    text, which the host reads with `serde`. So a new field needs no new glue. The description has each
-   route's method, URI, and name; each command, migration, listener, channel, and test name; the
-   guard table and columns; the schedule; and the replayed config steps.
+   route's method, URI, name, and excluded built-in middleware; the health path; each command,
+   migration, listener, channel, and test; the guard table and columns; the schedule; and the
+   middleware of each group. It cannot have the config steps, because it is a constant with no
+   Env. The `with_config` callback calls `roc_config`, which returns the steps as JSON text.
 2. The host fills its static tables from the description.
 3. The host builds the Laravel application with `Application::configure()` and calls
    `Application::run()`, which owns argv and the tokio runtime.
@@ -1291,18 +1426,19 @@ Rules:
 
 | Entry | Called for |
 | --- | --- |
-| `roc_handle(group, index, request)` | a route handler |
-| a middleware entry | an app middleware, with a `Next` handle |
-| a share entry | `share!` of the Inertia middleware |
-| a command entry | an app command |
+| `roc_handle(group, index, request)` | a route handler. Group 0 is web, 1 is api. |
+| `roc_middleware(group, index, request)` | an app middleware. Group 0 is global, 1 is web, 2 is api. |
+| `roc_share(group, index, request)` | `share!` of the Inertia middleware, with the same groups |
+| `roc_command(index)` | an app command |
 | `roc_seed` | the seeder |
 | `roc_listen(index, payload)` | a listener, with the event as JSON |
 | `roc_authorize(index, request)` | a channel authorize function |
 | `roc_run_test(index)` | a feature test |
-| a config entry | a framework section function, with the Env |
+| `roc_config()` | the framework section functions. The Env comes from the effect `HostConfig.env!`. |
 
-The reply of an entry can be a flat record (a kind number and two strings) or a tag union. The
-walking skeleton found the flat record simpler in Rust.
+Each entry except `roc_config` returns the flat record `Reply` of `platform/Reply.roc`: a kind, a
+status, two strings, a failure handle, and headers as JSON text. The kinds are 0 JSON, 1 Inertia,
+2 text, 3 redirect, 4 abort, 5 failure, 6 shared props, and 7 the response of `next.run!`.
 
 ## 19. The bridge rule
 
@@ -1372,7 +1508,10 @@ arrive with a deliberate version change.
 | Subsystem | Host mechanism |
 | --- | --- |
 | Commands it replaces | `route:list` (name column), `make:migration` (error), `schema:dump --prune` (error), and the new command `test` |
-| Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. |
+| Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. The host keeps each error in a global store. Each Roc entry releases its handles when it ends. |
+| Middleware | `next.run!` keeps the downstream response in the entry's context. `HostMiddleware.headers!` gives its headers to Roc. A reply of kind 7 sets the status and replaces the headers. With `ROC_THREADS=1`, the host adds the header `x-roc-threads` with the peak of Roc threads of a request. |
+| Console | A command runs Roc inline with `block_in_place` on the command task. The effects `HostConsole.write!` and `HostConsole.quote!` use the console of that task. |
+| Health | `routing.health` calls the framework `health(path)`. The check answers before any middleware. |
 | Rows | A platform decode format, driven by the compiler-derived `parser_for`. A probe mode reads the column names and kinds from the record type. The host reads each column with `try_get::<Option<T>>` by that kind. |
 | Writes | A second format turns a record into column and cell pairs. `insert_get_id`, then a second query reads the new row. The host selects only the model's columns. |
 | Timestamp cell | `{ seconds : I64, nanos : U32 }`. `roc glue` 0.1.0 gives an `I128` payload a wrong Rust layout. |
@@ -1380,7 +1519,7 @@ arrive with a deliberate version change.
 | Events | One host event type for every Roc event, routed by name. The payload crosses as JSON. A listener's Roc error keeps its tag through a thread-local slot. |
 | Log | `tracing` with the fields as one JSON value. |
 | Fake values | The `fake` crate, with the unique history in the host. In a test, the seed is an FNV-1a hash of the test name. |
-| Testing | `panic = "unwind"`. The host catches each assertion panic at the effect boundary and silences the panic hook for it. Each test runs `configure(..).for_testing(cwd).refresh_database().create()` on a host multi-thread runtime with `Application::scope`. The gate reads `APP_ENV` from the process, then `.env.testing`, then `.env`. |
+| Testing | `panic = "unwind"`. The host catches each assertion panic at the effect boundary and silences the panic hook for it. Each test runs `configure(..).for_testing(cwd).refresh_database().create()` on a host multi-thread runtime with `Application::scope`. After a test, the host closes the pools of each connection before the application drops. The framework unlocks the test database when the application drops, so an open connection would hold a write into the next test. The gate reads `APP_ENV` from the process, then `.env.testing`, then `.env`. |
 
 ## 23. Performance
 
@@ -1403,37 +1542,35 @@ Apple Silicon, 10 cores, 64 connections, release builds with LTO. Source:
 
 ## 24. Proof status
 
-**Proven on a host** means a prototype ran it through a real host on sqlite. **Proven in Roc**
-means `roc check`, `roc test`, or a probe on Roc 0.1.0 accepted it, with no host.
+**Run on the platform host** means `test.sh` in the platform repository runs it through the host,
+from Roc. The default database is sqlite. `tests/postgres/parity.sh` runs `example-app` on
+Postgres when `POSTGRES_CONTAINER` is set.
 
 | Part | Status | Source |
 | --- | --- | --- |
-| App as data, dispatch by index, the handler type | proven on a host | `prototype/walking-skeleton/` |
-| `Response.json`, `Inertia.render`, shared props, fallback, `without_middleware` | proven on a host | `prototype/walking-skeleton/` |
-| App middleware and `next.run!` | proven on a host | `prototype/walking-skeleton/`, `prototype/bridge-cost/` |
-| The bridge rule, inline entry, `block_in_place` in a transaction | proven on a host | `prototype/bridge-cost/` |
-| Route pool, URL building, `route:list`, response modifiers | run on the platform host from Roc, sqlite | `examples/proofs/`, `test.sh` |
-| Model verbs, `Hash.make!`, `DB.transaction!` | proven on a host | `prototype/first-query/` |
-| Migration pool, `migrate`, `migrate:fresh`, `migrate:status` | run on the platform host with Roc migration data, sqlite | `test.sh` |
-| Factory, `Fake`, seeder, `db:seed`, `migrate --seed` | proven on a host | `prototype/seeder/` |
-| Session guard, events, listeners in a transaction, `Log`, channels | proven on a host | `prototype/auth-events-channels/` |
-| Feature tests, assertions, test database | proven on a host | `prototype/feature-test/` |
-| Typed rows | proven in Roc | `docs/research/typed-rows.md` |
-| Command pool | proven in a Rust check that was not kept | ADR 0008 |
-| The Application check | proven in Roc for routes; other rules not written | the compile-time checks decision |
-| Migration data (`Schema`, `Table`) replayed by the host | run on the platform host, sqlite: the schema equals the Rust `example-app` schema | `test.sh` |
-| `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | `Config.app!` on a host; the rest proven in Roc | ADR 0003 |
-| `Session` effects | proven in Roc, not run on a host | the session decision |
-| `error_page` | proven in Roc, not run on a host | ADR 0007 |
-| `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | not run | ADR 0006 |
-| `Request.header`, `route`, `input` | not run | the handler shape decision |
-| `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | not run | ADR 0008 |
-| `Cache.tables`, `Queue.tables` | proven in a Rust host | ADR 0011 |
-| `schema:dump` | not run | the open edges decision |
-| `Laravel.Failure` as a host handle | not built; prototypes hold the message | ADR 0005 |
-| Postgres | not run; every prototype used sqlite | |
-| An event dispatched by Rust code into a Roc listener | not run | `prototype/auth-events-channels/` |
-| A `current_thread` runtime | not run | `prototype/bridge-cost/` |
+| App as data, dispatch by index, the handler type | run on the platform host | `examples/example-app/`, `test.sh` |
+| `Response.json`, `Inertia.render`, shared props, fallback, `without_middleware` | run on the platform host; the pages equal the Rust `example-app` | `tests/inertia/parity.sh`, `examples/example-app/tests/` |
+| App middleware, `next.run!`, the downstream status and headers | run on the platform host; one Roc thread at middleware depth 2 | `examples/proofs/tests/Routes.roc`, `tests/inertia/parity.sh` |
+| The bridge rule, inline entry, `block_in_place` in a transaction | run on the platform host | `examples/proofs/tests/Events.roc`, the seeder steps of `test.sh` |
+| Route pool, URL building, `route:list`, response modifiers | run on the platform host | `examples/proofs/tests/Routes.roc`, `test.sh` |
+| `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc` |
+| `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | run on the platform host | `examples/proofs/tests/Routes.roc` |
+| The health check | run on the platform host, sqlite and Postgres | `examples/example-app/tests/Api.roc`, `tests/postgres/parity.sh` |
+| Model verbs, typed rows, `Hash.make!`, `DB.transaction!` | run on the platform host | `examples/proofs/tests/Reads.roc` |
+| Migration pool, `migrate`, `migrate:fresh`, `migrate:status`, `schema:dump` | run on the platform host, sqlite and Postgres | `test.sh`, `tests/postgres/parity.sh` |
+| Migration data, `Cache.tables`, `Queue.tables` | run on the platform host; the schema equals the Rust `example-app` schema on sqlite and on Postgres | `tests/migrate/expected-schema.sql`, `tests/postgres/parity.sh` |
+| Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `tests/postgres/parity.sh` |
+| Session guard, events, listeners in a transaction, `Log`, channels | run on the platform host | `test.sh`, `examples/proofs/tests/Events.roc` |
+| Feature tests, assertions, test database | run on the platform host, sqlite and Postgres | `roc App.roc test` in both apps, `tests/postgres/parity.sh` |
+| Command pool, `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | run on the platform host | `test.sh` |
+| The Application check | every rule of section 5 written and run | `tests/check/`, the `expect` lines of each module |
+| `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | run on the platform host | `examples/proofs/tests/Sections.roc`, `tests/cors/preflight.sh`, `tests/postgres/parity.sh` |
+| `Session` effects | run on the platform host | `examples/proofs/tests/Sessions.roc` |
+| `error_page` | run on the platform host | `examples/example-app/tests/Welcome.roc` |
+| `Laravel.Failure` as a host handle | run on the platform host | `examples/proofs/tests/Failure.roc` |
+| Postgres | run on the platform host; `example-app` equals the Rust `example-app` | `tests/postgres/parity.sh` |
+| An event dispatched by Rust code into a Roc listener | not in scope: an app has no Rust code | |
+| A `current_thread` runtime | not in scope: `Application::run()` and the command `test` build a multi-thread runtime | `prototype/bridge-cost/` |
 
 ## 25. Settled differences between the sources
 
@@ -1446,9 +1583,11 @@ The sources disagree in these places. The spec takes the later decision.
 | Command name checks | the host checks at start | the Application check, except a framework name (ADR 0008) |
 | Pure tests | the host runs them first | two commands: `roc test App.roc`, then `roc App.roc test` |
 | Auth provider | `auth = Auth.provider` | `auth = Auth.provider()` |
-| `Failure` | the prototypes hold the message | an opaque host handle (ADR 0005) |
+| `Failure` | the prototypes hold the message | an opaque host handle (ADR 0005), or a message that the platform finds in Roc |
+| `Inertia.Options.error_page` | `Str ?? ""` | `Str` with no default, because the options are a plain record |
+| Middleware and the downstream response | the status and headers can be read and changed | as the earlier text, with `response.find_header`; the body stays in the host |
 | Zero-argument effects | `Inspiring.quote! : {} => ..` | `()`, as `Laravel.version!()` and `Config.app!()` ran |
-| `config` field type | not named | `Application.Sections`, because a nested type named `Config` collides with the module `Config`. Not run. |
+| `config` field type | not named | `Application.Sections`, because a nested type named `Config` collides with the module `Config` |
 | `Cache.tables` type | an opaque step list | a `List(Schema)` that the host maps to the framework table function |
 
 ## 26. Known limits
@@ -1498,9 +1637,10 @@ prevent a later addition, the line says so.
   `Session.regenerate!`, `invalidate!`, `token!`, and the auth pages. The host user type must not
   prevent them.
 - Queued listeners, typed broadcast events, presence channels, and `Broadcast.send!`.
-- The test requests `post`, `put`, `patch`, `delete`, `form`, `json`, `acting_as`; the assertions
-  `assert_redirect`, `assert_status`, the database assertions, and `has`, `missing`, `prop`; each
-  subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test filter.
+- Request bodies in a test (`form`, `json`) and `acting_as`; the database assertions and `has`,
+  `missing`, `prop`; each subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test
+  filter. `Test.request(path).method(..)` sends any method.
+- Schedule methods with a `Weekday` or a list argument, such as `weekly_on` and `days`.
 - A check that a model's columns match the migrations.
 - Changes to or forks of `laravel-rust`.
 - Packaging, distribution, prebuilt host binaries, other targets, documentation sites, and
@@ -1508,7 +1648,8 @@ prevent a later addition, the line says so.
 
 ## 28. What to build first
 
-This order follows the proof status. Each step removes the largest open risk first.
+This order follows the proof status. Each step removes the largest open risk first. The platform
+repository has built every step.
 
 1. Fork `prototype/feature-test/` into the platform repository layout of section 17.
 2. Build the `Laravel.Failure` host handle.
