@@ -6,12 +6,6 @@ Timestamp := { at : Row.Instant }.{
 	now! : () => Timestamp
 	now! = || Timestamp.{ at: HostTime.now!({}) }
 
-	unix_seconds : Timestamp -> I64
-	unix_seconds = |timestamp| timestamp.at.seconds
-
-	nanos : Timestamp -> U32
-	nanos = |timestamp| timestamp.at.nanos
-
 	from_parts : I64, U32 -> Timestamp
 	from_parts = |s, n| Timestamp.{ at: { seconds: s, nanos: n } }
 
