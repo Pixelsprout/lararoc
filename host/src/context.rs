@@ -2,24 +2,55 @@
 //! the runtime handle, and the open transaction of `DB.transaction!`.
 
 use std::cell::RefCell;
+use std::sync::Arc;
 
 use laravel::db::AnyTransaction;
+use laravel::http::{Next, Request, Response};
+use laravel::session::Session;
 use tokio::runtime::Handle;
+
+use crate::middleware::Threads;
 
 pub struct Context {
     laravel: laravel::context::Context,
     runtime: Handle,
     transaction: Option<AnyTransaction<'static>>,
+    /// `SessionInternals::of` is not public, so each entry carries the request's session.
+    session: Option<Session>,
+    next: Option<(Request, Next)>,
+    /// The response of `next.run!`, which the middleware entry returns to the framework.
+    held: Option<Response>,
+    threads: Option<Arc<Threads>>,
 }
 
 impl Context {
-    /// Must run on the request's task, where the Laravel context exists.
+    /// Must run on the request's task, where the Laravel context exists. An inline entry keeps
+    /// the session and the thread count of the entry below it.
     pub fn capture() -> Self {
+        let (session, threads) = CURRENT
+            .with(|current| current.borrow().as_ref().map(|outer| (outer.session.clone(), outer.threads.clone())))
+            .unwrap_or_else(|| (None, crate::middleware::threads()));
         Self {
             laravel: laravel::context::Context::current().expect("no Laravel context"),
             runtime: Handle::current(),
             transaction: None,
+            session,
+            next: None,
+            held: None,
+            threads,
         }
+    }
+
+    pub fn with_session(mut self, request: &Request) -> Self {
+        if let Some(session) = request.extension::<Session>() {
+            self.session = Some(session.clone());
+        }
+        self
+    }
+
+    pub fn with_next(mut self, request: Request, next: Next) -> Self {
+        self.next = Some((request, next));
+        self
     }
 }
 
@@ -34,21 +65,58 @@ pub fn on_roc_thread() -> bool {
 /// Nests: an inline entry (a listener, a channel) puts its context on top and gives the outer
 /// context back at its end.
 pub fn with<T>(context: Context, call: impl FnOnce() -> T) -> T {
+    with_held(context, call).0
+}
+
+/// As `with`, and gives back the response that `next.run!` left in the context.
+pub fn with_held<T>(context: Context, call: impl FnOnce() -> T) -> (T, Option<Response>) {
+    let threads = context.threads.clone();
     let outer = CURRENT.with(|current| current.replace(Some(context)));
+    let new_thread = outer.is_none();
+    if new_thread && let Some(threads) = &threads {
+        threads.enter();
+    }
     let result = call();
+    if new_thread && let Some(threads) = &threads {
+        threads.leave();
+    }
     // A transaction that is still open here drops, and the framework rolls it back.
-    CURRENT.with(|current| current.replace(outer));
-    result
+    let inner = CURRENT.with(|current| current.replace(outer));
+    (result, inner.and_then(|context| context.held))
 }
 
 /// Runs a Roc entry from inside a framework future. On a Roc thread (an effect's `block_on` polls
 /// this future) the entry runs inline; elsewhere it takes a blocking-pool thread.
 pub async fn enter<T: Send + 'static>(call: impl FnOnce() -> T + Send + 'static) -> laravel::Result<T> {
-    let context = Context::capture();
+    Ok(enter_with(Context::capture(), call).await?.0)
+}
+
+/// As `enter`, with a context that the caller captured, such as one with the request's session.
+pub async fn enter_with<T: Send + 'static>(
+    context: Context,
+    call: impl FnOnce() -> T + Send + 'static,
+) -> laravel::Result<(T, Option<Response>)> {
     if on_roc_thread() {
-        return Ok(tokio::task::block_in_place(|| with(context, call)));
+        return Ok(tokio::task::block_in_place(|| with_held(context, call)));
     }
-    tokio::task::spawn_blocking(move || with(context, call)).await.map_err(|_| laravel::abort(500))
+    tokio::task::spawn_blocking(move || with_held(context, call)).await.map_err(|_| laravel::abort(500))
+}
+
+pub fn session() -> Option<Session> {
+    CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.session.clone()))
+}
+
+/// `next.run!`: runs the rest of the pipeline once and keeps its response in the context.
+pub fn run_next() -> Option<u16> {
+    let (request, next) = CURRENT.with(|current| current.borrow_mut().as_mut().and_then(|context| context.next.take()))?;
+    let response = block_on(async move { Ok(next.run(request).await) }).ok()?;
+    let status = response.status().as_u16();
+    CURRENT.with(|current| {
+        if let Some(context) = current.borrow_mut().as_mut() {
+            context.held = Some(response);
+        }
+    });
+    Some(status)
 }
 
 thread_local! {

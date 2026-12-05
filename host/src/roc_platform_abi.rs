@@ -2322,6 +2322,35 @@ pub struct HostLogWriteArgs {
     pub arg2: RocStr,
 }
 
+/// Arguments for HostSession.get!
+/// Roc signature: Str => Str
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostSessionGetArgs {
+    pub arg0: RocStr,
+}
+
+/// Arguments for HostSession.has!
+/// Roc signature: Str => Bool
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostSessionHasArgs {
+    pub arg0: RocStr,
+}
+
+/// Arguments for HostSession.write!
+/// Roc signature: U8, Str, Str => Str
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostSessionWriteArgs {
+    pub arg0: u8,
+    pub arg1: RocStr,
+    pub arg2: RocStr,
+}
+
 /// Arguments for HostTest.assert!
 /// Roc signature: U64, U8, Str => {}
 /// Refcounted fields are owned by the hosted function.
@@ -2339,6 +2368,15 @@ pub struct HostTestAssertArgs {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct HostTestGetArgs {
+    pub arg0: RocStr,
+}
+
+/// Arguments for HostTest.send!
+/// Roc signature: Str => U64
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostTestSendArgs {
     pub arg0: RocStr,
 }
 
@@ -3103,6 +3141,34 @@ unsafe extern "C" {
     ///     unsafe { arg2.decref(roc_host); }
     pub fn roc_log(arg0: u8, arg1: RocStr, arg2: RocStr);
 
+    /// Hosted symbol for HostMiddleware.next!
+    /// Roc signature: {} => U16
+    pub fn roc_middleware_next() -> u16;
+
+    /// Hosted symbol for HostSession.get!
+    /// Roc signature: Str => Str
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_session_get(arg0: RocStr) -> RocStr;
+
+    /// Hosted symbol for HostSession.has!
+    /// Roc signature: Str => Bool
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    pub fn roc_session_has(arg0: RocStr) -> bool;
+
+    /// Hosted symbol for HostSession.write!
+    /// Roc signature: U8, Str, Str => Str
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg1.decref(roc_host); }
+    ///     unsafe { arg2.decref(roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_session_write(arg0: u8, arg1: RocStr, arg2: RocStr) -> RocStr;
+
     /// Hosted symbol for HostTest.assert!
     /// Roc signature: U64, U8, Str => {}
     /// Owned arguments. Release each exactly once before returning, unless it is
@@ -3116,6 +3182,13 @@ unsafe extern "C" {
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }
     pub fn roc_test_get(arg0: RocStr) -> u64;
+
+    /// Hosted symbol for HostTest.send!
+    /// Roc signature: Str => U64
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    pub fn roc_test_send(arg0: RocStr) -> u64;
 
     /// Hosted symbol for HostTime.now!
     /// Roc signature: {} => { nanos : U32, seconds : I64 }
@@ -3270,11 +3343,17 @@ unsafe extern "C" {
     /// Entrypoint: listen_for_host!
     pub fn roc_listen(arg0: u64, arg1: RocStr) -> Reply;
 
+    /// Entrypoint: middleware_for_host!
+    pub fn roc_middleware(arg0: u8, arg1: u64, arg2: Request) -> Reply;
+
     /// Entrypoint: run_test_for_host!
     pub fn roc_run_test(arg0: u64) -> Reply;
 
     /// Entrypoint: seed_for_host!
     pub fn roc_seed() -> Reply;
+
+    /// Entrypoint: share_for_host!
+    pub fn roc_share(arg0: u8, arg1: u64, arg2: Request) -> Reply;
 
 }
 
@@ -3343,6 +3422,19 @@ pub unsafe fn roc_listen_owned(arg0: u64, arg1: RocStr) -> RocOwned<Reply, Reply
     unsafe { RocOwned::from_raw(value) }
 }
 
+const _: () = assert!(core::mem::size_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::size_of::<Reply>(), "roc_middleware owned result size mismatch");
+const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::align_of::<Reply>(), "roc_middleware owned result alignment mismatch");
+
+/// Owning wrapper for `roc_middleware`. The returned value is recursively
+/// released on Drop with no runtime descriptor or extra storage.
+///
+/// # Safety
+/// The raw entrypoint and its arguments must satisfy the generated host ABI.
+pub unsafe fn roc_middleware_owned(arg0: u8, arg1: u64, arg2: Request) -> RocOwned<Reply, ReplyRelease> {
+    let value = unsafe { roc_middleware(arg0, arg1, arg2) };
+    unsafe { RocOwned::from_raw(value) }
+}
+
 const _: () = assert!(core::mem::size_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::size_of::<Reply>(), "roc_run_test owned result size mismatch");
 const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::align_of::<Reply>(), "roc_run_test owned result alignment mismatch");
 
@@ -3366,6 +3458,19 @@ const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == 
 /// The raw entrypoint and its arguments must satisfy the generated host ABI.
 pub unsafe fn roc_seed_owned() -> RocOwned<Reply, ReplyRelease> {
     let value = unsafe { roc_seed() };
+    unsafe { RocOwned::from_raw(value) }
+}
+
+const _: () = assert!(core::mem::size_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::size_of::<Reply>(), "roc_share owned result size mismatch");
+const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::align_of::<Reply>(), "roc_share owned result alignment mismatch");
+
+/// Owning wrapper for `roc_share`. The returned value is recursively
+/// released on Drop with no runtime descriptor or extra storage.
+///
+/// # Safety
+/// The raw entrypoint and its arguments must satisfy the generated host ABI.
+pub unsafe fn roc_share_owned(arg0: u8, arg1: u64, arg2: Request) -> RocOwned<Reply, ReplyRelease> {
+    let value = unsafe { roc_share(arg0, arg1, arg2) };
     unsafe { RocOwned::from_raw(value) }
 }
 

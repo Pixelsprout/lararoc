@@ -3,6 +3,7 @@ import Channel
 import Config
 import Event
 import Laravel
+import Middleware
 import Migration
 import Route
 import Test
@@ -11,6 +12,7 @@ Application := {
 	routing : Routing ?? Routing.{},
 	seeder : ({} => Try({}, Laravel.Error)) ?? |{}| Ok({}),
 	auth : Auth.Guard ?? Auth.none,
+	middleware : Groups ?? Groups.{},
 	config : Sections ?? Sections.{},
 	events : List(Event) ?? [],
 	migrations : List(Migration) ?? [],
@@ -20,6 +22,13 @@ Application := {
 		web : List(Route) ?? [],
 		api : List(Route) ?? [],
 		channels : List(Channel) ?? [],
+	}
+
+	## The app middleware of each group, after the framework middleware of the group.
+	Groups := {
+		global : List(Middleware.Operation) ?? [],
+		web : List(Middleware.Operation) ?? [],
+		api : List(Middleware.Operation) ?? [],
 	}
 
 	## The framework sections. The defaults give the framework defaults.

@@ -35,6 +35,9 @@ fi
 step "a CORS preflight to /api/version"
 "$ROOT/tests/cors/preflight.sh" || fail "the CORS preflight"
 
+step "Inertia pages equal the Rust example-app, one Roc thread per request"
+"$ROOT/tests/inertia/parity.sh" || fail "the Inertia pages"
+
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
 cd "$ROOT/examples/example-app"

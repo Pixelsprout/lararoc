@@ -3,7 +3,7 @@ import Response
 
 ## The reply of a dispatch entry to the host.
 ## kind: 0 json (status, a = body), 1 inertia (a = component, b = props), 4 abort (status),
-## 5 failure (a = message)
+## 5 failure (a = message), 6 shared props (a = props), 7 the response of `next.run!` (status)
 Reply := { kind : U8, status : U16, a : Str, b : Str }.{
 	from_try : Try({}, Laravel.Error) -> Reply
 	from_try = |result| match result {
@@ -22,7 +22,11 @@ Reply := { kind : U8, status : U16, a : Str, b : Str }.{
 	from_response = |response| match response {
 		JsonBody({ status, body }) => { kind: 0, status, a: body, b: "" }
 		InertiaPage({ component, props }) => { kind: 1, status: 200, a: component, b: props }
+		Downstream({ status }) => { kind: 7, status, a: "", b: "" }
 	}
+
+	shared : Str -> Reply
+	shared = |props| { kind: 6, status: 200, a: props, b: "" }
 
 	ok : Reply
 	ok = { kind: 0, status: 200, a: "", b: "" }

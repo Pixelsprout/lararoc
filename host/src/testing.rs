@@ -185,21 +185,53 @@ pub fn trace(entry: &str, detail: &str) {
     }
 }
 
-/// `Test.get!` on the Roc thread of the test body. The handler then enters Roc on a second thread.
+/// `Test.get!` on the Roc thread of the test body.
 pub fn get(path: String) -> u64 {
-    trace("Test.get!", &path);
-    let application = running().as_ref().map(|running| running.application.clone()).expect("no test is running");
-    let request = format!("GET {path}");
-    let response = context::block_on(async move { Ok::<_, laravel::Error>(application.get(path).await) });
+    send(Call { path, headers: Vec::new(), cookies_from: Vec::new() })
+}
+
+#[derive(serde::Deserialize)]
+pub struct Call {
+    path: String,
+    headers: Vec<Header>,
+    cookies_from: Vec<u64>,
+}
+
+#[derive(serde::Deserialize)]
+struct Header {
+    name: String,
+    value: String,
+}
+
+/// `Test.request(..).send!()`. The request runs on the Roc thread of the test body, so an entry
+/// into Roc from the request runs inline on that thread.
+pub fn send(call: Call) -> u64 {
+    trace("Test.send!", &call.path);
+    let label = format!("GET {}", call.path);
+    let request = {
+        let guard = running();
+        let current = guard.as_ref().expect("no test is running");
+        let mut request = current.application.get(&call.path);
+        for header in &call.headers {
+            request = request.header(&header.name, &header.value);
+        }
+        for id in &call.cookies_from {
+            if let Some(slot) = usize::try_from(*id).ok().and_then(|id| current.responses.get(id)) {
+                request = request.with_cookies_from(&slot.response);
+            }
+        }
+        request
+    };
+    let response = context::block_on(async move { Ok::<_, laravel::Error>(request.await) });
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
     match response {
         Ok(response) => {
-            running.responses.push(Slot { request, response, read: false });
+            running.responses.push(Slot { request: label, response, read: false });
             (running.responses.len() - 1) as u64
         }
         Err(error) => {
-            running.failures.push(format!("{request} did not run: {error}"));
+            running.failures.push(format!("{label} did not run: {error}"));
             u64::MAX
         }
     }

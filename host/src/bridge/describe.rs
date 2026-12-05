@@ -15,6 +15,24 @@ pub struct AppDescription {
     pub migrations: Vec<crate::migrations::MigrationDescription>,
     pub channels: Vec<String>,
     pub tests: Vec<String>,
+    pub middleware: GroupsDescription,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct GroupsDescription {
+    pub global: Vec<MiddlewareDescription>,
+    pub web: Vec<MiddlewareDescription>,
+    pub api: Vec<MiddlewareDescription>,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct MiddlewareDescription {
+    /// `app` or `inertia`.
+    pub kind: String,
+    /// Empty when the framework error views render errors.
+    pub error_page: String,
 }
 
 #[derive(Clone, Default, Deserialize)]

@@ -2,12 +2,12 @@ use std::process::ExitCode;
 
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
-use laravel::inertia;
 use laravel::http::{IntoResponse, Json, Request, Response};
+use laravel::inertia;
 use laravel::routing::Router;
 
 use crate::bridge::describe::{AppDescription, RouteDescription};
-use crate::bridge::{self, Reply, Snapshot};
+use crate::bridge::{self, Reply};
 use crate::context::{self, Context};
 
 pub fn run() -> ExitCode {
@@ -31,7 +31,7 @@ pub fn run() -> ExitCode {
 
 /// The one application of the Roc description. The command `test` builds one for each test.
 pub fn configure(description: AppDescription) -> ApplicationBuilder {
-    let AppDescription { web, api, guard, listeners, migrations, channels, tests: _ } = description;
+    let AppDescription { web, api, guard, listeners, migrations, channels, middleware, tests: _ } = description;
 
     crate::migrations::install(Application::configure().with_config(crate::config::replay), migrations)
         .with_seeders(|seeders, _| {
@@ -43,11 +43,7 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
             }
         })
         .with_events(move |events, _| crate::events::register(events, listeners))
-        .with_middleware(|config, _| {
-            config.web(|web| {
-                web.append(inertia::middleware(HostInertia));
-            });
-        })
+        .with_middleware(move |config, _| crate::middleware::register(config, middleware))
         .with_routing(move |routing, _| {
             routing
                 .web(move |route| register(0, web, route))
@@ -60,14 +56,13 @@ fn register(group: u8, routes: Vec<RouteDescription>, router: &mut Router) {
     for (index, description) in routes.into_iter().enumerate() {
         let index = index as u64;
         let handler = move |request: Request| async move {
-            let snapshot = Snapshot { method: request.method().to_string(), path: request.path().to_string() };
-            let context = Context::capture();
-            let reply = tokio::task::spawn_blocking(move || {
+            let snapshot = crate::middleware::snapshot(&request);
+            let context = Context::capture().with_session(&request);
+            let (reply, _) = context::enter_with(context, move || {
                 crate::testing::trace("handler", &snapshot.path);
-                context::with(context, || bridge::routing::handle(group, index, snapshot))
+                bridge::routing::handle(group, index, snapshot)
             })
-                    .await
-                    .map_err(|_| laravel::abort(500))?;
+            .await?;
             respond(reply)
         };
         match description.method.as_str() {
@@ -77,7 +72,7 @@ fn register(group: u8, routes: Vec<RouteDescription>, router: &mut Router) {
     }
 }
 
-fn respond(reply: Reply) -> laravel::Result<Response> {
+pub fn respond(reply: Reply) -> laravel::Result<Response> {
     match reply.kind {
         0 => {
             let body: serde_json::Value = serde_json::from_str(&reply.a).map_err(|_| laravel::abort(500))?;
@@ -90,14 +85,5 @@ fn respond(reply: Reply) -> laravel::Result<Response> {
         4 => Err(laravel::abort(reply.status)),
         // The message is in the body until `Laravel.Failure` is a host handle.
         _ => Ok(Json(serde_json::json!({ "framework_failure": reply.a })).with_status(500).into_response()),
-    }
-}
-
-/// The Inertia middleware with no shared props, until the app gives its own `share!`.
-struct HostInertia;
-
-impl inertia::Middleware for HostInertia {
-    async fn share(&self, _request: &Request) -> laravel::Result<inertia::Props> {
-        Ok(inertia::Props::new())
     }
 }
