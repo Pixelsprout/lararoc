@@ -95,6 +95,15 @@ if [ "$code" = 1 ] && [ "$output" = "$expected" ]; then echo "stopped"; else fai
 rm -rf "$COMMAND_DIR"
 cd "$ROOT/examples/proofs"
 
+step "the command test fails an assertion on an unknown response"
+output=$(APP_ENV=testing roc BadAssertion.roc test 2>&1); code=$?
+if [ "$code" = 1 ] && printf '%s\n' "$output" | grep -qF 'FAIL  an assertion on an unknown response' \
+	&& printf '%s\n' "$output" | grep -qF 'the assertion names the response 999, which this test did not get'; then
+	echo "failed the test"
+else
+	fail "BadAssertion exit $code"; printf '%s\n' "$output"
+fi
+
 step "a private channel with a Reverb connection"
 "$ROOT/tests/serve/channels.sh" || fail "the channels"
 

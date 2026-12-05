@@ -4,7 +4,7 @@ HostTest := [].{
 	## Sends a GET request through the application of the running test. Returns a response handle.
 	get! : Str => U64
 
-	## Sends a GET request from JSON text: `{ path, headers: [{ name, value }], cookies_from: [id] }`.
+	## Sends a request from JSON text: `{ path, method, headers: [{ name, value }], cookies_from: [id], body }`.
 	send! : Str => U64
 
 	assert! : U64, Assertion => {}

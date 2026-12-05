@@ -207,7 +207,7 @@ pub fn trace(function: &str, detail: &str) {
 
 /// `Test.get!` on the Roc thread of the test body.
 pub fn get(path: String) -> u64 {
-    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new() })
+    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new(), body: String::new() })
 }
 
 #[derive(serde::Deserialize)]
@@ -216,6 +216,9 @@ pub struct Call {
     method: String,
     headers: Vec<Header>,
     cookies_from: Vec<u64>,
+    /// Empty sends no body.
+    #[serde(default)]
+    body: String,
 }
 
 #[derive(serde::Deserialize)]
@@ -239,6 +242,9 @@ pub fn send(call: Call) -> u64 {
         let mut request = current.application.request(method, &call.path);
         for header in &call.headers {
             request = request.header(&header.name, &header.value);
+        }
+        if !call.body.is_empty() {
+            request = request.body(call.body.clone());
         }
         for id in &call.cookies_from {
             if let Some(slot) = usize::try_from(*id).ok().and_then(|id| current.responses.get(id)) {
@@ -280,6 +286,7 @@ pub fn assert(id: u64, assertion: Assertion) {
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
     let Some(slot) = usize::try_from(id).ok().and_then(|id| running.responses.get_mut(id)) else {
+        running.failures.push(format!("the assertion names the response {id}, which this test did not get"));
         return;
     };
     slot.read = true;
