@@ -87,9 +87,7 @@ fn respond(reply: Reply) -> laravel::Result<Response> {
             let props: serde_json::Value = serde_json::from_str(&reply.b).map_err(|_| laravel::abort(500))?;
             Ok(inertia::render(reply.a, props).into_response())
         }
-        4 => Err(laravel::abort(reply.status)),
-        // The message is in the body until `Laravel.Failure` is a host handle.
-        _ => Ok(Json(serde_json::json!({ "framework_failure": reply.a })).with_status(500).into_response()),
+        _ => Err(reply.into_error()),
     }
 }
 

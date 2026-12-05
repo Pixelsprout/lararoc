@@ -1,5 +1,6 @@
 import pf.Test
 import Factories
+import Failure
 import Sections
 
 Tests := [].{
@@ -7,6 +8,10 @@ Tests := [].{
 	all = [
 		Factories.count_creates_a_list,
 		Factories.the_next_test_sees_no_row,
+		Failure.the_debug_page_shows_the_original_error,
+		Failure.without_debug_a_failure_is_the_plain_500,
+		Failure.an_ignored_failure_does_not_fail_the_request,
+		Failure.ten_thousand_failing_requests_keep_no_failure,
 		Sections.the_app_section_comes_from_the_framework,
 		Sections.an_app_section_reads_the_env,
 		Sections.a_missing_required_variable_returns_500,

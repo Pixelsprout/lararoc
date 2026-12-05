@@ -5,9 +5,16 @@ import Reply
 import TestResponse
 
 ## A feature test: a name and a body that the host command `test` runs.
-Test := { name : Str, run! : {} => Try({}, Laravel.Error) }.{
+Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try({}, Laravel.Error) }.{
 	new : Str, ({} => Try({}, Laravel.Error)) -> Test
-	new = |text, body!| Test.{ name: text, run!: body! }
+	new = |text, body!| Test.{ name: text, env: [], run!: body! }
+
+	## Sets an environment variable of the application of this test, over `.env.testing`.
+	with_env : Test, Str, Str -> Test
+	with_env = |test, key, text| { ..test, env: test.env.append({ name: key, value: text }) }
+
+	env : Test -> List({ name : Str, value : Str })
+	env = |test| test.env
 
 	name : Test -> Str
 	name = |test| test.name

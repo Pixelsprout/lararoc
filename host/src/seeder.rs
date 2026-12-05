@@ -21,11 +21,7 @@ fn run() -> Pin<Box<dyn Future<Output = laravel::Result<()>> + Send>> {
         laravel::db::__seed("database", async {
             let context = Context::capture();
             let reply = tokio::task::block_in_place(|| context::with(context, bridge::seeder::seed));
-            match reply.kind {
-                0 => Ok(()),
-                4 => Err(laravel::abort(reply.status)),
-                _ => Err(laravel::abort_with(500, reply.a)),
-            }
+            if reply.kind == 0 { Ok(()) } else { Err(reply.into_error()) }
         })
         .await
     })

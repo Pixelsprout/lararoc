@@ -25,6 +25,19 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	## The body must contain the text.
+	assert_see! : TestResponse, Str => TestResponse
+	assert_see! = |response, text| {
+		HostTest.assert!(response.id, 5, text)
+		response
+	}
+
+	assert_dont_see! : TestResponse, Str => TestResponse
+	assert_dont_see! = |response, text| {
+		HostTest.assert!(response.id, 6, text)
+		response
+	}
+
 	assert_inertia! : TestResponse, (Page -> Page) => TestResponse
 	assert_inertia! = |response, describe| {
 		page = describe(Page.{ components: [] })
