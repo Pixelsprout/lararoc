@@ -1,7 +1,7 @@
 use std::mem::ManuallyDrop;
 
 use super::{roc_str, take_str};
-use crate::context;
+use crate::{context, failure};
 use crate::roc_platform_abi::{HostUrlRouteResult, HostUrlRouteResultPayload, HostUrlRouteResultTag, RocStr};
 
 #[unsafe(no_mangle)]
@@ -13,7 +13,7 @@ pub extern "C" fn roc_url_route(name: RocStr, params: RocStr) -> HostUrlRouteRes
             tag: HostUrlRouteResultTag::Ok,
         },
         Err(error) => HostUrlRouteResult {
-            payload: HostUrlRouteResultPayload { err: ManuallyDrop::new(roc_str(&error.to_string())) },
+            payload: HostUrlRouteResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostUrlRouteResultTag::Err,
         },
     }

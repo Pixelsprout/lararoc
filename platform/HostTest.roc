@@ -5,7 +5,7 @@ HostTest := [].{
 	get! : Str => U64
 
 	## kind: 0 ok, 1 json (value = JSON text), 2 inertia page, 3 inertia component (value = name),
-	## 4 status (value = code), 5 header (value = name, a newline, value), 6 redirect (value = target),
-	## 7 see (value = text)
+	## 4 status (value = the code), 5 see (value = text), 6 dont see (value = text),
+	## 7 header (value = name, a newline, value), 8 redirect (value = target)
 	assert! : U64, U8, Str => {}
 }

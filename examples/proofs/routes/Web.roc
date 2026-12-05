@@ -1,7 +1,9 @@
 import pf.Redirect
+import pf.Response
 import pf.Route
 import ../http/handlers/Links as Links
 import ../http/handlers/Users as Users
+import ../models/MissingRow as MissingRow
 
 Web := [].{
 	routes : List(Route)
@@ -14,5 +16,15 @@ Web := [].{
 		Route.get("/links/unknown", Links.unknown!),
 		Route.get("/links/missing", Links.missing!),
 		Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
+		Route.get("/framework-failure", |_request| {
+			_ = MissingRow.find!(1)?
+			Ok(Response.json({}))
+		}),
+		Route.get("/ignored-failures", |_request| {
+			for _ in List.repeat({}, 100) {
+				_ = MissingRow.find!(1)
+			}
+			Ok(Response.json({ ignored: 100.U64 }))
+		}),
 	]
 }

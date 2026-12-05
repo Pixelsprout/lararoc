@@ -1,5 +1,5 @@
 use super::{Reply, reply, roc_str, take_str};
-use crate::context;
+use crate::{context, failure};
 use crate::roc_platform_abi::{self as abi, RocStr};
 
 pub fn listen(index: u64, payload: String) -> Reply {
@@ -8,14 +8,17 @@ pub fn listen(index: u64, payload: String) -> Reply {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn roc_event_dispatch(name: RocStr, payload: RocStr) -> abi::AnonStruct7b00fcb4ddba57e6 {
+pub extern "C" fn roc_event_dispatch(name: RocStr, payload: RocStr) -> abi::AnonStruct2c9ee602c2fb9679 {
     let event = crate::events::RocEvent { name: take_str(name), payload: take_str(payload) };
-    context::take_listener_error();
+    context::take_listener_abort();
     let result = context::block_on(laravel::event::dispatch(event));
-    let reply = match result {
-        Ok(()) => Reply { kind: 0, status: 200, a: String::new(), b: String::new(), headers: String::new() },
-        // The listener that failed left its Roc error here, so `Abort(422)` stays `Abort(422)`.
-        Err(error) => context::take_listener_error().unwrap_or(Reply { kind: 5, status: 500, a: error.to_string(), b: String::new(), headers: String::new() }),
+    let (kind, status, failure) = match result {
+        Ok(()) => (0, 200, failure::NONE),
+        Err(error) => match context::take_listener_abort() {
+            // The listener's `Abort(422)` stays `Abort(422)`.
+            Some(status) => (4, status, failure::NONE),
+            None => (5, 500, failure::keep(error)),
+        },
     };
-    abi::AnonStruct7b00fcb4ddba57e6 { a: roc_str(&reply.a), status: reply.status, kind: reply.kind }
+    abi::AnonStruct2c9ee602c2fb9679 { failure, status, kind }
 }

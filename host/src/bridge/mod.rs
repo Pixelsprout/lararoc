@@ -40,6 +40,19 @@ pub struct Reply {
     pub a: String,
     pub b: String,
     pub headers: String,
+    /// The error of a failure (kind 5).
+    pub failure: Option<::laravel::Error>,
+}
+
+impl Reply {
+    /// The framework error of an `Err` reply (kind 4 or 5).
+    pub fn into_error(self) -> ::laravel::Error {
+        match self.failure {
+            Some(error) => error,
+            None if self.kind == 4 => ::laravel::abort(self.status),
+            None => ::laravel::Error::msg(self.a),
+        }
+    }
 }
 
 // The default allocators and handlers ignore the host pointer and keep no state, so one
@@ -91,13 +104,17 @@ fn fields(pairs: &[(String, String)]) -> RocList<abi::RequestHeaders> {
     unsafe { RocList::from_slice(&fields, roc_host()) }
 }
 
+// Must run inside the entry, before `context::with` releases the failure handles.
 fn reply(response: &abi::Reply) -> Reply {
+    let a = response.a.as_str().to_owned();
+    let failure = (response.kind == 5).then(|| crate::failure::take(response.failure, &a));
     Reply {
         kind: response.kind,
         status: response.status,
-        a: response.a.as_str().to_owned(),
+        a,
         b: response.b.as_str().to_owned(),
         headers: response.headers.as_str().to_owned(),
+        failure,
     }
 }
 

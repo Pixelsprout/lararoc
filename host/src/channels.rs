@@ -12,11 +12,7 @@ pub fn register(channels: &mut Channels, names: Vec<String>) {
         channels.private(&name, move |request: Request| async move {
             let snapshot = crate::routing::snapshot(&request);
             let reply = context::enter(move || bridge::channels::authorize(index, snapshot)).await?;
-            match reply.kind {
-                0 => Ok(reply.status == 200),
-                4 => Err(laravel::abort(reply.status)),
-                _ => Err(laravel::abort_with(500, reply.a)),
-            }
+            if reply.kind == 0 { Ok(reply.status == 200) } else { Err(reply.into_error()) }
         });
     }
 }

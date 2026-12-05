@@ -20,21 +20,14 @@ TestResponse := { id : U64 }.{
 
 	assert_header! : TestResponse, Str, Str => TestResponse
 	assert_header! = |response, name, value| {
-		HostTest.assert!(response.id, 5, "${name}\n${value}")
+		HostTest.assert!(response.id, 7, "${name}\n${value}")
 		response
 	}
 
 	## A path resolves against the origin of the request.
 	assert_redirect_to! : TestResponse, Str => TestResponse
 	assert_redirect_to! = |response, target| {
-		HostTest.assert!(response.id, 6, target)
-		response
-	}
-
-	## The body must contain the text.
-	assert_see! : TestResponse, Str => TestResponse
-	assert_see! = |response, text| {
-		HostTest.assert!(response.id, 7, text)
+		HostTest.assert!(response.id, 8, target)
 		response
 	}
 
@@ -42,6 +35,19 @@ TestResponse := { id : U64 }.{
 	assert_json! : TestResponse, a => TestResponse where [a.Json.Encodable([])]
 	assert_json! = |response, expected| {
 		HostTest.assert!(response.id, 1, Json.to_str(expected))
+		response
+	}
+
+	## The body must contain the text.
+	assert_see! : TestResponse, Str => TestResponse
+	assert_see! = |response, text| {
+		HostTest.assert!(response.id, 5, text)
+		response
+	}
+
+	assert_dont_see! : TestResponse, Str => TestResponse
+	assert_dont_see! = |response, text| {
+		HostTest.assert!(response.id, 6, text)
 		response
 	}
 

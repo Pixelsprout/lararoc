@@ -4,8 +4,9 @@ import Response
 ## The reply of a dispatch entry to the host.
 ## kind: 0 json (status, a = body), 1 inertia (a = component, b = props), 2 text (a = text),
 ## 3 redirect (a = path and b empty, or a = route name and b = params JSON), 4 abort (status),
-## 5 failure (a = message). `headers` is a JSON list of `{ name, value }`, or empty.
-Reply := { kind : U8, status : U16, a : Str, b : Str, headers : Str ?? "" }.{
+## 5 failure (failure = the host handle, or 0 and a = message).
+## `headers` is a JSON list of `{ name, value }`, or empty.
+Reply := { kind : U8, status : U16, a : Str, b : Str, failure : U64, headers : Str ?? "" }.{
 	from_try : Try({}, Laravel.Error) -> Reply
 	from_try = |result| match result {
 		Ok({}) => ok
@@ -14,9 +15,12 @@ Reply := { kind : U8, status : U16, a : Str, b : Str, headers : Str ?? "" }.{
 
 	from_error : Laravel.Error -> Reply
 	from_error = |error| match error {
-		Abort(status) => { kind: 4, status, a: "", b: "" }
+		Abort(status) => { kind: 4, status, a: "", b: "", failure: 0 }
 		MissingEnv(name) => failure("missing env ${name}")
-		Framework(failure_value) => failure(failure_value.message)
+		Framework(framework) => {
+			host = Laravel.Failure.to_host(framework)
+			{ kind: 5, status: 500, a: host.message, b: "", failure: host.handle }
+		}
 	}
 
 	from_response : Response -> Reply
@@ -28,19 +32,19 @@ Reply := { kind : U8, status : U16, a : Str, b : Str, headers : Str ?? "" }.{
 		}
 		status = response.status
 		match response.body {
-			JsonBody(body) => { kind: 0, status, a: body, b: "", headers }
-			InertiaPage({ component, props }) => { kind: 1, status, a: component, b: props, headers }
-			TextBody(text) => { kind: 2, status, a: text, b: "", headers }
-			RedirectTo(path) => { kind: 3, status, a: path, b: "", headers }
-			RedirectRoute({ name, params }) => { kind: 3, status, a: name, b: params, headers }
+			JsonBody(body) => { kind: 0, status, a: body, b: "", failure: 0, headers }
+			InertiaPage({ component, props }) => { kind: 1, status, a: component, b: props, failure: 0, headers }
+			TextBody(text) => { kind: 2, status, a: text, b: "", failure: 0, headers }
+			RedirectTo(path) => { kind: 3, status, a: path, b: "", failure: 0, headers }
+			RedirectRoute({ name, params }) => { kind: 3, status, a: name, b: params, failure: 0, headers }
 		}
 	}
 
 	ok : Reply
-	ok = { kind: 0, status: 200, a: "", b: "" }
+	ok = { kind: 0, status: 200, a: "", b: "", failure: 0 }
 
 	failure : Str -> Reply
-	failure = |message| { kind: 5, status: 500, a: message, b: "" }
+	failure = |message| { kind: 5, status: 500, a: message, b: "", failure: 0 }
 
 	## The host asked for an index that the description does not have.
 	no_item : Str -> Reply

@@ -126,9 +126,7 @@ fn respond(reply: Reply) -> laravel::Result<Response> {
             let target = if reply.b.is_empty() { reply.a } else { url(&reply.a, &reply.b)? };
             Redirect::to(target).status(reply.status).into_response()
         }
-        4 => return Err(laravel::abort(reply.status)),
-        // The message is in the body until `Laravel.Failure` is a host handle.
-        _ => return Ok(Json(serde_json::json!({ "framework_failure": reply.a })).with_status(500).into_response()),
+        _ => return Err(reply.into_error()),
     };
     if reply.headers.is_empty() {
         return Ok(response);
