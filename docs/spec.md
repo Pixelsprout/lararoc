@@ -193,7 +193,7 @@ The check reports these rules. No rule has a Rust copy. The label of a route is 
 | Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. |
 | Command | A name is empty, has a space, or occurs twice. The app has more than 256 commands. |
 | Migration | A name is empty or occurs twice. The app has more than 1,024 migrations. |
-| Event | The event of a listener has an empty name. |
+| Event | The event of a listener has an empty name. An event exists only through its listeners, so the check reads the name from each listener. |
 | Channel | A name is empty or occurs twice. |
 | Test | A name is empty or occurs twice. |
 
@@ -220,7 +220,8 @@ line form.
 - A framework section has a missing variable. The framework validation makes this check.
 - A URI has a syntax error. The framework owns the URI grammar.
 - The model of the session guard has no `email`, `password`, or `remember_token` column.
-- The two pool bounds, as a plain assertion.
+- The three pool bounds (routes, commands, and migrations), as a plain assertion. Each host pool size
+  and its Roc check limit name each other in a comment.
 
 A typing error in a route name inside `Url.route!` or `Redirect.route` is a failure at run time,
 not a check.
@@ -286,7 +287,7 @@ with the Rust port's names.
 | `request.path()` | `Str` |
 | `request.header(name)` | `Try(Str, [NotFound])` |
 | `request.route(name)` | `Try(Str, [NotFound])`, a route parameter |
-| `request.input(name)` | `Try(Str, [NotFound])`, a query string value. The body is not read yet. |
+| `request.input(name)` | `Try(Str, [NotFound])`, as Laravel `input`: a value of a form-urlencoded body or a JSON object body, then of the query string. A JSON value that is a string, a number, or a bool comes as text. A middleware sees only the query string. |
 
 The request has no setter, no `session()`, and no `user()`. State outside the request message is
 a subsystem effect.
@@ -547,11 +548,14 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
   `Table.remember_token()`.
 - Proven items: `id`, `string`, `text`, `long_text`, `big_integer`, `timestamp`,
   `remember_token`, `timestamps`. Proven modifiers: `unique`, `nullable`, `primary`, `index`,
-  `length`. Every other Laravel schema method takes its Laravel name in Roc casing.
+  `length`.
 - Built items beyond the proven ones: `increments`, `big_increments`, `integer`, `small_integer`,
   `tiny_integer`, `float`, `double`, `boolean`, `char`, `medium_text`, `json`, `date`, `date_time`,
   `time`, `binary`, `uuid`, `ulid`, `foreign_id`, `soft_deletes()`. Built modifiers beyond the
-  proven ones: `unsigned`, `use_current`. `length` takes a `U64`.
+  proven ones: `unsigned`, `use_current`. `length` takes a `U64`. The first spec promised every
+  Laravel schema method by name, so the platform builds these common ones now.
+- The proven and built items and modifiers are the full set. Each other Laravel schema method takes
+  its Laravel name in Roc casing when it is added.
 - Schema operations: `Schema.create`, `Schema.table` (alter), `Schema.drop`, `Schema.drop_if_exists`.
 - The platform sends the migrations to the host as part of the description JSON. An unknown item or
   modifier fails the migration with a message that names the migration and the table.
@@ -723,9 +727,14 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `tests: Tests.all`.
 - `roc App.roc test` runs the feature tests. It starts only when `APP_ENV` is `testing`. Keep a
   `.env.testing` with `APP_ENV=testing`.
+- The test API is larger than `example-app` needs. The failure handle, the Inertia and session, and
+  the routes work need `Test.request`, `assert_status!`, `assert_see!`, `assert_header!`, and
+  `assert_redirect_to!` to prove their criteria, and the Part 2 tests use `assert_status!` and
+  `Test.request`.
 - `Test.get!(path)` returns a test response.
 - `Test.request(path)` returns a `Test.Call`. The chain methods are `.method("POST")`,
-  `.header(name, value)`, and `.with_cookies_from(response)`. `.send!()` sends the request. A call
+  `.header(name, value)`, `.body(text)`, and `.with_cookies_from(response)`. `.send!()` sends the
+  request. Send a `content-type` header with a body. A call
   with cookies from an earlier response continues its session.
 - The framework test client sends `sec-fetch-site: same-origin`, so a `POST` passes the forgery
   check. Send `sec-fetch-site: cross-site` to test the check.
@@ -1377,7 +1386,7 @@ platform/
   Host<Subsystem>.roc    the hosted effects of one subsystem; not exposed to an app
   Check.roc              the Application check; each subsystem module has its `problems` rules
   Describe.roc           the description of the Application, as JSON text
-  Reply.roc              the reply of a dispatch entry
+  Reply.roc              the reply of a dispatch function
   targets/
     macos-sysroot/       .tbd stubs for CoreFoundation and Security, from MacOSX26.5.sdk (committed)
     arm64mac/libhost.a   the built host (not committed, about 75 MB)
@@ -1424,10 +1433,10 @@ Rules:
 4. The host enters Roc through one dispatch function per kind, by group and index. It stores no
    Roc function.
 
-| Entry | Called for |
+| Dispatch function | Called for |
 | --- | --- |
-| `roc_handle(group, index, request)` | a route handler. Group 0 is web, 1 is api. |
-| `roc_middleware(group, index, request)` | an app middleware. Group 0 is global, 1 is web, 2 is api. |
+| `roc_handle(group, index, request)` | a route handler, in the group `Web` or `Api` |
+| `roc_middleware(group, index, request)` | an app middleware, in the group `Global`, `Web`, or `Api` |
 | `roc_share(group, index, request)` | `share!` of the Inertia middleware, with the same groups |
 | `roc_command(index)` | an app command |
 | `roc_seed` | the seeder |
@@ -1436,31 +1445,38 @@ Rules:
 | `roc_run_test(index)` | a feature test |
 | `roc_config()` | the framework section functions. The Env comes from the effect `HostConfig.env!`. |
 
-Each entry except `roc_config` returns the flat record `Reply` of `platform/Reply.roc`: a kind, a
-status, two strings, a failure handle, and headers as JSON text. The kinds are 0 JSON, 1 Inertia,
-2 text, 3 redirect, 4 abort, 5 failure, 6 shared props, and 7 the response of `next.run!`.
+The group is the tag union `Group` of `platform/Group.roc`, one enum on both sides. Each dispatch
+function except `roc_config` returns the tag union `Reply` of `platform/Reply.roc`: `Done`, `Json`,
+`Inertia`, `Text`, `RedirectPath`, `RedirectRoute`, `Downstream` (the response of `next.run!`),
+`Shared` (shared props), `Decision` (a channel accepts or refuses), `Abort`, and `Failure`. Each
+payload has named fields, and the response tags carry headers as JSON text. The bridge decodes it
+once into the Rust enum `bridge::Reply`. The assertion of `HostTest.assert!` and the change of
+`HostSession.write!` are tag unions too.
 
 ## 19. The bridge rule
 
 Roc has no async construct. A hosted effect is a synchronous call. The Laravel context is a tokio
 task-local, so a blocking thread does not have it (ADR 0005).
 
-1. Before each entry into Roc, the host captures `Context::current()`, the runtime handle, and a
+1. Before each call of a dispatch function, the host captures `Context::current()`, the runtime handle, and a
    clone of the request's session.
-2. The first entry of a unit of work runs on `spawn_blocking`.
+2. The first dispatch function of a unit of work runs on `spawn_blocking`.
 3. Each hosted effect runs its async call with `handle.block_on(context.scope(..))` on the Roc
    thread.
-4. An entry from a Roc thread runs inline inside `tokio::task::block_in_place`. `next.run!` and a
-   listener are such entries. The host keeps the captured contexts as a stack.
-5. The seeder entry runs inline with `block_in_place` on the seeding task. A `spawn_blocking`
-   thread cannot join the seeding transaction.
-6. The host registers each Roc listener with `listen_at_dispatch`, not `listen`. A plain listener
+4. A dispatch function that a Roc thread calls runs inline inside `tokio::task::block_in_place`.
+   `next.run!` and a listener are such calls. The host keeps the captured contexts as a stack.
+5. The seeder runs inline with `block_in_place` on the seeding task. A `spawn_blocking` thread
+   cannot join the seeding transaction.
+6. The first dispatch function of a command runs inline with `block_in_place` on the command task.
+   The console effects borrow the `&mut Console` of that task, so a `spawn_blocking` thread cannot
+   reach it.
+7. The host registers each Roc listener with `listen_at_dispatch`, not `listen`. A plain listener
    waits for the commit.
-7. While a transaction is open, each effect runs its call inside `tx.scope(..)`.
+8. While a transaction is open, each effect runs its call inside `tx.scope(..)`.
    `DB.transaction!` is Roc code over `db_begin!`, `db_commit!`, and `db_rollback!`. The host
    keeps the `AnyTransaction<'static>` in the thread-local context. Call `db::begin()` inside
    `context.scope(async { .. })`.
-8. An effect that reads the Laravel clock, such as `Timestamp.now!()`, must run inside the captured
+9. An effect that reads the Laravel clock, such as `Timestamp.now!()`, must run inside the captured
    context.
 
 Consequences:
@@ -1470,7 +1486,7 @@ Consequences:
 - A Roc call cannot be cancelled. After a client disconnects, the host drops the result.
 - The session effects need the session clone, because `SessionInternals::of` is not public.
 
-The rejected mode runs the first entry on the tokio worker inside `block_in_place`. It reaches
+The rejected mode runs the first dispatch function on the tokio worker inside `block_in_place`. It reaches
 native throughput, but has a p99 3 to 6 times higher, doubles the threads and memory, and panics on
 a `current_thread` runtime.
 
@@ -1508,8 +1524,9 @@ arrive with a deliberate version change.
 | Subsystem | Host mechanism |
 | --- | --- |
 | Commands it replaces | `route:list` (name column), `make:migration` (error), `schema:dump --prune` (error), and the new command `test` |
-| Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. The host keeps each error in a global store. Each Roc entry releases its handles when it ends. |
-| Middleware | `next.run!` keeps the downstream response in the entry's context. `HostMiddleware.headers!` gives its headers to Roc. A reply of kind 7 sets the status and replaces the headers. With `ROC_THREADS=1`, the host adds the header `x-roc-threads` with the peak of Roc threads of a request. |
+| Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. The host keeps each error in a global store. Each dispatch function releases its handles when it ends. |
+| Middleware | `next.run!` keeps the downstream response in the context of the dispatch function. `HostMiddleware.headers!` gives its headers to Roc. A `Downstream` reply sets the status and replaces the headers. The framework reads the body only for the handler, so in a Roc middleware `request.input` reads only the query string. |
+| Diagnostics | Only when `ROC_THREADS=1`, the host prepends a global middleware that adds the header `x-roc-threads` with the peak of Roc threads of a request. No other build sends it. |
 | Console | A command runs Roc inline with `block_in_place` on the command task. The effects `HostConsole.write!` and `HostConsole.quote!` use the console of that task. |
 | Health | `routing.health` calls the framework `health(path)`. The check answers before any middleware. |
 | Rows | A platform decode format, driven by the compiler-derived `parser_for`. A probe mode reads the column names and kinds from the record type. The host reads each column with `try_get::<Option<T>>` by that kind. |
@@ -1551,7 +1568,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | App as data, dispatch by index, the handler type | run on the platform host | `examples/example-app/`, `test.sh` |
 | `Response.json`, `Inertia.render`, shared props, fallback, `without_middleware` | run on the platform host; the pages equal the Rust `example-app` | `tests/inertia/parity.sh`, `examples/example-app/tests/` |
 | App middleware, `next.run!`, the downstream status and headers | run on the platform host; one Roc thread at middleware depth 2 | `examples/proofs/tests/Routes.roc`, `tests/inertia/parity.sh` |
-| The bridge rule, inline entry, `block_in_place` in a transaction | run on the platform host | `examples/proofs/tests/Events.roc`, the seeder steps of `test.sh` |
+| The bridge rule, an inline dispatch function, `block_in_place` in a transaction | run on the platform host | `examples/proofs/tests/Events.roc`, the seeder steps of `test.sh` |
 | Route pool, URL building, `route:list`, response modifiers | run on the platform host | `examples/proofs/tests/Routes.roc`, `test.sh` |
 | `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc` |
 | `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | run on the platform host | `examples/proofs/tests/Routes.roc` |
@@ -1595,7 +1612,7 @@ The sources disagree in these places. The spec takes the later decision.
 - A Roc `crash` ends the process.
 - A handler cannot run two effects at the same time.
 - An app has at most 1,024 routes, 256 commands, and 1,024 migrations.
-- Each Roc entry costs one thread hop.
+- Each first dispatch function of a unit of work costs one thread hop.
 - A typing error in a route name is a failure at run time.
 - A wrong filter column, a missing column, or a model that does not match the migrations fails at
   the first run. A feature test finds it.
@@ -1637,9 +1654,8 @@ prevent a later addition, the line says so.
   `Session.regenerate!`, `invalidate!`, `token!`, and the auth pages. The host user type must not
   prevent them.
 - Queued listeners, typed broadcast events, presence channels, and `Broadcast.send!`.
-- Request bodies in a test (`form`, `json`) and `acting_as`; the database assertions and `has`,
-  `missing`, `prop`; each subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test
-  filter. `Test.request(path).method(..)` sends any method.
+- The test helpers `form`, `json`, and `acting_as`; the database assertions and `has`, `missing`,
+  `prop`; each subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test filter.
 - Schedule methods with a `Weekday` or a list argument, such as `weekly_on` and `days`.
 - A check that a model's columns match the migrations.
 - Changes to or forks of `laravel-rust`.
@@ -1656,7 +1672,7 @@ repository has built every step.
 3. Run the migration data (`Schema`, `Table`, `Cache.tables`, `Queue.tables`) through the step pool.
 4. Run the `Config` sections and the `Session` effects through the host.
 5. Add the command pool, `Console`, `Inspiring`, and `Schedule`.
-6. Add the middleware entry, `error_page`, and the URL effects.
+6. Add the middleware dispatch function, `error_page`, and the URL effects.
 7. Write the full Application check.
 8. Build `examples/example-app/` from Part 2, and run both test commands.
 9. Run the app on Postgres.
