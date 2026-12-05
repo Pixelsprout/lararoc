@@ -39,7 +39,7 @@ Route := {
 	fallback : Handler -> Route
 	fallback = |handler| on("FALLBACK", "", handler)
 
-	## Only a built-in middleware can be excluded (ADR 0004).
+	## Only a built-in middleware can be excluded, because an app middleware has no identity.
 	without_middleware : Route, Middleware.BuiltIn -> Route
 	without_middleware = |route, built_in| { ..route, without: route.without.append(built_in) }
 

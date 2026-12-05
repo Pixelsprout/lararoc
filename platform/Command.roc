@@ -2,10 +2,10 @@ import Laravel
 import Problems
 import Reply
 
-## An app console command. Each one takes a slot of the host's command pool.
+## An app command. Each one takes a slot of the host's command pool.
 Command := { name : Str, description : Str, handle : Input => Try({}, Laravel.Error) }.{
 
-	## The command line of a run. It has no accessor yet, so arguments can come later.
+	## The command line of a run. The type stays opaque, so that arguments can come later without a change to it.
 	Input :: [Input].{
 		for_host : Input
 		for_host = Input
@@ -15,7 +15,7 @@ Command := { name : Str, description : Str, handle : Input => Try({}, Laravel.Er
 	limit = 256
 
 	new : Str, (Input => Try({}, Laravel.Error)) -> Command
-	new = |text, handle!| { name: text, description: "", handle: handle! }
+	new = |name, handle!| { name, description: "", handle: handle! }
 
 	## The text that `list` and `help` show. A second `.description(..)` replaces the first.
 	description : Command, Str -> Command

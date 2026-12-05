@@ -1,6 +1,6 @@
 //! The only module that touches Roc. Everything that leaves it is a plain Rust value.
 //!
-//! `mod.rs` holds the Roc runtime parts. Each subsystem has its own file with its dispatch entry
+//! `mod.rs` holds the Roc runtime parts. Each subsystem has its own file with its dispatch function
 //! and its hosted effects.
 
 pub mod channels;
@@ -26,7 +26,7 @@ use std::sync::OnceLock;
 
 use crate::roc_platform_abi::{self as abi, DefaultAllocators, DefaultHandlers, RocHost, RocList, RocStr, make_roc_host};
 
-/// The request fields that a Roc entry reads.
+/// The request fields that a dispatch function reads.
 pub struct Snapshot {
     pub method: String,
     pub path: String,
@@ -107,7 +107,7 @@ fn fields(pairs: &[(String, String)]) -> RocList<abi::RequestHeaders> {
     unsafe { RocList::from_slice(&fields, roc_host()) }
 }
 
-// Must run inside the entry, before `context::with` releases the failure handles.
+// Must run inside the dispatch function, before `context::with` releases the failure handles.
 fn reply(response: &abi::Reply) -> Reply {
     let a = response.a.as_str().to_owned();
     let failure = (response.kind == 5).then(|| crate::failure::take(response.failure, &a));

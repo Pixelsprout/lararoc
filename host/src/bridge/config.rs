@@ -41,6 +41,6 @@ pub extern "C" fn roc_config_env() -> RocList<HostConfigEnv> {
 #[unsafe(no_mangle)]
 pub extern "C" fn roc_config_app() -> HostConfigApp {
     let app = context::block_on(async { Ok(laravel::config().app.clone()) })
-        .unwrap_or_else(|error| panic!("Config.app! ran outside a Roc entry: {error}"));
+        .unwrap_or_else(|error| panic!("Config.app! ran outside a dispatch function: {error}"));
     HostConfigApp { env: roc_str(app.env.as_str()), name: roc_str(&app.name), url: roc_str(&app.url), debug: app.debug }
 }

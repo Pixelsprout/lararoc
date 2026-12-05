@@ -200,10 +200,10 @@ fn excerpt(text: &str) -> String {
     }
 }
 
-/// With TRACE=1, names the thread of each Roc entry.
-pub fn trace(entry: &str, detail: &str) {
+/// With TRACE=1, names the thread of each dispatch function.
+pub fn trace(function: &str, detail: &str) {
     if std::env::var_os("TRACE").is_some() {
-        eprintln!("[thread {:?}] {entry} {detail}", std::thread::current().id());
+        eprintln!("[thread {:?}] {function} {detail}", std::thread::current().id());
     }
 }
 
@@ -226,8 +226,8 @@ struct Header {
     value: String,
 }
 
-/// `Test.request(..).send!()`. The request runs on the Roc thread of the test body, so an entry
-/// into Roc from the request runs inline on that thread.
+/// `Test.request(..).send!()`. The request runs on the Roc thread of the test body, so a dispatch
+/// function that the request calls runs inline on that thread.
 pub fn send(call: Call) -> u64 {
     trace("Test.send!", &call.path);
     let label = format!("{} {}", call.method, call.path);

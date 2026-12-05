@@ -3,7 +3,7 @@ import Problems
 import Reply
 import Request
 
-## A private broadcast channel and its authorize function.
+## A private broadcast channel and its authorize function, which accepts or refuses one subscription.
 Channel := { name : Str, authorize : Request => Try(Bool, Laravel.Error) }.{
 	private : Str, (Request => Try(Bool, Laravel.Error)) -> Channel
 	private = |name, authorize| { name, authorize }

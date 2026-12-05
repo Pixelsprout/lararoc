@@ -1,7 +1,7 @@
 import Laravel
 import Response
 
-## The reply of a dispatch entry to the host.
+## The reply of a dispatch function to the host.
 ## kind: 0 json (status, a = body), 1 inertia (a = component, b = props), 2 text (a = text),
 ## 3 redirect (a = path and b empty, or a = route name and b = params JSON), 4 abort (status),
 ## 5 failure (failure = the host handle, or 0 and a = message), 6 shared props (a = props),

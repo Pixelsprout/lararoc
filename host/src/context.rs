@@ -1,5 +1,5 @@
 //! The state that a hosted effect reads on the Roc thread: the Laravel context of the request,
-//! the runtime handle, the open transaction of `DB.transaction!`, and the failure handles of the entry.
+//! the runtime handle, the open transaction of `DB.transaction!`, and the failure handles of the dispatch function.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -15,18 +15,18 @@ pub struct Context {
     laravel: laravel::context::Context,
     runtime: Handle,
     transaction: Option<AnyTransaction<'static>>,
-    /// `SessionInternals::of` is not public, so each entry carries the request's session.
+    /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
     next: Option<(Request, Next)>,
-    /// The response of `next.run!`, which the middleware entry returns to the framework.
+    /// The response of `next.run!`, which the middleware dispatch function returns to the framework.
     held: Option<Response>,
     threads: Option<Arc<Threads>>,
     failures: Vec<u64>,
 }
 
 impl Context {
-    /// Must run on the request's task, where the Laravel context exists. An inline entry keeps
-    /// the session and the thread count of the entry below it.
+    /// Must run on the request's task, where the Laravel context exists. A dispatch function that runs
+    /// inline keeps the session and the thread count of the dispatch function below it.
     pub fn capture() -> Self {
         let (session, threads) = CURRENT
             .with(|current| current.borrow().as_ref().map(|outer| (outer.session.clone(), outer.threads.clone())))
@@ -64,8 +64,8 @@ pub fn on_roc_thread() -> bool {
     CURRENT.with(|current| current.borrow().is_some())
 }
 
-/// Nests: an inline entry (a listener, a channel) puts its context on top and gives the outer
-/// context back at its end.
+/// Nests: a dispatch function that runs inline (a listener, a channel) puts its context on top
+/// and gives the outer context back at its end.
 pub fn with<T>(context: Context, call: impl FnOnce() -> T) -> T {
     with_held(context, call).0
 }
@@ -92,7 +92,7 @@ pub fn with_held<T>(context: Context, call: impl FnOnce() -> T) -> (T, Option<Re
     (result, held)
 }
 
-/// Gives the handle to the current entry. False outside a Roc entry.
+/// Gives the handle to the current dispatch function. False outside one.
 pub fn own_failure(handle: u64) -> bool {
     CURRENT.with(|current| match current.borrow_mut().as_mut() {
         Some(context) => {
@@ -103,8 +103,8 @@ pub fn own_failure(handle: u64) -> bool {
     })
 }
 
-/// Runs a Roc entry from inside a framework future. On a Roc thread (an effect's `block_on` polls
-/// this future) the entry runs inline; elsewhere it takes a blocking-pool thread.
+/// Runs a dispatch function from inside a framework future. On a Roc thread (an effect's
+/// `block_on` polls this future) it runs inline; elsewhere it takes a blocking-pool thread.
 pub async fn enter<T: Send + 'static>(call: impl FnOnce() -> T + Send + 'static) -> laravel::Result<T> {
     Ok(enter_with(Context::capture(), call).await?.0)
 }
@@ -173,7 +173,7 @@ fn parts() -> Result<(laravel::context::Context, Handle, Option<AnyTransaction<'
             let context = current.as_mut()?;
             Some((context.laravel.clone(), context.runtime.clone(), context.transaction.take()))
         })
-        .ok_or_else(|| "a hosted effect ran outside a Roc entry".to_string())
+        .ok_or_else(|| "a hosted effect ran outside a dispatch function".to_string())
 }
 
 fn keep(transaction: Option<AnyTransaction<'static>>) {

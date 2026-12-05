@@ -1,6 +1,6 @@
 //! The framework errors behind `Laravel.Failure`. Roc holds a handle; the host keeps the original
-//! error, so the framework renders and reports it as its own. Each Roc entry owns the handles that
-//! its effects made, and `context::with` releases them when the entry ends.
+//! error, so the framework renders and reports it as its own. Each dispatch function owns the handles
+//! that its effects made, and `context::with` releases them when it ends.
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
@@ -21,7 +21,7 @@ fn store() -> MutexGuard<'static, Store> {
     STORE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Keeps the error for the current Roc entry and returns its handle.
+/// Keeps the error for the current dispatch function and returns its handle.
 pub fn keep(error: laravel::Error) -> u64 {
     let handle = {
         let mut store = store();

@@ -4,11 +4,12 @@ import Reply
 import Request
 import Response
 
-## An item of a middleware group. It has no identity, so a route cannot exclude it (ADR 0004).
+## An item of a middleware group. It has no identity, so a route cannot exclude it.
 Middleware := [
 	App((Request, Next => Try(Response, Laravel.Error))),
 	Share({ share! : Request => Try(Str, Laravel.Error), error_page : Str }),
 ].{
+	## One variant, so that later operations do not change the type.
 	Operation := [Append(Middleware)]
 
 	## The framework middleware that a route can exclude with `Route.without_middleware`.

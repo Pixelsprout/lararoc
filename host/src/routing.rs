@@ -1,5 +1,5 @@
 //! The Roc routes. Each route takes one slot of a pool of const generic handlers, so each has its
-//! own framework identity, and `laravel::url::route` builds its URL (ADR 0006).
+//! own framework identity, and `laravel::url::route` builds its URL.
 
 use std::sync::OnceLock;
 

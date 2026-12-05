@@ -29,7 +29,7 @@ pub fn install(table: String, columns: &[String]) -> Result<(), String> {
 #[derive(Clone, Debug)]
 pub struct RocUser {
     pub id: i64,
-    // No Roc auth effect reads the user yet.
+    // The spec keeps the field so that a later auth effect can read the user.
     #[allow(dead_code)]
     pub email: String,
     password: PasswordHash,

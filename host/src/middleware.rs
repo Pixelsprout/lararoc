@@ -126,7 +126,7 @@ fn counting() -> bool {
     std::env::var("ROC_THREADS").is_ok_and(|value| value == "1")
 }
 
-/// The Roc threads that one request holds at the same time. An inline entry adds none.
+/// The Roc threads that one request holds at the same time. A dispatch function that runs inline adds none.
 #[derive(Default)]
 pub struct Threads {
     now: AtomicU32,
