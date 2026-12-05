@@ -67,6 +67,14 @@ expect_user "migrate:fresh --seed creates Test User"
 rm -f "$SEED_DIR/database.sqlite"
 seed migrate --seed >/dev/null || fail "migrate --seed exit code"
 expect_user "migrate --seed creates Test User"
+rm -f "$SEED_DIR/database.sqlite"
+
+# The proofs seeder writes rows and then returns Err.
+cd "$ROOT/examples/proofs"
+step "seeder: an Err rolls back every row"
+seed migrate >/dev/null
+if seed db:seed >/dev/null; then fail "a failed db:seed exits 0"; else echo "ok: a failed db:seed exits 1"; fi
+if [ "$(sqlite3 "$SEED_DIR/database.sqlite" "select count(*) from users")" = 0 ]; then echo "ok: no row"; else fail "rows outside the seeding transaction"; fi
 rm -rf "$SEED_DIR"
 
 # Each case is an app that breaks rules. `roc check` must fail with the message in expected.txt.
