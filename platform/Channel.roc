@@ -1,4 +1,5 @@
 import Laravel
+import Problems
 import Reply
 import Request
 
@@ -25,4 +26,29 @@ Channel := { name : Str, authorize : Request => Try(Bool, Laravel.Error) }.{
 		}
 		Err(_) => Reply.no_item("channel")
 	}
+
+	## The channel rules of the Application check.
+	problems : List(Channel) -> List(Str)
+	problems = |channels| {
+		var $named = []
+		var $found = []
+		var $position = 0.U64
+		for channel in channels {
+			$position = $position + 1
+			label = "channel ${$position.to_str()}"
+			if channel.name.is_empty() {
+				$found = $found.append("${label} has an empty name")
+			} else {
+				$named = $named.append({ label, name: channel.name })
+			}
+		}
+		$found.concat(Problems.repeated($named))
+	}
 }
+
+allow! : Request => Try(Bool, Laravel.Error)
+allow! = |_request| Ok(Bool.True)
+
+expect Channel.problems([Channel.private("a", allow!), Channel.private("b", allow!)]) == []
+expect Channel.problems([Channel.private("a", allow!), Channel.private("", allow!)]) == ["channel 2 has an empty name"]
+expect Channel.problems([Channel.private("a", allow!), Channel.private("b", allow!), Channel.private("a", allow!)]) == ["channel 1 and channel 3 both have the name \"a\""]

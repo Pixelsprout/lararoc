@@ -1,4 +1,6 @@
 import Application
+import Channel
+import Event
 import Migration
 import Problems
 import Route
@@ -8,6 +10,8 @@ import Test
 Check := [].{
 	problems : Application -> List(Str)
 	problems = |application| [
+		Channel.problems(application.routing.channels),
+		Event.problems(application.events),
 		Migration.problems(application.migrations),
 		Route.problems(application.routing.web, application.routing.api),
 		Test.problems(application.tests),

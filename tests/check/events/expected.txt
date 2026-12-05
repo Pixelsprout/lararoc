@@ -1,0 +1,4 @@
+The Application has 3 problems.
+- channel 2 has an empty name
+- channel 1 and channel 3 both have the name "orders"
+- listener 2 listens to an event with an empty name
