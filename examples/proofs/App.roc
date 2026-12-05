@@ -1,6 +1,7 @@
 app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
+import database/Notes
 import database/Seeder
 import database/Users
 import routes/Api
@@ -13,7 +14,7 @@ application = Application.{
 		web: Web.routes,
 		api: Api.routes,
 	},
-	migrations: [Users.migration],
+	migrations: [Users.migration, Notes.migration],
 	seeder: Seeder.run!,
 	tests: Tests.all,
 }
