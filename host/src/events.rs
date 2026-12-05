@@ -25,9 +25,10 @@ pub fn register(events: &mut Dispatcher, names: Vec<String>) {
                 if reply.kind == 0 {
                     return Ok(());
                 }
-                let error = laravel::abort_with(reply.status, reply.a.clone());
-                context::keep_listener_error(reply);
-                Err(error)
+                if reply.kind == 4 {
+                    context::keep_listener_abort(reply.status);
+                }
+                Err(reply.into_error())
             }
         };
         // A plain `listen` waits for the commit of an open transaction.

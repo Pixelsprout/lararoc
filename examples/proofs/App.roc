@@ -6,11 +6,13 @@ import database/Seeder
 import database/Users
 import listeners/Writers
 import routes/Api
+import routes/Web
 import tests/Tests
 
 application : Application
 application = Application.{
 	routing: Application.Routing.{
+		web: Web.routes,
 		api: Api.routes,
 	},
 	events: [

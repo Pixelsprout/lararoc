@@ -16,7 +16,7 @@ Describe := [].{
 		listeners: application.events.map(|listener| listener.name),
 		migrations: application.migrations.map(Migration.describe),
 		channels: application.routing.channels.map(|channel| channel.name),
-		tests: application.tests.map(|test| test.name()),
+		tests: application.tests.map(|test| { name: test.name(), env: test.env() }),
 	})
 }
 

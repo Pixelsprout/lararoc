@@ -19,7 +19,7 @@ Event := { name : Str, handle : Str => Try({}, Laravel.Error) }.{
 				parsed = Json.parse(payload)
 				match parsed {
 					Ok(value) => handle!(value)
-					Err(InvalidJson(message)) => Err(Framework(Laravel.Failure.{ message: "the listener of ${E.name()} cannot read the payload ${payload}: ${message}" }))
+					Err(InvalidJson(message)) => Err(Framework(Laravel.Failure.from_message("the listener of ${E.name()} cannot read the payload ${payload}: ${message}")))
 				}
 			},
 		}
@@ -36,7 +36,7 @@ Event := { name : Str, handle : Str => Try({}, Laravel.Error) }.{
 		match reply.kind {
 			0 => Ok({})
 			4 => Err(Abort(reply.status))
-			_ => Err(Framework(Laravel.Failure.{ message: reply.a }))
+			_ => Err(Framework(Laravel.Failure.from_host(reply.failure)))
 		}
 	}
 

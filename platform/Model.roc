@@ -58,14 +58,14 @@ Model := [].{
 		parse = A.parser_for(Row.Format.Cells)
 		columns = Row.probe(parse)
 		pairs = Values.pairs(Fields.encoder_for(Values.Format.Pairs), fields).map_err(not_a_record)?
-		cells = HostDb.create!(A.table(), pairs, columns).map_err(failure)?
+		cells = HostDb.create!(A.table(), pairs, columns).map_err(host_failure)?
 		Row.read(parse, columns, cells).map_err(|error| failure(Row.describe(error)))
 	}
 
 	first! : Str, List(Values.Pair), Row.Parser(a) => Try(Try(a, [NotFound]), Laravel.Error)
 	first! = |table, pairs, parse| {
 		columns = Row.probe(parse)
-		rows = HostDb.first!(table, pairs, columns).map_err(failure)?
+		rows = HostDb.first!(table, pairs, columns).map_err(host_failure)?
 		match rows.first() {
 			Ok(cells) => match Row.read(parse, columns, cells) {
 				Ok(model) => Ok(Ok(model))
@@ -79,5 +79,8 @@ Model := [].{
 	not_a_record = |_| failure("the value is not a record; write { email: email }, because { email } is a block")
 
 	failure : Str -> Laravel.Error
-	failure = |message| Framework(Laravel.Failure.{ message })
+	failure = |message| Framework(Laravel.Failure.from_message(message))
+
+	host_failure : U64 -> Laravel.Error
+	host_failure = |handle| Framework(Laravel.Failure.from_host(handle))
 }
