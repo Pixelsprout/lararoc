@@ -4,6 +4,7 @@ import pf.Redirect
 import pf.Response
 import pf.Route
 import pf.Session
+import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
@@ -19,6 +20,14 @@ Web := [].{
 		Route.get("/links/unknown", Links.unknown!),
 		Route.get("/links/missing", Links.missing!),
 		Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
+		Route.post("/items", Items.echo!),
+		Route.put("/items/{id}", Items.echo!),
+		Route.patch("/items/{id}", Items.echo!),
+		Route.delete("/items/{id}", Items.echo!),
+		Route.any("/anything", Items.echo!),
+		Route.post("/guarded", Items.echo!),
+		Route.post("/open", Items.echo!).without_middleware(PreventRequestForgery),
+		Route.get("/stamped", |_request| Ok(Response.json({ from: "handler" }))),
 		Route.get("/session/flash", |_request| {
 			Session.flash!("status", "Saved")?
 			Ok(Response.json({}))

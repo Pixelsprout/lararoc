@@ -121,6 +121,8 @@ rm -rf "$SEED_DIR"
 cd "$ROOT/examples/example-app"
 step "route:list"
 if [ "$(APP_ENV=local roc App.roc route:list 2>&1)" = "$(cat "$ROOT/tests/routes/example-app.txt")" ]; then echo "ok: route:list"; else fail "route:list"; diff <(APP_ENV=local roc App.roc route:list 2>&1) "$ROOT/tests/routes/example-app.txt"; fi
+FALLBACK_MIDDLEWARE=$(APP_ENV=local roc App.roc route:list --json 2>&1 | python3 -c 'import json, sys; print(" ".join(m for r in json.load(sys.stdin) if r["uri"] == "/{fallback}" for m in r["middleware"]))')
+if printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q StartSession && ! printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q PreventRequestForgery; then echo "ok: the web fallback excludes PreventRequestForgery"; else fail "the web fallback middleware: $FALLBACK_MIDDLEWARE"; fi
 cd "$ROOT/examples/proofs"
 expect_output "route:list names a route" "$(APP_ENV=local roc App.roc route:list 2>&1)" "/users/{id} *┆ users.show "
 ROUTES_JSON=$(APP_ENV=local roc App.roc route:list --json 2>&1)

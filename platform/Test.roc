@@ -28,9 +28,13 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 	## A GET request with headers or with the cookies of an earlier response. `send!` sends it.
 	request : Str -> Call
-	request = |path| Call.{ path, headers: [], cookies_from: [] }
+	request = |path| Call.{ path, method: "GET", headers: [], cookies_from: [] }
 
-	Call := { path : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64) }.{
+	Call := { path : Str, method : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64) }.{
+		## Such as `POST`. The default is `GET`.
+		method : Call, Str -> Call
+		method = |call, text| { ..call, method: text }
+
 		header : Call, Str, Str -> Call
 		header = |call, key, value| { ..call, headers: call.headers.append({ name: key, value }) }
 
@@ -39,7 +43,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		with_cookies_from = |call, response| { ..call, cookies_from: [response.id()] }
 
 		send! : Call => TestResponse
-		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, headers: call.headers, cookies_from: call.cookies_from })))
+		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, method: call.method, headers: call.headers, cookies_from: call.cookies_from })))
 	}
 
 	run_for_host! : List(Test), U64 => Reply

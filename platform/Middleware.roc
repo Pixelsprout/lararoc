@@ -11,6 +11,17 @@ Middleware := [
 ].{
 	Operation := [Append(Middleware)]
 
+	## The framework middleware that a route can exclude with `Route.without_middleware`.
+	BuiltIn : [EncryptCookies, PreventRequestForgery, StartSession]
+
+	## The name that the host maps to the framework type.
+	built_in_name : BuiltIn -> Str
+	built_in_name = |built_in| match built_in {
+		EncryptCookies => "EncryptCookies"
+		PreventRequestForgery => "PreventRequestForgery"
+		StartSession => "StartSession"
+	}
+
 	new : (Request, Next => Try(Response, Laravel.Error)) -> Middleware
 	new = |handle!| App(handle!)
 

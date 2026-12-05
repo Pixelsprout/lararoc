@@ -79,4 +79,51 @@ Routes := [].{
 			Ok({})
 		},
 	)
+
+	each_method_registers_its_route : Test
+	each_method_registers_its_route = Test.new(
+		"post put patch delete and any register their routes",
+		|{}| {
+			_ = Test.request("/items").method("POST").send!().assert_status!(200).assert_see!("POST -")
+			_ = Test.request("/items/3").method("PUT").send!().assert_see!("PUT 3")
+			_ = Test.request("/items/4").method("PATCH").send!().assert_see!("PATCH 4")
+			_ = Test.request("/items/5").method("DELETE").send!().assert_see!("DELETE 5")
+			_ = Test.request("/anything").method("PATCH").send!().assert_see!("PATCH -")
+			_ = Test.get!("/anything").assert_see!("GET -")
+			_ = Test.get!("/items").assert_status!(405)
+			Ok({})
+		},
+	)
+
+	the_forgery_check_refuses_a_cross_site_post : Test
+	the_forgery_check_refuses_a_cross_site_post = Test.new(
+		"the forgery check refuses a cross site post",
+		|{}| {
+			_ = Test.request("/guarded").method("POST").header("sec-fetch-site", "cross-site").send!().assert_status!(419)
+			Ok({})
+		},
+	)
+
+	without_middleware_skips_the_forgery_check : Test
+	without_middleware_skips_the_forgery_check = Test.new(
+		"without middleware skips the forgery check",
+		|{}| {
+			_ = Test.request("/open").method("POST").header("sec-fetch-site", "cross-site").send!()
+				.assert_status!(200)
+				.assert_see!("POST -")
+			Ok({})
+		},
+	)
+
+	a_middleware_changes_the_downstream_response : Test
+	a_middleware_changes_the_downstream_response = Test.new(
+		"a middleware changes the status and headers of the downstream response",
+		|{}| {
+			_ = Test.get!("/stamped")
+				.assert_status!(203)
+				.assert_header!("X-Stamp", "yes")
+				.assert_json!({ from: "handler" })
+			Ok({})
+		},
+	)
 }

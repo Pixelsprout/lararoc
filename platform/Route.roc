@@ -1,4 +1,5 @@
 import Laravel
+import Middleware
 import Problems
 import Reply
 import Request
@@ -9,6 +10,7 @@ Route := {
 	uri : Str,
 	name : [Unnamed, Named(Str)],
 	handler : Request => Try(Response, Laravel.Error),
+	without : List(Middleware.BuiltIn),
 }.{
 	Handler : Request => Try(Response, Laravel.Error)
 
@@ -16,10 +18,30 @@ Route := {
 	limit = 1024
 
 	get : Str, Handler -> Route
-	get = |uri, handler| { method: "GET", uri, name: Unnamed, handler }
+	get = |uri, handler| on("GET", uri, handler)
+
+	post : Str, Handler -> Route
+	post = |uri, handler| on("POST", uri, handler)
+
+	put : Str, Handler -> Route
+	put = |uri, handler| on("PUT", uri, handler)
+
+	patch : Str, Handler -> Route
+	patch = |uri, handler| on("PATCH", uri, handler)
+
+	delete : Str, Handler -> Route
+	delete = |uri, handler| on("DELETE", uri, handler)
+
+	## Every method.
+	any : Str, Handler -> Route
+	any = |uri, handler| on("ANY", uri, handler)
 
 	fallback : Handler -> Route
-	fallback = |handler| { method: "FALLBACK", uri: "", name: Unnamed, handler }
+	fallback = |handler| on("FALLBACK", "", handler)
+
+	## Only a built-in middleware can be excluded (ADR 0004).
+	without_middleware : Route, Middleware.BuiltIn -> Route
+	without_middleware = |route, built_in| { ..route, without: route.without.append(built_in) }
 
 	## A second `.name(..)` replaces the first.
 	name : Route, Str -> Route
@@ -60,6 +82,9 @@ Route := {
 	}
 }
 
+on : Str, Str, Route.Handler -> Route
+on = |method, uri, handler| { method, uri, name: Unnamed, handler, without: [] }
+
 label_of : Str, Str, Route -> Str
 label_of = |group, prefix, route| {
 	if route.method == "FALLBACK" {
@@ -91,3 +116,8 @@ expect Route.problems([], [Route.get("/", ok!).name("")]) == ["api: GET /api has
 
 expect Route.problems(List.repeat(Route.get("/", ok!), 1000), List.repeat(Route.get("/", ok!), 25))
 	== ["the app has 1025 routes; the limit is 1024"]
+
+expect Route.problems([Route.post("/a", ok!).name("a"), Route.any("/a", ok!).name("a")], [])
+	== ["web: POST /a and web: ANY /a both have the name \"a\""]
+
+expect Route.fallback(ok!).without_middleware(PreventRequestForgery).without == [PreventRequestForgery]

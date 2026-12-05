@@ -194,12 +194,13 @@ pub fn trace(entry: &str, detail: &str) {
 
 /// `Test.get!` on the Roc thread of the test body.
 pub fn get(path: String) -> u64 {
-    send(Call { path, headers: Vec::new(), cookies_from: Vec::new() })
+    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new() })
 }
 
 #[derive(serde::Deserialize)]
 pub struct Call {
     path: String,
+    method: String,
     headers: Vec<Header>,
     cookies_from: Vec<u64>,
 }
@@ -214,11 +215,15 @@ struct Header {
 /// into Roc from the request runs inline on that thread.
 pub fn send(call: Call) -> u64 {
     trace("Test.send!", &call.path);
-    let label = format!("GET {}", call.path);
+    let label = format!("{} {}", call.method, call.path);
+    let Ok(method) = call.method.parse::<laravel::http::Method>() else {
+        running().as_mut().expect("no test is running").failures.push(format!("{label}: the method is not valid"));
+        return u64::MAX;
+    };
     let request = {
         let guard = running();
         let current = guard.as_ref().expect("no test is running");
-        let mut request = current.application.get(&call.path);
+        let mut request = current.application.request(method, &call.path);
         for header in &call.headers {
             request = request.header(&header.name, &header.value);
         }

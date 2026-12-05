@@ -42,6 +42,8 @@ pub struct RouteDescription {
     pub uri: String,
     /// Empty for a route with no name.
     pub name: String,
+    /// The `Middleware.BuiltIn` names that the route excludes.
+    pub without: Vec<String>,
 }
 
 #[derive(Clone, Default, Deserialize)]

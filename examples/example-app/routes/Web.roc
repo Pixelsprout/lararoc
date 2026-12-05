@@ -6,6 +6,6 @@ Web := [].{
 	routes : List(Route)
 	routes = [
 		Route.get("/", Welcome.show!),
-		Route.fallback(|_request| Laravel.abort(404)),
+		Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery),
 	]
 }

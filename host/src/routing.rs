@@ -8,7 +8,10 @@ use laravel::console::{Commands, Console, clap};
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::{IntoResponse, Json, Redirect, Request, Response};
 use laravel::inertia;
-use laravel::routing::Router;
+use laravel::cookie::EncryptCookies;
+use laravel::http::middleware::PreventRequestForgery;
+use laravel::session::StartSession;
+use laravel::routing::{Route, Router};
 use serde::Deserialize;
 
 use crate::bridge::describe::RouteDescription;
@@ -23,6 +26,7 @@ struct Slot {
     method: String,
     uri: String,
     name: Option<String>,
+    without: Vec<String>,
 }
 
 // The command `test` configures one application per test from the same description, so the
@@ -39,6 +43,7 @@ pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec
                 method: route.method,
                 uri: route.uri,
                 name: Some(route.name).filter(|name| !name.is_empty()),
+                without: route.without,
             })
         };
         let table: Vec<Slot> = slots(0, web).chain(slots(1, api)).collect();
@@ -54,7 +59,15 @@ pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec
 pub fn register(group: u8, router: &mut Router) {
     let table = TABLE.get().expect("routing::install runs before the routes register");
     for (slot, route) in table.iter().enumerate().filter(|(_, route)| route.group == group) {
-        add(slot, router, route.method == "FALLBACK", &route.uri);
+        let registered = (pool()[slot].add)(router, &route.method, &route.uri);
+        for built_in in &route.without {
+            match built_in.as_str() {
+                "EncryptCookies" => registered.without_middleware::<EncryptCookies>(),
+                "PreventRequestForgery" => registered.without_middleware::<PreventRequestForgery>(),
+                "StartSession" => registered.without_middleware::<StartSession>(),
+                other => panic!("the platform sent an unknown built-in middleware {other}"),
+            };
+        }
     }
 }
 
@@ -207,24 +220,25 @@ impl RouteList {
 }
 
 struct Entry {
-    add: fn(&mut Router, bool, &str),
+    add: for<'a> fn(&'a mut Router, &str, &str) -> &'a mut Route,
     url: fn(Vec<(String, String)>) -> laravel::Result<String>,
 }
 
-fn add_slot<const SLOT: usize>(router: &mut Router, fallback: bool, uri: &str) {
-    if fallback {
-        router.fallback(roc_route::<SLOT>);
-    } else {
-        router.get(uri, roc_route::<SLOT>);
+fn add_slot<'a, const SLOT: usize>(router: &'a mut Router, method: &str, uri: &str) -> &'a mut Route {
+    match method {
+        "GET" => router.get(uri, roc_route::<SLOT>),
+        "POST" => router.post(uri, roc_route::<SLOT>),
+        "PUT" => router.put(uri, roc_route::<SLOT>),
+        "PATCH" => router.patch(uri, roc_route::<SLOT>),
+        "DELETE" => router.delete(uri, roc_route::<SLOT>),
+        "ANY" => router.any(uri, roc_route::<SLOT>),
+        "FALLBACK" => router.fallback(roc_route::<SLOT>),
+        other => panic!("the platform sent an unknown route method {other}"),
     }
 }
 
 fn url_slot<const SLOT: usize>(params: Vec<(String, String)>) -> laravel::Result<String> {
     laravel::url::route(roc_route::<SLOT>, params)
-}
-
-fn add(slot: usize, router: &mut Router, fallback: bool, uri: &str) {
-    (pool()[slot].add)(router, fallback, uri);
 }
 
 fn route_url(slot: usize, params: Vec<(String, String)>) -> laravel::Result<String> {

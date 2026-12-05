@@ -26,7 +26,7 @@ application = Application.{
 	migrations: [Users.migration],
 	seeder: Seeder.run!,
 	middleware: Application.Groups.{
-		web: [PfMiddleware.append(Middleware.inertia), PfMiddleware.append(Middleware.pass)],
+		web: [PfMiddleware.append(Middleware.inertia), PfMiddleware.append(Middleware.pass), PfMiddleware.append(Middleware.stamp)],
 	},
 	tests: Tests.all,
 }

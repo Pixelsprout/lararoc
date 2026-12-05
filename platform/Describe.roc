@@ -26,10 +26,11 @@ Describe := [].{
 	})
 }
 
-route : Route -> { method : Str, uri : Str, name : Str }
+route : Route -> { method : Str, uri : Str, name : Str, without : List(Str) }
 route = |r| {
 	method: r.method,
 	uri: r.uri,
+	without: r.without.map(Middleware.built_in_name),
 	name: match r.name {
 		Unnamed => ""
 		Named(text) => text
