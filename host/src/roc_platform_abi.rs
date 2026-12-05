@@ -1447,6 +1447,133 @@ const _: () = assert!(core::mem::align_of::<Request>() == 4, "Request alignment 
 /// Tag discriminant for Try.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostConsoleQuoteResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostConsoleQuoteResultPayload {
+    pub err: core::mem::ManuallyDrop<u64>,
+    pub ok: core::mem::ManuallyDrop<RocStr>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct HostConsoleQuoteResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostConsoleQuoteResult {
+    pub _payload_alignment: [HostConsoleQuoteResultPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: HostConsoleQuoteResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostConsoleQuoteResult {
+    pub payload: HostConsoleQuoteResultPayload,
+    pub tag: HostConsoleQuoteResultTag,
+}
+
+impl HostConsoleQuoteResult {
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Err` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Err` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostConsoleQuoteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostConsoleQuoteResult>() == 32, "HostConsoleQuoteResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostConsoleQuoteResult>() == 8, "HostConsoleQuoteResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostConsoleQuoteResult, tag) == 24, "HostConsoleQuoteResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostConsoleQuoteResult>() == 16, "HostConsoleQuoteResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostConsoleQuoteResult>() == 8, "HostConsoleQuoteResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostConsoleQuoteResult, tag) == 12, "HostConsoleQuoteResult tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostDbFirstResultTag {
     Err = 0,
     Ok = 1,
@@ -2272,6 +2399,16 @@ const _: () = assert!(core::mem::size_of::<HostTimeNowRetRecord>() == 16, "HostT
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<HostTimeNowRetRecord>() == 8, "HostTimeNowRetRecord alignment mismatch");
 
+/// Arguments for HostConsole.write!
+/// Roc signature: U8, Str => Bool
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostConsoleWriteArgs {
+    pub arg0: u8,
+    pub arg1: RocStr,
+}
+
 /// Arguments for HostDb.create!
 /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), U64)
 /// Refcounted fields are owned by the hosted function.
@@ -2432,6 +2569,49 @@ pub struct AnonStructAf09992161e2a1daRelease;
 
 unsafe impl RocRelease<AnonStructAf09992161e2a1da> for AnonStructAf09992161e2a1daRelease {
     unsafe fn release(value: AnonStructAf09992161e2a1da, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl HostConsoleQuoteResult {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostConsoleQuoteResultTag::Err => {},
+            HostConsoleQuoteResultTag::Ok => {
+                let payload = unsafe { value.take_payload_ok_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostConsoleQuoteResultTag::Err => {},
+            HostConsoleQuoteResultTag::Ok => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct HostConsoleQuoteResultRelease;
+
+unsafe impl RocRelease<HostConsoleQuoteResult> for HostConsoleQuoteResultRelease {
+    unsafe fn release(value: HostConsoleQuoteResult, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -3003,6 +3183,18 @@ unsafe extern "C" {
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_config_env() -> RocList<AnonStructDc65e65c6eae34f9>;
 
+    /// Hosted symbol for HostConsole.quote!
+    /// Roc signature: {} => Try(Str, U64)
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_console_quote() -> HostConsoleQuoteResult;
+
+    /// Hosted symbol for HostConsole.write!
+    /// Roc signature: U8, Str => Bool
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg1.decref(roc_host); }
+    pub fn roc_console_write(arg0: u8, arg1: RocStr) -> bool;
+
     /// Hosted symbol for HostDb.begin!
     /// Roc signature: {} => Try({}, U64)
     pub fn roc_db_begin() -> HostDbBeginResult;
@@ -3234,6 +3426,9 @@ unsafe extern "C" {
     /// Entrypoint: authorize_for_host!
     pub fn roc_authorize(arg0: u64, arg1: Request) -> Reply;
 
+    /// Entrypoint: command_for_host!
+    pub fn roc_command(arg0: u64) -> Reply;
+
     /// Entrypoint: config_for_host!
     pub fn roc_config() -> RocStr;
 
@@ -3264,6 +3459,19 @@ const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == 
 /// The raw entrypoint and its arguments must satisfy the generated host ABI.
 pub unsafe fn roc_authorize_owned(arg0: u64, arg1: Request) -> RocOwned<Reply, ReplyRelease> {
     let value = unsafe { roc_authorize(arg0, arg1) };
+    unsafe { RocOwned::from_raw(value) }
+}
+
+const _: () = assert!(core::mem::size_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::size_of::<Reply>(), "roc_command owned result size mismatch");
+const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::align_of::<Reply>(), "roc_command owned result alignment mismatch");
+
+/// Owning wrapper for `roc_command`. The returned value is recursively
+/// released on Drop with no runtime descriptor or extra storage.
+///
+/// # Safety
+/// The raw entrypoint and its arguments must satisfy the generated host ABI.
+pub unsafe fn roc_command_owned(arg0: u64) -> RocOwned<Reply, ReplyRelease> {
+    let value = unsafe { roc_command(arg0) };
     unsafe { RocOwned::from_raw(value) }
 }
 

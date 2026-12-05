@@ -31,9 +31,10 @@ pub fn run() -> ExitCode {
 
 /// The one application of the Roc description. The command `test` builds one for each test.
 pub fn configure(description: AppDescription) -> ApplicationBuilder {
-    let AppDescription { web, api, guard, listeners, migrations, channels, tests: _ } = description;
+    let AppDescription { web, api, guard, listeners, migrations, channels, commands, schedule, tests: _ } = description;
 
-    crate::migrations::install(Application::configure().with_config(crate::config::replay), migrations)
+    let builder = crate::migrations::install(Application::configure().with_config(crate::config::replay), migrations);
+    crate::commands::install(builder, commands, schedule)
         .with_seeders(|seeders, _| {
             seeders.discover(crate::seeder::CRATE);
         })
