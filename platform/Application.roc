@@ -26,6 +26,8 @@ Application := {
 		web : List(Route) ?? [],
 		api : List(Route) ?? [],
 		channels : List(Channel) ?? [],
+		## The path of the framework health check. Empty means no health check.
+		health : Str ?? "",
 	}
 
 	## The app middleware of each group, after the framework middleware of the group.

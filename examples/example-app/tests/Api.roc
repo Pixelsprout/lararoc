@@ -12,4 +12,13 @@ Api := [].{
 			Ok({})
 		},
 	)
+
+	the_health_route_answers : Test
+	the_health_route_answers = Test.new(
+		"the health route answers",
+		|{}| {
+			_ = Test.get!("/up").assert_ok!()
+			Ok({})
+		},
+	)
 }

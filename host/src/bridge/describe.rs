@@ -14,6 +14,8 @@ pub struct AppDescription {
     pub listeners: Vec<String>,
     pub migrations: Vec<crate::migrations::MigrationDescription>,
     pub channels: Vec<String>,
+    /// Empty for no health check.
+    pub health: String,
     pub commands: Vec<crate::commands::CommandDescription>,
     pub schedule: Vec<crate::commands::ScheduleDescription>,
     pub tests: Vec<TestDescription>,

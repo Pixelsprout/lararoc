@@ -26,6 +26,7 @@ application = Application.{
 		web: Web.routes,
 		api: Api.routes,
 		channels: Channels.routes,
+		health: "/up",
 	},
 	middleware: Application.Groups.{
 		web: [
