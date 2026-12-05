@@ -47,6 +47,28 @@ if migrate schema:dump --prune --path "$MIGRATE_DIR/schema.sql" >/dev/null; then
 expect_output "schema:dump works" "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
 rm -rf "$MIGRATE_DIR"
 
+cd "$ROOT/examples/example-app"
+SEED_DIR=$(mktemp -d)
+seed() {
+	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$SEED_DIR/database.sqlite?mode=rwc" roc App.roc "$@" 2>&1
+}
+seeded_user() {
+	sqlite3 "$SEED_DIR/database.sqlite" "select count(*), min(name), min(email), min(substr(password, 1, 4)), count(created_at), count(updated_at) from users"
+}
+expect_user() {
+	if [ "$(seeded_user)" = "1|Test User|test@example.com|\$2y\$|1|1" ]; then echo "ok: $1"; else fail "$1"; seeded_user; fi
+}
+step "seeder: db:seed, migrate --seed, migrate:fresh --seed"
+seed migrate >/dev/null
+seed db:seed >/dev/null || fail "db:seed exit code"
+expect_user "db:seed creates Test User"
+seed migrate:fresh --seed >/dev/null || fail "migrate:fresh --seed exit code"
+expect_user "migrate:fresh --seed creates Test User"
+rm -f "$SEED_DIR/database.sqlite"
+seed migrate --seed >/dev/null || fail "migrate --seed exit code"
+expect_user "migrate --seed creates Test User"
+rm -rf "$SEED_DIR"
+
 # Each case is an app that breaks rules. `roc check` must fail with the message in expected.txt.
 for case in "$ROOT"/tests/check/*/; do
 	cd "$case"
