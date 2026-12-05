@@ -19,6 +19,6 @@ DB := [].{
 		}
 	}
 
-	failure : Str -> Laravel.Error
-	failure = |message| Framework(Laravel.Failure.{ message })
+	failure : U64 -> Laravel.Error
+	failure = |handle| Framework(Laravel.Failure.from_host(handle))
 }

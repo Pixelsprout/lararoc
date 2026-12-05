@@ -1297,40 +1297,41 @@ const _: () = assert!(core::mem::size_of::<AnonStruct6ff20c899bbc9eab>() == 16, 
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStruct6ff20c899bbc9eab>() == 4, "AnonStruct6ff20c899bbc9eab alignment mismatch");
 
-/// Element type for __AnonStruct_7b00fcb4ddba57e6
+/// Element type for __AnonStruct_2c9ee602c2fb9679
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct7b00fcb4ddba57e6 {
-    pub a: RocStr,
+pub struct AnonStruct2c9ee602c2fb9679 {
+    pub failure: u64,
     pub status: u16,
     pub kind: u8,
 }
 
-/// Element type for __AnonStruct_7b00fcb4ddba57e6
+/// Element type for __AnonStruct_2c9ee602c2fb9679
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct7b00fcb4ddba57e6 {
-    pub a: RocStr,
+pub struct AnonStruct2c9ee602c2fb9679 {
+    pub failure: u64,
     pub status: u16,
     pub kind: u8,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct7b00fcb4ddba57e6>() == 32, "AnonStruct7b00fcb4ddba57e6 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct2c9ee602c2fb9679>() == 16, "AnonStruct2c9ee602c2fb9679 size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct7b00fcb4ddba57e6>() == 8, "AnonStruct7b00fcb4ddba57e6 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct2c9ee602c2fb9679>() == 8, "AnonStruct2c9ee602c2fb9679 alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct7b00fcb4ddba57e6>() == 16, "AnonStruct7b00fcb4ddba57e6 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct2c9ee602c2fb9679>() == 16, "AnonStruct2c9ee602c2fb9679 size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct7b00fcb4ddba57e6>() == 4, "AnonStruct7b00fcb4ddba57e6 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct2c9ee602c2fb9679>() == 8, "AnonStruct2c9ee602c2fb9679 alignment mismatch");
 
 /// Element type for Reply
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Reply {
+    pub failure: u64,
     pub a: RocStr,
     pub b: RocStr,
     pub status: u16,
@@ -1342,6 +1343,7 @@ pub struct Reply {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Reply {
+    pub failure: u64,
     pub a: RocStr,
     pub b: RocStr,
     pub status: u16,
@@ -1349,13 +1351,13 @@ pub struct Reply {
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 56, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 64, "Reply size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<Reply>() == 8, "Reply alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 28, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 40, "Reply size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<Reply>() == 4, "Reply alignment mismatch");
+const _: () = assert!(core::mem::align_of::<Reply>() == 8, "Reply alignment mismatch");
 
 /// Element type for Request
 #[cfg(target_pointer_width = "32")]
@@ -1395,12 +1397,12 @@ pub enum HostDbFirstResultTag {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union HostDbFirstResultPayload {
-    pub err: core::mem::ManuallyDrop<RocStr>,
+    pub err: core::mem::ManuallyDrop<u64>,
     pub ok: core::mem::ManuallyDrop<RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>>,
 }
 
 #[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
+#[repr(align(8))]
 #[derive(Clone, Copy)]
 pub struct HostDbFirstResultPayloadAlignment;
 
@@ -1429,8 +1431,8 @@ impl HostDbFirstResult {
     /// # Safety
     /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
     }
 
     /// Borrow the `Err` payload without creating another owner.
@@ -1438,8 +1440,8 @@ impl HostDbFirstResult {
     /// # Safety
     /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1447,8 +1449,8 @@ impl HostDbFirstResult {
     /// # Safety
     /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1456,7 +1458,7 @@ impl HostDbFirstResult {
     /// # Safety
     /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
     }
 
@@ -1507,7 +1509,7 @@ const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 24, "Host
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::size_of::<HostDbFirstResult>() == 16, "HostDbFirstResult size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 4, "HostDbFirstResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 8, "HostDbFirstResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 12, "HostDbFirstResult tag offset mismatch");
 
@@ -1785,12 +1787,12 @@ pub enum HostDbCreateResultTag {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union HostDbCreateResultPayload {
-    pub err: core::mem::ManuallyDrop<RocStr>,
+    pub err: core::mem::ManuallyDrop<u64>,
     pub ok: core::mem::ManuallyDrop<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>,
 }
 
 #[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
+#[repr(align(8))]
 #[derive(Clone, Copy)]
 pub struct HostDbCreateResultPayloadAlignment;
 
@@ -1819,8 +1821,8 @@ impl HostDbCreateResult {
     /// # Safety
     /// `self.tag` must be `HostDbCreateResultTag::Err` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
     }
 
     /// Borrow the `Err` payload without creating another owner.
@@ -1828,8 +1830,8 @@ impl HostDbCreateResult {
     /// # Safety
     /// `self.tag` must be `HostDbCreateResultTag::Err` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1837,8 +1839,8 @@ impl HostDbCreateResult {
     /// # Safety
     /// `self.tag` must be `HostDbCreateResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1846,7 +1848,7 @@ impl HostDbCreateResult {
     /// # Safety
     /// `self.tag` must be `HostDbCreateResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
     }
 
@@ -1897,7 +1899,7 @@ const _: () = assert!(core::mem::offset_of!(HostDbCreateResult, tag) == 24, "Hos
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::size_of::<HostDbCreateResult>() == 16, "HostDbCreateResult size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostDbCreateResult>() == 4, "HostDbCreateResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostDbCreateResult>() == 8, "HostDbCreateResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostDbCreateResult, tag) == 12, "HostDbCreateResult tag offset mismatch");
 
@@ -1912,12 +1914,12 @@ pub enum HostDbBeginResultTag {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union HostDbBeginResultPayload {
-    pub err: core::mem::ManuallyDrop<RocStr>,
+    pub err: core::mem::ManuallyDrop<u64>,
     pub ok: [u8; 0],
 }
 
 #[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
+#[repr(align(8))]
 #[derive(Clone, Copy)]
 pub struct HostDbBeginResultPayloadAlignment;
 
@@ -1927,7 +1929,7 @@ pub struct HostDbBeginResultPayloadAlignment;
 #[derive(Clone, Copy)]
 pub struct HostDbBeginResult {
     pub _payload_alignment: [HostDbBeginResultPayloadAlignment; 0],
-    pub payload: [u8; 12],
+    pub payload: [u8; 8],
     pub tag: HostDbBeginResultTag,
 }
 
@@ -1946,8 +1948,8 @@ impl HostDbBeginResult {
     /// # Safety
     /// `self.tag` must be `HostDbBeginResultTag::Err` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
     }
 
     /// Borrow the `Err` payload without creating another owner.
@@ -1955,8 +1957,8 @@ impl HostDbBeginResult {
     /// # Safety
     /// `self.tag` must be `HostDbBeginResultTag::Err` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1964,8 +1966,8 @@ impl HostDbBeginResult {
     /// # Safety
     /// `self.tag` must be `HostDbBeginResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -1973,24 +1975,24 @@ impl HostDbBeginResult {
     /// # Safety
     /// `self.tag` must be `HostDbBeginResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
     }
 
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<HostDbBeginResult>() == 32, "HostDbBeginResult size mismatch");
+const _: () = assert!(core::mem::size_of::<HostDbBeginResult>() == 16, "HostDbBeginResult size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<HostDbBeginResult>() == 8, "HostDbBeginResult alignment mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(HostDbBeginResult, tag) == 24, "HostDbBeginResult tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(HostDbBeginResult, tag) == 8, "HostDbBeginResult tag offset mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::size_of::<HostDbBeginResult>() == 16, "HostDbBeginResult size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostDbBeginResult>() == 4, "HostDbBeginResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostDbBeginResult>() == 8, "HostDbBeginResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(HostDbBeginResult, tag) == 12, "HostDbBeginResult tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(HostDbBeginResult, tag) == 8, "HostDbBeginResult tag offset mismatch");
 
 /// Tag discriminant for Try.
 #[repr(u8)]
@@ -2003,12 +2005,12 @@ pub enum HostHashMakeResultTag {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union HostHashMakeResultPayload {
-    pub err: core::mem::ManuallyDrop<RocStr>,
+    pub err: core::mem::ManuallyDrop<u64>,
     pub ok: core::mem::ManuallyDrop<RocStr>,
 }
 
 #[cfg(target_pointer_width = "32")]
-#[repr(align(4))]
+#[repr(align(8))]
 #[derive(Clone, Copy)]
 pub struct HostHashMakeResultPayloadAlignment;
 
@@ -2037,8 +2039,8 @@ impl HostHashMakeResult {
     /// # Safety
     /// `self.tag` must be `HostHashMakeResultTag::Err` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
     }
 
     /// Borrow the `Err` payload without creating another owner.
@@ -2046,8 +2048,8 @@ impl HostHashMakeResult {
     /// # Safety
     /// `self.tag` must be `HostHashMakeResultTag::Err` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_err_unchecked(&self) -> &RocStr {
-        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -2055,8 +2057,8 @@ impl HostHashMakeResult {
     /// # Safety
     /// `self.tag` must be `HostHashMakeResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
     }
 
     /// Move the `Err` payload out of one owned tag-union shell.
@@ -2064,7 +2066,7 @@ impl HostHashMakeResult {
     /// # Safety
     /// `self.tag` must be `HostHashMakeResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_err_unchecked(&mut self) -> RocStr {
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
     }
 
@@ -2115,7 +2117,7 @@ const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 24, "Hos
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::size_of::<HostHashMakeResult>() == 16, "HostHashMakeResult size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostHashMakeResult>() == 4, "HostHashMakeResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostHashMakeResult>() == 8, "HostHashMakeResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 12, "HostHashMakeResult tag offset mismatch");
 
@@ -2125,7 +2127,7 @@ const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 12, "Hos
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct HostEventDispatchRetRecord {
-    pub a: RocStr,
+    pub failure: u64,
     pub status: u16,
     pub kind: u8,
 }
@@ -2136,19 +2138,19 @@ pub struct HostEventDispatchRetRecord {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct HostEventDispatchRetRecord {
-    pub a: RocStr,
+    pub failure: u64,
     pub status: u16,
     pub kind: u8,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<HostEventDispatchRetRecord>() == 32, "HostEventDispatchRetRecord size mismatch");
+const _: () = assert!(core::mem::size_of::<HostEventDispatchRetRecord>() == 16, "HostEventDispatchRetRecord size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<HostEventDispatchRetRecord>() == 8, "HostEventDispatchRetRecord alignment mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::size_of::<HostEventDispatchRetRecord>() == 16, "HostEventDispatchRetRecord size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostEventDispatchRetRecord>() == 4, "HostEventDispatchRetRecord alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostEventDispatchRetRecord>() == 8, "HostEventDispatchRetRecord alignment mismatch");
 
 /// Return type record for HostTime.now!
 /// Fields ordered by compiler-emitted ABI offsets.
@@ -2180,7 +2182,7 @@ const _: () = assert!(core::mem::size_of::<HostTimeNowRetRecord>() == 16, "HostT
 const _: () = assert!(core::mem::align_of::<HostTimeNowRetRecord>() == 8, "HostTimeNowRetRecord alignment mismatch");
 
 /// Arguments for HostDb.create!
-/// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Str)
+/// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), U64)
 /// Refcounted fields are owned by the hosted function.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2191,7 +2193,7 @@ pub struct HostDbCreateArgs {
 }
 
 /// Arguments for HostDb.first!
-/// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), Str)
+/// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), U64)
 /// Refcounted fields are owned by the hosted function.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2202,7 +2204,7 @@ pub struct HostDbFirstArgs {
 }
 
 /// Arguments for HostEvent.dispatch!
-/// Roc signature: Str, Str => { a : Str, kind : U8, status : U16 }
+/// Roc signature: Str, Str => { failure : U64, kind : U8, status : U16 }
 /// Refcounted fields are owned by the hosted function.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2212,7 +2214,7 @@ pub struct HostEventDispatchArgs {
 }
 
 /// Arguments for HostHash.make!
-/// Roc signature: Str => Try(Str, Str)
+/// Roc signature: Str => Try(Str, U64)
 /// Refcounted fields are owned by the hosted function.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2272,7 +2274,7 @@ pub type HostDbFirstOkTimestamp = AnonStruct1b1e6a6e86dde882;
 pub type HostDbRollbackResult = HostDbBeginResult;
 pub type HostDbRollbackResultPayload = HostDbBeginResultPayload;
 pub type HostDbRollbackResultTag = HostDbBeginResultTag;
-pub type HostEventDispatch = AnonStruct7b00fcb4ddba57e6;
+pub type HostEventDispatch = AnonStruct2c9ee602c2fb9679;
 pub type HostTimeNow = AnonStruct1b1e6a6e86dde882;
 
 // Generated Refcount Helpers
@@ -2286,10 +2288,7 @@ impl HostDbFirstResult {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            HostDbFirstResultTag::Err => {
-                let payload = unsafe { value.take_payload_err_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
+            HostDbFirstResultTag::Err => {},
             HostDbFirstResultTag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { decref_list_of_list_of_big_integer_or_boolean_or_double_or_null_or_text_or_timestamp(payload, roc_host); }
@@ -2306,10 +2305,7 @@ impl HostDbFirstResult {
         let value = self;
         let _ = amount;
         match value.tag {
-            HostDbFirstResultTag::Err => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_err_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
+            HostDbFirstResultTag::Err => {},
             HostDbFirstResultTag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -2514,10 +2510,7 @@ impl HostDbCreateResult {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            HostDbCreateResultTag::Err => {
-                let payload = unsafe { value.take_payload_err_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
+            HostDbCreateResultTag::Err => {},
             HostDbCreateResultTag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { decref_list_of_big_integer_or_boolean_or_double_or_null_or_text_or_timestamp(payload, roc_host); }
@@ -2534,10 +2527,7 @@ impl HostDbCreateResult {
         let value = self;
         let _ = amount;
         match value.tag {
-            HostDbCreateResultTag::Err => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_err_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
+            HostDbCreateResultTag::Err => {},
             HostDbCreateResultTag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -2560,13 +2550,10 @@ impl HostDbBeginResult {
     /// # Safety
     /// `self` must own one live Roc reference for each refcounted payload.
     pub unsafe fn decref(self, roc_host: &RocHost) {
-        let mut value = self;
+        let value = self;
         let _ = roc_host;
         match value.tag {
-            HostDbBeginResultTag::Err => {
-                let payload = unsafe { value.take_payload_err_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
+            HostDbBeginResultTag::Err => {},
             HostDbBeginResultTag::Ok => {},
         }
     }
@@ -2580,10 +2567,7 @@ impl HostDbBeginResult {
         let value = self;
         let _ = amount;
         match value.tag {
-            HostDbBeginResultTag::Err => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_err_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
+            HostDbBeginResultTag::Err => {},
             HostDbBeginResultTag::Ok => {},
         }
     }
@@ -2597,14 +2581,15 @@ unsafe impl RocRelease<HostDbBeginResult> for HostDbBeginResultRelease {
     }
 }
 
-impl AnonStruct7b00fcb4ddba57e6 {
+impl AnonStruct2c9ee602c2fb9679 {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
     /// `self` must own one live Roc reference for each refcounted field.
     pub unsafe fn decref(self, roc_host: &RocHost) {
         let value = self;
-        unsafe { value.a.decref(roc_host); }
+        let _ = value;
+        let _ = roc_host;
     }
 
     /// Increment Roc-owned fields.
@@ -2614,14 +2599,15 @@ impl AnonStruct7b00fcb4ddba57e6 {
     /// be balanced by later decrefs.
     pub unsafe fn incref(self, amount: isize) {
         let value = self;
-        unsafe { value.a.incref(amount); }
+        let _ = value;
+        let _ = amount;
     }
 }
 
-pub struct AnonStruct7b00fcb4ddba57e6Release;
+pub struct AnonStruct2c9ee602c2fb9679Release;
 
-unsafe impl RocRelease<AnonStruct7b00fcb4ddba57e6> for AnonStruct7b00fcb4ddba57e6Release {
-    unsafe fn release(value: AnonStruct7b00fcb4ddba57e6, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStruct2c9ee602c2fb9679> for AnonStruct2c9ee602c2fb9679Release {
+    unsafe fn release(value: AnonStruct2c9ee602c2fb9679, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -2635,10 +2621,7 @@ impl HostHashMakeResult {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
-            HostHashMakeResultTag::Err => {
-                let payload = unsafe { value.take_payload_err_unchecked() };
-                unsafe { payload.decref(roc_host); }
-            },
+            HostHashMakeResultTag::Err => {},
             HostHashMakeResultTag::Ok => {
                 let payload = unsafe { value.take_payload_ok_unchecked() };
                 unsafe { payload.decref(roc_host); }
@@ -2655,10 +2638,7 @@ impl HostHashMakeResult {
         let value = self;
         let _ = amount;
         match value.tag {
-            HostHashMakeResultTag::Err => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_err_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
+            HostHashMakeResultTag::Err => {},
             HostHashMakeResultTag::Ok => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -2846,17 +2826,15 @@ fn direct_roc_host() -> RocHost {
 #[allow(improper_ctypes)]
 unsafe extern "C" {
     /// Hosted symbol for HostDb.begin!
-    /// Roc signature: {} => Try({}, Str)
-    /// The result is owned by Roc: return exactly one owned reference.
+    /// Roc signature: {} => Try({}, U64)
     pub fn roc_db_begin() -> HostDbBeginResult;
 
     /// Hosted symbol for HostDb.commit!
-    /// Roc signature: {} => Try({}, Str)
-    /// The result is owned by Roc: return exactly one owned reference.
+    /// Roc signature: {} => Try({}, U64)
     pub fn roc_db_commit() -> HostDbBeginResult;
 
     /// Hosted symbol for HostDb.create!
-    /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Str)
+    /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), U64)
     /// Owned arguments. Release each exactly once before returning, unless it is
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }
@@ -2866,7 +2844,7 @@ unsafe extern "C" {
     pub fn roc_db_create(arg0: RocStr, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbCreateResult;
 
     /// Hosted symbol for HostDb.first!
-    /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), Str)
+    /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), U64)
     /// Owned arguments. Release each exactly once before returning, unless it is
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }
@@ -2876,18 +2854,16 @@ unsafe extern "C" {
     pub fn roc_db_first(arg0: RocStr, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbFirstResult;
 
     /// Hosted symbol for HostDb.rollback!
-    /// Roc signature: {} => Try({}, Str)
-    /// The result is owned by Roc: return exactly one owned reference.
+    /// Roc signature: {} => Try({}, U64)
     pub fn roc_db_rollback() -> HostDbBeginResult;
 
     /// Hosted symbol for HostEvent.dispatch!
-    /// Roc signature: Str, Str => { a : Str, kind : U8, status : U16 }
+    /// Roc signature: Str, Str => { failure : U64, kind : U8, status : U16 }
     /// Owned arguments. Release each exactly once before returning, unless it is
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }
     ///     unsafe { arg1.decref(roc_host); }
-    /// The result is owned by Roc: return exactly one owned reference.
-    pub fn roc_event_dispatch(arg0: RocStr, arg1: RocStr) -> AnonStruct7b00fcb4ddba57e6;
+    pub fn roc_event_dispatch(arg0: RocStr, arg1: RocStr) -> AnonStruct2c9ee602c2fb9679;
 
     /// Hosted symbol for HostFake.email!
     /// Roc signature: {} => Str
@@ -2905,7 +2881,7 @@ unsafe extern "C" {
     pub fn roc_fake_unique_email() -> RocStr;
 
     /// Hosted symbol for HostHash.make!
-    /// Roc signature: Str => Try(Str, Str)
+    /// Roc signature: Str => Try(Str, U64)
     /// Owned arguments. Release each exactly once before returning, unless it is
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }

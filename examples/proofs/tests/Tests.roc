@@ -1,6 +1,12 @@
 import pf.Test
+import Failure
 
 Tests := [].{
 	all : List(Test)
-	all = []
+	all = [
+		Failure.the_debug_page_shows_the_original_error,
+		Failure.without_debug_a_failure_is_the_plain_500,
+		Failure.an_ignored_failure_does_not_fail_the_request,
+		Failure.ten_thousand_failing_requests_keep_no_failure,
+	]
 }

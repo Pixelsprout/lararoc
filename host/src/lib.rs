@@ -6,6 +6,7 @@ mod channels;
 mod context;
 mod database;
 mod events;
+mod failure;
 mod fake_values;
 mod laravel_app;
 #[allow(warnings, clippy::all)]

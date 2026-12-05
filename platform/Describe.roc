@@ -14,7 +14,7 @@ Describe := [].{
 		},
 		listeners: application.events.map(|listener| listener.name),
 		channels: application.routing.channels.map(|channel| channel.name),
-		tests: application.tests.map(|test| test.name()),
+		tests: application.tests.map(|test| { name: test.name(), env: test.env() }),
 	})
 }
 
