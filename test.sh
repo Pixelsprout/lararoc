@@ -94,6 +94,21 @@ for case in "$ROOT"/tests/check/*/; do
 	fi
 done
 
+# Each case is an app with a type error. `roc check` must fail and print the line in <case>.txt.
+cd "$ROOT/tests/compile"
+for case in *.roc; do
+	name=${case%.roc}
+	step "compile error: $name"
+	if output=$(roc check --no-cache "$case" 2>&1); then
+		fail "$name passed roc check"
+	elif printf '%s\n' "$output" | grep -qF "$(cat "$name.txt")"; then
+		echo "same error"
+	else
+		fail "$name error"
+		printf '%s\n' "$output"
+	fi
+done
+
 echo
 if [ "$failed" = 0 ]; then echo "All suites passed."; else echo "A suite failed."; fi
 exit "$failed"
