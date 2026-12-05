@@ -3,6 +3,7 @@ import Channel
 import Config
 import Event
 import Laravel
+import Migration
 import Route
 import Test
 
@@ -12,6 +13,7 @@ Application := {
 	auth : Auth.Guard ?? Auth.none,
 	config : Sections ?? Sections.{},
 	events : List(Event) ?? [],
+	migrations : List(Migration) ?? [],
 	tests : List(Test) ?? [],
 }.{
 	Routing := {

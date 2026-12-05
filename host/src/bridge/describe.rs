@@ -12,6 +12,7 @@ pub struct AppDescription {
     pub api: Vec<RouteDescription>,
     pub guard: GuardDescription,
     pub listeners: Vec<String>,
+    pub migrations: Vec<crate::migrations::MigrationDescription>,
     pub channels: Vec<String>,
     pub tests: Vec<String>,
 }

@@ -5,6 +5,7 @@ platform ""
 	exposes [
 		Application,
 		Auth,
+		Cache,
 		Channel,
 		Config,
 		DB,
@@ -16,13 +17,17 @@ platform ""
 		Inertia,
 		Laravel,
 		Log,
+		Migration,
 		Model,
 		Nullable,
 		PasswordHash,
+		Queue,
 		RememberToken,
 		Request,
 		Response,
 		Route,
+		Schema,
+		Table,
 		Test,
 		TestResponse,
 		Timestamp,
@@ -63,6 +68,7 @@ platform ""
 
 import Application
 import Auth
+import Cache
 import Channel
 import Check
 import Config
@@ -85,14 +91,18 @@ import HostTime
 import Inertia
 import Laravel
 import Log
+import Migration
 import Model
 import Nullable
 import PasswordHash
+import Queue
 import RememberToken
 import Reply
 import Request
 import Response
 import Route
+import Schema
+import Table
 import Test
 import TestResponse
 import Timestamp
