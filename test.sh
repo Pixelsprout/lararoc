@@ -23,13 +23,13 @@ step "the test gate refuses APP_ENV=local"
 if APP_ENV=local roc App.roc test >/dev/null 2>&1; then fail "the test gate"; else echo "refused"; fi
 
 step "the database section adds the postgres connection"
-# The host builds only the sqlite driver, so a defined postgres connection fails on its driver.
-if APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
-	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc App.roc migrate:status --database=postgres 2>&1 \
-	| grep -q 'connection `postgres` uses an unsupported or disabled driver'; then
+# An undefined connection gives "isn't defined". The defined one connects, or names its server.
+output=$(APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
+	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc App.roc migrate:status --database=postgres 2>&1)
+if ! printf '%s\n' "$output" | grep -q "isn't defined" && printf '%s\n' "$output" | grep -q -i -e postgres -e migration; then
 	echo "defined"
 else
-	fail "the postgres connection"
+	fail "the postgres connection"; printf '%s\n' "$output"
 fi
 
 step "a CORS preflight to /api/version"
@@ -103,6 +103,13 @@ step "Log.info! writes one JSON line"
 
 step "Inertia pages equal the Rust example-app, one Roc thread per request"
 "$ROOT/tests/inertia/parity.sh" || fail "the Inertia pages"
+
+step "example-app on Postgres equals the Rust example-app"
+if [ -n "${POSTGRES_CONTAINER:-}" ]; then
+	"$ROOT/tests/postgres/parity.sh" || fail "the Postgres parity"
+else
+	echo "skipped: set POSTGRES_CONTAINER, POSTGRES_PORT, and RUST_PG_EXAMPLE_APP"
+fi
 
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
