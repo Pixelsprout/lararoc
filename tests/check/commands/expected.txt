@@ -1,0 +1,4 @@
+The Application has 3 problems.
+- the command "make thing" has a space in its name
+- command 3 has an empty name
+- command 1 and command 4 both have the name "inspire"

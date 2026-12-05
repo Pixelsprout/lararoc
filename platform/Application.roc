@@ -1,19 +1,23 @@
 import Auth
 import Channel
+import Command
 import Config
 import Event
 import Laravel
 import Migration
 import Route
+import Schedule
 import Test
 
 Application := {
 	routing : Routing ?? Routing.{},
 	seeder : ({} => Try({}, Laravel.Error)) ?? |{}| Ok({}),
 	auth : Auth.Guard ?? Auth.none,
+	commands : List(Command) ?? [],
 	config : Sections ?? Sections.{},
 	events : List(Event) ?? [],
 	migrations : List(Migration) ?? [],
+	schedule : List(Schedule) ?? [],
 	tests : List(Test) ?? [],
 }.{
 	Routing := {
