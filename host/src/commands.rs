@@ -8,7 +8,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::schedule::{Schedule, Task};
 use serde::Deserialize;
 
-use crate::bridge;
+use crate::bridge::{self, Reply};
 use crate::context::{self, Context};
 
 pub const POOL_SIZE: usize = 256;
@@ -116,11 +116,11 @@ fn run(slot: usize, console: &mut Console) -> laravel::Result<u8> {
     let reply = tokio::task::block_in_place(|| {
         bridge::console::with_console(console, || context::with(context, || bridge::console::command(slot as u64)))
     });
-    match reply.kind {
-        0 => Ok(0),
+    match reply {
+        Reply::Done => Ok(0),
         // An HTTP status is no exit code, and `abort(1)` is not a valid status.
-        4 => Err(laravel::Error::msg(format!("the command stopped with Abort({})", reply.status))),
-        _ => Err(reply.into_error()),
+        Reply::Abort(status) => Err(laravel::Error::msg(format!("the command stopped with Abort({status})"))),
+        other => Err(other.into_error()),
     }
 }
 

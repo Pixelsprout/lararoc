@@ -15,13 +15,14 @@ use laravel::routing::{Route, Router};
 use serde::Deserialize;
 
 use crate::bridge::describe::RouteDescription;
-use crate::bridge::{self, Reply, Snapshot};
+use crate::bridge::{self, Reply, Snapshot, Target};
+use crate::roc_platform_abi::Group;
 use crate::context::{self, Context};
 
 pub const POOL_SIZE: usize = 1024;
 
 struct Slot {
-    group: u8,
+    group: Group,
     index: u64,
     method: String,
     uri: String,
@@ -36,7 +37,7 @@ static TABLE: OnceLock<Vec<Slot>> = OnceLock::new();
 /// Fills the slot table, web routes first, and replaces `route:list`.
 pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec<RouteDescription>) -> ApplicationBuilder {
     TABLE.get_or_init(|| {
-        let slots = |group: u8, routes: Vec<RouteDescription>| {
+        let slots = |group: Group, routes: Vec<RouteDescription>| {
             routes.into_iter().enumerate().map(move |(index, route)| Slot {
                 group,
                 index: index as u64,
@@ -46,7 +47,7 @@ pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec
                 without: route.without,
             })
         };
-        let table: Vec<Slot> = slots(0, web).chain(slots(1, api)).collect();
+        let table: Vec<Slot> = slots(Group::Web, web).chain(slots(Group::Api, api)).collect();
         assert!(table.len() <= POOL_SIZE, "{} routes, and the pool has {POOL_SIZE} slots", table.len());
         table
     });
@@ -55,8 +56,7 @@ pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec
     })
 }
 
-/// group: 0 web, 1 api.
-pub fn register(group: u8, router: &mut Router) {
+pub fn register(group: Group, router: &mut Router) {
     let table = TABLE.get().expect("routing::install runs before the routes register");
     for (slot, route) in table.iter().enumerate().filter(|(_, route)| route.group == group) {
         let registered = (pool()[slot].add)(router, &route.method, &route.uri);
@@ -124,23 +124,26 @@ pub struct Header {
 }
 
 pub fn respond(reply: Reply) -> laravel::Result<Response> {
-    let response = match reply.kind {
-        0 => {
-            let body: serde_json::Value = serde_json::from_str(&reply.a).map_err(|_| laravel::abort(500))?;
-            Json(body).with_status(reply.status)
+    let (response, headers) = match reply {
+        Reply::Json { status, body, headers } => {
+            let body: serde_json::Value = serde_json::from_str(&body).map_err(|_| laravel::abort(500))?;
+            (Json(body).with_status(status), headers)
         }
-        1 => {
-            let props: serde_json::Value = serde_json::from_str(&reply.b).map_err(|_| laravel::abort(500))?;
-            inertia::render(reply.a, props).into_response().with_status(reply.status)
+        Reply::Inertia { status, component, props, headers } => {
+            let props: serde_json::Value = serde_json::from_str(&props).map_err(|_| laravel::abort(500))?;
+            (inertia::render(component, props).into_response().with_status(status), headers)
         }
-        2 => reply.a.into_response().with_status(reply.status),
-        3 => {
-            let target = if reply.b.is_empty() { reply.a } else { url(&reply.a, &reply.b)? };
-            Redirect::to(target).status(reply.status).into_response()
+        Reply::Text { status, text, headers } => (text.into_response().with_status(status), headers),
+        Reply::Redirect { status, target, headers } => {
+            let target = match target {
+                Target::Path(path) => path,
+                Target::Route { name, params } => url(&name, &params)?,
+            };
+            (Redirect::to(target).status(status).into_response(), headers)
         }
-        _ => return Err(reply.into_error()),
+        other => return Err(other.into_error()),
     };
-    with_headers(response, &reply.headers)
+    with_headers(response, &headers)
 }
 
 /// Adds the headers of a `Reply`, which are JSON text or empty.

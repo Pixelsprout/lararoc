@@ -4,6 +4,7 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
 use crate::bridge::{self, describe::AppDescription};
+use crate::roc_platform_abi::Group;
 
 pub fn run() -> ExitCode {
     bridge::init();
@@ -43,8 +44,8 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
         .with_middleware(move |config, _| crate::middleware::register(config, middleware))
         .with_routing(move |routing, _| {
             routing
-                .web(|route| crate::routing::register(0, route))
-                .api(|route| crate::routing::register(1, route))
+                .web(|route| crate::routing::register(Group::Web, route))
+                .api(|route| crate::routing::register(Group::Api, route))
                 .channels(move |channel| crate::channels::register(channel, channels));
             if !health.is_empty() {
                 routing.health(&health);

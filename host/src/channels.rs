@@ -3,7 +3,7 @@
 use laravel::broadcast::Channels;
 use laravel::http::Request;
 
-use crate::bridge;
+use crate::bridge::{self, Reply};
 use crate::context;
 
 pub fn register(channels: &mut Channels, names: Vec<String>) {
@@ -12,7 +12,10 @@ pub fn register(channels: &mut Channels, names: Vec<String>) {
         channels.private(&name, move |request: Request| async move {
             let snapshot = crate::routing::snapshot(&request);
             let reply = context::enter(move || bridge::channels::authorize(index, snapshot)).await?;
-            if reply.kind == 0 { Ok(reply.status == 200) } else { Err(reply.into_error()) }
+            match reply {
+                Reply::Decision(allowed) => Ok(allowed),
+                other => Err(other.into_error()),
+            }
         });
     }
 }

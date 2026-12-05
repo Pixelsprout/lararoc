@@ -36,24 +36,50 @@ pub struct Snapshot {
     pub input: Vec<(String, String)>,
 }
 
-/// The kinds match `Reply` in `platform/Reply.roc`.
-pub struct Reply {
-    pub kind: u8,
-    pub status: u16,
-    pub a: String,
-    pub b: String,
-    pub headers: String,
-    /// The error of a failure (kind 5).
-    pub failure: Option<::laravel::Error>,
+/// The reply of a dispatch function, decoded from `Reply` in `platform/Reply.roc`.
+pub enum Reply {
+    Done,
+    /// `headers` is a JSON list of `{ name, value }`, or empty.
+    Json { status: u16, body: String, headers: String },
+    Inertia { status: u16, component: String, props: String, headers: String },
+    Text { status: u16, text: String, headers: String },
+    Redirect { status: u16, target: Target, headers: String },
+    /// The response of `next.run!`, with the status and the full header list of the middleware.
+    Downstream { status: u16, headers: String },
+    Shared(String),
+    Decision(bool),
+    Abort(u16),
+    Failure(::laravel::Error),
+}
+
+pub enum Target {
+    Path(String),
+    /// `params` is the JSON object of `Redirect.route`.
+    Route { name: String, params: String },
 }
 
 impl Reply {
-    /// The framework error of an `Err` reply (kind 4 or 5).
+    /// The framework error of an `Abort` or a `Failure`. Any other reply is a platform fault here.
     pub fn into_error(self) -> ::laravel::Error {
-        match self.failure {
-            Some(error) => error,
-            None if self.kind == 4 => ::laravel::abort(self.status),
-            None => ::laravel::Error::msg(self.a),
+        match self {
+            Self::Abort(status) => ::laravel::abort(status),
+            Self::Failure(error) => error,
+            other => ::laravel::Error::msg(format!("the dispatch function gave an unexpected {} reply", other.name())),
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Done => "Done",
+            Self::Json { .. } => "Json",
+            Self::Inertia { .. } => "Inertia",
+            Self::Text { .. } => "Text",
+            Self::Redirect { .. } => "Redirect",
+            Self::Downstream { .. } => "Downstream",
+            Self::Shared(_) => "Shared",
+            Self::Decision(_) => "Decision",
+            Self::Abort(_) => "Abort",
+            Self::Failure(_) => "Failure",
         }
     }
 }
@@ -107,17 +133,49 @@ fn fields(pairs: &[(String, String)]) -> RocList<abi::RequestHeaders> {
     unsafe { RocList::from_slice(&fields, roc_host()) }
 }
 
+fn text(value: &RocStr) -> String {
+    value.as_str().to_owned()
+}
+
 // Must run inside the dispatch function, before `context::with` releases the failure handles.
 fn reply(response: &abi::Reply) -> Reply {
-    let a = response.a.as_str().to_owned();
-    let failure = (response.kind == 5).then(|| crate::failure::take(response.failure, &a));
-    Reply {
-        kind: response.kind,
-        status: response.status,
-        a,
-        b: response.b.as_str().to_owned(),
-        headers: response.headers.as_str().to_owned(),
-        failure,
+    use abi::ReplyTag as Tag;
+    unsafe {
+        match response.tag {
+            Tag::Done => Reply::Done,
+            Tag::Json => {
+                let json = response.borrow_payload_json_unchecked();
+                Reply::Json { status: json.status, body: text(&json.body), headers: text(&json.headers) }
+            }
+            Tag::Inertia => {
+                let page = response.borrow_payload_inertia_unchecked();
+                Reply::Inertia { status: page.status, component: text(&page.component), props: text(&page.props), headers: text(&page.headers) }
+            }
+            Tag::Text => {
+                let body = response.borrow_payload_text_unchecked();
+                Reply::Text { status: body.status, text: text(&body.text), headers: text(&body.headers) }
+            }
+            Tag::RedirectPath => {
+                let redirect = response.borrow_payload_redirect_path_unchecked();
+                Reply::Redirect { status: redirect.status, target: Target::Path(text(&redirect.path)), headers: text(&redirect.headers) }
+            }
+            Tag::RedirectRoute => {
+                let redirect = response.borrow_payload_redirect_route_unchecked();
+                let target = Target::Route { name: text(&redirect.name), params: text(&redirect.params) };
+                Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers) }
+            }
+            Tag::Downstream => {
+                let downstream = response.borrow_payload_downstream_unchecked();
+                Reply::Downstream { status: downstream.status, headers: text(&downstream.headers) }
+            }
+            Tag::Shared => Reply::Shared(text(response.borrow_payload_shared_unchecked())),
+            Tag::Decision => Reply::Decision(*response.borrow_payload_decision_unchecked()),
+            Tag::Abort => Reply::Abort(*response.borrow_payload_abort_unchecked()),
+            Tag::Failure => {
+                let failure = response.borrow_payload_failure_unchecked();
+                Reply::Failure(crate::failure::take(failure.handle, failure.message.as_str()))
+            }
+        }
     }
 }
 

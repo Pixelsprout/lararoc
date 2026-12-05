@@ -2,13 +2,12 @@ use super::{Reply, Snapshot, reply, request};
 use crate::context;
 use crate::roc_platform_abi::{self as abi, RocList};
 
-/// group: 0 global, 1 web, 2 api.
-pub fn handle(group: u8, index: u64, snapshot: Snapshot) -> Reply {
+pub fn handle(group: abi::Group, index: u64, snapshot: Snapshot) -> Reply {
     let response = unsafe { abi::roc_middleware_owned(group, index, request(&snapshot)) };
     reply(&response)
 }
 
-pub fn share(group: u8, index: u64, snapshot: Snapshot) -> Reply {
+pub fn share(group: abi::Group, index: u64, snapshot: Snapshot) -> Reply {
     let response = unsafe { abi::roc_share_owned(group, index, request(&snapshot)) };
     reply(&response)
 }

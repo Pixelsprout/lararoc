@@ -24,19 +24,19 @@ Session := [].{
 	has! = |key| HostSession.has!(key)
 
 	put! : Str, a => Try({}, Laravel.Error) where [a.Json.Encodable([])]
-	put! = |key, value| write!(0, key, Json.to_str(value))
+	put! = |key, value| write!(key, Put(Json.to_str(value)))
 
 	## The value lasts until the end of the next request.
 	flash! : Str, a => Try({}, Laravel.Error) where [a.Json.Encodable([])]
-	flash! = |key, value| write!(1, key, Json.to_str(value))
+	flash! = |key, value| write!(key, Flash(Json.to_str(value)))
 
 	forget! : Str => Try({}, Laravel.Error)
-	forget! = |key| write!(2, key, "")
+	forget! = |key| write!(key, Forget)
 }
 
-write! : U8, Str, Str => Try({}, Laravel.Error)
-write! = |kind, key, value| {
-	handle = HostSession.write!(kind, key, value)
+write! : Str, HostSession.Write => Try({}, Laravel.Error)
+write! = |key, change| {
+	handle = HostSession.write!(key, change)
 	if handle == 0 {
 		Ok({})
 	} else {

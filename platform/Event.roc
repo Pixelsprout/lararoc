@@ -32,11 +32,10 @@ Event := { name : Str, handle : Str => Try({}, Laravel.Error) }.{
 		]
 	dispatch! = |value| {
 		E : ev
-		reply = HostEvent.dispatch!(E.name(), Json.to_str(value))
-		match reply.kind {
-			0 => Ok({})
-			4 => Err(Abort(reply.status))
-			_ => Err(Framework(Laravel.Failure.from_host(reply.failure)))
+		match HostEvent.dispatch!(E.name(), Json.to_str(value)) {
+			Done => Ok({})
+			Abort(status) => Err(Abort(status))
+			Failure(handle) => Err(Framework(Laravel.Failure.from_host(handle)))
 		}
 	}
 

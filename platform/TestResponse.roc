@@ -11,46 +11,46 @@ TestResponse := { id : U64 }.{
 
 	assert_ok! : TestResponse => TestResponse
 	assert_ok! = |response| {
-		HostTest.assert!(response.id, 0, "")
+		HostTest.assert!(response.id, Ok)
 		response
 	}
 
 	assert_status! : TestResponse, U16 => TestResponse
 	assert_status! = |response, status| {
-		HostTest.assert!(response.id, 4, status.to_str())
+		HostTest.assert!(response.id, Status(status))
 		response
 	}
 
 	assert_header! : TestResponse, Str, Str => TestResponse
 	assert_header! = |response, name, value| {
-		HostTest.assert!(response.id, 7, "${name}\n${value}")
+		HostTest.assert!(response.id, Header({ name, value }))
 		response
 	}
 
 	## A path resolves against the origin of the request.
 	assert_redirect_to! : TestResponse, Str => TestResponse
 	assert_redirect_to! = |response, target| {
-		HostTest.assert!(response.id, 8, target)
+		HostTest.assert!(response.id, RedirectTo(target))
 		response
 	}
 
 	## The response JSON must contain the record, as `assert_json` of the framework checks.
 	assert_json! : TestResponse, a => TestResponse where [a.Json.Encodable([])]
 	assert_json! = |response, expected| {
-		HostTest.assert!(response.id, 1, Json.to_str(expected))
+		HostTest.assert!(response.id, Json(Json.to_str(expected)))
 		response
 	}
 
 	## The body must contain the text.
 	assert_see! : TestResponse, Str => TestResponse
 	assert_see! = |response, text| {
-		HostTest.assert!(response.id, 5, text)
+		HostTest.assert!(response.id, See(text))
 		response
 	}
 
 	assert_dont_see! : TestResponse, Str => TestResponse
 	assert_dont_see! = |response, text| {
-		HostTest.assert!(response.id, 6, text)
+		HostTest.assert!(response.id, DontSee(text))
 		response
 	}
 
@@ -58,10 +58,10 @@ TestResponse := { id : U64 }.{
 	assert_inertia! = |response, describe| {
 		page = describe(Page.{ components: [] })
 		if page.components.is_empty() {
-			HostTest.assert!(response.id, 2, "")
+			HostTest.assert!(response.id, InertiaPage)
 		} else {
 			for component in page.components {
-				HostTest.assert!(response.id, 3, component)
+				HostTest.assert!(response.id, InertiaComponent(component))
 			}
 		}
 		response

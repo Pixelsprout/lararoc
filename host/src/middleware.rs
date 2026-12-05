@@ -12,10 +12,7 @@ use crate::bridge::describe::{GroupsDescription, MiddlewareDescription};
 use crate::bridge;
 use crate::routing::snapshot;
 use crate::context::{self, Context};
-
-const GLOBAL: u8 = 0;
-const WEB: u8 = 1;
-const API: u8 = 2;
+use crate::roc_platform_abi::Group;
 
 /// The header that carries the peak count when `ROC_THREADS=1`.
 const THREADS_HEADER: &str = "x-roc-threads";
@@ -26,22 +23,22 @@ pub fn register(config: &mut MiddlewareConfig, groups: GroupsDescription) {
     }
     for (index, description) in groups.global.into_iter().enumerate() {
         let mut group = MiddlewareGroup::new();
-        append(&mut group, GLOBAL, index as u64, description);
+        append(&mut group, Group::Global, index as u64, description);
         config.append(group);
     }
     config.web(|web| {
         for (index, description) in groups.web.into_iter().enumerate() {
-            append(web, WEB, index as u64, description);
+            append(web, Group::Web, index as u64, description);
         }
     });
     config.api(|api| {
         for (index, description) in groups.api.into_iter().enumerate() {
-            append(api, API, index as u64, description);
+            append(api, Group::Api, index as u64, description);
         }
     });
 }
 
-fn append(target: &mut MiddlewareGroup, group: u8, index: u64, description: MiddlewareDescription) {
+fn append(target: &mut MiddlewareGroup, group: Group, index: u64, description: MiddlewareDescription) {
     if description.kind == "inertia" {
         let error_page = Some(description.error_page).filter(|page| !page.is_empty());
         target.append(inertia::middleware(RocInertia { group, index, error_page }));
@@ -51,7 +48,7 @@ fn append(target: &mut MiddlewareGroup, group: u8, index: u64, description: Midd
 }
 
 struct RocMiddleware {
-    group: u8,
+    group: Group,
     index: u64,
 }
 
@@ -61,10 +58,10 @@ impl Middleware for RocMiddleware {
         let snapshot = snapshot(&request);
         let context = Context::capture().with_session(&request).with_next(request, next);
         let (reply, held) = context::enter_with(context, move || bridge::middleware::handle(group, index, snapshot)).await?;
-        if reply.kind == 7 {
+        if let bridge::Reply::Downstream { status, headers } = reply {
             let response = held.ok_or_else(|| laravel::abort_with(500, "a middleware returned a response that next.run! did not give"))?;
-            let response = if response.status().as_u16() == reply.status { response } else { response.with_status(reply.status) };
-            return replace_headers(response, &reply.headers);
+            let response = if response.status().as_u16() == status { response } else { response.with_status(status) };
+            return replace_headers(response, &headers);
         }
         crate::routing::respond(reply)
     }
@@ -89,7 +86,7 @@ fn replace_headers(mut response: Response, headers: &str) -> laravel::Result<Res
 }
 
 struct RocInertia {
-    group: u8,
+    group: Group,
     index: u64,
     error_page: Option<String>,
 }
@@ -101,11 +98,11 @@ impl inertia::Middleware for RocInertia {
         let context = Context::capture().with_session(request);
         async move {
             let (reply, _) = context::enter_with(context, move || bridge::middleware::share(group, index, snapshot)).await?;
-            if reply.kind != 6 {
+            let bridge::Reply::Shared(shared) = reply else {
                 return Err(reply.into_error());
-            }
+            };
             let shared: serde_json::Value =
-                serde_json::from_str(&reply.a).map_err(|_| laravel::abort_with(500, "share! did not give JSON"))?;
+                serde_json::from_str(&shared).map_err(|_| laravel::abort_with(500, "share! did not give JSON"))?;
             let serde_json::Value::Object(fields) = shared else {
                 return Err(laravel::abort_with(500, "share! must give a record"));
             };

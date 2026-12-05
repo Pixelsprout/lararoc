@@ -5,7 +5,7 @@ use std::pin::Pin;
 
 use laravel::db::__Seeder;
 
-use crate::bridge;
+use crate::bridge::{self, Reply};
 use crate::context::{self, Context};
 
 pub const CRATE: &str = "roc_host";
@@ -21,7 +21,10 @@ fn run() -> Pin<Box<dyn Future<Output = laravel::Result<()>> + Send>> {
         laravel::db::__seed("database", async {
             let context = Context::capture();
             let reply = tokio::task::block_in_place(|| context::with(context, bridge::seeder::seed));
-            if reply.kind == 0 { Ok(()) } else { Err(reply.into_error()) }
+            match reply {
+                Reply::Done => Ok(()),
+                other => Err(other.into_error()),
+            }
         })
         .await
     })

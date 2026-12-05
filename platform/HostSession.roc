@@ -6,6 +6,9 @@ HostSession := [].{
 
 	has! : Str => Bool
 
-	## kind: 0 put, 1 flash, 2 forget. Returns 0, or the handle of the framework error.
-	write! : U8, Str, Str => U64
+	## Returns 0, or the handle of the framework error.
+	write! : Str, Write => U64
+
+	## A change to the value of one key. `Put` and `Flash` hold JSON text.
+	Write := [Put(Str), Flash(Str), Forget]
 }

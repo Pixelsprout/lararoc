@@ -3,7 +3,7 @@
 
 use laravel::event::{Dispatcher, Event};
 
-use crate::bridge;
+use crate::bridge::{self, Reply};
 use crate::context;
 
 pub struct RocEvent {
@@ -22,13 +22,14 @@ pub fn register(events: &mut Dispatcher, names: Vec<String>) {
                 }
                 let payload = event.payload.clone();
                 let reply = context::enter(move || bridge::events::listen(index, payload)).await?;
-                if reply.kind == 0 {
-                    return Ok(());
+                match reply {
+                    Reply::Done => Ok(()),
+                    Reply::Abort(status) => {
+                        context::keep_listener_abort(status);
+                        Err(reply.into_error())
+                    }
+                    other => Err(other.into_error()),
                 }
-                if reply.kind == 4 {
-                    context::keep_listener_abort(reply.status);
-                }
-                Err(reply.into_error())
             }
         };
         // A plain `listen` waits for the commit of an open transaction.

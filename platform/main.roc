@@ -101,6 +101,7 @@ import Describe
 import Event
 import Factory
 import FactoryMany
+import Group
 import Fake
 import Hash
 import HostConfig
@@ -153,13 +154,12 @@ application_check = match Check.message(application) {
 describe_for_host : {} -> Str
 describe_for_host = |{}| application_check
 
-## group: 0 web, 1 api
-handle_for_host! : U8, U64, Request => Reply
+handle_for_host! : Group, U64, Request => Reply
 handle_for_host! = |group, index, request| {
-	routes = if group == 0 {
-		application.routing.web
-	} else {
-		application.routing.api
+	routes = match group {
+		Web => application.routing.web
+		Api => application.routing.api
+		Global => crash "the host sent a route of the global group"
 	}
 	Route.run_for_host!(routes, index, request)
 }
@@ -182,16 +182,15 @@ authorize_for_host! = |index, request| Channel.run_for_host!(application.routing
 config_for_host! : {} => Str
 config_for_host! = |{}| Config.sections_for_host!(application.config.cors, application.config.database)
 
-## group: 0 global, 1 web, 2 api
-middleware_for_host! : U8, U64, Request => Reply
+middleware_for_host! : Group, U64, Request => Reply
 middleware_for_host! = |group, index, request| Middleware.run_for_host!(operations(group), index, request)
 
-share_for_host! : U8, U64, Request => Reply
+share_for_host! : Group, U64, Request => Reply
 share_for_host! = |group, index, request| Middleware.share_for_host!(operations(group), index, request)
 
-operations : U8 -> List(Middleware.Operation)
+operations : Group -> List(Middleware.Operation)
 operations = |group| match group {
-	0 => application.middleware.global
-	1 => application.middleware.web
-	_ => application.middleware.api
+	Global => application.middleware.global
+	Web => application.middleware.web
+	Api => application.middleware.api
 }

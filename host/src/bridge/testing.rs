@@ -1,5 +1,6 @@
-use super::{Reply, reply, take_str};
-use crate::roc_platform_abi::{self as abi, RocStr};
+use super::{Reply, reply, roc_host, take_str};
+use crate::roc_platform_abi::{self as abi, HostTestAssertion, HostTestAssertionTag as Tag, RocStr};
+use crate::testing::Assertion;
 
 pub fn run_test(index: u64) -> Reply {
     let response = unsafe { abi::roc_run_test_owned(index) };
@@ -12,8 +13,30 @@ pub extern "C" fn roc_test_get(path: RocStr) -> u64 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn roc_test_assert(id: u64, kind: u8, value: RocStr) {
-    crate::testing::assert(id, kind, &take_str(value));
+pub extern "C" fn roc_test_assert(id: u64, assertion: HostTestAssertion) {
+    crate::testing::assert(id, decode(assertion));
+}
+
+fn decode(assertion: HostTestAssertion) -> Assertion {
+    let text = |value: &RocStr| value.as_str().to_owned();
+    let decoded = unsafe {
+        match assertion.tag {
+            Tag::Ok => Assertion::Ok,
+            Tag::Json => Assertion::Json(text(assertion.borrow_payload_json_unchecked())),
+            Tag::InertiaPage => Assertion::InertiaPage,
+            Tag::InertiaComponent => Assertion::InertiaComponent(text(assertion.borrow_payload_inertia_component_unchecked())),
+            Tag::Status => Assertion::Status(*assertion.borrow_payload_status_unchecked()),
+            Tag::See => Assertion::See(text(assertion.borrow_payload_see_unchecked())),
+            Tag::DontSee => Assertion::DontSee(text(assertion.borrow_payload_dont_see_unchecked())),
+            Tag::Header => {
+                let header = assertion.borrow_payload_header_unchecked();
+                Assertion::Header { name: text(&header.name), value: text(&header.value) }
+            }
+            Tag::RedirectTo => Assertion::RedirectTo(text(assertion.borrow_payload_redirect_to_unchecked())),
+        }
+    };
+    unsafe { assertion.decref(roc_host()) };
+    decoded
 }
 
 #[unsafe(no_mangle)]

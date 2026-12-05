@@ -13,7 +13,7 @@ use laravel::Application;
 use laravel::testing::{MakesHttpRequests, TestResponse};
 use tokio::runtime::Runtime;
 
-use crate::bridge::{self, describe::{AppDescription, TestDescription}};
+use crate::bridge::{self, Reply, describe::{AppDescription, TestDescription}};
 use crate::context;
 
 struct Slot {
@@ -145,11 +145,9 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
 
     let Running { responses, mut failures, .. } = running().take().expect("the running test is gone");
     match reply {
-        Ok(Ok(reply)) => match reply.kind {
-            0 => {}
-            4 => failures.push(format!("the body returned Err(Abort({}))", reply.status)),
-            _ => failures.push(format!("the body returned Err: {}", reply.into_error())),
-        },
+        Ok(Ok(Reply::Done)) => {}
+        Ok(Ok(Reply::Abort(status))) => failures.push(format!("the body returned Err(Abort({status}))")),
+        Ok(Ok(reply)) => failures.push(format!("the body returned Err: {}", reply.into_error())),
         Ok(Err(error)) => failures.push(format!("the test did not run: {error}")),
         Err(message) => failures.push(format!("the test panicked: {message}")),
     }
@@ -264,9 +262,21 @@ pub fn send(call: Call) -> u64 {
     }
 }
 
-/// kind: 0 ok, 1 json, 2 inertia page, 3 inertia component, 4 status, 5 see, 6 dont see, 7 header,
-/// 8 redirect. A failure is recorded, and the test goes on.
-pub fn assert(id: u64, kind: u8, value: &str) {
+/// A check of `TestResponse`. `Json` holds JSON text.
+pub enum Assertion {
+    Ok,
+    Json(String),
+    InertiaPage,
+    InertiaComponent(String),
+    Status(u16),
+    See(String),
+    DontSee(String),
+    Header { name: String, value: String },
+    RedirectTo(String),
+}
+
+/// A failure is recorded, and the test goes on.
+pub fn assert(id: u64, assertion: Assertion) {
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
     let Some(slot) = usize::try_from(id).ok().and_then(|id| running.responses.get_mut(id)) else {
@@ -274,37 +284,35 @@ pub fn assert(id: u64, kind: u8, value: &str) {
     };
     slot.read = true;
     let response = &slot.response;
-    let checked = quietly(|| match kind {
-        0 => {
+    let checked = quietly(|| match assertion {
+        Assertion::Ok => {
             response.assert_ok();
         }
-        1 => {
-            let expected: serde_json::Value = serde_json::from_str(value).expect("the platform sends JSON");
+        Assertion::Json(expected) => {
+            let expected: serde_json::Value = serde_json::from_str(&expected).expect("the platform sends JSON");
             response.assert_json(expected);
         }
-        2 => {
+        Assertion::InertiaPage => {
             response.assert_inertia();
         }
-        3 => {
-            response.assert_inertia().component(value);
+        Assertion::InertiaComponent(name) => {
+            response.assert_inertia().component(&name);
         }
-        4 => {
-            response.assert_status(value.parse::<u16>().expect("the platform sends a status"));
+        Assertion::Status(status) => {
+            response.assert_status(status);
         }
-        5 => {
-            response.assert_see(value);
+        Assertion::See(text) => {
+            response.assert_see(&text);
         }
-        6 => {
-            response.assert_dont_see(value);
+        Assertion::DontSee(text) => {
+            response.assert_dont_see(&text);
         }
-        7 => {
-            let (name, expected) = value.split_once('\n').expect("the platform sends a name and a value");
-            response.assert_header(name, expected);
+        Assertion::Header { name, value } => {
+            response.assert_header(&name, &value);
         }
-        8 => {
-            response.assert_redirect_to(value);
+        Assertion::RedirectTo(target) => {
+            response.assert_redirect_to(&target);
         }
-        _ => panic!("the platform sent an unknown assertion kind {kind}"),
     });
     if let Err(message) = checked {
         running.failures.push(message);
