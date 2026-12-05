@@ -49,5 +49,5 @@ Events := [].{
 	}
 
 	fail : Str -> Try({}, Laravel.Error)
-	fail = |message| Err(Framework(Laravel.Failure.{ message }))
+	fail = |message| Err(Framework(Laravel.Failure.from_message(message)))
 }
