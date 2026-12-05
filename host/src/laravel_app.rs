@@ -2,8 +2,6 @@ use std::process::ExitCode;
 
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
-use laravel::inertia;
-use laravel::http::Request;
 
 use crate::bridge::{self, describe::AppDescription};
 
@@ -28,7 +26,7 @@ pub fn run() -> ExitCode {
 
 /// The one application of the Roc description. The command `test` builds one for each test.
 pub fn configure(description: AppDescription) -> ApplicationBuilder {
-    let AppDescription { web, api, guard, listeners, migrations, channels, tests: _ } = description;
+    let AppDescription { web, api, guard, listeners, migrations, channels, middleware, tests: _ } = description;
 
     let builder = crate::routing::install(Application::configure().with_config(crate::config::replay), web, api);
     crate::migrations::install(builder, migrations)
@@ -41,24 +39,11 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
             }
         })
         .with_events(move |events, _| crate::events::register(events, listeners))
-        .with_middleware(|config, _| {
-            config.web(|web| {
-                web.append(inertia::middleware(HostInertia));
-            });
-        })
+        .with_middleware(move |config, _| crate::middleware::register(config, middleware))
         .with_routing(move |routing, _| {
             routing
                 .web(|route| crate::routing::register(0, route))
                 .api(|route| crate::routing::register(1, route))
                 .channels(move |channel| crate::channels::register(channel, channels));
         })
-}
-
-/// The Inertia middleware with no shared props, until the app gives its own `share!`.
-struct HostInertia;
-
-impl inertia::Middleware for HostInertia {
-    async fn share(&self, _request: &Request) -> laravel::Result<inertia::Props> {
-        Ok(inertia::Props::new())
-    }
 }

@@ -10,6 +10,7 @@ mod events;
 mod failure;
 mod fake_values;
 mod laravel_app;
+mod middleware;
 mod migrations;
 #[allow(warnings, clippy::all)]
 mod roc_platform_abi;

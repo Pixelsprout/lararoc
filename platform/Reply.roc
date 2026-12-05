@@ -4,8 +4,8 @@ import Response
 ## The reply of a dispatch entry to the host.
 ## kind: 0 json (status, a = body), 1 inertia (a = component, b = props), 2 text (a = text),
 ## 3 redirect (a = path and b empty, or a = route name and b = params JSON), 4 abort (status),
-## 5 failure (failure = the host handle, or 0 and a = message).
-## `headers` is a JSON list of `{ name, value }`, or empty.
+## 5 failure (failure = the host handle, or 0 and a = message), 6 shared props (a = props),
+## 7 the response of `next.run!` (status). `headers` is a JSON list of `{ name, value }`, or empty.
 Reply := { kind : U8, status : U16, a : Str, b : Str, failure : U64, headers : Str ?? "" }.{
 	from_try : Try({}, Laravel.Error) -> Reply
 	from_try = |result| match result {
@@ -37,8 +37,12 @@ Reply := { kind : U8, status : U16, a : Str, b : Str, failure : U64, headers : S
 			TextBody(text) => { kind: 2, status, a: text, b: "", failure: 0, headers }
 			RedirectTo(path) => { kind: 3, status, a: path, b: "", failure: 0, headers }
 			RedirectRoute({ name, params }) => { kind: 3, status, a: name, b: params, failure: 0, headers }
+			Downstream => { kind: 7, status, a: "", b: "", failure: 0, headers }
 		}
 	}
+
+	shared : Str -> Reply
+	shared = |props| { kind: 6, status: 200, a: props, b: "", failure: 0 }
 
 	ok : Reply
 	ok = { kind: 0, status: 200, a: "", b: "", failure: 0 }

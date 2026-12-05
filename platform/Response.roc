@@ -8,6 +8,8 @@ Response := {
 		InertiaPage({ component : Str, props : Str }),
 		RedirectTo(Str),
 		RedirectRoute({ name : Str, params : Str }),
+		## The response of `next.run!`. The host holds it, so Roc sees only the status.
+		Downstream,
 	],
 }.{
 	Header : { name : Str, value : Str }
@@ -21,6 +23,10 @@ Response := {
 	## For `Inertia.render`. `props` is JSON text.
 	inertia : Str, Str -> Response
 	inertia = |component, props| { status: 200, headers: [], body: InertiaPage({ component, props }) }
+
+	## For `Next.run!`.
+	downstream : U16 -> Response
+	downstream = |code| { status: code, headers: [], body: Downstream }
 
 	## For `Redirect.to`.
 	redirect_to : Str -> Response

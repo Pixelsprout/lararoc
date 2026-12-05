@@ -73,13 +73,12 @@ async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Respo
     let route = &TABLE.get().expect("a route ran before the table was filled")[SLOT];
     let (group, index) = (route.group, route.index);
     let snapshot = snapshot(&request);
-    let context = Context::capture();
-    let reply = tokio::task::spawn_blocking(move || {
+    let context = Context::capture().with_session(&request);
+    let (reply, _) = context::enter_with(context, move || {
         crate::testing::trace("handler", &snapshot.path);
-        context::with(context, || bridge::routing::handle(group, index, snapshot))
+        bridge::routing::handle(group, index, snapshot)
     })
-    .await
-    .map_err(|_| laravel::abort(500))?;
+    .await?;
     respond(reply)
 }
 
@@ -111,7 +110,7 @@ struct Header {
     value: String,
 }
 
-fn respond(reply: Reply) -> laravel::Result<Response> {
+pub fn respond(reply: Reply) -> laravel::Result<Response> {
     let response = match reply.kind {
         0 => {
             let body: serde_json::Value = serde_json::from_str(&reply.a).map_err(|_| laravel::abort(500))?;
@@ -128,10 +127,15 @@ fn respond(reply: Reply) -> laravel::Result<Response> {
         }
         _ => return Err(reply.into_error()),
     };
-    if reply.headers.is_empty() {
+    with_headers(response, &reply.headers)
+}
+
+/// Adds the headers of a `Reply`, which are JSON text or empty.
+pub fn with_headers(response: Response, headers: &str) -> laravel::Result<Response> {
+    if headers.is_empty() {
         return Ok(response);
     }
-    let headers: Vec<Header> = serde_json::from_str(&reply.headers).map_err(|_| laravel::abort(500))?;
+    let headers: Vec<Header> = serde_json::from_str(headers).map_err(|_| laravel::abort(500))?;
     Ok(headers.into_iter().fold(response, |response, header| response.with_header(header.name, header.value)))
 }
 

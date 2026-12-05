@@ -1,6 +1,9 @@
+import pf.Inertia
+import pf.Nullable
 import pf.Redirect
 import pf.Response
 import pf.Route
+import pf.Session
 import ../http/handlers/Links as Links
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
@@ -16,6 +19,27 @@ Web := [].{
 		Route.get("/links/unknown", Links.unknown!),
 		Route.get("/links/missing", Links.missing!),
 		Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
+		Route.get("/session/flash", |_request| {
+			Session.flash!("status", "Saved")?
+			Ok(Response.json({}))
+		}),
+		Route.get("/session/put", |_request| {
+			Session.put!("cart.items", [1.U64, 2.U64])?
+			Ok(Response.json({}))
+		}),
+		Route.get("/session/forget", |_request| {
+			Session.forget!("cart.items")?
+			Ok(Response.json({}))
+		}),
+		Route.get("/session/read", |_request| {
+			items : Try(List(U64), [NotFound])
+			items = Session.get!("cart.items")
+			wrong_type : Try(Str, [NotFound])
+			wrong_type = Session.get!("cart.items")
+			Ok(Response.json({ items: Nullable.from_try(items), wrong_type: Nullable.from_try(wrong_type), present: Session.has!("cart.items") }))
+		}),
+		Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
+		Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
 		Route.get("/framework-failure", |_request| {
 			_ = MissingRow.find!(1)?
 			Ok(Response.json({}))

@@ -5,6 +5,8 @@ import pf.Event
 import database/Seeder
 import database/Users
 import listeners/Writers
+import pf.Middleware as PfMiddleware
+import http/Middleware
 import routes/Api
 import routes/Web
 import tests/Tests
@@ -23,5 +25,8 @@ application = Application.{
 	],
 	migrations: [Users.migration],
 	seeder: Seeder.run!,
+	middleware: Application.Groups.{
+		web: [PfMiddleware.append(Middleware.inertia), PfMiddleware.append(Middleware.pass)],
+	},
 	tests: Tests.all,
 }

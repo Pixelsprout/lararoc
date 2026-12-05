@@ -17,8 +17,10 @@ platform ""
 		Inertia,
 		Laravel,
 		Log,
+		Middleware,
 		Migration,
 		Model,
+		Next,
 		Nullable,
 		PasswordHash,
 		Queue,
@@ -28,6 +30,7 @@ platform ""
 		Response,
 		Route,
 		Schema,
+		Session,
 		Table,
 		Test,
 		TestResponse,
@@ -41,8 +44,10 @@ platform ""
 		"roc_describe": describe_for_host,
 		"roc_handle": handle_for_host!,
 		"roc_listen": listen_for_host!,
+		"roc_middleware": middleware_for_host!,
 		"roc_run_test": run_test_for_host!,
 		"roc_seed": seed_for_host!,
+		"roc_share": share_for_host!,
 	}
 	hosted {
 		"roc_config_app": HostConfig.app!,
@@ -59,8 +64,13 @@ platform ""
 		"roc_hash_make": HostHash.make!,
 		"roc_laravel_version": HostLaravel.version!,
 		"roc_log": HostLog.write!,
+		"roc_middleware_next": HostMiddleware.next!,
+		"roc_session_get": HostSession.get!,
+		"roc_session_has": HostSession.has!,
+		"roc_session_write": HostSession.write!,
 		"roc_test_assert": HostTest.assert!,
 		"roc_test_get": HostTest.get!,
+		"roc_test_send": HostTest.send!,
 		"roc_time_now": HostTime.now!,
 		"roc_url_route": HostUrl.route!,
 		"roc_url_to": HostUrl.to!,
@@ -90,14 +100,18 @@ import HostFake
 import HostHash
 import HostLaravel
 import HostLog
+import HostMiddleware
+import HostSession
 import HostTest
 import HostTime
 import HostUrl
 import Inertia
 import Laravel
 import Log
+import Middleware
 import Migration
 import Model
+import Next
 import Nullable
 import PasswordHash
 import Queue
@@ -108,6 +122,7 @@ import Request
 import Response
 import Route
 import Schema
+import Session
 import Table
 import Test
 import TestResponse
@@ -150,3 +165,17 @@ authorize_for_host! = |index, request| Channel.run_for_host!(application.routing
 
 config_for_host! : {} => Str
 config_for_host! = |{}| Config.sections_for_host!(application.config.cors, application.config.database)
+
+## group: 0 global, 1 web, 2 api
+middleware_for_host! : U8, U64, Request => Reply
+middleware_for_host! = |group, index, request| Middleware.run_for_host!(operations(group), index, request)
+
+share_for_host! : U8, U64, Request => Reply
+share_for_host! = |group, index, request| Middleware.share_for_host!(operations(group), index, request)
+
+operations : U8 -> List(Middleware.Operation)
+operations = |group| match group {
+	0 => application.middleware.global
+	1 => application.middleware.web
+	_ => application.middleware.api
+}

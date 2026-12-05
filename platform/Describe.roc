@@ -1,4 +1,5 @@
 import Application
+import Middleware
 import Migration
 import Route
 
@@ -17,6 +18,11 @@ Describe := [].{
 		migrations: application.migrations.map(Migration.describe),
 		channels: application.routing.channels.map(|channel| channel.name),
 		tests: application.tests.map(|test| { name: test.name(), env: test.env() }),
+		middleware: {
+			global: Middleware.describe(application.middleware.global),
+			web: Middleware.describe(application.middleware.web),
+			api: Middleware.describe(application.middleware.api),
+		},
 	})
 }
 
