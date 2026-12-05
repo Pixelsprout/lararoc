@@ -59,6 +59,9 @@ step "a private channel with a Reverb connection"
 step "Log.info! writes one JSON line"
 "$ROOT/tests/serve/log.sh" || fail "the log line"
 
+step "Inertia pages equal the Rust example-app, one Roc thread per request"
+"$ROOT/tests/inertia/parity.sh" || fail "the Inertia pages"
+
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
 cd "$ROOT/examples/example-app"

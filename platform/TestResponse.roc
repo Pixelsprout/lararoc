@@ -4,7 +4,10 @@ import HostTest
 ## records a failure in the host and returns the response, so the chain continues.
 TestResponse := { id : U64 }.{
 	from_host : U64 -> TestResponse
-	from_host = |id| TestResponse.{ id }
+	from_host = |handle| TestResponse.{ id: handle }
+
+	id : TestResponse -> U64
+	id = |response| response.id
 
 	assert_ok! : TestResponse => TestResponse
 	assert_ok! = |response| {

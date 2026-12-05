@@ -26,6 +26,22 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 	get! : Str => TestResponse
 	get! = |path| TestResponse.from_host(HostTest.get!(path))
 
+	## A GET request with headers or with the cookies of an earlier response. `send!` sends it.
+	request : Str -> Call
+	request = |path| Call.{ path, headers: [], cookies_from: [] }
+
+	Call := { path : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64) }.{
+		header : Call, Str, Str -> Call
+		header = |call, key, value| { ..call, headers: call.headers.append({ name: key, value }) }
+
+		## Carries the session cookie of `response`, so the request continues its session.
+		with_cookies_from : Call, TestResponse -> Call
+		with_cookies_from = |call, response| { ..call, cookies_from: [response.id()] }
+
+		send! : Call => TestResponse
+		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, headers: call.headers, cookies_from: call.cookies_from })))
+	}
+
 	run_for_host! : List(Test), U64 => Reply
 	run_for_host! = |tests, index| match tests.get(index) {
 		Ok(test) => Reply.from_try(test.run!())

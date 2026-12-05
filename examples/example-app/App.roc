@@ -3,6 +3,7 @@ app [application] { pf: platform "../../platform/main.roc" }
 import pf.Application
 import pf.Auth
 import pf.Event
+import pf.Middleware
 import config/Cors
 import config/Database
 import config/Services
@@ -13,6 +14,8 @@ import models/User
 import routes/Web
 import routes/Api
 import routes/Channels
+import http/middleware/HandleInertiaRequests
+import http/middleware/ExampleMiddleware
 import tests/Tests
 
 application : Application
@@ -21,6 +24,12 @@ application = Application.{
 		web: Web.routes,
 		api: Api.routes,
 		channels: Channels.routes,
+	},
+	middleware: Application.Groups.{
+		web: [
+			Middleware.append(HandleInertiaRequests.middleware),
+			Middleware.append(ExampleMiddleware.middleware),
+		],
 	},
 	config: Application.Sections.{
 		cors: Cors.cors,

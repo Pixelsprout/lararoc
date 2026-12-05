@@ -12,8 +12,10 @@ pub mod fake;
 pub mod hash;
 pub mod laravel;
 pub mod log;
+pub mod middleware;
 pub mod routing;
 pub mod seeder;
+pub mod session;
 pub mod testing;
 pub mod time;
 
