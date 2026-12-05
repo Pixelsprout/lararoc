@@ -1,5 +1,6 @@
 import pf.Test
 import Failure
+import Sections
 
 Tests := [].{
 	all : List(Test)
@@ -8,5 +9,8 @@ Tests := [].{
 		Failure.without_debug_a_failure_is_the_plain_500,
 		Failure.an_ignored_failure_does_not_fail_the_request,
 		Failure.ten_thousand_failing_requests_keep_no_failure,
+		Sections.the_app_section_comes_from_the_framework,
+		Sections.an_app_section_reads_the_env,
+		Sections.a_missing_required_variable_returns_500,
 	]
 }

@@ -3,7 +3,6 @@ use std::process::ExitCode;
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 use laravel::inertia;
-use laravel::db::{__Migration, __Step, __StepFuture, AnyTransaction, Migrations};
 use laravel::http::{IntoResponse, Json, Request, Response};
 use laravel::routing::Router;
 
@@ -11,29 +10,16 @@ use crate::bridge::describe::{AppDescription, RouteDescription};
 use crate::bridge::{self, Reply, Snapshot};
 use crate::context::{self, Context};
 
-/// The users table of `example-app`, fixed in the host until the host replays Roc migration data.
-fn create_users<'a>(tx: &'a mut AnyTransaction<'_>) -> __StepFuture<'a> {
-    Box::pin(async move {
-        tx.schema()
-            .create("users", |table| {
-                table.id();
-                table.string("name");
-                table.string("email").unique();
-                table.timestamp("email_verified_at").nullable();
-                table.string("password");
-                table.remember_token();
-                table.timestamps();
-            })
-            .await
-    })
-}
-
 pub fn run() -> ExitCode {
     bridge::init();
     let description = bridge::describe::describe();
     if description.guard.enabled
         && let Err(message) = crate::auth::install(description.guard.table.clone(), &description.guard.columns)
     {
+        eprintln!("{message}");
+        return ExitCode::FAILURE;
+    }
+    if let Err(message) = crate::migrations::refuse_prune(&std::env::args().collect::<Vec<_>>()) {
         eprintln!("{message}");
         return ExitCode::FAILURE;
     }
@@ -45,15 +31,9 @@ pub fn run() -> ExitCode {
 
 /// The one application of the Roc description. The command `test` builds one for each test.
 pub fn configure(description: AppDescription) -> ApplicationBuilder {
-    let AppDescription { web, api, guard, listeners, channels, tests: _ } = description;
-    let migrations = Migrations::__new(
-        1,
-        false,
-        vec![__Migration::__new("0001_01_01_000000_create_users_table", __Step::Transaction(create_users))],
-    );
+    let AppDescription { web, api, guard, listeners, migrations, channels, tests: _ } = description;
 
-    Application::configure()
-        .with_migrations(migrations)
+    crate::migrations::install(Application::configure().with_config(crate::config::replay), migrations)
         .with_seeders(|seeders, _| {
             seeders.discover(crate::seeder::CRATE);
         })

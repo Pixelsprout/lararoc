@@ -241,9 +241,10 @@ pub fn assert(id: u64, kind: u8, value: &str) {
         5 => {
             response.assert_see(value);
         }
-        _ => {
+        6 => {
             response.assert_dont_see(value);
         }
+        _ => panic!("the platform sent an unknown assertion kind {kind}"),
     });
     if let Err(message) = checked {
         running.failures.push(message);
