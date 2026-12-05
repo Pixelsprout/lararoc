@@ -2,6 +2,9 @@ app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
 import pf.Event
+import database/Notes
+import pf.Schedule
+import console/Commands
 import database/Seeder
 import database/Users
 import listeners/Writers
@@ -23,10 +26,12 @@ application = Application.{
 		Event.listen(Writers.second!),
 		Event.listen(Writers.after_refusal!),
 	],
-	migrations: [Users.migration],
+	migrations: [Users.migration, Notes.migration],
 	seeder: Seeder.run!,
 	middleware: Application.Groups.{
 		web: [PfMiddleware.append(Middleware.inertia), PfMiddleware.append(Middleware.pass), PfMiddleware.append(Middleware.stamp)],
 	},
+	commands: Commands.all,
+	schedule: [Schedule.command("proofs:write").every_minute()],
 	tests: Tests.all,
 }

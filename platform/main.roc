@@ -7,7 +7,9 @@ platform ""
 		Auth,
 		Cache,
 		Channel,
+		Command,
 		Config,
+		Console,
 		DB,
 		Event,
 		Factory,
@@ -15,6 +17,7 @@ platform ""
 		Fake,
 		Hash,
 		Inertia,
+		Inspiring,
 		Laravel,
 		Log,
 		Middleware,
@@ -29,6 +32,7 @@ platform ""
 		Request,
 		Response,
 		Route,
+		Schedule,
 		Schema,
 		Session,
 		Table,
@@ -40,6 +44,7 @@ platform ""
 	packages {}
 	provides {
 		"roc_authorize": authorize_for_host!,
+		"roc_command": command_for_host!,
 		"roc_config": config_for_host!,
 		"roc_describe": describe_for_host,
 		"roc_handle": handle_for_host!,
@@ -52,6 +57,8 @@ platform ""
 	hosted {
 		"roc_config_app": HostConfig.app!,
 		"roc_config_env": HostConfig.env!,
+		"roc_console_quote": HostConsole.quote!,
+		"roc_console_write": HostConsole.write!,
 		"roc_db_begin": HostDb.begin!,
 		"roc_db_commit": HostDb.commit!,
 		"roc_db_create": HostDb.create!,
@@ -85,7 +92,9 @@ import Auth
 import Cache
 import Channel
 import Check
+import Command
 import Config
+import Console
 import DB
 import Describe
 import Event
@@ -94,6 +103,7 @@ import FactoryMany
 import Fake
 import Hash
 import HostConfig
+import HostConsole
 import HostDb
 import HostEvent
 import HostFake
@@ -106,6 +116,7 @@ import HostTest
 import HostTime
 import HostUrl
 import Inertia
+import Inspiring
 import Laravel
 import Log
 import Middleware
@@ -121,6 +132,7 @@ import Reply
 import Request
 import Response
 import Route
+import Schedule
 import Schema
 import Session
 import Table
@@ -156,6 +168,9 @@ run_test_for_host! = |index| Test.run_for_host!(application.tests, index)
 
 seed_for_host! : {} => Reply
 seed_for_host! = |{}| Reply.from_try((application.seeder)({}))
+
+command_for_host! : U64 => Reply
+command_for_host! = |index| Command.run_for_host!(application.commands, index)
 
 listen_for_host! : U64, Str => Reply
 listen_for_host! = |index, payload| Event.run_for_host!(application.events, index, payload)

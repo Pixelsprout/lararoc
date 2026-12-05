@@ -4,9 +4,11 @@ import pf.Application
 import pf.Auth
 import pf.Event
 import pf.Middleware
+import pf.Schedule
 import config/Cors
 import config/Database
 import config/Services
+import console/Inspire
 import database/migrations/Migrations
 import database/seeders/DatabaseSeeder
 import listeners/Example
@@ -38,6 +40,8 @@ application = Application.{
 	auth: Auth.session(User.auth),
 	migrations: Migrations.all,
 	seeder: DatabaseSeeder.run!,
+	commands: [Inspire.command],
+	schedule: [Schedule.command("inspire").hourly()],
 	events: [Event.listen(Example.handle!)],
 	tests: Tests.all,
 }

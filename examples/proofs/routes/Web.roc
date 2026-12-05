@@ -1,3 +1,4 @@
+import pf.DB
 import pf.Inertia
 import pf.Nullable
 import pf.Redirect
@@ -8,6 +9,7 @@ import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
+import ../models/Note as Note
 
 Web := [].{
 	routes : List(Route)
@@ -58,6 +60,18 @@ Web := [].{
 				_ = MissingRow.find!(1)
 			}
 			Ok(Response.json({ ignored: 100.U64 }))
+		}),
+		Route.get("/note-or-404", |_request| {
+			note = Note.find_or_fail!(1)?
+			Ok(Response.json({ title: note.title() }))
+		}),
+		Route.get("/duplicate-note", |_request| {
+			_ = Note.create!({ title: "taken", author: "ann" })?
+			_ = Note.create!({ title: "taken", author: "bob" })?
+			Ok(Response.json({}))
+		}),
+		Route.get("/nested-transaction", |_request| {
+			DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))
 		}),
 	]
 }

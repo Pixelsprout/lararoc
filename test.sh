@@ -53,6 +53,48 @@ else
 	printf '%s\n' "$output"
 fi
 
+# App commands: the command pool, the console effects, the schedule, and the start check.
+COMMAND_DIR=$(mktemp -d)
+command() {
+	APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
+		DATABASE_URL="sqlite://$COMMAND_DIR/database.sqlite?mode=rwc" roc "$@"
+}
+cd "$ROOT/examples/example-app"
+step "commands: inspire, list, help, schedule:list"
+if output=$(command App.roc inspire 2>&1) && printf '%s\n' "$output" | grep -q '^[^ ].* - [A-Z]'; then
+	echo "ok: inspire prints a quote"
+else
+	fail "inspire"; printf '%s\n' "$output"
+fi
+expect_line() {
+	if printf '%s\n' "$2" | grep -qE "$3"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$2"; fi
+}
+expect_line "list shows inspire" "$(command App.roc list 2>&1)" '^  inspire +Display an inspiring quote$'
+expect_line "help inspire" "$(command App.roc help inspire 2>&1)" '^Display an inspiring quote$'
+expect_line "schedule:list shows inspire hourly" "$(command App.roc schedule:list 2>&1)" '^inspire +0 \* \* \* \* '
+cd "$ROOT/examples/proofs"
+step "commands: an Err exits with 1 and prints one line"
+output=$(command App.roc proofs:abort 2>&1); code=$?
+if [ "$code" = 1 ] && [ "$output" = "the command stopped with Abort(1)" ]; then echo "ok: Abort(1)"; else fail "Abort(1) exit $code"; printf '%s\n' "$output"; fi
+output=$(command App.roc proofs:framework-failure 2>&1); code=$?
+if [ "$code" = 1 ] && [ "$(printf '%s\n' "$output" | wc -l | tr -d ' ')" = 1 ] && printf '%s\n' "$output" | grep -q '^no such table: missing_rows'; then
+	echo "ok: the framework failure"
+else
+	fail "the framework failure exit $code"; printf '%s\n' "$output"
+fi
+step "commands: Console styles and schedule:run"
+expect_line "Console.line!" "$(command App.roc proofs:write 2>/dev/null)" '^a line$'
+expect_line "Console.error!" "$(command App.roc proofs:write 2>&1 >/dev/null)" 'an error'
+expect_line "schedule:run starts proofs:write" "$(command App.roc schedule:run 2>&1)" 'proofs:write'
+step "commands: a framework command name stops the app at start"
+output=$(command BadCommand.roc inspire 2>&1); code=$?
+expected='The Application has 2 problems.
+- the command "serve" has the name of a framework command
+- the command "list" has the name of a framework command'
+if [ "$code" = 1 ] && [ "$output" = "$expected" ]; then echo "stopped"; else fail "BadCommand exit $code"; printf '%s\n' "$output"; fi
+rm -rf "$COMMAND_DIR"
+cd "$ROOT/examples/proofs"
+
 step "a private channel with a Reverb connection"
 "$ROOT/tests/serve/channels.sh" || fail "the channels"
 
