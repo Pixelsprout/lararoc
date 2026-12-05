@@ -48,6 +48,7 @@ Tests := [].{
 		Routes.the_forgery_check_refuses_a_cross_site_post,
 		Routes.without_middleware_skips_the_forgery_check,
 		Routes.a_middleware_changes_the_downstream_response,
+		Routes.a_middleware_reads_the_downstream_headers,
 		Sessions.a_flashed_value_reaches_the_next_page,
 		Sessions.a_page_prop_wins_over_a_shared_prop,
 		Sessions.a_put_value_lasts_and_forget_removes_it,

@@ -126,4 +126,17 @@ Routes := [].{
 			Ok({})
 		},
 	)
+
+	a_middleware_reads_the_downstream_headers : Test
+	a_middleware_reads_the_downstream_headers = Test.new(
+		"a middleware reads and replaces the headers of the downstream response",
+		|{}| {
+			_ = Test.get!("/peek")
+				.assert_ok!()
+				.assert_header!("X-Seen", "handler")
+				.assert_header!("X-From-Handler", "handler")
+				.assert_header!("X-Replaced", "by the middleware")
+			Ok({})
+		},
+	)
 }

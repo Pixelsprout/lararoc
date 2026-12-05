@@ -137,6 +137,22 @@ pub fn run_next() -> Option<u16> {
     Some(status)
 }
 
+/// The headers of the response that `next.run!` left in the context. A value that is not text
+/// stays out, and the host keeps it on the response.
+pub fn held_headers() -> Vec<(String, String)> {
+    CURRENT.with(|current| {
+        current.borrow().as_ref().and_then(|context| context.held.as_ref()).map(|response| text_headers(response)).unwrap_or_default()
+    })
+}
+
+pub fn text_headers(response: &Response) -> Vec<(String, String)> {
+    response
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned())))
+        .collect()
+}
+
 thread_local! {
     /// The `Abort` status of the listener that stopped a dispatch, for `Event.dispatch!` on this thread.
     static LISTENER_ABORT: RefCell<Option<u16>> = const { RefCell::new(None) };

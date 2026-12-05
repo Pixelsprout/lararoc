@@ -1,6 +1,6 @@
 use super::{Reply, Snapshot, reply, request};
 use crate::context;
-use crate::roc_platform_abi as abi;
+use crate::roc_platform_abi::{self as abi, RocList};
 
 /// group: 0 global, 1 web, 2 api.
 pub fn handle(group: u8, index: u64, snapshot: Snapshot) -> Reply {
@@ -11,6 +11,11 @@ pub fn handle(group: u8, index: u64, snapshot: Snapshot) -> Reply {
 pub fn share(group: u8, index: u64, snapshot: Snapshot) -> Reply {
     let response = unsafe { abi::roc_share_owned(group, index, request(&snapshot)) };
     reply(&response)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_middleware_headers() -> RocList<abi::RequestHeaders> {
+    super::fields(&context::held_headers())
 }
 
 /// A second `next.run!` in one middleware gets a 500.

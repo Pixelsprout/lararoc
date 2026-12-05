@@ -6,5 +6,8 @@ import Response
 Next := {}.{
 	## The host continues with the original request, because `Request` has no setter.
 	run! : Next, Request => Response
-	run! = |_next, _request| Response.downstream(HostMiddleware.next!({}))
+	run! = |_next, _request| {
+		status = HostMiddleware.next!({})
+		Response.downstream(status, HostMiddleware.headers!({}))
+	}
 }

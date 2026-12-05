@@ -4,7 +4,8 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
-use laravel::http::{Middleware, MiddlewareConfig, MiddlewareGroup, Next, Request, Response};
+use laravel::http::header::HeaderName;
+use laravel::http::{HeaderValue, Middleware, MiddlewareConfig, MiddlewareGroup, Next, Request, Response};
 use laravel::inertia::{self, Props};
 
 use crate::bridge::describe::{GroupsDescription, MiddlewareDescription};
@@ -63,10 +64,28 @@ impl Middleware for RocMiddleware {
         if reply.kind == 7 {
             let response = held.ok_or_else(|| laravel::abort_with(500, "a middleware returned a response that next.run! did not give"))?;
             let response = if response.status().as_u16() == reply.status { response } else { response.with_status(reply.status) };
-            return crate::routing::with_headers(response, &reply.headers);
+            return replace_headers(response, &reply.headers);
         }
         crate::routing::respond(reply)
     }
+}
+
+/// The headers of a `Downstream` reply are the full list. A held value that is not text stays.
+fn replace_headers(mut response: Response, headers: &str) -> laravel::Result<Response> {
+    let headers: Vec<crate::routing::Header> =
+        if headers.is_empty() { Vec::new() } else { serde_json::from_str(headers).map_err(|_| laravel::abort(500))? };
+    let map = response.headers_mut();
+    let binary: Vec<_> = map.iter().filter(|(_, value)| value.to_str().is_err()).map(|(name, value)| (name.clone(), value.clone())).collect();
+    map.clear();
+    for (name, value) in binary {
+        map.append(name, value);
+    }
+    for header in headers {
+        let name = HeaderName::from_bytes(header.name.as_bytes()).map_err(|_| laravel::abort_with(500, "a middleware returned a header name that is not valid"))?;
+        let value = HeaderValue::from_str(&header.value).map_err(|_| laravel::abort_with(500, "a middleware returned a header value that is not valid"))?;
+        map.append(name, value);
+    }
+    Ok(response)
 }
 
 struct RocInertia {

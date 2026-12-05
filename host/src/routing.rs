@@ -118,9 +118,9 @@ pub fn url(name: &str, params: &str) -> laravel::Result<String> {
 }
 
 #[derive(Deserialize)]
-struct Header {
-    name: String,
-    value: String,
+pub struct Header {
+    pub name: String,
+    pub value: String,
 }
 
 pub fn respond(reply: Reply) -> laravel::Result<Response> {

@@ -8,7 +8,8 @@ Response := {
 		InertiaPage({ component : Str, props : Str }),
 		RedirectTo(Str),
 		RedirectRoute({ name : Str, params : Str }),
-		## The response of `next.run!`. The host holds it, so Roc sees only the status.
+		## The response of `next.run!`. The host holds the body. `headers` holds every header of the
+		## response, and the host sends the list that the middleware returns.
 		Downstream,
 	],
 }.{
@@ -25,8 +26,8 @@ Response := {
 	inertia = |component, props| { status: 200, headers: [], body: InertiaPage({ component, props }) }
 
 	## For `Next.run!`.
-	downstream : U16 -> Response
-	downstream = |code| { status: code, headers: [], body: Downstream }
+	downstream : U16, List(Header) -> Response
+	downstream = |code, headers| { status: code, headers, body: Downstream }
 
 	## For `Redirect.to`.
 	redirect_to : Str -> Response
@@ -39,9 +40,22 @@ Response := {
 	status : Response, U16 -> Response
 	status = |response, code| { ..response, status: code }
 
-	## Adds a header. The framework keeps the last value of a repeated name.
+	## Sets a header. It replaces each header of the same name, in any case.
 	header : Response, Str, Str -> Response
-	header = |response, name, value| { ..response, headers: response.headers.append({ name, value }) }
+	header = |response, name, value| {
+		key = name.with_ascii_lowercased()
+		{ ..response, headers: response.headers.keep_if(|old| old.name.with_ascii_lowercased() != key).append({ name, value }) }
+	}
+
+	## The first value of a header. Names match in any case.
+	find_header : Response, Str -> Try(Str, [NotFound])
+	find_header = |response, name| {
+		key = name.with_ascii_lowercased()
+		match response.headers.find_first(|field| field.name.with_ascii_lowercased() == key) {
+			Ok(field) => Ok(field.value)
+			Err(_) => Err(NotFound)
+		}
+	}
 }
 
 expect Response.text("made").status(201).status == 201
@@ -50,3 +64,9 @@ expect Response.text("made").header("X-One", "1").header("X-Two", "2").headers
 	== [{ name: "X-One", value: "1" }, { name: "X-Two", value: "2" }]
 
 expect Response.redirect_to("/home").status == 302
+
+expect Response.text("made").header("X-One", "1").header("x-one", "2").headers == [{ name: "x-one", value: "2" }]
+
+expect Response.downstream(200, [{ name: "set-cookie", value: "a" }, { name: "set-cookie", value: "b" }]).find_header("Set-Cookie") == Ok("a")
+
+expect Response.text("made").find_header("X-None") == Err(NotFound)

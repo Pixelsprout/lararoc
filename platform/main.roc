@@ -71,6 +71,7 @@ platform ""
 		"roc_hash_make": HostHash.make!,
 		"roc_laravel_version": HostLaravel.version!,
 		"roc_log": HostLog.write!,
+		"roc_middleware_headers": HostMiddleware.headers!,
 		"roc_middleware_next": HostMiddleware.next!,
 		"roc_session_get": HostSession.get!,
 		"roc_session_has": HostSession.has!,

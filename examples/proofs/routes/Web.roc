@@ -30,6 +30,7 @@ Web := [].{
 		Route.post("/guarded", Items.echo!),
 		Route.post("/open", Items.echo!).without_middleware(PreventRequestForgery),
 		Route.get("/stamped", |_request| Ok(Response.json({ from: "handler" }))),
+		Route.get("/peek", |_request| Ok(Response.json({}).header("X-From-Handler", "handler").header("X-Replaced", "by the handler"))),
 		Route.get("/session/flash", |_request| {
 			Session.flash!("status", "Saved")?
 			Ok(Response.json({}))
