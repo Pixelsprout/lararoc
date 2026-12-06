@@ -145,7 +145,7 @@ Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)
 
 ### Database
 
-Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
+Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ Supported: connection from the env plus `add_connection`, the model verbs `find!
 | Row types: F64 (see defects), Decimal, Date, Time, Json, Uuid, binary | S each (Decimal and Date M) | wrap, design |
 | Rows with no model | M | design (lossy on SQLite) |
 | Column `default(value)` | S to M | design |
-| Foreign keys: `constrained`, cascade actions, `drop_foreign` | S to M | wrap |
+| Foreign keys: `references`, the other on-delete and on-update actions, `drop_foreign` | S to M | wrap |
 | Composite and named indexes, full-text index, drop and rename index | S to M | design |
 | Rename, drop, and change columns, rename table | S | wrap |
 | More column types: decimal, enum, set, jsonb, ip, geometry, vector, morphs | S to M | wrap, design |
