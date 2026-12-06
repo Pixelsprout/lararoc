@@ -95,17 +95,17 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
-| Middleware on one route or group | S to M | wrap |
+| App middleware on one route or group. The built-in route middleware is supported (ADR 0018) | S to M | wrap, identity |
 | Exclude one app middleware from a route | L | identity |
 | Prepend, replace, or remove built-in middleware. CSRF `except`, `EncryptCookies::except`, trusted proxies, security headers, body limit | M (all) | wrap |
 | Throttle middleware, `rate_limit::attempt/hit/clear`, limit chosen per request | S + M | wrap, design |
 | Route groups with a prefix, resource routes, redirect and view routes | S each | design (pure Roc) |
 | `options`, `on(&[methods])`, domain routing | S each | wrap |
-| Route model binding | S (helper) / L (typed) | design |
+| Route model binding: supported for `I64` keys with `request.model!`. Other key columns, scoped child bindings, and the `Bound` argument remain | L (typed) | supported (`I64` keys) |
 | Current route name, `route_is` | S | wrap |
 | Request `url`, `host`, `ip`, `is_secure`, `bearer_token`, content negotiation | S | wrap |
 | Raw and typed JSON body, nested input, arrays | M | design |
@@ -209,8 +209,8 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | --- | --- | --- |
 | `Auth.id!`, `check!`, current user | S | wrap |
 | `attempt!`, `login!`, `remember`, `logout!` | M | wrap, design |
-| `Authenticate` and `RedirectIfAuthenticated` middleware | S | wrap |
-| Auth page marks: login, home, reset, verify | S | identity (the route pool solves it) |
+| `Authenticate` and `RedirectIfAuthenticated` middleware | Supported (ADR 0018) | wrap |
+| Auth page marks: reset, verify. Login and home are supported, from the route names (ADR 0018) | S | identity (the route pool solves it) |
 | `Hash.check!`, `needs_rehash` | S | wrap |
 | Login throttle | M | wrap |
 | Login field other than `email`, other user columns | S | design |

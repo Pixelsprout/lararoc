@@ -39,6 +39,7 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
             if guard.enabled {
                 auth.session::<crate::auth::RocUsers>();
             }
+            crate::routing::mark_pages(auth);
         })
         .with_events(move |events, _| crate::events::register(events, listeners))
         .with_middleware(move |config, _| crate::middleware::register(config, middleware))

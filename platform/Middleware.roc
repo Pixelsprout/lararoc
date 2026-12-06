@@ -15,6 +15,17 @@ Middleware := [
 	## The framework middleware that a route can exclude with `Route.without_middleware`.
 	BuiltIn : [EncryptCookies, PreventRequestForgery, StartSession]
 
+	## The framework middleware that `Route.middleware` and `Route.group` add to a route.
+	## A separate union, because a route can add these and cannot exclude them.
+	RouteBuiltIn : [Authenticate, RedirectIfAuthenticated]
+
+	## The name that the host maps to the framework type.
+	route_built_in_name : RouteBuiltIn -> Str
+	route_built_in_name = |built_in| match built_in {
+		Authenticate => "Authenticate"
+		RedirectIfAuthenticated => "RedirectIfAuthenticated"
+	}
+
 	## The name that the host maps to the framework type.
 	built_in_name : BuiltIn -> Str
 	built_in_name = |built_in| match built_in {

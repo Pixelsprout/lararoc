@@ -1,3 +1,4 @@
+import pf.Auth
 import pf.Factory
 import pf.Fake
 import pf.Hash
@@ -30,6 +31,9 @@ User := {
 
 	create! : Model.Create(User, Fillable)
 	create! = Model.create!
+
+	auth : Auth.Provider(User)
+	auth = Auth.provider()
 
 	find! : Model.Find(User)
 	find! = Model.find!

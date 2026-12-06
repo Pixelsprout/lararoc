@@ -1,10 +1,12 @@
 import pf.Test
+import Bindings
 import Events
 import Factories
 import Failure
 import Input
 import Queries
 import Reads
+import RouteMiddleware
 import Routes
 import Sections
 import Sessions
@@ -12,6 +14,10 @@ import Sessions
 Tests := [].{
 	all : List(Test)
 	all = [
+		Bindings.the_route_parameter_finds_the_model,
+		Bindings.a_key_that_is_not_an_integer_gives_404,
+		Bindings.a_key_with_no_row_gives_404,
+		Bindings.a_route_without_the_parameter_is_a_framework_failure,
 		Events.dispatch_runs_the_listeners_in_order,
 		Events.an_err_stops_the_later_listeners_and_is_the_result,
 		Events.a_listener_joins_the_transaction_of_its_dispatcher,
@@ -60,5 +66,10 @@ Tests := [].{
 		Sessions.a_request_with_no_session_reads_nothing,
 		Sessions.a_write_with_no_session_is_a_framework_failure,
 		Sessions.inertia_render_outside_the_web_group_is_a_500,
+		RouteMiddleware.authenticate_sends_a_guest_to_the_login_route,
+		RouteMiddleware.authenticate_gives_a_json_guest_401,
+		RouteMiddleware.authenticate_lets_a_user_through,
+		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
+		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
 	].concat(Queries.all)
 }
