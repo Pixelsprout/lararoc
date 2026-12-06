@@ -5,7 +5,7 @@ Laravel gives every model `find`, `create`, and the rest through a base class; `
 ## Considered options
 
 - **Call the platform verb directly.** `user : User` on one line, then `user = Model.find!(1)?`. No lines in the model. Rejected as the taught form: every call needs a separate annotation line, and the call does not read as Laravel. It stays legal.
-- **A query chain, `DB.table("users")` or `User.query()`.** Rejected for now: `example-app` needs three operations, and `where` is a reserved word in Roc, so the Laravel method name cannot exist.
+- **A query chain, `DB.table("users")` or `User.query()`.** Rejected for now: `example-app` needs three operations, and `where` is a reserved word in Roc, so the Laravel method name cannot exist. ADR 0016 later adds the chain `Note.query()`.
 - **A flat error union for a read, `[NotFound, Framework(Failure)]`.** Rejected: `? |_| Abort(404)` then hides a database failure as a 404.
 - **`NotFound` in the handler `Error`.** Rejected: a missing session key that passes through `?` would also become a 404.
 - **A filter type that the model declares, or a probe function.** Both make the compiler reject a wrong column in a filter. Rejected: the first states every column a second time, and the second is obscure.
