@@ -136,6 +136,9 @@ An effect that reads or writes rows of one model, such as `find!` or `create!`.
 **Forwarding entry**
 The two lines in a model that give the model one model verb.
 
+**Route model binding**
+Finding the model that one route parameter names, such as the note in `/notes/{note}`. A key that names no row gives 404.
+
 **Query chain**
 A description of which rows of one model to read or change, built one step at a time. Nothing reaches the database until a model verb ends the chain.
 _Avoid_: query builder, scope
