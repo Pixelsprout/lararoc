@@ -22,7 +22,8 @@ Users := [].{
 	echo! : Request => Try(Response, Laravel.Error)
 	echo! = |request| {
 		name = request.input("name") ?? "none"
+		password = request.input("password") ?? "none"
 		header = request.header("X-Missing") ?? "none"
-		Ok(Response.json({ name: name, header: header }))
+		Ok(Response.json({ name: name, password: password, header: header }))
 	}
 }

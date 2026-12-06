@@ -95,7 +95,7 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
