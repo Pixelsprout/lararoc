@@ -290,7 +290,7 @@ with the Rust port's names.
 | `request.path()` | `Str` |
 | `request.header(name)` | `Try(Str, [NotFound])` |
 | `request.route(name)` | `Try(Str, [NotFound])`, a route parameter |
-| `request.input(name)` | `Try(Str, [NotFound])`, as Laravel `input`: a value of a form-urlencoded body or a JSON object body, then of the query string. A JSON value that is a string, a number, or a bool comes as text. A middleware sees only the query string. |
+| `request.input(name)` | `Try(Str, [NotFound])`, as Laravel `input`: a value of a form-urlencoded body or a JSON object body, then of the query string. `Request.input` reads the transformed input, after `TrimStrings` and `ConvertEmptyStringsToNull`. A value has no leading or trailing whitespace, except `password`, `password_confirmation`, and `current_password`. An empty value reads as `Err(NotFound)`, as Laravel `input` returns `null`. A JSON value that is a string, a number, or a bool comes as text. A body larger than the 2 MB `LimitBody` gives 413 before the handler runs. A middleware sees only the query string. |
 
 The request has no setter, no `session()`, and no `user()`. State outside the request message is
 a subsystem effect.
@@ -1616,7 +1616,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | App middleware, `next.run!`, the downstream status and headers | run on the platform host; one Roc thread at middleware depth 2 | `examples/proofs/tests/Routes.roc`, `tests/inertia/parity.sh` |
 | The bridge rule, an inline dispatch function, `block_in_place` in a transaction | run on the platform host | `examples/proofs/tests/Events.roc`, the seeder steps of `test.sh` |
 | Route pool, URL building, `route:list`, response modifiers | run on the platform host | `examples/proofs/tests/Routes.roc`, `test.sh` |
-| `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc` |
+| `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc`, `examples/proofs/tests/Input.roc` |
 | `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | run on the platform host | `examples/proofs/tests/Routes.roc` |
 | The health check | run on the platform host, sqlite and Postgres | `examples/example-app/tests/Api.roc`, `tests/postgres/parity.sh` |
 | Model verbs, typed rows, `Hash.make!`, `DB.transaction!` | run on the platform host | `examples/proofs/tests/Reads.roc` |

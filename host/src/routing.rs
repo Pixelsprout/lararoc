@@ -104,29 +104,15 @@ pub fn snapshot(request: &Request) -> Snapshot {
         .collect();
     let params = request.current_route().map(|route| route.params().to_vec()).unwrap_or_default();
     let mut input = body_input(request);
-    input.extend(form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes()).into_owned());
+    input.extend(query_input(request));
     Snapshot { method: request.method().to_string(), path: request.path().to_string(), headers, params, input }
 }
 
 /// The fields of a form body or a JSON object body, which Laravel `input` reads before the query.
-/// A JSON value that is not a string, a number, or a bool is left out.
+/// `parse` returns them after `TrimStrings` and `ConvertEmptyStringsToNull`. A value that is not
+/// a string, a number, or a bool is left out, so a field that became `null` reads as missing.
 fn body_input(request: &Request) -> Vec<(String, String)> {
-    let Some(bytes) = request.content() else {
-        return Vec::new();
-    };
-    let media_type = request
-        .header("content-type")
-        .and_then(|value| value.split(';').next())
-        .unwrap_or_default()
-        .trim()
-        .to_ascii_lowercase();
-    if media_type == "application/x-www-form-urlencoded" {
-        return form_urlencoded::parse(bytes).into_owned().collect();
-    }
-    if media_type != "application/json" && !media_type.ends_with("+json") {
-        return Vec::new();
-    }
-    let Ok(serde_json::Value::Object(fields)) = serde_json::from_slice(bytes) else {
+    let Ok(fields) = request.parse::<serde_json::Map<String, serde_json::Value>>() else {
         return Vec::new();
     };
     fields
@@ -139,6 +125,23 @@ fn body_input(request: &Request) -> Vec<(String, String)> {
                 _ => return None,
             };
             Some((name, text))
+        })
+        .collect()
+}
+
+/// `laravel-rust` 0.1.6 transforms the query only in `pub(crate)` code, so the host repeats its
+/// default `TrimStrings` and `ConvertEmptyStringsToNull`. Keep this in step with them.
+fn query_input(request: &Request) -> Vec<(String, String)> {
+    const UNTRIMMED: [&str; 3] = ["password", "password_confirmation", "current_password"];
+    form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes())
+        .into_owned()
+        .filter_map(|(name, value)| {
+            let value = if UNTRIMMED.contains(&name.as_str()) {
+                value
+            } else {
+                value.trim_matches(|c: char| c.is_whitespace() || c == '\0').to_owned()
+            };
+            (!value.is_empty()).then_some((name, value))
         })
         .collect()
 }
