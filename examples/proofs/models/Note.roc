@@ -41,4 +41,7 @@ Note := {
 
 	author : Note -> Str
 	author = |note| note.author
+
+	to_prop : Note -> { id : I64, title : Str }
+	to_prop = |note| { id: note.id, title: note.title }
 }
