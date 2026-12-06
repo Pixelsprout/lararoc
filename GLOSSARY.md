@@ -66,6 +66,9 @@ A middleware that the app authors as a `handle!` function.
 **Built-in middleware**
 A middleware that Laravel provides, such as `PreventRequestForgery`. An app names one by tag.
 
+**Route middleware**
+A built-in middleware that one route or one route group adds, such as `Authenticate`. It runs after the middleware group.
+
 **Middleware group**
 One of `global`, `web`, or `api`. The bootstrap file lists the operations on each group.
 

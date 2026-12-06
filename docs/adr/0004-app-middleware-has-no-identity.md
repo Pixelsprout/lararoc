@@ -12,4 +12,4 @@
 
 - A middleware body is `Request, Next => Try(Response, Error)` and continues with `next.run!(request)`, which returns a plain `Response`. A downstream error arrives as a response with an error status.
 - A response that returns from `next.run!` can be host-backed. A middleware can read and change its status and headers and cannot read its body.
-- Exclusion of an app middleware and `.middleware(...)` on a route need an identity design first. A name-based `is_eq` on a nominal type is the known route.
+- Exclusion of an app middleware and app middleware on a route need an identity design first. A name-based `is_eq` on a nominal type is the known route. A built-in middleware on a route needs no identity (ADR 0018).
