@@ -17,7 +17,7 @@ Laravel gives a model a factory class with a fluent chain, and a tree of named s
 - An override and a named state are one mechanism: a pure function on the fillable record, given to `.state`. An override reads `.state(|user| { ..user, name: "Test User" })`.
 - A wrong field in a definition or a state is a compile error, by the same check as `create!`.
 - `.create!()` returns one model. `.count(10).create!()` returns a list.
-- `Fake` has `name!`, `email!`, and `unique_email!`. The host draws the values with the `fake` crate and keeps the unique history, because the framework `Faker` has no public constructor. `unique_email!` replaces the chain `fake.unique().email()`.
+- `Fake` has `name!`, `email!`, `unique_email!`, `sentence!`, and `paragraph!`. `sentence!` and `paragraph!` use the ranges of the framework `Faker`: 4 to 10 words, and 3 to 6 sentences. The host draws the values with the `fake` crate and keeps the unique history, because the framework `Faker` has no public constructor. `unique_email!` replaces the chain `fake.unique().email()`.
 - `Timestamp.now!()` gives the current time and cannot fail.
 - `Hash.make!` in a definition runs bcrypt for each row.
 - A second seeder is a plain Roc function that `run!` calls. `db:seed <name>` and the rule that each seeder runs one time in a run do not exist for an app.
