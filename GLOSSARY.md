@@ -133,6 +133,10 @@ The two lines in a model that give the model one model verb.
 A description of which rows of one model to read or change, built one step at a time. Nothing reaches the database until a model verb ends the chain.
 _Avoid_: query builder, scope
 
+**Paginator**
+One page of rows plus the counts and links that describe the other pages. A model verb at the end of a query chain gives it.
+_Avoid_: page (a page is an Inertia page), pagination result
+
 **Fillable columns**
 The columns that a create accepts. A model states them on its `create!` forwarding entry.
 
