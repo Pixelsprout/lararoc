@@ -602,6 +602,41 @@ literal. A whole number literal compares as an integer.
 - A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
 - Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
 
+### Update and delete
+
+A row update and a row delete are two more forwarding entries. The record type of `Model.Update`
+states the columns that an update accepts, as `Model.Create` does for a create:
+
+```roc
+update! : Model.Update(Note, { title : Str, body : Nullable(Str) })
+update! = Model.update!
+
+delete! : Model.Delete(Note)
+delete! = Model.delete!
+
+id = |note| note.id
+```
+
+`update!` reads the row id through the open record type `{ id : I64, ..others }`, so it needs no
+other line. `delete!` needs the `id` line: its result holds no model type, and a type variable with a
+method cannot also be a record in Roc 0.1.0. A model with no `id` method gets a "missing method"
+error at its `delete!` entry.
+
+| Verb | Laravel | Result |
+| --- | --- | --- |
+| `note.update!(fields)` | `$note->update($fields)` | `Try(Note, Laravel.Error)`: the row as the database holds it |
+| `note.delete!()` | `$note->delete()` | `Try({}, Laravel.Error)` |
+| `Note.query().filter(..).update!(fields)` | `Note::where(..)->update($fields)` | `Try(U64, Laravel.Error)`: the number of rows |
+| `Note.query().filter(..).delete!()` | `Note::where(..)->delete()` | `Try(U64, Laravel.Error)`: the number of rows |
+
+- Each update sets `updated_at` to the framework clock, unless the fields set it or the model has no
+  `updated_at` field. The chain update does this as the `laravel-rust` mass update does.
+- A row update of a row that is gone returns `Framework(failure)`. A row delete of a row that is
+  gone returns `Ok({})`.
+- A chain update or delete with an order, a limit, or an offset returns `Framework(failure)`,
+  because the `laravel-rust` builder refuses it.
+- The writes run no model events.
+
 ### Transactions
 
 ```roc

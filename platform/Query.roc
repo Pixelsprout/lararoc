@@ -94,10 +94,30 @@ Query(a) := {
 	exists! : Query(a) => Try(Bool, Laravel.Error)
 	exists! = |query| Ok(run!(query, [], Exists)?.count > 0)
 
+	## Writes the fields to every row of the chain and returns the number of rows. It sets
+	## `updated_at` unless the fields set it, as the `laravel-rust` mass update does. A chain with
+	## an order, a limit, or an offset fails, because the builder refuses it.
+	update! : Query(a), fields => Try(U64, Laravel.Error)
+		where [fields.encoder_for : Values.Format -> Values.Encoder(fields)]
+	update! = |query, fields| {
+		Fields : fields
+		pairs = Values.pairs(Fields.encoder_for(Values.Format.Pairs), fields).map_err(|_| failure("the fields of update! are not a record; write { title: title }, because { title } is a block"))?
+		chain = checked(query)?
+		HostDb.update!(chain, pairs, Row.probe(query.parse)).map_err(host_failure)
+	}
+
+	## Deletes every row of the chain and returns the number of rows.
+	delete! : Query(a) => Try(U64, Laravel.Error)
+	delete! = |query| HostDb.delete!(checked(query)?).map_err(host_failure)
+
 	run! : Query(a), List(Row.Column), [Get, First, Count, Exists] => Try({ rows : List(List(Row.Cell)), count : U64 }, Laravel.Error)
-	run! = |query, columns, verb| match query.problems.first() {
+	run! = |query, columns, verb| HostDb.query!(checked(query)?, columns, verb).map_err(host_failure)
+
+	## The chain, or the first problem of a step.
+	checked : Query(a) -> Try(HostDb.Chain, Laravel.Error)
+	checked = |query| match query.problems.first() {
 		Ok(message) => Err(failure(message))
-		Err(_) => HostDb.query!(query.chain, columns, verb).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))
+		Err(_) => Ok(query.chain)
 	}
 
 	order : Query(a), Str, [Asc, Desc] -> Query(a)
@@ -111,4 +131,7 @@ Query(a) := {
 
 	failure : Str -> Laravel.Error
 	failure = |message| Framework(Laravel.Failure.from_message(message))
+
+	host_failure : U64 -> Laravel.Error
+	host_failure = |handle| Framework(Laravel.Failure.from_host(handle))
 }
