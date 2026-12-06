@@ -1,5 +1,6 @@
 import pf.Test
 import Bindings
+import DatabaseAssertions
 import Events
 import Factories
 import Fakes
@@ -106,5 +107,5 @@ Tests := [].{
 		Requests.the_last_body_wins,
 		Requests.from_sets_the_page_that_a_redirect_goes_back_to,
 		Requests.follow_redirects_returns_the_final_get,
-	].concat(Queries.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all)
 }

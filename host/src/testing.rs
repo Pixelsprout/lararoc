@@ -10,7 +10,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use laravel::Application;
-use laravel::testing::{MakesHttpRequests, TestResponse};
+use laravel::testing::{InteractsWithDatabase, MakesHttpRequests, TestResponse};
 use tokio::runtime::Runtime;
 
 use crate::bridge::{self, Reply, describe::{AppDescription, TestDescription}};
@@ -426,5 +426,51 @@ pub fn assert(id: u64, assertion: Assertion) {
     });
     if let Err(message) = checked {
         running.failures.push(message);
+    }
+}
+
+/// A check of a table in the test database. `Has` and `Missing` hold the columns as JSON text.
+pub enum DatabaseAssertion {
+    Has(String),
+    Missing(String),
+    Count(u64),
+}
+
+/// `Test.assert_database_has!` and its siblings. A failure is recorded, and the test goes on.
+pub fn assert_database(table: String, assertion: DatabaseAssertion) {
+    let application = running().as_ref().expect("no test is running").application.clone();
+    let columns = |text: &str| serde_json::from_str::<serde_json::Value>(text).expect("the platform sends JSON");
+    let checked = quietly(|| {
+        let assertion = match &assertion {
+            DatabaseAssertion::Has(text) => application.assert_database_has(&table, columns(text)),
+            DatabaseAssertion::Missing(text) => application.assert_database_missing(&table, columns(text)),
+            DatabaseAssertion::Count(count) => application.assert_database_count(&table, *count),
+        };
+        tokio::runtime::Handle::current().block_on(assertion.into_future())
+    });
+    if let Err(message) = checked {
+        record(without_location(message));
+    }
+}
+
+/// `Test.travel!`. The clock stays at the new time until the application of the test drops.
+pub fn travel(seconds: u64) {
+    let application = running().as_ref().expect("no test is running").application.clone();
+    if let Err(message) = quietly(|| {
+        application.travel(Duration::from_secs(seconds));
+    }) {
+        record(format!("Test.travel! by {seconds} seconds: {message}"));
+    }
+}
+
+fn record(failure: String) {
+    running().as_mut().expect("no test is running").failures.push(failure);
+}
+
+/// The framework names the host line that made the assertion, which means nothing to a Roc test.
+fn without_location(message: String) -> String {
+    match message.split_once("\n\nat ") {
+        Some((text, _)) => text.to_owned(),
+        None => message,
     }
 }

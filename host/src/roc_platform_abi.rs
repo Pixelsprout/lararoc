@@ -2932,47 +2932,47 @@ const _: () = assert!(core::mem::align_of::<CountOrExistsOrFirstOrGet>() == 1, "
 /// Tag discriminant for Try.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum HostDbFirstResultTag {
+pub enum HostDbDeleteResultTag {
     Err = 0,
     Ok = 1,
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub union HostDbFirstResultPayload {
+pub union HostDbDeleteResultPayload {
     pub err: core::mem::ManuallyDrop<u64>,
-    pub ok: core::mem::ManuallyDrop<RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>>,
+    pub ok: core::mem::ManuallyDrop<u64>,
 }
 
 #[cfg(target_pointer_width = "32")]
 #[repr(align(8))]
 #[derive(Clone, Copy)]
-pub struct HostDbFirstResultPayloadAlignment;
+pub struct HostDbDeleteResultPayloadAlignment;
 
 /// Tag union: Try
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct HostDbFirstResult {
-    pub _payload_alignment: [HostDbFirstResultPayloadAlignment; 0],
-    pub payload: [u8; 12],
-    pub tag: HostDbFirstResultTag,
+pub struct HostDbDeleteResult {
+    pub _payload_alignment: [HostDbDeleteResultPayloadAlignment; 0],
+    pub payload: [u8; 8],
+    pub tag: HostDbDeleteResultTag,
 }
 
 /// Tag union: Try
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct HostDbFirstResult {
-    pub payload: HostDbFirstResultPayload,
-    pub tag: HostDbFirstResultTag,
+pub struct HostDbDeleteResult {
+    pub payload: HostDbDeleteResultPayload,
+    pub tag: HostDbDeleteResultTag,
 }
 
-impl HostDbFirstResult {
+impl HostDbDeleteResult {
     /// Borrow the `Err` payload without creating another owner.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
+    /// `self.tag` must be `HostDbDeleteResultTag::Err` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
     pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
         unsafe { &*(self.payload.as_ptr() as *const u64) }
@@ -2981,7 +2981,7 @@ impl HostDbFirstResult {
     /// Borrow the `Err` payload without creating another owner.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
+    /// `self.tag` must be `HostDbDeleteResultTag::Err` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
     pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
         unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
@@ -2990,7 +2990,7 @@ impl HostDbFirstResult {
     /// Move the `Err` payload out of one owned tag-union shell.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    /// `self.tag` must be `HostDbDeleteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
     pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
@@ -2999,7 +2999,7 @@ impl HostDbFirstResult {
     /// Move the `Err` payload out of one owned tag-union shell.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    /// `self.tag` must be `HostDbDeleteResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
     pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
@@ -3008,53 +3008,53 @@ impl HostDbFirstResult {
     /// Borrow the `Ok` payload without creating another owner.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Ok` and the payload must still be initialized.
+    /// `self.tag` must be `HostDbDeleteResultTag::Ok` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
-        unsafe { &*(self.payload.as_ptr() as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
     }
 
     /// Borrow the `Ok` payload without creating another owner.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Ok` and the payload must still be initialized.
+    /// `self.tag` must be `HostDbDeleteResultTag::Ok` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
-        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>> as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<u64> as *const u64) }
     }
 
     /// Move the `Ok` payload out of one owned tag-union shell.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    /// `self.tag` must be `HostDbDeleteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
     }
 
     /// Move the `Ok` payload out of one owned tag-union shell.
     ///
     /// # Safety
-    /// `self.tag` must be `HostDbFirstResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    /// `self.tag` must be `HostDbDeleteResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> u64 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
     }
 
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<HostDbFirstResult>() == 32, "HostDbFirstResult size mismatch");
+const _: () = assert!(core::mem::size_of::<HostDbDeleteResult>() == 16, "HostDbDeleteResult size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 8, "HostDbFirstResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostDbDeleteResult>() == 8, "HostDbDeleteResult alignment mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 24, "HostDbFirstResult tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(HostDbDeleteResult, tag) == 8, "HostDbDeleteResult tag offset mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<HostDbFirstResult>() == 16, "HostDbFirstResult size mismatch");
+const _: () = assert!(core::mem::size_of::<HostDbDeleteResult>() == 16, "HostDbDeleteResult size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 8, "HostDbFirstResult alignment mismatch");
+const _: () = assert!(core::mem::align_of::<HostDbDeleteResult>() == 8, "HostDbDeleteResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 12, "HostDbFirstResult tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(HostDbDeleteResult, tag) == 8, "HostDbDeleteResult tag offset mismatch");
 
 /// Tag discriminant for Try.
 #[repr(u8)]
@@ -3182,6 +3182,133 @@ const _: () = assert!(core::mem::size_of::<HostDbCreateResult>() == 16, "HostDbC
 const _: () = assert!(core::mem::align_of::<HostDbCreateResult>() == 8, "HostDbCreateResult alignment mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostDbCreateResult, tag) == 12, "HostDbCreateResult tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostDbFirstResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostDbFirstResultPayload {
+    pub err: core::mem::ManuallyDrop<u64>,
+    pub ok: core::mem::ManuallyDrop<RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct HostDbFirstResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbFirstResult {
+    pub _payload_alignment: [HostDbFirstResultPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: HostDbFirstResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbFirstResult {
+    pub payload: HostDbFirstResultPayload,
+    pub tag: HostDbFirstResultTag,
+}
+
+impl HostDbFirstResult {
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Err` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
+        unsafe { &*(self.payload.as_ptr() as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>> as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>>) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostDbFirstResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<RocList<BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp>> {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostDbFirstResult>() == 32, "HostDbFirstResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 8, "HostDbFirstResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 24, "HostDbFirstResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostDbFirstResult>() == 16, "HostDbFirstResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostDbFirstResult>() == 8, "HostDbFirstResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostDbFirstResult, tag) == 12, "HostDbFirstResult tag offset mismatch");
 
 /// Tag discriminant for Try.
 #[repr(u8)]
@@ -4221,6 +4348,171 @@ const _: () = assert!(core::mem::align_of::<HostTestAssertion>() == 8, "HostTest
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostTestAssertion, tag) == 24, "HostTestAssertion tag offset mismatch");
 
+/// Tag discriminant for HostTest.DatabaseAssertion.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostTestDatabaseAssertionTag {
+    Count = 0,
+    Has = 1,
+    Missing = 2,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostTestDatabaseAssertionPayload {
+    pub count: core::mem::ManuallyDrop<u64>,
+    pub has: core::mem::ManuallyDrop<RocStr>,
+    pub missing: core::mem::ManuallyDrop<RocStr>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct HostTestDatabaseAssertionPayloadAlignment;
+
+/// Tag union: HostTest.DatabaseAssertion
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostTestDatabaseAssertion {
+    pub _payload_alignment: [HostTestDatabaseAssertionPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: HostTestDatabaseAssertionTag,
+}
+
+/// Tag union: HostTest.DatabaseAssertion
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostTestDatabaseAssertion {
+    pub payload: HostTestDatabaseAssertionPayload,
+    pub tag: HostTestDatabaseAssertionTag,
+}
+
+impl HostTestDatabaseAssertion {
+    /// Borrow the `Count` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Count` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_count_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Borrow the `Count` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Count` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_count_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.count as *const core::mem::ManuallyDrop<u64> as *const u64) }
+    }
+
+    /// Move the `Count` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Count`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_count_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Move the `Count` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Count`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_count_unchecked(&mut self) -> u64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.count) }
+    }
+
+    /// Borrow the `Has` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Has` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_has_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `Has` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Has` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_has_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.has as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Has` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Has`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_has_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `Has` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Has`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_has_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.has) }
+    }
+
+    /// Borrow the `Missing` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Missing` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_missing_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `Missing` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Missing` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_missing_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.missing as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `Missing` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Missing`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_missing_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `Missing` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestDatabaseAssertionTag::Missing`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_missing_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.missing) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostTestDatabaseAssertion>() == 32, "HostTestDatabaseAssertion size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostTestDatabaseAssertion>() == 8, "HostTestDatabaseAssertion alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostTestDatabaseAssertion, tag) == 24, "HostTestDatabaseAssertion tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostTestDatabaseAssertion>() == 16, "HostTestDatabaseAssertion size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostTestDatabaseAssertion>() == 8, "HostTestDatabaseAssertion alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostTestDatabaseAssertion, tag) == 12, "HostTestDatabaseAssertion tag offset mismatch");
+
 /// Tag discriminant for Try.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -4882,6 +5174,78 @@ pub struct HostDbCreateArgs {
     pub arg2: RocList<AnonStruct6ff20c899bbc9eab>,
 }
 
+/// Arguments for HostDb.delete!
+/// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str } => Try(U64, U64)
+/// Refcounted fields are owned by the hosted function.
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbDeleteArgs {
+    pub limit: AllOrLimit,
+    pub offset: u64,
+    pub conditions: RocList<AnonStructEfd3ad61c010f69f>,
+    pub orders: RocList<AnonStruct99cf39a3e95f410b>,
+    pub table: RocStr,
+}
+
+/// Arguments for HostDb.delete!
+/// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str } => Try(U64, U64)
+/// Refcounted fields are owned by the hosted function.
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbDeleteArgs {
+    pub limit: AllOrLimit,
+    pub offset: u64,
+    pub conditions: RocList<AnonStructEfd3ad61c010f69f>,
+    pub orders: RocList<AnonStruct99cf39a3e95f410b>,
+    pub table: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostDbDeleteArgs>() == 96, "HostDbDeleteArgs size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostDbDeleteArgs>() == 8, "HostDbDeleteArgs alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostDbDeleteArgs>() == 64, "HostDbDeleteArgs size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostDbDeleteArgs>() == 8, "HostDbDeleteArgs alignment mismatch");
+
+impl HostDbDeleteArgs {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.limit.decref(roc_host); }
+        unsafe { decref_list_of_anon_struct_efd3ad61c010f69f(value.conditions, roc_host); }
+        unsafe { decref_list_of_anon_struct99cf39a3e95f410b(value.orders, roc_host); }
+        unsafe { value.table.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.limit.incref(amount); }
+        unsafe { value.conditions.incref(amount); }
+        unsafe { value.orders.incref(amount); }
+        unsafe { value.table.incref(amount); }
+    }
+}
+
+pub struct HostDbDeleteArgsRelease;
+
+unsafe impl RocRelease<HostDbDeleteArgs> for HostDbDeleteArgsRelease {
+    unsafe fn release(value: HostDbDeleteArgs, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
 /// Arguments for HostDb.first!
 /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), U64)
 /// Refcounted fields are owned by the hosted function.
@@ -4902,6 +5266,29 @@ pub struct HostDbQueryArgs {
     pub arg0: AnonStruct4242b1149231b732,
     pub arg1: RocList<AnonStruct6ff20c899bbc9eab>,
     pub arg2: CountOrExistsOrFirstOrGet,
+}
+
+/// Arguments for HostDb.update!
+/// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str }, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(U64, U64)
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbUpdateArgs {
+    pub arg0: AnonStruct4242b1149231b732,
+    pub arg1: RocList<AnonStruct7ab8752fd5873470>,
+    pub arg2: RocList<AnonStruct6ff20c899bbc9eab>,
+}
+
+/// Arguments for HostDb.update_row!
+/// Roc signature: Str, I64, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), U64)
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbUpdateRowArgs {
+    pub arg0: RocStr,
+    pub arg1: i64,
+    pub arg2: RocList<AnonStruct7ab8752fd5873470>,
+    pub arg3: RocList<AnonStruct6ff20c899bbc9eab>,
 }
 
 /// Arguments for HostEvent.dispatch!
@@ -4981,6 +5368,16 @@ pub struct HostTestAssertArgs {
     pub arg1: HostTestAssertion,
 }
 
+/// Arguments for HostTest.assert_database!
+/// Roc signature: Str, HostTest.DatabaseAssertion => {}
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostTestAssertDatabaseArgs {
+    pub arg0: RocStr,
+    pub arg1: HostTestDatabaseAssertion,
+}
+
 /// Arguments for HostTest.get!
 /// Roc signature: Str => U64
 /// Refcounted fields are owned by the hosted function.
@@ -4997,6 +5394,15 @@ pub struct HostTestGetArgs {
 #[derive(Clone, Copy)]
 pub struct HostTestSendArgs {
     pub arg0: RocStr,
+}
+
+/// Arguments for HostTest.travel!
+/// Roc signature: U64 => {}
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostTestTravelArgs {
+    pub arg0: u64,
 }
 
 /// Arguments for HostUrl.route!
@@ -5032,14 +5438,8 @@ pub type HostDbCreateOk = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
 pub type HostDbCreateOkPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
 pub type HostDbCreateOkTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
 pub type HostDbCreateOkTimestamp = AnonStruct1b1e6a6e86dde882;
-pub type HostDbFirstArg1 = AnonStruct7ab8752fd5873470;
-pub type HostDbFirstArg2 = AnonStruct6ff20c899bbc9eab;
-pub type HostDbFirstOk = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
-pub type HostDbFirstOkPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
-pub type HostDbFirstOkTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
-pub type HostDbFirstOkTimestamp = AnonStruct1b1e6a6e86dde882;
-pub type HostDbQueryArg0 = AnonStruct4242b1149231b732;
-pub type HostDbQueryArg0Conditions = AnonStructEfd3ad61c010f69f;
+pub type HostDbDeleteArg0 = AnonStruct4242b1149231b732;
+pub type HostDbDeleteArg0Conditions = AnonStructEfd3ad61c010f69f;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListBetween = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListBetweenTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListBetweenTimestamp = AnonStruct1b1e6a6e86dde882;
@@ -5075,6 +5475,15 @@ pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotIn
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListNotInListPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListNotInListTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListNotInListTimestamp = AnonStruct1b1e6a6e86dde882;
+pub type HostDbDeleteArg0Orders = AnonStruct99cf39a3e95f410b;
+pub type HostDbFirstArg1 = AnonStruct7ab8752fd5873470;
+pub type HostDbFirstArg2 = AnonStruct6ff20c899bbc9eab;
+pub type HostDbFirstOk = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
+pub type HostDbFirstOkPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
+pub type HostDbFirstOkTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
+pub type HostDbFirstOkTimestamp = AnonStruct1b1e6a6e86dde882;
+pub type HostDbQueryArg0 = AnonStruct4242b1149231b732;
+pub type HostDbQueryArg0Conditions = AnonStructEfd3ad61c010f69f;
 pub type HostDbQueryArg0Orders = AnonStruct99cf39a3e95f410b;
 pub type HostDbQueryArg1 = AnonStruct6ff20c899bbc9eab;
 pub type HostDbQueryOk = AnonStructD8de9684dc5caf69;
@@ -5085,6 +5494,23 @@ pub type HostDbQueryOkRowsTimestamp = AnonStruct1b1e6a6e86dde882;
 pub type HostDbRollbackResult = HostDbBeginResult;
 pub type HostDbRollbackResultPayload = HostDbBeginResultPayload;
 pub type HostDbRollbackResultTag = HostDbBeginResultTag;
+pub type HostDbUpdateArg0 = AnonStruct4242b1149231b732;
+pub type HostDbUpdateArg0Conditions = AnonStructEfd3ad61c010f69f;
+pub type HostDbUpdateArg0Orders = AnonStruct99cf39a3e95f410b;
+pub type HostDbUpdateArg1 = AnonStruct7ab8752fd5873470;
+pub type HostDbUpdateArg2 = AnonStruct6ff20c899bbc9eab;
+pub type HostDbUpdateResult = HostDbDeleteResult;
+pub type HostDbUpdateResultPayload = HostDbDeleteResultPayload;
+pub type HostDbUpdateResultTag = HostDbDeleteResultTag;
+pub type HostDbUpdateRowArg2 = AnonStruct7ab8752fd5873470;
+pub type HostDbUpdateRowArg3 = AnonStruct6ff20c899bbc9eab;
+pub type HostDbUpdateRowResult = HostDbCreateResult;
+pub type HostDbUpdateRowResultPayload = HostDbCreateResultPayload;
+pub type HostDbUpdateRowResultTag = HostDbCreateResultTag;
+pub type HostDbUpdateRowOk = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
+pub type HostDbUpdateRowOkPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
+pub type HostDbUpdateRowOkTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
+pub type HostDbUpdateRowOkTimestamp = AnonStruct1b1e6a6e86dde882;
 pub type HostMiddlewareHeaders = AnonStruct82a96c5d55d63488;
 pub type HostRequestValidateOk = AnonStruct5e2097072e24e0ff;
 pub type HostTestAssertionHeader = AnonStruct82a96c5d55d63488;
@@ -5743,20 +6169,17 @@ unsafe impl RocRelease<CountOrExistsOrFirstOrGet> for CountOrExistsOrFirstOrGetR
     }
 }
 
-impl HostDbFirstResult {
+impl HostDbDeleteResult {
     /// Recursively decrement Roc-owned payloads.
     ///
     /// # Safety
     /// `self` must own one live Roc reference for each refcounted payload.
     pub unsafe fn decref(self, roc_host: &RocHost) {
-        let mut value = self;
+        let value = self;
         let _ = roc_host;
         match value.tag {
-            HostDbFirstResultTag::Err => {},
-            HostDbFirstResultTag::Ok => {
-                let payload = unsafe { value.take_payload_ok_unchecked() };
-                unsafe { decref_list_of_list_of_big_integer_or_boolean_or_double_or_null_or_text_or_timestamp(payload, roc_host); }
-            },
+            HostDbDeleteResultTag::Err => {},
+            HostDbDeleteResultTag::Ok => {},
         }
     }
 
@@ -5769,19 +6192,16 @@ impl HostDbFirstResult {
         let value = self;
         let _ = amount;
         match value.tag {
-            HostDbFirstResultTag::Err => {},
-            HostDbFirstResultTag::Ok => {
-                let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
-                unsafe { payload.incref(amount); }
-            },
+            HostDbDeleteResultTag::Err => {},
+            HostDbDeleteResultTag::Ok => {},
         }
     }
 }
 
-pub struct HostDbFirstResultRelease;
+pub struct HostDbDeleteResultRelease;
 
-unsafe impl RocRelease<HostDbFirstResult> for HostDbFirstResultRelease {
-    unsafe fn release(value: HostDbFirstResult, roc_host: &RocHost) {
+unsafe impl RocRelease<HostDbDeleteResult> for HostDbDeleteResultRelease {
+    unsafe fn release(value: HostDbDeleteResult, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -5856,6 +6276,49 @@ pub struct HostDbCreateResultRelease;
 
 unsafe impl RocRelease<HostDbCreateResult> for HostDbCreateResultRelease {
     unsafe fn release(value: HostDbCreateResult, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl HostDbFirstResult {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostDbFirstResultTag::Err => {},
+            HostDbFirstResultTag::Ok => {
+                let payload = unsafe { value.take_payload_ok_unchecked() };
+                unsafe { decref_list_of_list_of_big_integer_or_boolean_or_double_or_null_or_text_or_timestamp(payload, roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostDbFirstResultTag::Err => {},
+            HostDbFirstResultTag::Ok => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct HostDbFirstResultRelease;
+
+unsafe impl RocRelease<HostDbFirstResult> for HostDbFirstResultRelease {
+    unsafe fn release(value: HostDbFirstResult, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -6302,6 +6765,57 @@ pub struct AnonStruct6fc1f058839c53ecRelease;
 
 unsafe impl RocRelease<AnonStruct6fc1f058839c53ec> for AnonStruct6fc1f058839c53ecRelease {
     unsafe fn release(value: AnonStruct6fc1f058839c53ec, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl HostTestDatabaseAssertion {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostTestDatabaseAssertionTag::Count => {},
+            HostTestDatabaseAssertionTag::Has => {
+                let payload = unsafe { value.take_payload_has_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+            HostTestDatabaseAssertionTag::Missing => {
+                let payload = unsafe { value.take_payload_missing_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostTestDatabaseAssertionTag::Count => {},
+            HostTestDatabaseAssertionTag::Has => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_has_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+            HostTestDatabaseAssertionTag::Missing => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_missing_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct HostTestDatabaseAssertionRelease;
+
+unsafe impl RocRelease<HostTestDatabaseAssertion> for HostTestDatabaseAssertionRelease {
+    unsafe fn release(value: HostTestDatabaseAssertion, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -6948,6 +7462,13 @@ unsafe extern "C" {
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_db_create(arg0: RocStr, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbCreateResult;
 
+    /// Hosted symbol for HostDb.delete!
+    /// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str } => Try(U64, U64)
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    pub fn roc_db_delete(arg0: HostDbDeleteArgs) -> HostDbDeleteResult;
+
     /// Hosted symbol for HostDb.first!
     /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), U64)
     /// Owned arguments. Release each exactly once before returning, unless it is
@@ -6971,6 +7492,25 @@ unsafe extern "C" {
     /// Hosted symbol for HostDb.rollback!
     /// Roc signature: {} => Try({}, U64)
     pub fn roc_db_rollback() -> HostDbBeginResult;
+
+    /// Hosted symbol for HostDb.update!
+    /// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str }, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(U64, U64)
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    ///     unsafe { decref_list_of_anon_struct7ab8752fd5873470(arg1, roc_host); }
+    ///     unsafe { decref_list_of_anon_struct6ff20c899bbc9eab(arg2, roc_host); }
+    pub fn roc_db_update(arg0: AnonStruct4242b1149231b732, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbDeleteResult;
+
+    /// Hosted symbol for HostDb.update_row!
+    /// Roc signature: Str, I64, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), U64)
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    ///     unsafe { decref_list_of_anon_struct7ab8752fd5873470(arg2, roc_host); }
+    ///     unsafe { decref_list_of_anon_struct6ff20c899bbc9eab(arg3, roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_db_update_row(arg0: RocStr, arg1: i64, arg2: RocList<AnonStruct7ab8752fd5873470>, arg3: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbCreateResult;
 
     /// Hosted symbol for HostEvent.dispatch!
     /// Roc signature: Str, Str => HostEvent.Dispatched
@@ -7073,6 +7613,14 @@ unsafe extern "C" {
     ///     unsafe { arg1.decref(roc_host); }
     pub fn roc_test_assert(arg0: u64, arg1: HostTestAssertion);
 
+    /// Hosted symbol for HostTest.assert_database!
+    /// Roc signature: Str, HostTest.DatabaseAssertion => {}
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    ///     unsafe { arg1.decref(roc_host); }
+    pub fn roc_test_assert_database(arg0: RocStr, arg1: HostTestDatabaseAssertion);
+
     /// Hosted symbol for HostTest.get!
     /// Roc signature: Str => U64
     /// Owned arguments. Release each exactly once before returning, unless it is
@@ -7086,6 +7634,10 @@ unsafe extern "C" {
     /// moved into storage or into the result:
     ///     unsafe { arg0.decref(roc_host); }
     pub fn roc_test_send(arg0: RocStr) -> u64;
+
+    /// Hosted symbol for HostTest.travel!
+    /// Roc signature: U64 => {}
+    pub fn roc_test_travel(arg0: u64);
 
     /// Hosted symbol for HostTime.now!
     /// Roc signature: {} => { nanos : U32, seconds : I64 }

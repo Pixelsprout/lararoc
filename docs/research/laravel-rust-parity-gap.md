@@ -145,13 +145,13 @@ Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)
 
 ### Database
 
-Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
+Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), update and delete of a row and of a chain, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
 | Query chain: or-groups, group, having (the read chain is supported) | S after the chain | design, roc |
 | Aggregates: `sum`, `min`, `max`, `avg` (`count` and `exists` are supported) | S | wrap |
-| Update, delete, upsert, increment, bulk insert | S to M | wrap |
+| Upsert, increment, bulk insert (update and delete are supported) | S to M | wrap |
 | Joins, unions, subqueries, raw expressions | L | design |
 | Chunking and streaming | M | design |
 | Raw SQL with typed results: `DB.select!`, `DB.statement!` | M | wrap, design |
@@ -294,14 +294,14 @@ Supported: the cache table, `Timestamp.now!`, RFC 3339 output, timestamps in row
 | Strings: case, slug, plural, substrings, padding (pure Roc) | M | design |
 | `Str.random`, `uuid`, `uuid7`, `ulid` | S | wrap |
 | Time: formatting, arithmetic, comparison, time zones, parsing | M | design, wrap |
-| Time travel in tests | S | wrap |
+| Time travel in tests: `travel_to`, `freeze_time`, `travel_back` (`Test.travel!` is supported) | S | wrap |
 | Lottery and its test controls | S | wrap |
 | Feature flags | L (own layer) | identity, macro |
 | Search | L (own layer) | identity, macro |
 
 ### Console, testing, config, and logging
 
-Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 9 response assertions, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
+Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 9 response assertions, the database assertions `has`, `missing`, and `count`, `Test.travel!`, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Supported: commands with a name and a description, `line`, `info`, `warn`, `erro
 | Parallel tests | L | design |
 | Request helpers: `post`, `put`, `delete`, `json`, `form`, `from`, `follow_redirects`, and `acting_as` are supported. `with_session` remains | S | supported (except `with_session`) |
 | More response assertions: JSON path, session, cookie, validation | M | wrap |
-| Database assertions | S to M | wrap |
+| Database assertions: `assert_database_empty`, `assert_model_exists`, `assert_model_missing` (`has`, `missing`, and `count` are supported) | S | wrap |
 | Framework config sections: logging, session, cache, mail, server, view | S to M each | wrap |
 | Environment tag, `is_local` | S | wrap |
 | Boot hook | S | wrap |

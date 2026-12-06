@@ -13,6 +13,11 @@ Queries := [].{
 		first_on_a_missing_table_is_a_framework_failure,
 		count_and_exists_follow_the_filter,
 		a_wrong_operator_fails_the_read,
+		a_row_update_returns_the_row_and_changes_no_other,
+		a_row_update_of_a_deleted_row_is_a_framework_failure,
+		a_row_delete_of_a_deleted_row_is_ok,
+		a_chain_update_and_delete_return_the_row_counts,
+		a_chain_write_with_a_limit_is_a_framework_failure,
 	]
 
 	get_returns_the_rows_of_the_chain : Test
@@ -84,6 +89,71 @@ Queries := [].{
 			Ok(count) => fail("a wrong operator gave the count ${count.to_str()}")
 		}
 	})
+
+	a_row_update_returns_the_row_and_changes_no_other : Test
+	a_row_update_returns_the_row_and_changes_no_other = Test.new("a row update returns the row and changes no other", |{}| {
+		create_notes!()?
+		b = first_titled!("b")?
+		updated = b.update!({ title: "bb" })?
+		titles = Note.query().order_by("id").get!()?.map(|note| note.title())
+		if updated.id() == b.id() and updated.title() == "bb" and updated.author() == "bob" and titles == ["a", "bb", "c", "d"] {
+			Ok({})
+		} else {
+			fail("the update gave ${updated.title()} and ${Str.join_with(titles, ", ")}")
+		}
+	})
+
+	a_row_update_of_a_deleted_row_is_a_framework_failure : Test
+	a_row_update_of_a_deleted_row_is_a_framework_failure = Test.new("a row update of a deleted row is a framework failure", |{}| {
+		create_notes!()?
+		b = first_titled!("b")?
+		b.delete!()?
+		match b.update!({ title: "bb" }) {
+			Err(Framework(_)) => Ok({})
+			Err(error) => Err(error)
+			Ok(note) => fail("the update of a deleted row gave ${note.title()}")
+		}
+	})
+
+	a_row_delete_of_a_deleted_row_is_ok : Test
+	a_row_delete_of_a_deleted_row_is_ok = Test.new("a row delete of a deleted row is ok", |{}| {
+		create_notes!()?
+		b = first_titled!("b")?
+		b.delete!()?
+		b.delete!()?
+		count = Note.query().count!()?
+		if count == 3 { Ok({}) } else { fail("the deletes left ${count.to_str()} rows") }
+	})
+
+	a_chain_update_and_delete_return_the_row_counts : Test
+	a_chain_update_and_delete_return_the_row_counts = Test.new("a chain update and delete return the row counts", |{}| {
+		create_notes!()?
+		updated = Note.query().filter({ author: "ann" }).update!({ author: "amy" })?
+		none = Note.query().filter({ author: "cat" }).update!({ author: "amy" })?
+		deleted = Note.query().filter_by("title", In(["a", "b"])).delete!()?
+		authors = Note.query().order_by("id").get!()?.map(|note| note.author())
+		if updated == 3 and none == 0 and deleted == 2 and authors == ["amy", "amy"] {
+			Ok({})
+		} else {
+			fail("the chain writes gave ${updated.to_str()}, ${none.to_str()}, ${deleted.to_str()}, and ${Str.join_with(authors, ", ")}")
+		}
+	})
+
+	a_chain_write_with_a_limit_is_a_framework_failure : Test
+	a_chain_write_with_a_limit_is_a_framework_failure = Test.new("a chain write with a limit is a framework failure", |{}| {
+		create_notes!()?
+		match Note.query().limit(1).delete!() {
+			Err(Framework(_)) => Ok({})
+			Err(error) => Err(error)
+			Ok(count) => fail("a delete with a limit gave ${count.to_str()}")
+		}
+	})
+}
+
+first_titled! : Str => Try(Note, Laravel.Error)
+first_titled! = |title| match Note.query().filter({ title: title }).first!()? {
+	Ok(note) => Ok(note)
+	Err(NotFound) => Err(Framework(Laravel.Failure.from_message("no note ${title}")))
 }
 
 create_notes! : () => Try({}, Laravel.Error)

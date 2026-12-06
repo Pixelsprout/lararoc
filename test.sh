@@ -135,6 +135,19 @@ else
 	fail "BadPageChecks exit $code, missing:$missing"; printf '%s\n' "$output"
 fi
 
+step "a failed database assertion records a failure and the test goes on"
+output=$(APP_ENV=testing roc BadDatabaseAssertion.roc test 2>&1); code=$?
+expect_failure() {
+	if printf '%s\n' "$output" | grep -qF -- "$2"; then echo "ok: $1"; else fail "$1"; fi
+}
+if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadDatabaseAssertion exit $code"; fi
+expect_failure "three failed tests" 'Tests: 3 failed, 0 passed, 3 total'
+expect_failure "has with another email" 'expected the `users` table to have a row matching {"email":"other@example.com"}, but its only row is:'
+expect_failure "missing with a present row" 'expected the `users` table to have no row matching {"email":'
+expect_failure "the first failed count" 'expected the `users` table to have 5 rows, but it has 0 rows'
+expect_failure "the count after the failure" 'expected the `users` table to have 6 rows, but it has 1 row'
+if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 
@@ -250,10 +263,16 @@ for case in "$ROOT"/tests/check/*/; do
 	fi
 done
 
-# Each case is an app with a type error. `roc check` must fail and print the line in <case>.txt.
+# A case with <case>.txt has a type error: `roc check` must fail and print that line.
+# A case with no .txt must pass `roc check`.
 cd "$ROOT/tests/compile"
 for case in *.roc; do
 	name=${case%.roc}
+	if [ ! -f "$name.txt" ]; then
+		step "compiles: $name"
+		roc check --no-cache "$case" || fail "$name roc check"
+		continue
+	fi
 	step "compile error: $name"
 	if output=$(roc check --no-cache "$case" 2>&1); then
 		fail "$name passed roc check"

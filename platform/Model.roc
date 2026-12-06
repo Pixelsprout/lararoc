@@ -11,6 +11,8 @@ Model := [].{
 	FirstWhere(a, filter) : filter => Try(Try(a, [NotFound]), Laravel.Error)
 	Create(a, fields) : fields => Try(a, Laravel.Error)
 	Query(a) : () -> QueryChain(a)
+	Update(a, fields) : a, fields => Try(a, Laravel.Error)
+	Delete(a) : a => Try({}, Laravel.Error)
 
 	find! : I64 => Try(Try(a, [NotFound]), Laravel.Error)
 		where [
@@ -73,6 +75,34 @@ Model := [].{
 	query = || {
 		A : a
 		QueryChain.new(A.table(), A.parser_for(Row.Format.Cells))
+	}
+
+	## Writes the fields to the row by its id and returns the row as the database holds it.
+	update! : { id : I64, ..others }, fields => Try(a, Laravel.Error)
+		where [
+			fields.encoder_for : Values.Format -> Values.Encoder(fields),
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	update! = |row, fields| {
+		A : a
+		Fields : fields
+		parse = A.parser_for(Row.Format.Cells)
+		columns = Row.probe(parse)
+		pairs = Values.pairs(Fields.encoder_for(Values.Format.Pairs), fields).map_err(not_a_record)?
+		cells = HostDb.update_row!(A.table(), row.id, pairs, columns).map_err(host_failure)?
+		Row.read(parse, columns, cells).map_err(|error| failure(Row.describe(error)))
+	}
+
+	## Deletes the row by its id. A row that is gone is no failure.
+	# Only `a` can carry the table here, and Roc 0.1.0 cannot also read a field of `a`, so the id is a method.
+	delete! : a => Try({}, Laravel.Error)
+		where [a.table : () -> Str, a.id : a -> I64]
+	delete! = |row| {
+		A : a
+		chain = { table: A.table(), conditions: [{ column: "id", operator: Eq(BigInteger(row.id())) }], orders: [], limit: All, offset: 0 }
+		_count = HostDb.delete!(chain).map_err(host_failure)?
+		Ok({})
 	}
 
 	first! : Str, List(Values.Pair), Row.Parser(a) => Try(Try(a, [NotFound]), Laravel.Error)

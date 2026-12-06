@@ -1,6 +1,8 @@
 use super::{Reply, reply, roc_host, take_str};
-use crate::roc_platform_abi::{self as abi, HostTestAssertion, HostTestAssertionTag as Tag, RocStr};
-use crate::testing::Assertion;
+use crate::roc_platform_abi::{
+    self as abi, HostTestAssertion, HostTestAssertionTag as Tag, HostTestDatabaseAssertion, HostTestDatabaseAssertionTag as DatabaseTag, RocStr,
+};
+use crate::testing::{Assertion, DatabaseAssertion};
 
 pub fn run_test(index: u64) -> Reply {
     let response = unsafe { abi::roc_run_test_owned(index) };
@@ -56,4 +58,23 @@ pub extern "C" fn roc_test_send(call: RocStr) -> u64 {
     let text = take_str(call);
     let call = serde_json::from_str(&text).unwrap_or_else(|error| panic!("the platform sent a test request the host cannot read: {error}"));
     crate::testing::send(call)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_test_assert_database(table: RocStr, assertion: HostTestDatabaseAssertion) {
+    let table = take_str(table);
+    let decoded = unsafe {
+        match assertion.tag {
+            DatabaseTag::Has => DatabaseAssertion::Has(assertion.borrow_payload_has_unchecked().as_str().to_owned()),
+            DatabaseTag::Missing => DatabaseAssertion::Missing(assertion.borrow_payload_missing_unchecked().as_str().to_owned()),
+            DatabaseTag::Count => DatabaseAssertion::Count(*assertion.borrow_payload_count_unchecked()),
+        }
+    };
+    unsafe { assertion.decref(roc_host()) };
+    crate::testing::assert_database(table, decoded);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_test_travel(seconds: u64) {
+    crate::testing::travel(seconds);
 }
