@@ -20,3 +20,5 @@
 - The host reads `APP_ENV` before `for_testing` forces it: the process first, then `.env.testing`, then `.env`. An app keeps a `.env.testing` with `APP_ENV=testing`.
 - The host builds with `panic = "unwind"`, catches each assertion panic before it returns to Roc, and silences the panic hook for it. The host passes a hash of the Roc migration data as the migration fingerprint, so a changed migration rebuilds the test database.
 - `Log` writes nothing in a feature test, as in a `#[laravel::test]`. Proven in `prototype/feature-test/`.
+- `Test.request(path).acting_as(user)` sends only `user.id`. The host loads the guard row through the provider of the session guard, so a test user and a logged-in user come from the same columns (ADR 0019). An id with no row records a failed assertion.
+- An `acting_as` user is not in the session, and redirects that the request follows keep that user after a logout (laravel-rust `TestRequest::acting_as`). A logout test logs in for real and sends the logout with `with_cookies_from`. The platform has no helper that seeds the session.

@@ -218,6 +218,9 @@ A named test that sends a request through the host to the app and asserts on the
 **Assertion**
 A check that a feature test makes on a response. A failed assertion fails the test, and the test continues to its end.
 
+**Page check**
+A check that a feature test makes on the Inertia page of a response, such as its component or the value at a prop path.
+
 **Rule set**
 The rules that a handler states for each input field, keyed by field name. A request passes when every field obeys its rules.
 
