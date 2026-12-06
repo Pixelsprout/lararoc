@@ -15,68 +15,77 @@ import ../models/Note as Note
 Web := [].{
 	routes : List(Route)
 	routes = [
-		Route.get("/users/{id}", Users.show!).name("users.show"),
-		Route.get("/users/{id}/redirect", Users.redirect!),
-		Route.get("/users", Users.store!),
-		Route.get("/echo", Users.echo!),
-		Route.post("/echo", Users.echo!),
-		Route.get("/links", Links.show!),
-		Route.get("/links/unknown", Links.unknown!),
-		Route.get("/links/missing", Links.missing!),
-		Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
-		Route.post("/items", Items.echo!),
-		Route.put("/items/{id}", Items.echo!),
-		Route.patch("/items/{id}", Items.echo!),
-		Route.delete("/items/{id}", Items.echo!),
-		Route.any("/anything", Items.echo!),
-		Route.post("/guarded", Items.echo!),
-		Route.post("/open", Items.echo!).without_middleware(PreventRequestForgery),
-		Route.get("/stamped", |_request| Ok(Response.json({ from: "handler" }))),
-		Route.get("/peek", |_request| Ok(Response.json({}).header("X-From-Handler", "handler").header("X-Replaced", "by the handler"))),
-		Route.get("/session/flash", |_request| {
-			Session.flash!("status", "Saved")?
-			Ok(Response.json({}))
-		}),
-		Route.get("/session/put", |_request| {
-			Session.put!("cart.items", [1.U64, 2.U64])?
-			Ok(Response.json({}))
-		}),
-		Route.get("/session/forget", |_request| {
-			Session.forget!("cart.items")?
-			Ok(Response.json({}))
-		}),
-		Route.get("/session/read", |_request| {
-			items : Try(List(U64), [NotFound])
-			items = Session.get!("cart.items")
-			wrong_type : Try(Str, [NotFound])
-			wrong_type = Session.get!("cart.items")
-			Ok(Response.json({ items: Nullable.from_try(items), wrong_type: Nullable.from_try(wrong_type), present: Session.has!("cart.items") }))
-		}),
-		Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
-		Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
-		Route.get("/framework-failure", |_request| {
-			_ = MissingRow.find!(1)?
-			Ok(Response.json({}))
-		}),
-		Route.get("/ignored-failures", |_request| {
-			for _ in List.repeat({}, 100) {
-				_ = MissingRow.find!(1)
-			}
-			Ok(Response.json({ ignored: 100.U64 }))
-		}),
-		Route.get("/notes/{note}", Notes.show!),
-		Route.get("/things/{thing}", Notes.thing!),
-		Route.get("/note-or-404", |_request| {
-			note = Note.find_or_fail!(1)?
-			Ok(Response.json({ title: note.title() }))
-		}),
-		Route.get("/duplicate-note", |_request| {
-			_ = Note.create!({ title: "taken", author: "ann" })?
-			_ = Note.create!({ title: "taken", author: "bob" })?
-			Ok(Response.json({}))
-		}),
-		Route.get("/nested-transaction", |_request| {
-			DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))
-		}),
-	]
+		[
+			Route.get("/users/{id}", Users.show!).name("users.show"),
+			Route.get("/users/{id}/redirect", Users.redirect!),
+			Route.get("/users", Users.store!),
+			Route.get("/echo", Users.echo!),
+			Route.post("/echo", Users.echo!),
+			Route.get("/links", Links.show!),
+			Route.get("/links/unknown", Links.unknown!),
+			Route.get("/links/missing", Links.missing!),
+			Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
+			Route.post("/items", Items.echo!),
+			Route.put("/items/{id}", Items.echo!),
+			Route.patch("/items/{id}", Items.echo!),
+			Route.delete("/items/{id}", Items.echo!),
+			Route.any("/anything", Items.echo!),
+			Route.post("/guarded", Items.echo!),
+			Route.post("/open", Items.echo!).without_middleware(PreventRequestForgery),
+			Route.get("/stamped", |_request| Ok(Response.json({ from: "handler" }))),
+			Route.get("/peek", |_request| Ok(Response.json({}).header("X-From-Handler", "handler").header("X-Replaced", "by the handler"))),
+			Route.get("/session/flash", |_request| {
+				Session.flash!("status", "Saved")?
+				Ok(Response.json({}))
+			}),
+			Route.get("/session/put", |_request| {
+				Session.put!("cart.items", [1.U64, 2.U64])?
+				Ok(Response.json({}))
+			}),
+			Route.get("/session/forget", |_request| {
+				Session.forget!("cart.items")?
+				Ok(Response.json({}))
+			}),
+			Route.get("/session/read", |_request| {
+				items : Try(List(U64), [NotFound])
+				items = Session.get!("cart.items")
+				wrong_type : Try(Str, [NotFound])
+				wrong_type = Session.get!("cart.items")
+				Ok(Response.json({ items: Nullable.from_try(items), wrong_type: Nullable.from_try(wrong_type), present: Session.has!("cart.items") }))
+			}),
+			Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
+			Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
+			Route.get("/framework-failure", |_request| {
+				_ = MissingRow.find!(1)?
+				Ok(Response.json({}))
+			}),
+			Route.get("/ignored-failures", |_request| {
+				for _ in List.repeat({}, 100) {
+					_ = MissingRow.find!(1)
+				}
+				Ok(Response.json({ ignored: 100.U64 }))
+			}),
+			Route.get("/notes/{note}", Notes.show!),
+			Route.get("/things/{thing}", Notes.thing!),
+			Route.get("/note-or-404", |_request| {
+				note = Note.find_or_fail!(1)?
+				Ok(Response.json({ title: note.title() }))
+			}),
+			Route.get("/duplicate-note", |_request| {
+				_ = Note.create!({ title: "taken", author: "ann" })?
+				_ = Note.create!({ title: "taken", author: "bob" })?
+				Ok(Response.json({}))
+			}),
+			Route.get("/nested-transaction", |_request| {
+				DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))
+			}),
+		],
+		Route.group([RedirectIfAuthenticated], [
+			Route.get("/login", |_request| Ok(Response.json({ page: "login" }))).name("login"),
+			Route.get("/register", |_request| Ok(Response.json({ page: "register" }))),
+		]),
+		Route.group([Authenticate], [
+			Route.get("/home", |_request| Ok(Response.json({ page: "home" }))).name("home"),
+		]),
+	].join()
 }

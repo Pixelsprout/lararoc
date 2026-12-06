@@ -1,6 +1,7 @@
 app [application] { pf: platform "../../platform/main.roc" }
 
 import pf.Application
+import pf.Auth
 import pf.Event
 import database/Notes
 import pf.Schedule
@@ -8,6 +9,7 @@ import console/Commands
 import database/Seeder
 import database/Users
 import listeners/Writers
+import models/User
 import pf.Middleware as PfMiddleware
 import http/Middleware
 import routes/Api
@@ -26,6 +28,7 @@ application = Application.{
 		Event.listen(Writers.second!),
 		Event.listen(Writers.after_refusal!),
 	],
+	auth: Auth.session(User.auth),
 	migrations: [Users.migration, Notes.migration],
 	seeder: Seeder.run!,
 	middleware: Application.Groups.{

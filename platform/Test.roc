@@ -28,9 +28,9 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 	## A GET request with headers, a body, or the cookies of an earlier response. `send!` sends it.
 	request : Str -> Call
-	request = |path| Call.{ path, method: "GET", headers: [], cookies_from: [], body: "" }
+	request = |path| Call.{ path, method: "GET", headers: [], cookies_from: [], body: "", acting_as: [] }
 
-	Call := { path : Str, method : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64), body : Str }.{
+	Call := { path : Str, method : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64), body : Str, acting_as : List(I64) }.{
 		## Such as `POST`. The default is `GET`.
 		method : Call, Str -> Call
 		method = |call, text| { ..call, method: text }
@@ -46,8 +46,13 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		with_cookies_from : Call, TestResponse -> Call
 		with_cookies_from = |call, response| { ..call, cookies_from: [response.id()] }
 
+		## Sends the request as the user, as laravel-rust `acting_as` does. The host loads the
+		## user row by its id, so the session holds no login.
+		acting_as : Call, { id : I64, ..others } -> Call
+		acting_as = |call, user| { ..call, acting_as: [user.id] }
+
 		send! : Call => TestResponse
-		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, method: call.method, headers: call.headers, cookies_from: call.cookies_from, body: call.body })))
+		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, method: call.method, headers: call.headers, cookies_from: call.cookies_from, body: call.body, acting_as: call.acting_as })))
 	}
 
 	run_for_host! : List(Test), U64 => Reply
