@@ -167,6 +167,16 @@ The one function in an app that fills the database with rows. `db:seed` and `mig
 **Session guard**
 The part of Laravel that knows which user a visitor is, from the session. An app declares one session guard and names the model that holds its users.
 
+**Logged-in user**
+The user that the session guard finds for one request.
+_Avoid_: current user, authenticated user
+
+**Guest**
+A visitor with no logged-in user.
+
+**Intended page**
+The page that a guest asked for before the app sent them to the login page. A login returns them to it.
+
 **Event**
 A named value that an app dispatches to say that something happened, such as `ExampleEvent`. An event states its name.
 
