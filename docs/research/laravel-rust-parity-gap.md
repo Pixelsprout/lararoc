@@ -49,7 +49,7 @@ What can a developer do in Laravel Rust that a developer cannot do on this Roc p
 | Views, Inertia, session, validation | inertia, views, templates, session, validation | Eager Inertia props, shared props, basic session | Validation rule type and error flow. Deferred props against the pure `Response` | Live props, custom template filters |
 | Database: queries, schema, migrations, pagination, Redis | database, queries, schema, migrations, pagination, redis | Equality `first`, one-row `create`, transactions, schema as data | Query chain DSL without `where`. Column `default` value payload. Paginator type | Joins, subqueries, dynamic rows |
 | Models: relations, factories, seeding | models, model-relationships, factories, seeding | Find, create, factories, one seeder | Relation API and the eager-load result shape. Model hook record. Key types | Polymorphic relations |
-| Auth: authentication, authorization, passwords, verification, social login, hashing, encryption | 7 documents | Session guard registered, `Hash.make!` | Failed login shape. Policy and `Access` shape | Custom social providers |
+| Auth: authentication, authorization, passwords, verification, social login, hashing, encryption | 7 documents | Session guard registered, the guard effects (ADR 0019), `Hash.make!` | Policy and `Access` shape | Custom social providers |
 | Queues, scheduling, processes, tasks | queues, scheduling, processes, tasks | Queue tables, scheduled commands | Job declaration and options | Workflows (prototype first, high risk) |
 | Events, broadcasting, mail, notifications | events, broadcasting, websockets, notifications, mail, sms, slack | Explicit events and listeners, private channels | Mail message record. Notification channel record. Listener after-commit flag | Slack actions, custom channels |
 | Cache, storage, HTTP client, utilities | cache, filesystem, http-client, strings, time, lottery | Cache table, `Timestamp.now!` | HTTP client request and response records | Feature flags and search (our own layers) |
@@ -95,7 +95,7 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path, a route, or the intended page, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 | Uploaded files | L | design |
 | Change the request in middleware | M | design |
 | Read the downstream response body in middleware | M | design |
-| HTML response, 201 and 204 helpers, `Redirect.back`, `intended` | S each | wrap |
+| HTML response, 201 and 204 helpers, `Redirect.back`. `Redirect.intended` is supported (ADR 0019) | S each | wrap |
 | File, download, and binary responses | M | design |
 | Streamed responses, JSON streams, SSE | L | design |
 | More than one cookie per response (see defects), cookie parser and builder | S | design |
@@ -203,12 +203,13 @@ Every model gap must use the host approach: the untyped `db::table` builder, typ
 
 ### Auth
 
-Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, and key rotation through the env.
+Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, key rotation through the env, and the guard effects `Auth.attempt!`, `login!`, `logout!`, `id!`, and `user!` in a route handler (ADR 0019).
 
 | Gap | Effort | Class |
 | --- | --- | --- |
-| `Auth.id!`, `check!`, current user | S | wrap |
-| `attempt!`, `login!`, `remember`, `logout!` | M | wrap, design |
+| `Auth.id!` and the current user (`Auth.user!`) are supported (ADR 0019). `check!` remains | S | supported (`id!`, `user!`) |
+| `attempt!`, `login!`, and `logout!` are supported (ADR 0019). `remember` remains | M | supported (`attempt!`, `login!`, `logout!`) |
+| The auth effects in an app middleware and in the Inertia share | S | wrap |
 | `Authenticate` and `RedirectIfAuthenticated` middleware | Supported (ADR 0018) | wrap |
 | Auth page marks: reset, verify. Login and home are supported, from the route names (ADR 0018) | S | identity (the route pool solves it) |
 | `Hash.check!`, `needs_rehash` | S | wrap |

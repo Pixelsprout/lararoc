@@ -8,6 +8,7 @@ import pf.Session
 import ../http/handlers/Forms as Forms
 import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
+import ../http/handlers/Logins as Logins
 import ../http/handlers/Notes as Notes
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
@@ -90,12 +91,20 @@ Web := [].{
 				_ = Note.create!({ title: "taken", author: "bob" })?
 				Ok(Response.json({}))
 			}),
+			Route.post("/logout", Logins.destroy!),
+			Route.post("/auth/register", Logins.register!),
+			Route.get("/auth/login-missing", Logins.login_missing!),
+			Route.get("/auth/id", Logins.id!),
+			Route.get("/auth/user", Logins.user!),
+			Route.get("/auth/wrong-model", Logins.wrong_model!),
+			Route.get("/welcome", |_request| Ok(Response.json({ page: "welcome" }))).name("welcome"),
 			Route.get("/nested-transaction", |_request| {
 				DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))
 			}),
 		],
 		Route.group([RedirectIfAuthenticated], [
 			Route.get("/login", |_request| Ok(Response.json({ page: "login" }))).name("login"),
+			Route.post("/login", Logins.store!),
 			Route.get("/register", |_request| Ok(Response.json({ page: "register" }))),
 		]),
 		Route.group([Authenticate], [

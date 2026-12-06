@@ -6,6 +6,7 @@ import Factories
 import Fakes
 import Failure
 import Input
+import Logins
 import PageChecks
 import PageFlash
 import Pages
@@ -108,5 +109,16 @@ Tests := [].{
 		Requests.the_last_body_wins,
 		Requests.from_sets_the_page_that_a_redirect_goes_back_to,
 		Requests.follow_redirects_returns_the_final_get,
+		Logins.a_right_password_logs_the_user_in,
+		Logins.a_wrong_password_redirects_back_with_an_error_on_email,
+		Logins.login_logs_in_a_new_user,
+		Logins.login_with_no_row_is_a_framework_failure,
+		Logins.logout_leaves_a_guest,
+		Logins.id_gives_a_json_guest_401,
+		Logins.user_gives_guest_and_the_full_model,
+		Logins.user_with_a_model_of_another_table_fails,
+		Logins.acting_as_is_the_logged_in_user,
+		Logins.intended_goes_to_the_kept_page,
+		Logins.an_auth_effect_outside_a_request_fails,
 	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all)
 }

@@ -12,7 +12,7 @@ pub enum Kind {
     Timestamp,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum Cell {
     Null,
     BigInteger(i64),
@@ -68,7 +68,7 @@ pub struct Found {
     pub count: u64,
 }
 
-fn read(row: &AnyRow, columns: &[Column]) -> laravel::Result<Vec<Cell>> {
+pub fn read(row: &AnyRow, columns: &[Column]) -> laravel::Result<Vec<Cell>> {
     columns
         .iter()
         .map(|(name, kind)| {

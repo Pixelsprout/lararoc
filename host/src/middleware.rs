@@ -57,6 +57,7 @@ impl Middleware for RocMiddleware {
         let (group, index) = (self.group, self.index);
         let snapshot = snapshot(&request);
         let input = validation_input(&request);
+        let session = request.session().ok().cloned();
         let context = Context::capture().with_session(&request).with_input(input).with_next(request, next);
         let (reply, held) = context::enter_with(context, move || bridge::middleware::handle(group, index, snapshot)).await?;
         if let bridge::Reply::Downstream { status, headers } = reply {
@@ -64,7 +65,7 @@ impl Middleware for RocMiddleware {
             let response = if response.status().as_u16() == status { response } else { response.with_status(status) };
             return replace_headers(response, &headers);
         }
-        crate::routing::respond(reply)
+        crate::routing::respond(reply, session.as_ref())
     }
 }
 

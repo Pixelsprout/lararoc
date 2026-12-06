@@ -9,9 +9,9 @@ use crate::roc_platform_abi::Group;
 pub fn run() -> ExitCode {
     bridge::init();
     let description = bridge::describe::describe();
-    if description.guard.enabled
-        && let Err(message) = crate::auth::install(description.guard.table.clone(), &description.guard.columns)
-    {
+    let guard_columns: Vec<(String, String)> =
+        description.guard.columns.iter().map(|column| (column.name.clone(), column.kind.clone())).collect();
+    if description.guard.enabled && let Err(message) = crate::auth::install(description.guard.table.clone(), &guard_columns) {
         eprintln!("{message}");
         return ExitCode::FAILURE;
     }

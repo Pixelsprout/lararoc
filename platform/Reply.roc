@@ -10,6 +10,7 @@ Reply := [
 	Text({ status : U16, text : Str, headers : Str, page_flash : Str }),
 	RedirectPath({ status : U16, path : Str, headers : Str, page_flash : Str }),
 	RedirectRoute({ status : U16, name : Str, params : Str, headers : Str, page_flash : Str }),
+	RedirectIntended({ status : U16, name : Str, params : Str, headers : Str, page_flash : Str }),
 	Downstream({ status : U16, headers : Str }),
 	Shared(Str),
 	Decision(Bool),
@@ -52,6 +53,7 @@ Reply := [
 			TextBody(text) => Text({ status, text, headers, page_flash })
 			RedirectTo(path) => RedirectPath({ status, path, headers, page_flash })
 			RedirectRoute({ name, params }) => RedirectRoute({ status, name, params, headers, page_flash })
+			RedirectIntended({ name, params }) => RedirectIntended({ status, name, params, headers, page_flash })
 			Downstream => Downstream({ status, headers })
 		}
 	}
@@ -81,6 +83,11 @@ expect match Reply.from_response(Response.text("made").status(201).header("X-Pro
 
 expect match Reply.from_response(Response.redirect_route("users.show", "{\"id\":\"7\"}")) {
 	RedirectRoute({ status, name, params, headers, .. }) => headers == "" and status == 302 and name == "users.show" and params == "{\"id\":\"7\"}"
+	_ => Bool.False
+}
+
+expect match Reply.from_response(Response.redirect_intended("dashboard", "{}")) {
+	RedirectIntended({ status, name, params, .. }) => status == 302 and name == "dashboard" and params == "{}"
 	_ => Bool.False
 }
 

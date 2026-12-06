@@ -3,6 +3,7 @@
 //! `mod.rs` holds the Roc runtime parts. Each subsystem has its own file with its dispatch function
 //! and its hosted effects.
 
+pub mod auth;
 pub mod channels;
 pub mod config;
 pub mod console;
@@ -59,6 +60,8 @@ pub enum Target {
     Path(String),
     /// `params` is the JSON object of `Redirect.route`.
     Route { name: String, params: String },
+    /// `Redirect.intended`: the page that `Authenticate` kept, else the route.
+    Intended { name: String, params: String },
 }
 
 impl Reply {
@@ -172,6 +175,11 @@ fn reply(response: &abi::Reply) -> Reply {
             Tag::RedirectRoute => {
                 let redirect = response.borrow_payload_redirect_route_unchecked();
                 let target = Target::Route { name: text(&redirect.name), params: text(&redirect.params) };
+                Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers), page_flash: text(&redirect.page_flash) }
+            }
+            Tag::RedirectIntended => {
+                let redirect = response.borrow_payload_redirect_intended_unchecked();
+                let target = Target::Intended { name: text(&redirect.name), params: text(&redirect.params) };
                 Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers), page_flash: text(&redirect.page_flash) }
             }
             Tag::Downstream => {

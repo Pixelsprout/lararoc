@@ -372,6 +372,7 @@ Unique(Str, Str)]`. The host maps each tag to one `laravel-rust` rule.
 | `Inertia.render(component, props)` | An Inertia page. See section 7. |
 | `Redirect.to(path)` | A redirect to a path. |
 | `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
+| `Redirect.intended(name, params)` | A redirect to the page that `Authenticate` kept, else to the named route. See section 11. |
 | `.status(code)` | Sets the status. |
 | `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
 | `.flash(key, value)` | Adds a page flash entry. `value` satisfies `Json.Encodable([])`. A second `.flash` of the same key replaces the value. |
@@ -892,7 +893,7 @@ schedule: [Schedule.command("inspire").hourly()]
 
 ### Auth
 
-The spec covers the declaration of the session guard only.
+The session guard declaration:
 
 ```roc
 # models/User.roc
@@ -906,6 +907,50 @@ auth: Auth.session(User.auth),
 - The guard reads the columns `id`, `email`, `password`, and `remember_token` by convention. The
   login field is `email`.
 - A model without one of these columns stops the app at start.
+- The guard loads every column of the provider's model and keeps the whole row (ADR 0019).
+
+The guard effects (ADR 0019):
+
+```roc
+Auth.attempt! : { email : Str, password : Str } => Try({}, Laravel.Error)
+Auth.login! : { id : I64, ..others } => Try({}, Laravel.Error)
+Auth.logout! : () => Try({}, Laravel.Error)
+Auth.id! : () => Try(I64, Laravel.Error)
+Auth.user! : () => Try(Try(a, [Guest]), Laravel.Error)
+	where [a.parser_for : Row.Format -> Row.Parser(a), a.table : () -> Str]
+Redirect.intended : Str, params -> Response where [params.Json.Encodable([])]
+```
+
+- `Auth.attempt!` checks the password and logs the user in. A mismatch is the `laravel-rust`
+  `InvalidInput` with "These credentials do not match our records." on `email`, as
+  `Framework(failure)`. A browser goes back with the error and the old input. A JSON client gets
+  422.
+- `Auth.login!` loads the user row by `id` and logs it in, as Laravel `Auth::login($user)`. An `id`
+  with no row is `Framework(failure)`. A login gives the session a new ID.
+- `Auth.logout!` logs the user out. It clears the session data and gives the session a new ID.
+- `Auth.id!` for a guest is the `laravel-rust` unauthenticated error, as `Framework(failure)`. A
+  browser goes to the route named `login`. A JSON client gets 401, as with `Authenticate`.
+- `Auth.user!` returns `Ok(Err(Guest))` for a guest. For a user, it decodes the kept row with the
+  annotated model, with no second query. A model whose `table()` is not the guard table is
+  `Framework(failure)`.
+- A `Test.Call.acting_as` user is the logged-in user for `Auth.id!` and `Auth.user!`.
+- Each effect runs in a route handler. In a command, a seeder, a test body, an app middleware, or
+  the Inertia share, each effect is `Framework(failure)`.
+- `Redirect.intended(name, params)` is pure. When the host builds the response, it pulls the
+  session key `url.intended`, which `Authenticate` sets. If the key is missing, the host uses the
+  URL of the named route. `params` are as `Redirect.route` takes them.
+- `Auth.check!`, `Hash.check!`, `Session.regenerate!`, `invalidate!`, remember me, and a login
+  throttle do not exist yet.
+
+```roc
+store! : Request => Try(Response, Laravel.Error)
+store! = |request| {
+	credentials : { email : Str, password : Str }
+	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+	Auth.attempt!(credentials)?
+	Ok(Redirect.intended("dashboard", {}))
+}
+```
 
 ### Events and listeners
 

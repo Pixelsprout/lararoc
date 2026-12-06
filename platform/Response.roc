@@ -10,6 +10,8 @@ Response := {
 		InertiaPage({ component : Str, props : Str }),
 		RedirectTo(Str),
 		RedirectRoute({ name : Str, params : Str }),
+		## The host pulls the page that `Authenticate` kept, else it builds the URL of the named route.
+		RedirectIntended({ name : Str, params : Str }),
 		## The response of `next.run!`. The host holds the body. `headers` holds every header of the
 		## response, and the host sends the list that the middleware returns.
 		Downstream,
@@ -40,6 +42,10 @@ Response := {
 	## For `Redirect.route`. `params` is JSON text.
 	redirect_route : Str, Str -> Response
 	redirect_route = |name, params| { status: 302, headers: [], page_flash: [], body: RedirectRoute({ name, params }) }
+
+	## For `Redirect.intended`. `params` is JSON text.
+	redirect_intended : Str, Str -> Response
+	redirect_intended = |name, params| { status: 302, headers: [], page_flash: [], body: RedirectIntended({ name, params }) }
 
 	status : Response, U16 -> Response
 	status = |response, code| { ..response, status: code }

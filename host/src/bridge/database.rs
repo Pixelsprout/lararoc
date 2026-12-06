@@ -51,7 +51,7 @@ pub(super) fn cell_to_roc(cell: Cell) -> RocCell {
 }
 
 // Each cell moves into the list, so the shallow copy of `from_slice` makes no second owner.
-fn row_to_roc(cells: Vec<Cell>) -> RocList<RocCell> {
+pub(super) fn row_to_roc(cells: Vec<Cell>) -> RocList<RocCell> {
     let cells: Vec<RocCell> = cells.into_iter().map(cell_to_roc).collect();
     unsafe { RocList::from_slice(&cells, roc_host()) }
 }
@@ -108,7 +108,7 @@ fn chain_from_roc(chain: HostDbQueryArg0) -> Chain {
     copied
 }
 
-fn columns_from_roc(columns: &RocList<HostDbFirstArg2>) -> Vec<Column> {
+pub(super) fn columns_from_roc(columns: &RocList<HostDbFirstArg2>) -> Vec<Column> {
     columns
         .as_slice()
         .iter()

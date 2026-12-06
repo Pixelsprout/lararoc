@@ -49,6 +49,8 @@ Forms := [].{
 		title_errors = Session.get!("errors.default.title")
 		password_errors : Try(List(Str), [NotFound])
 		password_errors = Session.get!("errors.default.password")
+		email_errors : Try(List(Str), [NotFound])
+		email_errors = Session.get!("errors.default.email")
 		old_body : Try(Str, [NotFound])
 		old_body = Session.get!("_old_input.body")
 		old_email : Try(Str, [NotFound])
@@ -58,6 +60,7 @@ Forms := [].{
 		Ok(Response.json({
 			title_errors: Nullable.from_try(title_errors),
 			password_errors: Nullable.from_try(password_errors),
+			email_errors: Nullable.from_try(email_errors),
 			old_body: Nullable.from_try(old_body),
 			old_email: Nullable.from_try(old_email),
 			old_password: Nullable.from_try(old_password),
