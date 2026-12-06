@@ -57,6 +57,11 @@ platform ""
 		"roc_share": share_for_host!,
 	}
 	hosted {
+		"roc_auth_attempt": HostAuth.attempt!,
+		"roc_auth_id": HostAuth.id!,
+		"roc_auth_login": HostAuth.login!,
+		"roc_auth_logout": HostAuth.logout!,
+		"roc_auth_user": HostAuth.user!,
 		"roc_config_app": HostConfig.app!,
 		"roc_config_env": HostConfig.env!,
 		"roc_console_quote": HostConsole.quote!,
@@ -110,6 +115,7 @@ import FactoryMany
 import Group
 import Fake
 import Hash
+import HostAuth
 import HostConfig
 import HostConsole
 import HostDb

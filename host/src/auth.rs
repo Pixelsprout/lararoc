@@ -1,21 +1,32 @@
-//! The host-written user type and provider behind `auth: Auth.session(User.auth)`. The table name
-//! comes from Roc at start; the columns are fixed by convention.
+//! The host-written user type and provider behind `auth: Auth.session(User.auth)`, and the guard
+//! effects of `platform/Auth.roc`. The table and the columns come from Roc at start. The guard
+//! keeps the whole row, so `Auth.user!` decodes the model with no second query.
 
 use std::sync::{Arc, OnceLock};
 
-use laravel::auth::{Authenticatable, UserProvider};
+use laravel::auth::{Auth, Authenticatable, Authenticated, UserProvider};
+use laravel::axum::extract::FromRequestParts;
+use laravel::axum::http::request::Parts;
 use laravel::container::Container;
 use laravel::db::{self, AnyRow, Values, col};
+use laravel::hash::{Password, PasswordHash};
 
-use laravel::hash::PasswordHash;
+use crate::context;
+use crate::database::{self, Cell, Column, Kind};
 
+/// The columns that the guard itself reads. Every other column belongs to the app's model.
 pub const COLUMNS: [&str; 4] = ["id", "email", "password", "remember_token"];
 
-static TABLE: OnceLock<String> = OnceLock::new();
+struct Guard {
+    table: String,
+    columns: Vec<Column>,
+}
 
-/// The start check: the Roc model must have every convention column.
-pub fn install(table: String, columns: &[String]) -> Result<(), String> {
-    let missing: Vec<&str> = COLUMNS.into_iter().filter(|name| !columns.iter().any(|c| c == name)).collect();
+static GUARD: OnceLock<Guard> = OnceLock::new();
+
+/// The start check: the Roc model must have every convention column, and each kind must be known.
+pub fn install(table: String, columns: &[(String, String)]) -> Result<(), String> {
+    let missing: Vec<&str> = COLUMNS.into_iter().filter(|name| !columns.iter().any(|(c, _)| c == name)).collect();
     if !missing.is_empty() {
         return Err(format!(
             "the session guard needs the columns {} on the model of table `{table}`; it has no {}",
@@ -23,17 +34,42 @@ pub fn install(table: String, columns: &[String]) -> Result<(), String> {
             missing.join(", ")
         ));
     }
-    TABLE.set(table).map_err(|_| "the guard is installed twice".to_string())
+    let columns = columns
+        .iter()
+        .map(|(name, kind)| Ok((name.clone(), kind_of(kind).ok_or_else(|| format!("the guard column {name} has the unknown kind {kind}"))?)))
+        .collect::<Result<Vec<Column>, String>>()?;
+    GUARD.set(Guard { table, columns }).map_err(|_| "the guard is installed twice".to_string())
+}
+
+fn kind_of(name: &str) -> Option<Kind> {
+    Some(match name {
+        "BigInteger" => Kind::BigInteger,
+        "Text" => Kind::Text,
+        "Boolean" => Kind::Boolean,
+        "Double" => Kind::Double,
+        "Timestamp" => Kind::Timestamp,
+        _ => return None,
+    })
+}
+
+fn guard() -> laravel::Result<&'static Guard> {
+    GUARD.get().ok_or_else(|| laravel::Error::msg("the app has no session guard: set `auth: Auth.session(User.auth)`"))
 }
 
 #[derive(Clone, Debug)]
 pub struct RocUser {
     pub id: i64,
-    // The spec keeps the field so that a later auth effect can read the user.
-    #[allow(dead_code)]
-    pub email: String,
     password: PasswordHash,
     remember_token: Option<String>,
+    /// Every guard column, in the order of the guard columns.
+    row: Arc<Vec<Cell>>,
+}
+
+impl RocUser {
+    fn cell(&self, name: &str) -> Option<Cell> {
+        let at = GUARD.get()?.columns.iter().position(|(column, _)| column == name)?;
+        self.row.get(at).cloned()
+    }
 }
 
 impl Authenticatable for RocUser {
@@ -53,10 +89,9 @@ impl Authenticatable for RocUser {
     }
 }
 
-/// The guard user with this id, for `acting_as` in a feature test.
+/// The guard user with this id, for `acting_as` in a feature test and for `Auth.login!`.
 pub async fn find(id: i64) -> laravel::Result<Option<RocUser>> {
-    let table = TABLE.get().cloned().ok_or_else(|| laravel::Error::msg("the app has no session guard"))?;
-    RocUsers { table }.find(&id).await
+    RocUsers { table: guard()?.table.clone() }.find(&id).await
 }
 
 pub struct RocUsers {
@@ -65,16 +100,20 @@ pub struct RocUsers {
 
 impl RocUsers {
     fn read(row: &AnyRow) -> laravel::Result<RocUser> {
+        let columns = GUARD.get().map(|guard| guard.columns.as_slice()).unwrap_or_default();
         Ok(RocUser {
             id: row.try_get("id")?,
-            email: row.try_get("email")?,
             password: PasswordHash::from(row.try_get::<String>("password")?),
             remember_token: row.try_get("remember_token")?,
+            row: Arc::new(database::read(row, columns)?),
         })
     }
 
     fn query(&self) -> db::Builder<()> {
-        let columns: Vec<String> = COLUMNS.iter().map(|name| (*name).to_owned()).collect();
+        let columns: Vec<String> = match GUARD.get() {
+            Some(guard) => guard.columns.iter().map(|(name, _)| name.clone()).collect(),
+            None => COLUMNS.iter().map(|name| (*name).to_owned()).collect(),
+        };
         db::table(self.table.clone()).select(columns)
     }
 
@@ -111,7 +150,56 @@ impl UserProvider for RocUsers {
     }
 
     fn __resolve(_: Container) -> impl Future<Output = laravel::Result<Arc<Self>>> + Send {
-        let table = TABLE.get().cloned().unwrap_or_default();
+        let table = GUARD.get().map(|guard| guard.table.clone()).unwrap_or_default();
         std::future::ready(Ok(Arc::new(Self { table })))
     }
+}
+
+fn request_parts(effect: &str) -> laravel::Result<Parts> {
+    context::request_parts().ok_or_else(|| laravel::Error::msg(format!("{effect} needs a request: call it in a route handler")))
+}
+
+async fn request_auth(effect: &str) -> laravel::Result<Auth<RocUser>> {
+    Auth::<RocUser>::of(&request_parts(effect)?).await
+}
+
+pub async fn attempt(email: String, password: String) -> laravel::Result<()> {
+    request_auth("Auth.attempt!").await?.attempt(&email, &Password::from(password)).await?;
+    Ok(())
+}
+
+pub async fn login(id: i64) -> laravel::Result<()> {
+    let auth = request_auth("Auth.login!").await?;
+    let user = find(id).await?.ok_or_else(|| laravel::Error::msg(format!("Auth.login! found no user with the id {id}")))?;
+    auth.login(&user).await
+}
+
+pub async fn logout() -> laravel::Result<()> {
+    request_auth("Auth.logout!").await?.logout().await
+}
+
+/// A guest gets the error that `Authenticate` gives one.
+pub async fn id() -> laravel::Result<i64> {
+    // `laravel-rust` keeps the unauthenticated error private, and this extractor gives it to a guest.
+    let mut parts = request_parts("Auth.id!")?;
+    Ok(Authenticated::<RocUser>::from_request_parts(&mut parts, &()).await?.id)
+}
+
+/// The cells of the kept row in the order of `columns`, or None for a guest.
+pub async fn user(table: &str, columns: &[String]) -> laravel::Result<Option<Vec<Cell>>> {
+    let guard = guard()?;
+    if table != guard.table {
+        return Err(laravel::Error::msg(format!(
+            "Auth.user! reads a model of the table {table}, and the guard table is {}",
+            guard.table
+        )));
+    }
+    let Some(user) = request_auth("Auth.user!").await?.user().await? else {
+        return Ok(None);
+    };
+    let cells = columns
+        .iter()
+        .map(|name| user.cell(name).ok_or_else(|| laravel::Error::msg(format!("the guard row has no column {name}"))))
+        .collect::<laravel::Result<Vec<Cell>>>()?;
+    Ok(Some(cells))
 }

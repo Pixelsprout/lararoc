@@ -71,7 +71,15 @@ pub struct EnvDescription {
 pub struct GuardDescription {
     pub enabled: bool,
     pub table: String,
-    pub columns: Vec<String>,
+    pub columns: Vec<GuardColumnDescription>,
+}
+
+#[derive(Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct GuardColumnDescription {
+    pub name: String,
+    /// The name of a `Row.Kind` tag.
+    pub kind: String,
 }
 
 pub fn describe() -> AppDescription {

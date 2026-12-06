@@ -11,7 +11,7 @@ use laravel::http::{IntoResponse, Json, Redirect, Request, Response};
 use laravel::inertia;
 use laravel::cookie::EncryptCookies;
 use laravel::http::middleware::PreventRequestForgery;
-use laravel::session::StartSession;
+use laravel::session::{Session, StartSession};
 use laravel::routing::{Route, Router};
 use serde::Deserialize;
 
@@ -161,13 +161,15 @@ async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Respo
     let route = &TABLE.get().expect("a route ran before the table was filled")[SLOT];
     let (group, index) = (route.group, route.index);
     let snapshot = snapshot(&request);
+    let session = request.session().ok().cloned();
     let context = Context::capture().with_session(&request).with_input(validation_input(&request));
-    let (reply, _) = context::enter_with(context, move || {
+    let (parts, _) = request.into_http().into_parts();
+    let (reply, _) = context::enter_with(context.with_parts(parts), move || {
         crate::testing::trace("handler", &snapshot.path);
         bridge::routing::handle(group, index, snapshot)
     })
     .await?;
-    respond(reply)
+    respond(reply, session.as_ref())
 }
 
 /// The URL of a named route. `params` is the JSON object of `Url.route!` or `Redirect.route`.
@@ -192,6 +194,22 @@ pub fn url(name: &str, params: &str) -> laravel::Result<String> {
     route_url(slot, pairs)
 }
 
+/// `laravel-rust` keeps this key `pub(crate)`, so a later version can change it. A host test checks it.
+const INTENDED: &str = "url.intended";
+
+/// The page that `Authenticate` kept when it sent a guest to log in. The session forgets it.
+fn pull_intended(session: &Session) -> Option<String> {
+    session.pull::<String>(INTENDED)
+}
+
+/// `Redirect.intended`: the kept page, else the URL of the named route.
+fn intended_url(session: Option<&Session>, name: &str, params: &str) -> laravel::Result<String> {
+    match session.and_then(pull_intended) {
+        Some(page) => Ok(page),
+        None => url(name, params),
+    }
+}
+
 #[derive(Deserialize)]
 pub struct Header {
     pub name: String,
@@ -204,7 +222,8 @@ struct PageFlashEntry {
     value: String,
 }
 
-pub fn respond(reply: Reply) -> laravel::Result<Response> {
+/// `session` is the request's session, for `Redirect.intended`.
+pub fn respond(reply: Reply, session: Option<&Session>) -> laravel::Result<Response> {
     let (response, headers) = match reply {
         Reply::Json { status, body, headers, page_flash } => {
             let body: serde_json::Value = serde_json::from_str(&body).map_err(|_| laravel::abort(500))?;
@@ -225,6 +244,7 @@ pub fn respond(reply: Reply) -> laravel::Result<Response> {
             let target = match target {
                 Target::Path(path) => path,
                 Target::Route { name, params } => url(&name, &params)?,
+                Target::Intended { name, params } => intended_url(session, &name, &params)?,
             };
             (Redirect::to(target).status(status).into_response(), headers)
         }
@@ -376,3 +396,51 @@ macro_rules! entries {
 }
 
 entries!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31);
+
+#[cfg(test)]
+mod tests {
+    use laravel::auth::{Authenticate, __PageKind};
+    use laravel::http::Request;
+    use laravel::testing::MakesHttpRequests;
+
+    async fn secret() -> &'static str {
+        "secret"
+    }
+
+    async fn login() -> &'static str {
+        "login"
+    }
+
+    async fn peek(request: Request) -> laravel::Result<String> {
+        Ok(super::pull_intended(request.session()?).unwrap_or_default())
+    }
+
+    // `laravel-rust` keeps the key `pub(crate)`, so only a round trip through `Authenticate` checks it.
+    #[test]
+    fn the_host_reads_the_page_that_authenticate_keeps() {
+        let dir = std::env::temp_dir().join(format!("roc-host-intended-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let application = laravel::Application::configure()
+            .for_testing(&dir)
+            .with_auth(|auth, _| {
+                auth.session::<crate::auth::RocUsers>();
+                auth.__page(__PageKind::Login, login, "the host test");
+            })
+            .with_routing(|routing, _| {
+                routing.web(|route| {
+                    route.get("/secret", secret).middleware(Authenticate);
+                    route.get("/login", login);
+                    route.get("/peek", peek);
+                });
+            })
+            .create();
+        let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
+        let peeked = runtime.block_on(application.scope(async || {
+            let rejected = application.get("/secret").await;
+            rejected.assert_redirect_to("/login");
+            Ok::<_, laravel::Error>(application.get("/peek").with_cookies_from(&rejected).await.text())
+        }));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(peeked.unwrap(), "http://localhost/secret");
+    }
+}

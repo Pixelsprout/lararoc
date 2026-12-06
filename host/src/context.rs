@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::sync::Arc;
 
 use laravel::db::AnyTransaction;
+use laravel::axum::http::request::Parts;
 use laravel::http::{Next, Request, Response};
 use laravel::session::Session;
 use tokio::runtime::Handle;
@@ -18,6 +19,8 @@ pub struct Context {
     /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
     next: Option<(Request, Next)>,
+    /// The parts of a route handler's request, for the `Auth` effects. None outside a route handler.
+    parts: Option<Parts>,
     /// The transformed input of the request, for `Request.validate!`. None outside a handler or a middleware.
     input: Option<serde_json::Map<String, serde_json::Value>>,
     /// The response of `next.run!`, which the middleware dispatch function returns to the framework.
@@ -28,16 +31,19 @@ pub struct Context {
 
 impl Context {
     /// Must run on the request's task, where the Laravel context exists. A dispatch function that runs
-    /// inline keeps the session and the thread count of the dispatch function below it.
+    /// inline keeps the session, the request parts, and the thread count of the dispatch function below it.
     pub fn capture() -> Self {
-        let (session, threads) = CURRENT
-            .with(|current| current.borrow().as_ref().map(|outer| (outer.session.clone(), outer.threads.clone())))
-            .unwrap_or_else(|| (None, crate::middleware::threads()));
+        let (session, parts, threads) = CURRENT
+            .with(|current| {
+                current.borrow().as_ref().map(|outer| (outer.session.clone(), outer.parts.clone(), outer.threads.clone()))
+            })
+            .unwrap_or_else(|| (None, None, crate::middleware::threads()));
         Self {
             laravel: laravel::context::Context::current().expect("no Laravel context"),
             runtime: Handle::current(),
             transaction: None,
             session,
+            parts,
             next: None,
             input: None,
             held: None,
@@ -50,6 +56,11 @@ impl Context {
         if let Some(session) = request.extension::<Session>() {
             self.session = Some(session.clone());
         }
+        self
+    }
+
+    pub fn with_parts(mut self, parts: Parts) -> Self {
+        self.parts = Some(parts);
         self
     }
 
@@ -130,6 +141,10 @@ pub async fn enter_with<T: Send + 'static>(
 
 pub fn session() -> Option<Session> {
     CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.session.clone()))
+}
+
+pub fn request_parts() -> Option<Parts> {
+    CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.parts.clone()))
 }
 
 pub fn input() -> Option<serde_json::Map<String, serde_json::Value>> {
