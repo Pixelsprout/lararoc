@@ -4117,28 +4117,36 @@ const _: () = assert!(core::mem::offset_of!(HostSessionWrite, tag) == 12, "HostS
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostTestAssertionTag {
-    DontSee = 0,
-    Header = 1,
-    InertiaComponent = 2,
-    InertiaPage = 3,
-    Json = 4,
-    Ok = 5,
-    RedirectTo = 6,
-    See = 7,
-    Status = 8,
+    Authenticated = 0,
+    DontSee = 1,
+    Guest = 2,
+    Header = 3,
+    InertiaComponent = 4,
+    InertiaPage = 5,
+    Invalid = 6,
+    Json = 7,
+    Ok = 8,
+    RedirectTo = 9,
+    See = 10,
+    SessionHasInput = 11,
+    Status = 12,
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union HostTestAssertionPayload {
+    pub authenticated: [u8; 0],
     pub dont_see: core::mem::ManuallyDrop<RocStr>,
+    pub guest: [u8; 0],
     pub header: core::mem::ManuallyDrop<AnonStruct82a96c5d55d63488>,
     pub inertia_component: core::mem::ManuallyDrop<RocStr>,
     pub inertia_page: [u8; 0],
+    pub invalid: core::mem::ManuallyDrop<RocList<RocStr>>,
     pub json: core::mem::ManuallyDrop<RocStr>,
     pub ok: [u8; 0],
     pub redirect_to: core::mem::ManuallyDrop<RocStr>,
     pub see: core::mem::ManuallyDrop<RocStr>,
+    pub session_has_input: core::mem::ManuallyDrop<AnonStructDc65e65c6eae34f9>,
     pub status: core::mem::ManuallyDrop<u16>,
 }
 
@@ -4275,6 +4283,42 @@ impl HostTestAssertion {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.inertia_component) }
     }
 
+    /// Borrow the `Invalid` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::Invalid` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_invalid_unchecked(&self) -> &RocList<RocStr> {
+        unsafe { &*(self.payload.as_ptr() as *const RocList<RocStr>) }
+    }
+
+    /// Borrow the `Invalid` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::Invalid` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_invalid_unchecked(&self) -> &RocList<RocStr> {
+        unsafe { &*(&self.payload.invalid as *const core::mem::ManuallyDrop<RocList<RocStr>> as *const RocList<RocStr>) }
+    }
+
+    /// Move the `Invalid` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::Invalid`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_invalid_unchecked(&mut self) -> RocList<RocStr> {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocList<RocStr>) }
+    }
+
+    /// Move the `Invalid` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::Invalid`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_invalid_unchecked(&mut self) -> RocList<RocStr> {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.invalid) }
+    }
+
     /// Borrow the `Json` payload without creating another owner.
     ///
     /// # Safety
@@ -4381,6 +4425,42 @@ impl HostTestAssertion {
     #[cfg(not(target_pointer_width = "32"))]
     pub unsafe fn take_payload_see_unchecked(&mut self) -> RocStr {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.see) }
+    }
+
+    /// Borrow the `SessionHasInput` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionHasInput` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_session_has_input_unchecked(&self) -> &AnonStructDc65e65c6eae34f9 {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStructDc65e65c6eae34f9) }
+    }
+
+    /// Borrow the `SessionHasInput` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionHasInput` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_session_has_input_unchecked(&self) -> &AnonStructDc65e65c6eae34f9 {
+        unsafe { &*(&self.payload.session_has_input as *const core::mem::ManuallyDrop<AnonStructDc65e65c6eae34f9> as *const AnonStructDc65e65c6eae34f9) }
+    }
+
+    /// Move the `SessionHasInput` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionHasInput`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_session_has_input_unchecked(&mut self) -> AnonStructDc65e65c6eae34f9 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructDc65e65c6eae34f9) }
+    }
+
+    /// Move the `SessionHasInput` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionHasInput`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_session_has_input_unchecked(&mut self) -> AnonStructDc65e65c6eae34f9 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.session_has_input) }
     }
 
     /// Borrow the `Status` payload without creating another owner.
@@ -5672,6 +5752,7 @@ pub type HostDbUpdateRowOkTimestamp = AnonStruct1b1e6a6e86dde882;
 pub type HostMiddlewareHeaders = AnonStruct82a96c5d55d63488;
 pub type HostRequestValidateOk = AnonStruct5e2097072e24e0ff;
 pub type HostTestAssertionHeader = AnonStruct82a96c5d55d63488;
+pub type HostTestAssertionSessionHasInput = AnonStructDc65e65c6eae34f9;
 pub type HostTimeNow = AnonStruct1b1e6a6e86dde882;
 pub type RequestHeaders = AnonStruct82a96c5d55d63488;
 pub type RequestInput = AnonStruct82a96c5d55d63488;
@@ -6843,10 +6924,12 @@ impl HostTestAssertion {
         let mut value = self;
         let _ = roc_host;
         match value.tag {
+            HostTestAssertionTag::Authenticated => {},
             HostTestAssertionTag::DontSee => {
                 let payload = unsafe { value.take_payload_dont_see_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
+            HostTestAssertionTag::Guest => {},
             HostTestAssertionTag::Header => {
                 let payload = unsafe { value.take_payload_header_unchecked() };
                 unsafe { payload.decref(roc_host); }
@@ -6856,6 +6939,10 @@ impl HostTestAssertion {
                 unsafe { payload.decref(roc_host); }
             },
             HostTestAssertionTag::InertiaPage => {},
+            HostTestAssertionTag::Invalid => {
+                let payload = unsafe { value.take_payload_invalid_unchecked() };
+                unsafe { decref_list_of_str(payload, roc_host); }
+            },
             HostTestAssertionTag::Json => {
                 let payload = unsafe { value.take_payload_json_unchecked() };
                 unsafe { payload.decref(roc_host); }
@@ -6867,6 +6954,10 @@ impl HostTestAssertion {
             },
             HostTestAssertionTag::See => {
                 let payload = unsafe { value.take_payload_see_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
+            HostTestAssertionTag::SessionHasInput => {
+                let payload = unsafe { value.take_payload_session_has_input_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
             HostTestAssertionTag::Status => {},
@@ -6882,10 +6973,12 @@ impl HostTestAssertion {
         let value = self;
         let _ = amount;
         match value.tag {
+            HostTestAssertionTag::Authenticated => {},
             HostTestAssertionTag::DontSee => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_dont_see_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
+            HostTestAssertionTag::Guest => {},
             HostTestAssertionTag::Header => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_header_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -6895,6 +6988,10 @@ impl HostTestAssertion {
                 unsafe { payload.incref(amount); }
             },
             HostTestAssertionTag::InertiaPage => {},
+            HostTestAssertionTag::Invalid => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_invalid_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
             HostTestAssertionTag::Json => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_json_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -6906,6 +7003,10 @@ impl HostTestAssertion {
             },
             HostTestAssertionTag::See => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_see_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+            HostTestAssertionTag::SessionHasInput => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_session_has_input_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
             HostTestAssertionTag::Status => {},
@@ -7516,6 +7617,17 @@ pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStru
 /// `value` must own one live Roc list reference.
 pub unsafe fn decref_list_of_anon_struct5e2097072e24e0ff(value: RocList<AnonStruct5e2097072e24e0ff>, roc_host: &RocHost) {
     unsafe { value.release_with::<AnonStruct5e2097072e24e0ffRelease>(roc_host); }
+}
+
+/// Release one owned reference to a `RocList<RocStr>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_str(value: RocList<RocStr>, roc_host: &RocHost) {
+    unsafe { value.release_with::<RocStrRelease>(roc_host); }
 }
 
 

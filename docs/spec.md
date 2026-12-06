@@ -1019,6 +1019,15 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
   `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
   the response, so the chain continues.
+- Session and validation assertions read the session that the request left.
+  - `assert_invalid!(fields)` fails when a field has no validation error. It reads the session
+    `errors`, or the JSON `errors` of a 422. An empty list fails when no field has an error.
+  - `assert_session_has_input!(key, value)` fails when the old input at the dot-notation key is not
+    `value`. `value` is any `Json.Encodable` value, such as `"Milk"`.
+  - `assert_authenticated!()` fails when the session holds no logged-in user. It reads
+    `_auth.web.id`, so a request sent `acting_as` a user fails it.
+  - `assert_guest!()` fails when the session holds a logged-in user.
+  - Each one fails on a route with no session.
 - Database assertions check a table of the test database. Each one records a failure and returns
   `{}`.
   - `Test.assert_database_has!(table, columns)` fails when no row has the column values.

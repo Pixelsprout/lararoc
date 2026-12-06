@@ -223,7 +223,7 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | Social login: built-in providers | S to M | wrap |
 | Social login: custom providers | L | design, identity |
 | `encrypt_string` and `decrypt_string`, encrypted columns | S + M | wrap, design |
-| `acting_as` is supported (`Test.Call.acting_as`). `assert_authenticated` and `assert_guest` remain | M | supported (`acting_as`) |
+| `acting_as`, `assert_authenticated`, and `assert_guest` are supported. `assert_authenticated_as` remains | M | supported (except `assert_authenticated_as`) |
 
 ### Queues, scheduling, processes, and tasks
 
@@ -302,7 +302,7 @@ Supported: the cache table, `Timestamp.now!`, RFC 3339 output, timestamps in row
 
 ### Console, testing, config, and logging
 
-Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 9 response assertions, the database assertions `has`, `missing`, and `count`, `Test.travel!`, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
+Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 13 response assertions, the database assertions `has`, `missing`, and `count`, `Test.travel!`, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Supported: commands with a name and a description, `line`, `info`, `warn`, `erro
 | Test name filter | S | tooling |
 | Parallel tests | L | design |
 | Request helpers: `post`, `put`, `delete`, `json`, `form`, `from`, `follow_redirects`, and `acting_as` are supported. `with_session` remains | S | supported (except `with_session`) |
-| More response assertions: JSON path, session, cookie, validation | M | wrap |
+| More response assertions: JSON path, session, cookie, and the other validation assertions (`assert_invalid`, `assert_session_has_input`, `assert_authenticated`, and `assert_guest` are supported) | M | wrap |
 | Database assertions: `assert_database_empty`, `assert_model_exists`, `assert_model_missing` (`has`, `missing`, and `count` are supported) | S | wrap |
 | Framework config sections: logging, session, cache, mail, server, view | S to M each | wrap |
 | Environment tag, `is_local` | S | wrap |

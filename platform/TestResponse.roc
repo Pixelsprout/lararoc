@@ -54,6 +54,36 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	## Each field must have a validation error, in the session `errors` or the JSON `errors` of a 422.
+	## An empty list passes when any field has one.
+	assert_invalid! : TestResponse, List(Str) => TestResponse
+	assert_invalid! = |response, fields| {
+		HostTest.assert!(response.id, Invalid(fields))
+		response
+	}
+
+	## The response must flash this old input, by dot-notation key.
+	assert_session_has_input! : TestResponse, Str, a => TestResponse where [a.Json.Encodable([])]
+	assert_session_has_input! = |response, key, value| {
+		HostTest.assert!(response.id, SessionHasInput({ key, value: Json.to_str(value) }))
+		response
+	}
+
+	## The session must hold a logged-in user after the request. A request sent `acting_as` a
+	## user does not pass, because `acting_as` writes no session.
+	assert_authenticated! : TestResponse => TestResponse
+	assert_authenticated! = |response| {
+		HostTest.assert!(response.id, Authenticated)
+		response
+	}
+
+	## The session must hold no logged-in user after the request.
+	assert_guest! : TestResponse => TestResponse
+	assert_guest! = |response| {
+		HostTest.assert!(response.id, Guest)
+		response
+	}
+
 	assert_inertia! : TestResponse, (Page -> Page) => TestResponse
 	assert_inertia! = |response, describe| {
 		page = describe(Page.{ components: [] })

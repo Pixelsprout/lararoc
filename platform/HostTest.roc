@@ -32,5 +32,9 @@ HostTest := [].{
 		DontSee(Str),
 		Header({ name : Str, value : Str }),
 		RedirectTo(Str),
+		Invalid(List(Str)),
+		SessionHasInput({ key : Str, value : Str }),
+		Authenticated,
+		Guest,
 	]
 }

@@ -130,6 +130,22 @@ expect_failure "the first failed count" 'expected the `users` table to have 5 ro
 expect_failure "the count after the failure" 'expected the `users` table to have 6 rows, but it has 1 row'
 if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
 
+step "a failed response assertion records a failure and the chain goes on"
+output=$(APP_ENV=testing roc BadResponseAssertion.roc test 2>&1); code=$?
+if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadResponseAssertion exit $code"; fi
+expect_failure "four failed tests" 'Tests: 4 failed, 0 passed, 4 total'
+expect_failure "assert_invalid! on body" '- expected validation errors for `body`'
+expect_failure "assert_session_has_input! after the failure" '- expected the old input `body` to be "Bread", but it'"'"'s "Milk"'
+expect_failure "assert_invalid! on a valid post" '- expected validation errors'
+expect_failure "assert_authenticated! for a guest" '- expected a user to be logged in, but the session has none'
+expect_failure "assert_guest! after a login" '- expected no user to be logged in, but the user with ID 1 is'
+expect_failure "the assertion after assert_guest!" '- expected a redirect to http://localhost/nowhere'
+if [ "$(printf '%s\n' "$output" | grep -c -- '- expected a user to be logged in')" = 2 ]; then
+	echo "ok: acting_as fails assert_authenticated!"
+else
+	fail "acting_as and assert_authenticated!"; printf '%s\n' "$output"
+fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 
