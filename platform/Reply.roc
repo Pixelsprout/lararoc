@@ -2,13 +2,14 @@ import Laravel
 import Response
 
 ## The reply of a dispatch function to the host. `headers` is a JSON list of `{ name, value }`, or empty.
+## `page_flash` is a JSON list of `{ key, value }`, with `value` as JSON text, or empty.
 Reply := [
 	Done,
-	Json({ status : U16, body : Str, headers : Str }),
-	Inertia({ status : U16, component : Str, props : Str, headers : Str }),
-	Text({ status : U16, text : Str, headers : Str }),
-	RedirectPath({ status : U16, path : Str, headers : Str }),
-	RedirectRoute({ status : U16, name : Str, params : Str, headers : Str }),
+	Json({ status : U16, body : Str, headers : Str, page_flash : Str }),
+	Inertia({ status : U16, component : Str, props : Str, headers : Str, page_flash : Str }),
+	Text({ status : U16, text : Str, headers : Str, page_flash : Str }),
+	RedirectPath({ status : U16, path : Str, headers : Str, page_flash : Str }),
+	RedirectRoute({ status : U16, name : Str, params : Str, headers : Str, page_flash : Str }),
 	Downstream({ status : U16, headers : Str }),
 	Shared(Str),
 	Decision(Bool),
@@ -39,13 +40,18 @@ Reply := [
 		} else {
 			Json.to_str(response.headers)
 		}
+		page_flash = if response.page_flash.is_empty() {
+			""
+		} else {
+			Json.to_str(response.page_flash)
+		}
 		status = response.status
 		match response.body {
-			JsonBody(body) => Json({ status, body, headers })
-			InertiaPage({ component, props }) => Inertia({ status, component, props, headers })
-			TextBody(text) => Text({ status, text, headers })
-			RedirectTo(path) => RedirectPath({ status, path, headers })
-			RedirectRoute({ name, params }) => RedirectRoute({ status, name, params, headers })
+			JsonBody(body) => Json({ status, body, headers, page_flash })
+			InertiaPage({ component, props }) => Inertia({ status, component, props, headers, page_flash })
+			TextBody(text) => Text({ status, text, headers, page_flash })
+			RedirectTo(path) => RedirectPath({ status, path, headers, page_flash })
+			RedirectRoute({ name, params }) => RedirectRoute({ status, name, params, headers, page_flash })
 			Downstream => Downstream({ status, headers })
 		}
 	}
@@ -69,11 +75,16 @@ Reply := [
 }
 
 expect match Reply.from_response(Response.text("made").status(201).header("X-Proof", "yes")) {
-	Text({ status, text, headers }) => status == 201 and text == "made" and headers == "[{\"name\":\"X-Proof\",\"value\":\"yes\"}]"
+	Text({ status, text, headers, page_flash }) => page_flash == "" and status == 201 and text == "made" and headers == "[{\"name\":\"X-Proof\",\"value\":\"yes\"}]"
 	_ => Bool.False
 }
 
 expect match Reply.from_response(Response.redirect_route("users.show", "{\"id\":\"7\"}")) {
-	RedirectRoute({ status, name, params, headers }) => headers == "" and status == 302 and name == "users.show" and params == "{\"id\":\"7\"}"
+	RedirectRoute({ status, name, params, headers, .. }) => headers == "" and status == 302 and name == "users.show" and params == "{\"id\":\"7\"}"
+	_ => Bool.False
+}
+
+expect match Reply.from_response(Response.redirect_to("/notes").flash("toast", { message: "Saved." })) {
+	RedirectPath({ page_flash, .. }) => page_flash == "[{\"key\":\"toast\",\"value\":\"{\\\"message\\\":\\\"Saved.\\\"}\"}]"
 	_ => Bool.False
 }

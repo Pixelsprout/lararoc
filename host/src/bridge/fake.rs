@@ -15,3 +15,13 @@ pub extern "C" fn roc_fake_email() -> RocStr {
 pub extern "C" fn roc_fake_unique_email() -> RocStr {
     roc_str(&crate::fake_values::unique_email())
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_fake_sentence() -> RocStr {
+    roc_str(&crate::fake_values::sentence())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_fake_paragraph() -> RocStr {
+    roc_str(&crate::fake_values::paragraph())
+}

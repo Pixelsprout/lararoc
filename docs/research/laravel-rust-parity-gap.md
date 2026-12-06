@@ -95,7 +95,7 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 
 ### Views, Inertia, session, and validation
 
-Supported: `Inertia.render` with eager props, shared props, `error_page`, the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`.
+Supported: `Inertia.render` with eager props, shared props, `error_page`, the Inertia page flash (`Response.flash`, ADR 0022), the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)
 
 ### Database
 
-Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), update and delete of a row and of a chain, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
+Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), update and delete of a row and of a chain, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ Supported: connection from the env plus `add_connection`, the model verbs `find!
 | Row types: F64 (see defects), Decimal, Date, Time, Json, Uuid, binary | S each (Decimal and Date M) | wrap, design |
 | Rows with no model | M | design (lossy on SQLite) |
 | Column `default(value)` | S to M | design |
-| Foreign keys: `constrained`, cascade actions, `drop_foreign` | S to M | wrap |
+| Foreign keys: `references`, the other on-delete and on-update actions, `drop_foreign` | S to M | wrap |
 | Composite and named indexes, full-text index, drop and rename index | S to M | design |
 | Rename, drop, and change columns, rename table | S | wrap |
 | More column types: decimal, enum, set, jsonb, ip, geometry, vector, morphs | S to M | wrap, design |
@@ -176,7 +176,7 @@ Supported: connection from the env plus `add_connection`, the model verbs `find!
 
 ### Models
 
-Supported: a model as a nominal record with a table, timestamps filled on create, factories with states and counts, effectful definitions that create parents, one transactional seeder, `db:seed`, `migrate --seed`, a fake generator with a seed per test.
+Supported: a model as a nominal record with a table, timestamps filled on create, factories with states and counts, effectful definitions that create parents, one transactional seeder, `db:seed`, `migrate --seed`, a fake generator with a seed per test, `Fake.sentence!` and `Fake.paragraph!`.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ Supported: a model as a nominal record with a table, timestamps filled on create
 | Polymorphic relations | L | design |
 | Factory `make`, sequences, `after_create`, bulk insert | S each | design, wrap |
 | Factory relation helpers: `has`, `for`, `recycle` | M | design |
-| More fake generators, `Fake.seed!` | S | wrap |
+| More fake generators (`word!`, `paragraphs!`, `slug!`, and others), `Fake.seed!` | S | wrap |
 | Named seeders, `db:seed --class` | M | macro, identity |
 | `Test.seed!` | S | design |
 
