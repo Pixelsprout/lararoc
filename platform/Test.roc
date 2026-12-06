@@ -55,6 +55,27 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, method: call.method, headers: call.headers, cookies_from: call.cookies_from, body: call.body, acting_as: call.acting_as })))
 	}
 
+	## Records a failure when no row of the table has these column values. `Null` matches SQL NULL.
+	assert_database_has! : Str, columns => {} where [columns.Json.Encodable([])]
+	assert_database_has! = |table, columns| HostTest.assert_database!(table, Has(Json.to_str(columns)))
+
+	## Records a failure when a row of the table has these column values.
+	assert_database_missing! : Str, columns => {} where [columns.Json.Encodable([])]
+	assert_database_missing! = |table, columns| HostTest.assert_database!(table, Missing(Json.to_str(columns)))
+
+	assert_database_count! : Str, U64 => {}
+	assert_database_count! = |table, count| HostTest.assert_database!(table, Count(count))
+
+	## Moves the clock of the application forward and stops it there until the test ends.
+	## `Timestamp.now!` and the timestamps of a create read this clock.
+	travel! : [Seconds(U64), Minutes(U64), Hours(U64), Days(U64)] => {}
+	travel! = |amount| HostTest.travel!(match amount {
+		Seconds(n) => n
+		Minutes(n) => n * 60
+		Hours(n) => n * 3600
+		Days(n) => n * 86400
+	})
+
 	run_for_host! : List(Test), U64 => Reply
 	run_for_host! = |tests, index| match tests.get(index) {
 		Ok(test) => Reply.from_try(test.run!())

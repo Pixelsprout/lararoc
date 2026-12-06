@@ -107,6 +107,19 @@ else
 	fail "BadAssertion exit $code"; printf '%s\n' "$output"
 fi
 
+step "a failed database assertion records a failure and the test goes on"
+output=$(APP_ENV=testing roc BadDatabaseAssertion.roc test 2>&1); code=$?
+expect_failure() {
+	if printf '%s\n' "$output" | grep -qF -- "$2"; then echo "ok: $1"; else fail "$1"; fi
+}
+if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadDatabaseAssertion exit $code"; fi
+expect_failure "three failed tests" 'Tests: 3 failed, 0 passed, 3 total'
+expect_failure "has with another email" 'expected the `users` table to have a row matching {"email":"other@example.com"}, but its only row is:'
+expect_failure "missing with a present row" 'expected the `users` table to have no row matching {"email":'
+expect_failure "the first failed count" 'expected the `users` table to have 5 rows, but it has 0 rows'
+expect_failure "the count after the failure" 'expected the `users` table to have 6 rows, but it has 1 row'
+if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 
