@@ -15,6 +15,7 @@ mod fake_values;
 mod laravel_app;
 mod middleware;
 mod migrations;
+mod pagination;
 #[allow(warnings, clippy::all)]
 mod roc_platform_abi;
 mod routing;

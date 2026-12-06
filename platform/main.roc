@@ -25,6 +25,7 @@ platform ""
 		Model,
 		Next,
 		Nullable,
+		Paginator,
 		PasswordHash,
 		Query,
 		Queue,
@@ -64,8 +65,10 @@ platform ""
 		"roc_db_begin": HostDb.begin!,
 		"roc_db_commit": HostDb.commit!,
 		"roc_db_create": HostDb.create!,
+		"roc_db_current_page": HostDb.current_page!,
 		"roc_db_delete": HostDb.delete!,
 		"roc_db_first": HostDb.first!,
+		"roc_db_page": HostDb.page!,
 		"roc_db_query": HostDb.query!,
 		"roc_db_rollback": HostDb.rollback!,
 		"roc_db_update": HostDb.update!,
@@ -138,6 +141,7 @@ import Migration
 import Model
 import Next
 import Nullable
+import Paginator
 import PasswordHash
 import Operand
 import Query

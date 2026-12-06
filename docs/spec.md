@@ -671,7 +671,47 @@ literal. A whole number literal compares as an integer.
 - `latest()` adds no `id` order. Rows with the same `created_at` come in the order of the database.
   A feature test calls `Test.travel!` between two creates to give the rows different times.
 - A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
-- Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
+- Or-groups, `group_by`, `having`, joins, and raw expressions are not in the chain.
+
+### Pagination
+
+`paginate!(per_page)` ends a chain and returns one page of rows (ADR 0017):
+
+```roc
+notes = Note.query().filter({ user_id: user_id }).latest().paginate!(15)?
+Ok(Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) }))
+```
+
+```roc
+paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
+map : Paginator(a), (a -> b) -> Paginator(b)
+```
+
+`paginate!` reads the page from the `page` query parameter. It runs `count!` on the chain without
+its limit and offset. If the page starts before the total, it fetches the page with `limit` and
+`offset`. The host then builds the other values with the `laravel-rust` `Paginator`.
+
+`Paginator(a)` is opaque. Its only function is `map`, which changes each item and keeps the other
+values. A model has no JSON encoder, so a handler maps each row to a prop record before it renders.
+The paginator encodes as the flat `laravel-rust` paginator JSON:
+
+| Key | Value |
+| --- | --- |
+| `current_page`, `last_page`, `per_page`, `total` | Numbers. `last_page` is at least 1. |
+| `data` | The items. |
+| `from`, `to` | The 1-based positions of the first and last item, or `null` on an empty page. |
+| `path`, `first_page_url`, `last_page_url` | URLs from the request URL. |
+| `prev_page_url`, `next_page_url` | A URL, or `null` on the first or the last page. |
+| `links` | A list of `{ url, label, page, active }`: the previous page, a window of pages, and the next page. |
+
+- A missing, zero, or non-numeric `page` gives page 1. A `per_page` of 0 becomes 1.
+- A page past the last page gives an empty `data`, `null` for `from` and `to`, and no redirect.
+- With more than 13 pages, `links` shows a window around the current page, plus the first two and
+  the last two pages, as `laravel-rust` does. A gap entry `{ url: null, label: "...", page: null, active: false }`
+  stands for the pages between. The `laravel-rust` gap entry has no `page` key.
+- The page URLs drop the other query parameters of the request.
+- `simple_paginate`, `cursor_paginate`, a page parameter with another name, `with_query_string`,
+  `appends`, a `Note.paginate!` model verb, and accessors such as `total` are not supported.
 
 ### Update and delete
 

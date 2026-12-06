@@ -7,6 +7,7 @@ import Fakes
 import Failure
 import Input
 import PageFlash
+import Pages
 import Queries
 import Reads
 import RouteMiddleware
@@ -96,5 +97,5 @@ Tests := [].{
 		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
 		PageFlash.the_page_flash_lasts_for_one_page,
 		PageFlash.a_page_flash_without_the_inertia_middleware_is_a_500,
-	].concat(Queries.all).concat(DatabaseAssertions.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all)
 }

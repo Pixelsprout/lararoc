@@ -75,6 +75,7 @@ Web := [].{
 			Route.post("/register", Forms.register!),
 			Route.post("/numbers", Forms.numbers!),
 			Route.get("/form/state", Forms.state!),
+			Route.get("/notes/paged/{per_page}", Notes.paged!),
 			Route.get("/notes/{note}", Notes.show!),
 			Route.get("/things/{thing}", Notes.thing!),
 			Route.get("/note-or-404", |_request| {
