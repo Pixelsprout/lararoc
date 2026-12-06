@@ -6,6 +6,7 @@ import Fakes
 import Failure
 import Input
 import PageFlash
+import Queries
 import Reads
 import Requests
 import RouteMiddleware
@@ -102,5 +103,5 @@ Tests := [].{
 		Requests.the_last_body_wins,
 		Requests.from_sets_the_page_that_a_redirect_goes_back_to,
 		Requests.follow_redirects_returns_the_final_get,
-	]
+	].concat(Queries.all)
 }

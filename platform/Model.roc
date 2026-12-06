@@ -1,5 +1,6 @@
 import HostDb
 import Laravel
+import Query as QueryChain
 import Row
 import Values
 
@@ -9,6 +10,7 @@ Model := [].{
 	FindOrFail(a) : I64 => Try(a, Laravel.Error)
 	FirstWhere(a, filter) : filter => Try(Try(a, [NotFound]), Laravel.Error)
 	Create(a, fields) : fields => Try(a, Laravel.Error)
+	Query(a) : () -> QueryChain(a)
 
 	find! : I64 => Try(Try(a, [NotFound]), Laravel.Error)
 		where [
@@ -60,6 +62,17 @@ Model := [].{
 		pairs = Values.pairs(Fields.encoder_for(Values.Format.Pairs), fields).map_err(not_a_record)?
 		cells = HostDb.create!(A.table(), pairs, columns).map_err(host_failure)?
 		Row.read(parse, columns, cells).map_err(|error| failure(Row.describe(error)))
+	}
+
+	## Starts a query chain on the table of the model. Each row parses as the model.
+	query : () -> QueryChain(a)
+		where [
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	query = || {
+		A : a
+		QueryChain.new(A.table(), A.parser_for(Row.Format.Cells))
 	}
 
 	first! : Str, List(Values.Pair), Row.Parser(a) => Try(Try(a, [NotFound]), Laravel.Error)
