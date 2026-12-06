@@ -8179,6 +8179,10 @@ unsafe extern "C" {
     ///     unsafe { arg1.decref(roc_host); }
     pub fn roc_auth_attempt(arg0: RocStr, arg1: RocStr) -> u64;
 
+    /// Hosted symbol for HostAuth.deny!
+    /// Roc signature: {} => U64
+    pub fn roc_auth_deny() -> u64;
+
     /// Hosted symbol for HostAuth.id!
     /// Roc signature: {} => Try(I64, U64)
     pub fn roc_auth_id() -> HostAuthIdResult;

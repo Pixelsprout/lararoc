@@ -14,6 +14,9 @@ Auth := [].{
 
 	Guard := [NoGuard, Session({ table : Str, columns : List(GuardColumn) })]
 
+	## The decision of a policy ability.
+	Access : [Allow, Deny]
+
 	provider : () -> Provider(a)
 		where [
 			a.parser_for : Row.Format -> Row.Parser(a),
@@ -67,6 +70,21 @@ Auth := [].{
 			}
 			Err(_) => Ok(Err(Guest))
 		}
+	}
+
+	## Runs the ability with the logged-in user and the model. A deny, and a guest, fail as the
+	## framework's 403 "This action is unauthorized.". The ability does not run for a guest.
+	authorize! : (u, m -> Access), m => Try({}, Laravel.Error)
+		where [
+			u.parser_for : Row.Format -> Row.Parser(u),
+			u.table : () -> Str,
+		]
+	authorize! = |ability, model| {
+		allowed = match user!()? {
+			Ok(user) => ability(user, model) == Allow
+			Err(Guest) => Bool.False
+		}
+		if allowed Ok({}) else Err(host_failure(HostAuth.deny!({})))
 	}
 }
 

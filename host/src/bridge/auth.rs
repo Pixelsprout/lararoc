@@ -32,6 +32,11 @@ pub extern "C" fn roc_auth_logout() -> u64 {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn roc_auth_deny() -> u64 {
+    failure::keep(auth::deny())
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn roc_auth_id() -> HostAuthIdResult {
     match context::block_on(auth::id()) {
         Ok(id) => HostAuthIdResult { payload: HostAuthIdResultPayload { ok: ManuallyDrop::new(id) }, tag: HostAuthIdResultTag::Ok },

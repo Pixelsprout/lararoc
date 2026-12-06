@@ -59,6 +59,7 @@ platform ""
 	}
 	hosted {
 		"roc_auth_attempt": HostAuth.attempt!,
+		"roc_auth_deny": HostAuth.deny!,
 		"roc_auth_id": HostAuth.id!,
 		"roc_auth_login": HostAuth.login!,
 		"roc_auth_logout": HostAuth.logout!,

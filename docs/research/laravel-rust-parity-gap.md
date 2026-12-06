@@ -49,7 +49,7 @@ What can a developer do in Laravel Rust that a developer cannot do on this Roc p
 | Views, Inertia, session, validation | inertia, views, templates, session, validation | Eager Inertia props, shared props, basic session | Validation rule type and error flow. Deferred props against the pure `Response` | Live props, custom template filters |
 | Database: queries, schema, migrations, pagination, Redis | database, queries, schema, migrations, pagination, redis | Equality `first`, one-row `create`, transactions, schema as data | Query chain DSL without `where`. Column `default` value payload. Paginator type | Joins, subqueries, dynamic rows |
 | Models: relations, factories, seeding | models, model-relationships, factories, seeding | Find, create, factories, one seeder | Relation API and the eager-load result shape. Model hook record. Key types | Polymorphic relations |
-| Auth: authentication, authorization, passwords, verification, social login, hashing, encryption | 7 documents | Session guard registered, the guard effects (ADR 0019), `Hash.make!` | Policy and `Access` shape | Custom social providers |
+| Auth: authentication, authorization, passwords, verification, social login, hashing, encryption | 7 documents | Session guard registered, the guard effects (ADR 0019), policies and `Auth.authorize!` (ADR 0021), `Hash.make!` | None for policies | Custom social providers |
 | Queues, scheduling, processes, tasks | queues, scheduling, processes, tasks | Queue tables, scheduled commands | Job declaration and options | Workflows (prototype first, high risk) |
 | Events, broadcasting, mail, notifications | events, broadcasting, websockets, notifications, mail, sms, slack | Explicit events and listeners, private channels | Mail message record. Notification channel record. Listener after-commit flag | Slack actions, custom channels |
 | Cache, storage, HTTP client, utilities | cache, filesystem, http-client, strings, time, lottery | Cache table, `Timestamp.now!` | HTTP client request and response records | Feature flags and search (our own layers) |
@@ -203,7 +203,7 @@ Every model gap must use the host approach: the untyped `db::table` builder, typ
 
 ### Auth
 
-Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, key rotation through the env, and the guard effects `Auth.attempt!`, `login!`, `logout!`, `id!`, and `user!` in a route handler (ADR 0019).
+Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, key rotation through the env, and the guard effects `Auth.attempt!`, `login!`, `logout!`, `id!`, and `user!` in a route handler (ADR 0019). Policies: pure abilities that return `Auth.Access`, and `Auth.authorize!` (ADR 0021).
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -216,7 +216,7 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | Login throttle | M | wrap |
 | Login field other than `email`, other user columns | S | design |
 | Stateless request guard (API token) | M | identity |
-| Policies and gates, `Access` deny responses, `can`, `authorize` | S each | design |
+| Policies with `Auth.Access` and `Auth.authorize!` are supported (ADR 0021). Gates, `can`, the `before` hook, `DenyWith`, and `DenyAsNotFound` remain | S each | supported (policies, `authorize!`) |
 | Password reset: send link (needs Mail) | L | design |
 | Password reset: token check and reset | M | wrap |
 | Email verification: `MustVerifyEmail`, `verify`, `RequireVerifiedEmail` | M + S + S | identity, wrap |
