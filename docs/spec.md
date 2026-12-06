@@ -670,8 +670,44 @@ literal. A whole number literal compares as an integer.
 - `count!` on a chain with a limit or an offset counts the rows that the chain returns, as
   `laravel-rust` does.
 - `latest()` adds no `id` order. Rows with the same `created_at` come in the order of the database.
+  A feature test calls `Test.travel!` between two creates to give the rows different times.
 - A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
 - Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
+
+### Update and delete
+
+A row update and a row delete are two more forwarding entries. The record type of `Model.Update`
+states the columns that an update accepts, as `Model.Create` does for a create:
+
+```roc
+update! : Model.Update(Note, { title : Str, body : Nullable(Str) })
+update! = Model.update!
+
+delete! : Model.Delete(Note)
+delete! = Model.delete!
+
+id = |note| note.id
+```
+
+`update!` reads the row id through the open record type `{ id : I64, ..others }`, so it needs no
+other line. `delete!` needs the `id` line: its result holds no model type, and a type variable with a
+method cannot also be a record in Roc 0.1.0. A model with no `id` method gets a "missing method"
+error at its `delete!` entry.
+
+| Verb | Laravel | Result |
+| --- | --- | --- |
+| `note.update!(fields)` | `$note->update($fields)` | `Try(Note, Laravel.Error)`: the row as the database holds it |
+| `note.delete!()` | `$note->delete()` | `Try({}, Laravel.Error)` |
+| `Note.query().filter(..).update!(fields)` | `Note::where(..)->update($fields)` | `Try(U64, Laravel.Error)`: the number of rows |
+| `Note.query().filter(..).delete!()` | `Note::where(..)->delete()` | `Try(U64, Laravel.Error)`: the number of rows |
+
+- Each update sets `updated_at` to the framework clock, unless the fields set it or the model has no
+  `updated_at` field. The chain update does this as the `laravel-rust` mass update does.
+- A row update of a row that is gone returns `Framework(failure)`. A row delete of a row that is
+  gone returns `Ok({})`.
+- A chain update or delete with an order, a limit, or an offset returns `Framework(failure)`,
+  because the `laravel-rust` builder refuses it.
+- The writes run no model events.
 
 ### Transactions
 
@@ -983,6 +1019,17 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
   `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
   the response, so the chain continues.
+- Database assertions check a table of the test database. Each one records a failure and returns
+  `{}`.
+  - `Test.assert_database_has!(table, columns)` fails when no row has the column values.
+  - `Test.assert_database_missing!(table, columns)` fails when a row has the column values.
+  - `Test.assert_database_count!(table, count)` fails when the table has another number of rows.
+  - `columns` is any `Json.Encodable` record, such as `{ email: user.email }`. An annotated
+    `Nullable` `Null` matches SQL NULL. A number matches the same number, so `1` matches `1.0`.
+- `Test.travel!(Seconds(n))` moves the clock of the application forward and stops it there until the
+  test ends. The amount is `Seconds`, `Minutes`, `Hours`, or `Days`. `Timestamp.now!` and the
+  timestamps of a create read this clock. Travel twice to make two rows exactly `n` seconds apart:
+  the first travel stops the clock.
 - A test continues after a failed assertion. An `Err` from the body fails the test. A server error
   that no assertion read fails the test.
 - Each feature test gets a new application and a migrated test database. The host discards the

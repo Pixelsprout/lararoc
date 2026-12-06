@@ -34,6 +34,14 @@ User := {
 	find! : Model.Find(User)
 	find! = Model.find!
 
+	update! : Model.Update(User, { name : Str })
+	update! = Model.update!
+
+	delete! : Model.Delete(User)
+	delete! = Model.delete!
+
+	id = |user| user.id
+
 	factory : () -> Factory(User, Fillable)
 	factory = || Factory.new(definition!, User.create!)
 

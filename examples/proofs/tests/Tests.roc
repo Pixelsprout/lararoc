@@ -1,5 +1,6 @@
 import pf.Test
 import Bindings
+import DatabaseAssertions
 import Events
 import Factories
 import Fakes
@@ -115,5 +116,5 @@ Tests := [].{
 		Logins.acting_as_is_the_logged_in_user,
 		Logins.intended_goes_to_the_kept_page,
 		Logins.an_auth_effect_outside_a_request_fails,
-	].concat(Queries.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all)
 }

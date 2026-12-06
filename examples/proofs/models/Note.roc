@@ -28,6 +28,17 @@ Note := {
 	query : Model.Query(Note)
 	query = Model.query
 
+	update! : Model.Update(Note, { title : Str })
+	update! = Model.update!
+
+	delete! : Model.Delete(Note)
+	delete! = Model.delete!
+
+	id = |note| note.id
+
 	title : Note -> Str
 	title = |note| note.title
+
+	author : Note -> Str
+	author = |note| note.author
 }

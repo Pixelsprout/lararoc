@@ -12,8 +12,8 @@ use crate::roc_platform_abi::{
     HostDbFirstArg2, HostDbFirstResult, HostDbFirstResultPayload, HostDbFirstResultTag, RocList, RocStr,
     AllOrLimitTag, AscOrDesc, BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInList as RocOperator,
     BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListTag as RocOperatorTag,
-    CountOrExistsOrFirstOrGet as RocVerb, HostDbQueryArg0, HostDbQueryOk, HostDbQueryResult, HostDbQueryResultPayload,
-    HostDbQueryResultTag,
+    CountOrExistsOrFirstOrGet as RocVerb, HostDbDeleteArgs, HostDbDeleteResult, HostDbDeleteResultPayload,
+    HostDbDeleteResultTag, HostDbQueryArg0, HostDbQueryOk, HostDbQueryResult, HostDbQueryResultPayload, HostDbQueryResultTag,
 };
 
 fn cell_from_roc(cell: &RocCell) -> Cell {
@@ -132,14 +132,12 @@ fn query_arguments(
     columns: RocList<HostDbFirstArg2>,
 ) -> (String, Vec<Pair>, Vec<Column>) {
     let name = table.as_str().to_owned();
-    let rust_pairs = pairs.as_slice().iter().map(|pair| (pair.column.as_str().to_owned(), cell_from_roc(&pair.cell))).collect();
     let rust_columns = columns_from_roc(&columns);
     unsafe {
         table.decref(roc_host());
-        abi::decref_list_of_anon_struct7ab8752fd5873470(pairs, roc_host());
         abi::decref_list_of_anon_struct6ff20c899bbc9eab(columns, roc_host());
     }
-    (name, rust_pairs, rust_columns)
+    (name, pairs_from_roc(pairs), rust_columns)
 }
 
 #[unsafe(no_mangle)]
@@ -201,6 +199,68 @@ pub extern "C" fn roc_db_query(chain: HostDbQueryArg0, columns: RocList<HostDbFi
         Err(error) => HostDbQueryResult {
             payload: HostDbQueryResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostDbQueryResultTag::Err,
+        },
+    }
+}
+
+fn pairs_from_roc(pairs: RocList<HostDbFirstArg1>) -> Vec<Pair> {
+    let copied = pairs.as_slice().iter().map(|pair| (pair.column.as_str().to_owned(), cell_from_roc(&pair.cell))).collect();
+    unsafe { abi::decref_list_of_anon_struct7ab8752fd5873470(pairs, roc_host()) };
+    copied
+}
+
+fn count_result(result: laravel::Result<u64>) -> HostDbDeleteResult {
+    match result {
+        Ok(count) => HostDbDeleteResult { payload: HostDbDeleteResultPayload { ok: ManuallyDrop::new(count) }, tag: HostDbDeleteResultTag::Ok },
+        Err(error) => HostDbDeleteResult {
+            payload: HostDbDeleteResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
+            tag: HostDbDeleteResultTag::Err,
+        },
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_db_update(
+    chain: HostDbQueryArg0,
+    pairs: RocList<HostDbFirstArg1>,
+    columns: RocList<HostDbFirstArg2>,
+) -> HostDbDeleteResult {
+    let chain = chain_from_roc(chain);
+    let pairs = pairs_from_roc(pairs);
+    let rust_columns = columns_from_roc(&columns);
+    unsafe { abi::decref_list_of_anon_struct6ff20c899bbc9eab(columns, roc_host()) };
+    count_result(context::block_on(database::update(chain, pairs, rust_columns)))
+}
+
+/// The glue gives a hosted function with one record argument its own struct, with the fields of the chain.
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_db_delete(chain: HostDbDeleteArgs) -> HostDbDeleteResult {
+    let chain = chain_from_roc(HostDbQueryArg0 {
+        limit: chain.limit,
+        offset: chain.offset,
+        conditions: chain.conditions,
+        orders: chain.orders,
+        table: chain.table,
+    });
+    count_result(context::block_on(database::delete(chain)))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_db_update_row(
+    table: RocStr,
+    id: i64,
+    pairs: RocList<HostDbFirstArg1>,
+    columns: RocList<HostDbFirstArg2>,
+) -> HostDbCreateResult {
+    let (table, pairs, columns) = query_arguments(table, pairs, columns);
+    match context::block_on(database::update_row(table, id, pairs, columns)) {
+        Ok(row) => HostDbCreateResult {
+            payload: HostDbCreateResultPayload { ok: ManuallyDrop::new(row_to_roc(row)) },
+            tag: HostDbCreateResultTag::Ok,
+        },
+        Err(error) => HostDbCreateResult {
+            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
+            tag: HostDbCreateResultTag::Err,
         },
     }
 }
