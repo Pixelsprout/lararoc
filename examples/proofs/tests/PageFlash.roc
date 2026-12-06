@@ -9,13 +9,12 @@ PageFlash := [].{
 		Ok({})
 	})
 
-	## The exact props text shows that the toast is not a prop.
+	## `BadPageChecks.roc` shows that the toast is not a prop.
 	a_redirect_carries_its_page_flash_to_the_next_page : Test
 	a_redirect_carries_its_page_flash_to_the_next_page = Test.new("a redirect carries its page flash to the next page", |{}| {
 		_ = Test.post("/flash/redirect").header("X-Inertia", "true").follow_redirects().send!()
 			.assert_ok!()
-			.assert_json!({ flash: { toast: { type: "success", message: "Saved." } } })
-			.assert_see!("\"props\":{\"errors\":{},\"shared\":\"yes\",\"status\":null,\"head\":[\"<title data-inertia=\\\"title\\\">Laravel</title>\"]},\"url\"")
+			.assert_inertia!(|page| page.component("Plain").flash("toast", { type: "success", message: "Saved." }))
 		Ok({})
 	})
 

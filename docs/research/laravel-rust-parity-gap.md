@@ -138,7 +138,7 @@ Supported: `Inertia.render` with eager props, shared props, `error_page`, the In
 | `Redirect.with`, `with_input`, `with_errors`, `Inertia.location` | S each | wrap |
 | History encryption, `clear_history`, SSR control | S | wrap |
 | Session `pull`, `all`, `reflash`, `keep`, `now`, `flush`, `regenerate`, `invalidate` | S | wrap |
-| Inertia page assertions, view assertions, session assertions | M + S + S | design, wrap |
+| Inertia page checks `component`, `has_count`, `equals`, and `flash` are supported (`assert_inertia!`). The other page checks, view assertions, and session assertions remain | M + S + S | supported (page checks) |
 | Custom session store | M | design |
 
 Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)` is a runtime builder with about 80 rules (`laravel-rust-http/src/validation/mod.rs:1107`). `Rule::custom` takes a value, so one host rule type can call into Roc. The framework renderer of `InvalidInput` attaches the old input from the request.
