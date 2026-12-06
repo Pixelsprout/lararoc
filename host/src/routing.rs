@@ -5,6 +5,7 @@ use std::sync::OnceLock;
 
 use laravel::Application;
 use laravel::console::{Commands, Console, clap};
+use laravel::auth::{AuthConfig, Authenticate, RedirectIfAuthenticated, __PageKind};
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::{IntoResponse, Json, Redirect, Request, Response};
 use laravel::inertia;
@@ -29,6 +30,7 @@ struct Slot {
     uri: String,
     name: Option<String>,
     without: Vec<String>,
+    middleware: Vec<String>,
 }
 
 // The command `test` configures one application per test from the same description, so the
@@ -46,6 +48,7 @@ pub fn install(builder: ApplicationBuilder, web: Vec<RouteDescription>, api: Vec
                 uri: route.uri,
                 name: Some(route.name).filter(|name| !name.is_empty()),
                 without: route.without,
+                middleware: route.middleware,
             })
         };
         let table: Vec<Slot> = slots(Group::Web, web).chain(slots(Group::Api, api)).collect();
@@ -69,6 +72,27 @@ pub fn register(group: Group, router: &mut Router) {
                 other => panic!("the platform sent an unknown built-in middleware {other}"),
             };
         }
+        for built_in in &route.middleware {
+            match built_in.as_str() {
+                "Authenticate" => registered.middleware(Authenticate),
+                "RedirectIfAuthenticated" => registered.middleware(RedirectIfAuthenticated),
+                other => panic!("the platform sent an unknown route middleware {other}"),
+            };
+        }
+    }
+}
+
+/// Marks the route named `login` as the login page, and the route named `dashboard`, else
+/// `home`, as the home page, as Laravel finds these pages by name. `Route.problems` keeps these
+/// routes to `GET` or `ANY`.
+pub fn mark_pages(auth: &mut AuthConfig) {
+    let table = TABLE.get().expect("routing::install runs before the pages are marked");
+    let slot_named = |name: &str| table.iter().position(|route| route.name.as_deref() == Some(name));
+    if let Some(slot) = slot_named("login") {
+        (pool()[slot].page)(auth, __PageKind::Login);
+    }
+    if let Some(slot) = slot_named("dashboard").or_else(|| slot_named("home")) {
+        (pool()[slot].page)(auth, __PageKind::Home);
     }
 }
 
@@ -262,6 +286,7 @@ impl RouteList {
 struct Entry {
     add: for<'a> fn(&'a mut Router, &str, &str) -> &'a mut Route,
     url: fn(Vec<(String, String)>) -> laravel::Result<String>,
+    page: fn(&mut AuthConfig, __PageKind),
 }
 
 fn add_slot<'a, const SLOT: usize>(router: &'a mut Router, method: &str, uri: &str) -> &'a mut Route {
@@ -281,6 +306,10 @@ fn url_slot<const SLOT: usize>(params: Vec<(String, String)>) -> laravel::Result
     laravel::url::route(roc_route::<SLOT>, params)
 }
 
+fn page_slot<const SLOT: usize>(auth: &mut AuthConfig, kind: __PageKind) {
+    auth.__page(kind, roc_route::<SLOT>, "the route name");
+}
+
 fn route_url(slot: usize, params: Vec<(String, String)>) -> laravel::Result<String> {
     (pool()[slot].url)(params)
 }
@@ -292,7 +321,7 @@ fn pool() -> &'static [Entry] {
 
 macro_rules! block {
     ($entries:ident, $high:literal, $($low:literal)*) => {
-        $( $entries.push(Entry { add: add_slot::<{ $high * 32 + $low }>, url: url_slot::<{ $high * 32 + $low }> }); )*
+        $( $entries.push(Entry { add: add_slot::<{ $high * 32 + $low }>, url: url_slot::<{ $high * 32 + $low }>, page: page_slot::<{ $high * 32 + $low }> }); )*
     };
 }
 

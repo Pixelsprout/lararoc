@@ -191,7 +191,7 @@ The check reports these rules. No rule has a Rust copy. The label of a route is 
 
 | Item | Rule |
 | --- | --- |
-| Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. |
+| Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. A route has a route middleware and no session: it is an `api` route, or it excludes `StartSession`. A route named `login`, `dashboard`, or `home` is not a `GET` or `ANY` route. |
 | Command | A name is empty, has a space, or occurs twice. The app has more than 256 commands. |
 | Migration | A name is empty or occurs twice. The app has more than 1,024 migrations. |
 | Event | The event of a listener has an empty name. An event exists only through its listeners, so the check reads the name from each listener. |
@@ -208,6 +208,8 @@ The lines of these rules have these forms:
 - channel 2 has an empty name
 - channel 1 and channel 3 both have the name "orders"
 - web: fallback has the name "missing"; a fallback route cannot have a name
+- api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group
+- web: POST /login has the name "login", so it must be a GET or ANY route
 ```
 
 ### The start checks
@@ -332,6 +334,32 @@ Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestF
 - `.without_middleware(tag)` takes a `Middleware.BuiltIn` tag only. ADR 0004 gives the reason: an
   app middleware has no identity, so a route cannot exclude it.
   `Middleware.BuiltIn : [EncryptCookies, PreventRequestForgery, StartSession]`.
+- `.middleware(tag)` adds a route middleware after the tags that the route already has.
+  `Route.group(tags, routes)` is pure. It adds the tags before the tags that each route already
+  has, so an outer group runs first. Both remove a duplicate tag and keep the first, as Laravel
+  `unique()` does. ADR 0018 gives the design.
+  `Middleware.RouteBuiltIn : [Authenticate, RedirectIfAuthenticated]`. A route cannot add a
+  `Middleware.BuiltIn` tag, and cannot exclude a `Middleware.RouteBuiltIn` tag.
+- Route middleware runs after the group middleware, so `StartSession` runs before `Authenticate`.
+- `Authenticate` sends a guest to the route named `login`. A request that expects JSON, or any
+  request in an app with no `login` route, gets 401.
+- `RedirectIfAuthenticated` sends a logged-in user to the route named `dashboard`, else to the
+  route named `home`, else to `/`.
+- The host marks these routes as the login and home pages from their names. The app writes no
+  mark. The marks use the doc-hidden `AuthConfig::__page`.
+
+```roc
+routes = [
+	Route.group([RedirectIfAuthenticated], [
+		Route.get("/login", AuthenticatedSession.create!).name("login"),
+		Route.post("/login", AuthenticatedSession.store!),
+	]),
+	Route.group([Authenticate], [
+		Route.get("/notes", Notes.index!).name("notes.index"),
+	]),
+].join()
+```
+
 - The host replaces `route:list`. It prints `Method | URI | Name`. A Roc route with no name shows
   `Closure`. `--json` adds `name`.
 
@@ -734,8 +762,10 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `Test.request`.
 - `Test.get!(path)` returns a test response.
 - `Test.request(path)` returns a `Test.Call`. The chain methods are `.method("POST")`,
-  `.header(name, value)`, `.body(text)`, and `.with_cookies_from(response)`. `.send!()` sends the
-  request. Send a `content-type` header with a body. A call
+  `.header(name, value)`, `.body(text)`, `.with_cookies_from(response)`, and `.acting_as(user)`.
+  `.send!()` sends the request. `acting_as` takes any record with `id : I64` and sends only the id.
+  The host loads the guard row with that id. The session holds no login. An id with no row fails
+  the test. Send a `content-type` header with a body. A call
   with cookies from an earlier response continues its session.
 - The framework test client sends `sec-fetch-site: same-origin`, so a `POST` passes the forgery
   check. Send `sec-fetch-site: cross-site` to test the check.

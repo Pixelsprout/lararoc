@@ -4,6 +4,7 @@ import Factories
 import Failure
 import Input
 import Reads
+import RouteMiddleware
 import Routes
 import Sections
 import Sessions
@@ -59,5 +60,10 @@ Tests := [].{
 		Sessions.a_request_with_no_session_reads_nothing,
 		Sessions.a_write_with_no_session_is_a_framework_failure,
 		Sessions.inertia_render_outside_the_web_group_is_a_500,
+		RouteMiddleware.authenticate_sends_a_guest_to_the_login_route,
+		RouteMiddleware.authenticate_gives_a_json_guest_401,
+		RouteMiddleware.authenticate_lets_a_user_through,
+		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
+		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
 	]
 }
