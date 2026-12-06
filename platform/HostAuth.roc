@@ -15,4 +15,7 @@ HostAuth := [].{
 	## The table of the model, then its columns. The guest has no row. The one row of a user
 	## holds the cells of the kept user row, in the order of the columns.
 	user! : Str, List(Row.Column) => Try(List(List(Row.Cell)), U64)
+
+	## The handle of the framework's 403 "This action is unauthorized.".
+	deny! : {} => U64
 }

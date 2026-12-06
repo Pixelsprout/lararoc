@@ -10,6 +10,7 @@ import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
 import ../http/handlers/Logins as Logins
 import ../http/handlers/Notes as Notes
+import ../http/handlers/Policies as Policies
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
 import ../models/Note as Note
@@ -94,6 +95,9 @@ Web := [].{
 			Route.get("/auth/id", Logins.id!),
 			Route.get("/auth/user", Logins.user!),
 			Route.get("/auth/wrong-model", Logins.wrong_model!),
+			Route.get("/policy/notes/{note}", Policies.show!),
+			Route.put("/policy/notes/{note}", Policies.update!),
+			Route.get("/policy/anyone/{note}", Policies.anyone!),
 			Route.get("/welcome", |_request| Ok(Response.json({ page: "welcome" }))).name("welcome"),
 			Route.get("/nested-transaction", |_request| {
 				DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))

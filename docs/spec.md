@@ -912,6 +912,43 @@ store! = |request| {
 }
 ```
 
+Policies (ADR 0021). A policy is a module of pure abilities, such as `policies/NotePolicy.roc`.
+An ability takes the user and one model, and returns `Auth.Access`:
+
+```roc
+Auth.Access : [Allow, Deny]
+Auth.authorize! : (u, m -> Auth.Access), m => Try({}, Laravel.Error)
+	where [u.parser_for : Row.Format -> Row.Parser(u), u.table : () -> Str]
+```
+
+- The bootstrap file registers no policy. A handler passes the ability function.
+- `Auth.authorize!` decodes the logged-in user from the guard row, as `Auth.user!` does, and runs
+  the ability with the user and the model. `Allow` returns `Ok({})`.
+- `Deny` is the `laravel-rust` `Access::deny("This action is unauthorized.").authorize()`, as
+  `Framework(failure)`. The framework renders a 403: the Inertia error page with `error.message`, a
+  JSON `{"message": "This action is unauthorized."}`, or the HTML error page.
+- A guest gets the same 403, and the ability does not run.
+- A user model whose `table()` is not the guard table is `Framework(failure)`, as with `Auth.user!`.
+- Outside a route handler, `Auth.authorize!` is `Framework(failure)`.
+- `authorize!` does not find the record. A missing record is a 404 from the lookup first.
+- `DenyWith(Str)`, `DenyAsNotFound`, `Auth.can!`, the `before` hook, abilities with no model or
+  more arguments, a nullable user, and gates do not exist yet.
+
+```roc
+# policies/NotePolicy.roc
+update : User, Note -> Auth.Access
+update = |user, note| if note.user_id == user.id Allow else Deny
+
+# http/handlers/Notes.roc
+update! : Request => Try(Response, Laravel.Error)
+update! = |request| {
+	note : Note
+	note = request.model!("note")?
+	Auth.authorize!(NotePolicy.update, note)?
+	...
+}
+```
+
 ### Events and listeners
 
 An event is a nominal record that states its name (ADR 0014):

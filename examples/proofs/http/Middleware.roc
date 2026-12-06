@@ -7,7 +7,7 @@ import pf.Session
 
 Middleware := [].{
 	inertia : PfMiddleware
-	inertia = Inertia.middleware({ share!, error_page: "" })
+	inertia = Inertia.middleware({ share!, error_page: "Error" })
 
 	share! : Request => Try({ status : Nullable(Str), shared : Str }, Laravel.Error)
 	share! = |_request| {

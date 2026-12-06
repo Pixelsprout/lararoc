@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use laravel::auth::{Auth, Authenticatable, Authenticated, UserProvider};
+use laravel::auth::{Access, Auth, Authenticatable, Authenticated, UserProvider};
 use laravel::axum::extract::FromRequestParts;
 use laravel::axum::http::request::Parts;
 use laravel::container::Container;
@@ -202,4 +202,12 @@ pub async fn user(table: &str, columns: &[String]) -> laravel::Result<Option<Vec
         .map(|name| user.cell(name).ok_or_else(|| laravel::Error::msg(format!("the guard row has no column {name}"))))
         .collect::<laravel::Result<Vec<Cell>>>()?;
     Ok(Some(cells))
+}
+
+/// The error of a policy deny, which the framework renders as a 403 with the message.
+pub fn deny() -> laravel::Error {
+    match Access::deny("This action is unauthorized.").authorize() {
+        Err(error) => error,
+        Ok(()) => unreachable!("a deny always fails"),
+    }
 }
