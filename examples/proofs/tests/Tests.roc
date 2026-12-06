@@ -4,6 +4,7 @@ import Events
 import Factories
 import Failure
 import Input
+import PageFlash
 import Reads
 import RouteMiddleware
 import Routes
@@ -76,5 +77,9 @@ Tests := [].{
 		RouteMiddleware.authenticate_lets_a_user_through,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
+		PageFlash.a_render_shows_its_page_flash,
+		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
+		PageFlash.the_page_flash_lasts_for_one_page,
+		PageFlash.a_page_flash_without_the_inertia_middleware_is_a_500,
 	]
 }

@@ -124,7 +124,7 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 
 ### Views, Inertia, session, and validation
 
-Supported: `Inertia.render` with eager props, shared props, `error_page`, the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`.
+Supported: `Inertia.render` with eager props, shared props, `error_page`, the Inertia page flash (`Response.flash`, ADR 0022), the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`.
 
 | Gap | Effort | Class |
 | --- | --- | --- |

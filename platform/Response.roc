@@ -2,6 +2,8 @@
 Response := {
 	status : U16,
 	headers : List(Header),
+	## The page flash, in the order of the first `flash` of each key. Each value is JSON text.
+	page_flash : List(PageFlashEntry),
 	body : [
 		JsonBody(Str),
 		TextBody(Str),
@@ -15,27 +17,29 @@ Response := {
 }.{
 	Header : { name : Str, value : Str }
 
+	PageFlashEntry : { key : Str, value : Str }
+
 	json : a -> Response where [a.Json.Encodable([])]
-	json = |value| { status: 200, headers: [], body: JsonBody(Json.to_str(value)) }
+	json = |value| { status: 200, headers: [], page_flash: [], body: JsonBody(Json.to_str(value)) }
 
 	text : Str -> Response
-	text = |value| { status: 200, headers: [], body: TextBody(value) }
+	text = |value| { status: 200, headers: [], page_flash: [], body: TextBody(value) }
 
 	## For `Inertia.render`. `props` is JSON text.
 	inertia : Str, Str -> Response
-	inertia = |component, props| { status: 200, headers: [], body: InertiaPage({ component, props }) }
+	inertia = |component, props| { status: 200, headers: [], page_flash: [], body: InertiaPage({ component, props }) }
 
 	## For `Next.run!`.
 	downstream : U16, List(Header) -> Response
-	downstream = |code, headers| { status: code, headers, body: Downstream }
+	downstream = |code, headers| { status: code, headers, page_flash: [], body: Downstream }
 
 	## For `Redirect.to`.
 	redirect_to : Str -> Response
-	redirect_to = |path| { status: 302, headers: [], body: RedirectTo(path) }
+	redirect_to = |path| { status: 302, headers: [], page_flash: [], body: RedirectTo(path) }
 
 	## For `Redirect.route`. `params` is JSON text.
 	redirect_route : Str, Str -> Response
-	redirect_route = |name, params| { status: 302, headers: [], body: RedirectRoute({ name, params }) }
+	redirect_route = |name, params| { status: 302, headers: [], page_flash: [], body: RedirectRoute({ name, params }) }
 
 	status : Response, U16 -> Response
 	status = |response, code| { ..response, status: code }
@@ -45,6 +49,19 @@ Response := {
 	header = |response, name, value| {
 		key = name.with_ascii_lowercased()
 		{ ..response, headers: response.headers.keep_if(|old| old.name.with_ascii_lowercased() != key).append({ name, value }) }
+	}
+
+	## Adds a page flash entry: the next Inertia page shows the value in its `flash` field. A second
+	## `flash` of the same key replaces the value.
+	flash : Response, Str, a -> Response where [a.Json.Encodable([])]
+	flash = |response, key, value| {
+		entry = { key, value: Json.to_str(value) }
+		page_flash = if response.page_flash.any(|old| old.key == key) {
+			response.page_flash.map(|old| if old.key == key entry else old)
+		} else {
+			response.page_flash.append(entry)
+		}
+		{ ..response, page_flash }
 	}
 
 	## The first value of a header. Names match in any case.
@@ -70,3 +87,6 @@ expect Response.text("made").header("X-One", "1").header("x-one", "2").headers =
 expect Response.downstream(200, [{ name: "set-cookie", value: "a" }, { name: "set-cookie", value: "b" }]).find_header("Set-Cookie") == Ok("a")
 
 expect Response.text("made").find_header("X-None") == Err(NotFound)
+
+expect Response.text("made").flash("toast", "first").flash("other", 1.U64).flash("toast", "last").page_flash
+	== [{ key: "toast", value: "\"last\"" }, { key: "other", value: "1" }]

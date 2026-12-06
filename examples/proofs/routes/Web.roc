@@ -55,6 +55,9 @@ Web := [].{
 			}),
 			Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
 			Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
+			Route.get("/flash/page", |_request| Ok(Inertia.render("Plain", {}).flash("toast", { type: "success", message: "Shown." }))),
+			Route.post("/flash/redirect", |_request| Ok(Redirect.route("flash.target", {}).flash("toast", { type: "success", message: "Saved." }))),
+			Route.get("/flash/target", |_request| Ok(Inertia.render("Plain", {}))).name("flash.target"),
 			Route.get("/framework-failure", |_request| {
 				_ = MissingRow.find!(1)?
 				Ok(Response.json({}))
