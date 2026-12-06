@@ -8,6 +8,9 @@ failed=0
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "FAILED: $*"; failed=1; }
 
+step "host tests"
+(set -o pipefail; cd "$ROOT/host" && cargo test --release --lib --locked 2>&1 | grep -E '^test |panicked|^error') || fail "host tests"
+
 for app in examples/*/; do
 	cd "$ROOT/$app"
 	step "$app: roc check"

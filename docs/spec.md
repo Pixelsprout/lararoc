@@ -555,6 +555,18 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
   `time`, `binary`, `uuid`, `ulid`, `foreign_id`, `soft_deletes()`. Built modifiers beyond the
   proven ones: `unsigned`, `use_current`. `length` takes a `U64`. The first spec promised every
   Laravel schema method by name, so the platform builds these common ones now.
+- Foreign-key modifiers: `constrained` and `cascade_on_delete`.
+  `Table.foreign_id("user_id").constrained().cascade_on_delete()` adds a foreign key from `user_id`
+  to `users.id` and deletes a note when its user is deleted. `constrained` takes the table from the
+  column name, as laravel-rust does: it removes `_id` and makes the plural.
+- The host applies the modifiers in list order. Column modifiers such as `nullable` come before
+  `constrained`. Key modifiers such as `cascade_on_delete` come after it.
+  `Table.foreign_id("user_id").nullable().constrained()` makes a nullable column with a foreign key.
+- Each of these orders fails the migration with a message that names the modifier: a
+  `cascade_on_delete` before `constrained` or with no `constrained`, a column modifier after
+  `constrained`, and `constrained` on an item that is not `foreign_id`.
+- Out of scope: `references(table)`, `column`, the other on-delete and on-update actions,
+  `drop_foreign`, and foreign keys with more than one column.
 - The proven and built items and modifiers are the full set. Each other Laravel schema method takes
   its Laravel name in Roc casing when it is added.
 - Schema operations: `Schema.create`, `Schema.table` (alter), `Schema.drop`, `Schema.drop_if_exists`.
