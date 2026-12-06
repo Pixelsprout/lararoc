@@ -1,4 +1,6 @@
 //! The Rust host of the Roc platform. It wraps `laravel-rust`.
+// A host test has no C `main`, so most of the bridge is unreachable there.
+#![cfg_attr(test, allow(dead_code))]
 
 mod auth;
 mod bridge;

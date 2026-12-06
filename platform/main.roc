@@ -26,6 +26,7 @@ platform ""
 		Next,
 		Nullable,
 		PasswordHash,
+		Query,
 		Queue,
 		Redirect,
 		RememberToken,
@@ -63,6 +64,7 @@ platform ""
 		"roc_db_commit": HostDb.commit!,
 		"roc_db_create": HostDb.create!,
 		"roc_db_first": HostDb.first!,
+		"roc_db_query": HostDb.query!,
 		"roc_db_rollback": HostDb.rollback!,
 		"roc_event_dispatch": HostEvent.dispatch!,
 		"roc_fake_email": HostFake.email!,
@@ -129,6 +131,8 @@ import Model
 import Next
 import Nullable
 import PasswordHash
+import Operand
+import Query
 import Queue
 import Redirect
 import RememberToken
