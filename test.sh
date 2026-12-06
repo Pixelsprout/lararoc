@@ -117,6 +117,24 @@ else
 	fail "BadRequests exit $code"; printf '%s\n' "$output"
 fi
 
+step "the command test records each failed page check"
+output=$(APP_ENV=testing roc BadPageChecks.roc test 2>&1); code=$?
+missing=""
+for message in 'Tests: 2 failed, 0 passed' \
+	'expected Inertia prop `items` to have 3 items, but it has 2' \
+	'unexpected value of Inertia prop `note.title`' \
+	'unexpected Inertia flash data `note.title`' \
+	'expected status 201 Created, got 200 OK' \
+	'expected the Inertia page to have prop `toast`'; do
+	printf '%s\n' "$output" | grep -qF "$message" || missing="$missing
+  $message"
+done
+if [ "$code" = 1 ] && [ -z "$missing" ]; then
+	echo "recorded each failure"
+else
+	fail "BadPageChecks exit $code, missing:$missing"; printf '%s\n' "$output"
+fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 

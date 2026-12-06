@@ -9,12 +9,15 @@ HostTest := [].{
 
 	assert! : U64, Assertion => {}
 
-	## A check of `TestResponse`. `Json` holds JSON text.
+	## A check of `TestResponse`. `Json` and each `value` hold JSON text.
 	Assertion := [
 		Ok,
 		Json(Str),
 		InertiaPage,
 		InertiaComponent(Str),
+		InertiaHasCount({ path : Str, count : U64 }),
+		InertiaEquals({ path : Str, value : Str }),
+		InertiaFlash({ path : Str, value : Str }),
 		Status(U16),
 		See(Str),
 		DontSee(Str),

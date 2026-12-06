@@ -5,6 +5,7 @@ import Factories
 import Fakes
 import Failure
 import Input
+import PageChecks
 import PageFlash
 import Queries
 import Reads
@@ -93,6 +94,8 @@ Tests := [].{
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_on_the_login_route_home,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
+		PageChecks.has_count_counts_the_items,
+		PageChecks.equals_reads_a_dotted_path,
 		PageFlash.a_render_shows_its_page_flash,
 		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
 		PageFlash.the_page_flash_lasts_for_one_page,

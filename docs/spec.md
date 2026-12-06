@@ -938,6 +938,26 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
   `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
   the response, so the chain continues.
+- `assert_inertia!` takes a pure chain of page checks. The host runs each check on the
+  `laravel-rust` `AssertablePage`, and each failed check records its own failure. With no check,
+  the response must hold an Inertia page. The page checks are:
+  - `.component(name)`: the page component is `name`.
+  - `.has_count(path, count)`: the prop at `path` is a list or a record with `count` items.
+  - `.equals(path, value)`: the prop at `path` equals `value`. Records match in any field order.
+  - `.flash(path, value)`: the page `flash` field at `path` equals `value` (ADR 0022). It does not
+    read the props.
+  - A path is dotted, and a number selects a list item, such as `notes.data.0.id`. A `value`
+    satisfies `Json.Encodable([])`. The names come from `laravel-rust`, because `where` is a
+    reserved word in Roc.
+  - A missing prop fails `has_count` and `equals`. There is no check for a missing prop or a missing
+    page flash key.
+
+```roc
+_ = Test.post("/notes").form({ title: "Groceries" }).follow_redirects().send!()
+	.assert_inertia!(|page| page.component("Notes/Show")
+		.equals("note.title", "Groceries")
+		.flash("toast", { type: "success", message: "Note created." }))
+```
 - A test continues after a failed assertion. An `Err` from the body fails the test. A server error
   that no assertion read fails the test.
 - Each feature test gets a new application and a migrated test database. The host discards the
