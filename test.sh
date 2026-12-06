@@ -107,6 +107,16 @@ else
 	fail "BadAssertion exit $code"; printf '%s\n' "$output"
 fi
 
+step "the command test fails a request that the host refuses"
+output=$(APP_ENV=testing roc BadRequests.roc test 2>&1); code=$?
+if [ "$code" = 1 ] && printf '%s\n' "$output" | grep -qF 'Tests: 2 failed, 0 passed' \
+	&& printf '%s\n' "$output" | grep -qF 'POST /echo: acting_as found no user with the id 4242' \
+	&& printf '%s\n' "$output" | grep -qF 'POST /echo: the form field `tags` has a nested value'; then
+	echo "failed both tests"
+else
+	fail "BadRequests exit $code"; printf '%s\n' "$output"
+fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 

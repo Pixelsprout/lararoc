@@ -7,6 +7,7 @@ import Failure
 import Input
 import PageFlash
 import Reads
+import Requests
 import RouteMiddleware
 import Routes
 import Sections
@@ -89,10 +90,17 @@ Tests := [].{
 		RouteMiddleware.authenticate_gives_a_json_guest_401,
 		RouteMiddleware.authenticate_lets_a_user_through,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
+		RouteMiddleware.redirect_if_authenticated_sends_a_user_on_the_login_route_home,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
 		PageFlash.a_render_shows_its_page_flash,
 		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
 		PageFlash.the_page_flash_lasts_for_one_page,
 		PageFlash.a_page_flash_without_the_inertia_middleware_is_a_500,
+		Requests.put_and_delete_reach_their_routes,
+		Requests.a_form_reaches_the_handler,
+		Requests.a_json_record_with_an_empty_title_gets_422,
+		Requests.the_last_body_wins,
+		Requests.from_sets_the_page_that_a_redirect_goes_back_to,
+		Requests.follow_redirects_returns_the_final_get,
 	]
 }

@@ -28,6 +28,13 @@ RouteMiddleware := [].{
 		Ok({})
 	})
 
+	redirect_if_authenticated_sends_a_user_on_the_login_route_home : Test
+	redirect_if_authenticated_sends_a_user_on_the_login_route_home = Test.new("RedirectIfAuthenticated sends a user on the login route to the home route", |{}| {
+		user = User.factory().create!()?
+		_ = Test.request("/login").acting_as(user).send!().assert_redirect_to!("/home")
+		Ok({})
+	})
+
 	redirect_if_authenticated_lets_a_guest_through : Test
 	redirect_if_authenticated_lets_a_guest_through = Test.new("RedirectIfAuthenticated lets a guest through", |{}| {
 		_ = Test.get!("/login").assert_ok!().assert_json!({ page: "login" })

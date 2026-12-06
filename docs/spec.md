@@ -860,12 +860,26 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_redirect_to!` to prove their criteria, and the Part 2 tests use `assert_status!` and
   `Test.request`.
 - `Test.get!(path)` returns a test response.
-- `Test.request(path)` returns a `Test.Call`. The chain methods are `.method("POST")`,
-  `.header(name, value)`, `.body(text)`, `.with_cookies_from(response)`, and `.acting_as(user)`.
-  `.send!()` sends the request. `acting_as` takes any record with `id : I64` and sends only the id.
-  The host loads the guard row with that id. The session holds no login. An id with no row fails
-  the test. Send a `content-type` header with a body. A call
-  with cookies from an earlier response continues its session.
+- `Test.request(path)` returns a `Test.Call` for a GET. `Test.post(path)`, `Test.put(path)`, and
+  `Test.delete(path)` return a `Test.Call` with that method. There is no `patch`; use
+  `.method("PATCH")`. `.send!()` sends the request. The chain methods are:
+  - `.method(text)` and `.header(name, value)`.
+  - `.body(text)` sends the text as it is. Send a `content-type` header with it.
+  - `.form(record)` sends the record as `application/x-www-form-urlencoded`. Each field must be
+    text, a number, or a `Bool`. A nested record or a list fails the test, and the host does not
+    send the request.
+  - `.json(record)` sends the record as JSON and sets `Accept: application/json`.
+  - The last `body`, `form`, or `json` call sets the body. A call with none sends no body.
+  - `.from(page)` sets the `Referer` header to the page, so a redirect back returns to it.
+  - `.follow_redirects()` follows each redirect within the app and returns the last response. A
+    `301`, `302`, or `303` becomes a GET with no body. The cookies carry over. Ten redirects fail
+    the test.
+  - `.with_cookies_from(response)` continues the session of an earlier response.
+  - `.acting_as(user)` takes any record with `id : I64` and sends only the id. The host loads the
+    guard row with that id through the provider of the session guard. The session holds no login.
+    An id with no row fails the test with a message that names the id, and the host does not send
+    the request.
+- An assertion on a request that the host did not send adds no second failure.
 - The framework test client sends `sec-fetch-site: same-origin`, so a `POST` passes the forgery
   check. Send `sec-fetch-site: cross-site` to test the check.
 - `Test.new(name, body).with_env(name, value)` sets an environment variable for the application of
@@ -1785,7 +1799,7 @@ prevent a later addition, the line says so.
   `Session.regenerate!`, `invalidate!`, `token!`, and the auth pages. The host user type must not
   prevent them.
 - Queued listeners, typed broadcast events, presence channels, and `Broadcast.send!`.
-- The test helpers `form`, `json`, and `acting_as`; the database assertions and `has`, `missing`,
+- The test helpers `with_session`, `attach`, `with_ip`, `token`, and `cookie`; the database assertions and `has`, `missing`,
   `prop`; each subsystem fake; `Fake.seed!`, `Test.seed!`, parallel tests, and a test filter.
 - Schedule methods with a `Weekday` or a list argument, such as `weekly_on` and `days`.
 - A check that a model's columns match the migrations.

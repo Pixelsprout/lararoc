@@ -27,6 +27,7 @@ Web := [].{
 			Route.get("/links/missing", Links.missing!),
 			Route.get("/go", |_request| Ok(Redirect.to("/users/8"))),
 			Route.post("/items", Items.echo!),
+			Route.post("/items/redirect", |_request| Ok(Redirect.to("/anything"))),
 			Route.put("/items/{id}", Items.echo!),
 			Route.patch("/items/{id}", Items.echo!),
 			Route.delete("/items/{id}", Items.echo!),
