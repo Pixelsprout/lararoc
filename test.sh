@@ -120,6 +120,16 @@ expect_failure "the first failed count" 'expected the `users` table to have 5 ro
 expect_failure "the count after the failure" 'expected the `users` table to have 6 rows, but it has 1 row'
 if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
 
+step "the command test fails a request that the host refuses"
+output=$(APP_ENV=testing roc BadRequests.roc test 2>&1); code=$?
+if [ "$code" = 1 ] && printf '%s\n' "$output" | grep -qF 'Tests: 2 failed, 0 passed' \
+	&& printf '%s\n' "$output" | grep -qF 'POST /echo: acting_as found no user with the id 4242' \
+	&& printf '%s\n' "$output" | grep -qF 'POST /echo: the form field `tags` has a nested value'; then
+	echo "failed both tests"
+else
+	fail "BadRequests exit $code"; printf '%s\n' "$output"
+fi
+
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
 

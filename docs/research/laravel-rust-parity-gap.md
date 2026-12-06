@@ -222,7 +222,7 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | Social login: built-in providers | S to M | wrap |
 | Social login: custom providers | L | design, identity |
 | `encrypt_string` and `decrypt_string`, encrypted columns | S + M | wrap, design |
-| `acting_as`, `assert_authenticated`, `assert_guest` | M | design |
+| `acting_as` is supported (`Test.Call.acting_as`). `assert_authenticated` and `assert_guest` remain | M | supported (`acting_as`) |
 
 ### Queues, scheduling, processes, and tasks
 
@@ -315,7 +315,7 @@ Supported: commands with a name and a description, `line`, `info`, `warn`, `erro
 | Value assertions in a test body | S | design |
 | Test name filter | S | tooling |
 | Parallel tests | L | design |
-| Request helpers: `json`, `form`, `follow_redirects`, `with_session` | S | wrap |
+| Request helpers: `post`, `put`, `delete`, `json`, `form`, `from`, `follow_redirects`, and `acting_as` are supported. `with_session` remains | S | supported (except `with_session`) |
 | More response assertions: JSON path, session, cookie, validation | M | wrap |
 | Database assertions: `assert_database_empty`, `assert_model_exists`, `assert_model_missing` (`has`, `missing`, and `count` are supported) | S | wrap |
 | Framework config sections: logging, session, cache, mail, server, view | S to M each | wrap |

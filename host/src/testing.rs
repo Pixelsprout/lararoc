@@ -207,21 +207,44 @@ pub fn trace(function: &str, detail: &str) {
 
 /// `Test.get!` on the Roc thread of the test body.
 pub fn get(path: String) -> u64 {
-    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new(), body: String::new(), acting_as: Vec::new() })
+    send(Call { path, method: "GET".to_owned(), ..Call::default() })
 }
 
-#[derive(serde::Deserialize)]
+/// The response id of a request that did not run. Its failure is already recorded.
+const NOT_SENT: u64 = u64::MAX;
+
+#[derive(Default, serde::Deserialize)]
+#[serde(default)]
 pub struct Call {
     path: String,
     method: String,
     headers: Vec<Header>,
     cookies_from: Vec<u64>,
-    /// Empty sends no body.
-    #[serde(default)]
+    body_kind: BodyKind,
+    /// JSON text when `body_kind` is `form` or `json`.
     body: String,
+    /// Empty, or the one page of the `Referer` header.
+    from: Vec<String>,
+    follow_redirects: bool,
     /// Empty, or the id of the one user that the request acts as.
-    #[serde(default)]
     acting_as: Vec<i64>,
+}
+
+#[derive(Default, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum BodyKind {
+    #[default]
+    #[serde(rename = "")]
+    None,
+    Raw,
+    Form,
+    Json,
+}
+
+enum Body {
+    Raw,
+    Form(serde_json::Value),
+    Json(serde_json::Value),
 }
 
 #[derive(serde::Deserialize)]
@@ -230,53 +253,102 @@ struct Header {
     value: String,
 }
 
+/// A form body is flat: each field is a scalar, as `serde_urlencoded` requires.
+fn form_fields(text: &str) -> Result<serde_json::Value, String> {
+    let value: serde_json::Value = serde_json::from_str(text).map_err(|error| format!("the form is not a record: {error}"))?;
+    let serde_json::Value::Object(fields) = &value else {
+        return Err("the form is not a record".to_owned());
+    };
+    if let Some((name, _)) = fields.iter().find(|(_, field)| field.is_object() || field.is_array()) {
+        return Err(format!("the form field `{name}` has a nested value; a form takes only text, numbers, and Bool"));
+    }
+    Ok(value)
+}
+
+fn json_value(text: &str) -> Result<serde_json::Value, String> {
+    serde_json::from_str(text).map_err(|error| format!("the JSON body is not valid: {error}"))
+}
+
+fn fail(failure: String) -> u64 {
+    running().as_mut().expect("no test is running").failures.push(failure);
+    NOT_SENT
+}
+
 /// `Test.request(..).send!()`. The request runs on the Roc thread of the test body, so a dispatch
 /// function that the request calls runs inline on that thread.
 pub fn send(call: Call) -> u64 {
     trace("Test.send!", &call.path);
     let label = format!("{} {}", call.method, call.path);
     let Ok(method) = call.method.parse::<laravel::http::Method>() else {
-        running().as_mut().expect("no test is running").failures.push(format!("{label}: the method is not valid"));
-        return u64::MAX;
+        return fail(format!("{label}: the method is not valid"));
     };
-    let request = {
+    let body = match call.body_kind {
+        BodyKind::None => None,
+        BodyKind::Raw => Some(Body::Raw),
+        BodyKind::Form => match form_fields(&call.body) {
+            Ok(value) => Some(Body::Form(value)),
+            Err(problem) => return fail(format!("{label}: {problem}")),
+        },
+        BodyKind::Json => match json_value(&call.body) {
+            Ok(value) => Some(Body::Json(value)),
+            Err(problem) => return fail(format!("{label}: {problem}")),
+        },
+    };
+    let acting_as = match call.acting_as.first().copied() {
+        Some(id) => match context::block_on(crate::auth::find(id)) {
+            Ok(Some(user)) => Some(user),
+            Ok(None) => return fail(format!("{label}: acting_as found no user with the id {id}")),
+            Err(error) => return fail(format!("{label}: acting_as could not load the user with the id {id}: {error}")),
+        },
+        None => None,
+    };
+    let response = {
         let guard = running();
         let current = guard.as_ref().expect("no test is running");
-        let mut request = current.application.request(method, &call.path);
-        for header in &call.headers {
-            request = request.header(&header.name, &header.value);
-        }
-        if !call.body.is_empty() {
-            request = request.body(call.body.clone());
-        }
-        for id in &call.cookies_from {
-            if let Some(slot) = usize::try_from(*id).ok().and_then(|id| current.responses.get(id)) {
-                request = request.with_cookies_from(&slot.response);
+        // A builder panics on a header that is not valid, and awaiting panics after ten redirects.
+        quietly(|| {
+            let mut request = current.application.request(method, &call.path);
+            for header in &call.headers {
+                request = request.header(&header.name, &header.value);
             }
-        }
-        request
+            request = match body {
+                None => request,
+                Some(Body::Raw) => request.body(call.body.clone()),
+                Some(Body::Form(value)) => request.form(value),
+                Some(Body::Json(value)) => request.json(value),
+            };
+            for id in &call.cookies_from {
+                if let Some(slot) = usize::try_from(*id).ok().and_then(|id| current.responses.get(id)) {
+                    request = request.with_cookies_from(&slot.response);
+                }
+            }
+            if let Some(page) = call.from.first() {
+                request = request.from(page);
+            }
+            if call.follow_redirects {
+                request = request.follow_redirects();
+            }
+            if let Some(user) = &acting_as {
+                request = request.acting_as(user);
+            }
+            request
+        })
     };
-    let acting_as = call.acting_as.first().copied();
-    let response = context::block_on(async move {
-        let request = match acting_as {
-            Some(id) => match crate::auth::find(id).await? {
-                Some(user) => request.acting_as(&user),
-                None => return Err(laravel::Error::msg(format!("acting_as found no user with the id {id}"))),
-            },
-            None => request,
-        };
-        Ok::<_, laravel::Error>(request.await)
-    });
+    let response = response.and_then(|request| quietly(|| context::block_on(async move { Ok::<_, laravel::Error>(request.await) })));
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
     match response {
-        Ok(response) => {
+        Ok(Ok(response)) => {
             running.responses.push(Slot { request: label, response, read: false });
             (running.responses.len() - 1) as u64
         }
-        Err(error) => {
+        Ok(Err(error)) => {
             running.failures.push(format!("{label} did not run: {error}"));
-            u64::MAX
+            NOT_SENT
+        }
+        Err(message) => {
+            running.failures.push(format!("{label} did not run: {message}"));
+            NOT_SENT
         }
     }
 }
@@ -298,6 +370,9 @@ pub enum Assertion {
 pub fn assert(id: u64, assertion: Assertion) {
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
+    if id == NOT_SENT {
+        return;
+    }
     let Some(slot) = usize::try_from(id).ok().and_then(|id| running.responses.get_mut(id)) else {
         running.failures.push(format!("the assertion names the response {id}, which this test did not get"));
         return;

@@ -28,9 +28,28 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 	## A GET request with headers, a body, or the cookies of an earlier response. `send!` sends it.
 	request : Str -> Call
-	request = |path| Call.{ path, method: "GET", headers: [], cookies_from: [], body: "", acting_as: [] }
+	request = |path| Call.{ path, method: "GET", headers: [], cookies_from: [], body: NoBody, from: [], follow_redirects: Bool.False, acting_as: [] }
 
-	Call := { path : Str, method : Str, headers : List({ name : Str, value : Str }), cookies_from : List(U64), body : Str, acting_as : List(I64) }.{
+	post : Str -> Call
+	post = |path| Test.request(path).method("POST")
+
+	put : Str -> Call
+	put = |path| Test.request(path).method("PUT")
+
+	delete : Str -> Call
+	delete = |path| Test.request(path).method("DELETE")
+
+	## A request that `send!` sends. The last `body`, `form`, or `json` call sets the body.
+	Call := {
+		path : Str,
+		method : Str,
+		headers : List({ name : Str, value : Str }),
+		cookies_from : List(U64),
+		body : [NoBody, Raw(Str), Form(Str), Json(Str)],
+		from : List(Str),
+		follow_redirects : Bool,
+		acting_as : List(I64),
+	}.{
 		## Such as `POST`. The default is `GET`.
 		method : Call, Str -> Call
 		method = |call, text| { ..call, method: text }
@@ -40,19 +59,53 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 		## Sends the text as the body. Set its `content-type` with `header`.
 		body : Call, Str -> Call
-		body = |call, text| { ..call, body: text }
+		body = |call, text| { ..call, body: Raw(text) }
+
+		## Sends the record as `application/x-www-form-urlencoded`. A nested value fails the request.
+		form : Call, a -> Call where [a.Json.Encodable([])]
+		form = |call, record| { ..call, body: Form(Json.to_str(record)) }
+
+		## Sends the record as JSON, and sets `Accept: application/json`.
+		json : Call, a -> Call where [a.Json.Encodable([])]
+		json = |call, record| { ..call, body: Json(Json.to_str(record)) }
+
+		## Sends the request from the page, in the `Referer` header. A redirect back returns there.
+		from : Call, Str -> Call
+		from = |call, page| { ..call, from: [page] }
+
+		## Follows each redirect, and returns the response of the last request.
+		follow_redirects : Call -> Call
+		follow_redirects = |call| { ..call, follow_redirects: Bool.True }
 
 		## Carries the session cookie of `response`, so the request continues its session.
 		with_cookies_from : Call, TestResponse -> Call
 		with_cookies_from = |call, response| { ..call, cookies_from: [response.id()] }
 
 		## Sends the request as the user, as laravel-rust `acting_as` does. The host loads the
-		## user row by its id, so the session holds no login.
+		## user row by its id, so the session holds no login. An id with no row fails the request.
 		acting_as : Call, { id : I64, ..others } -> Call
 		acting_as = |call, user| { ..call, acting_as: [user.id] }
 
 		send! : Call => TestResponse
-		send! = |call| TestResponse.from_host(HostTest.send!(Json.to_str({ path: call.path, method: call.method, headers: call.headers, cookies_from: call.cookies_from, body: call.body, acting_as: call.acting_as })))
+		send! = |call| {
+			(body_kind, body_text) = match call.body {
+				NoBody => ("", "")
+				Raw(text) => ("raw", text)
+				Form(text) => ("form", text)
+				Json(text) => ("json", text)
+			}
+			TestResponse.from_host(HostTest.send!(Json.to_str({
+				path: call.path,
+				method: call.method,
+				headers: call.headers,
+				cookies_from: call.cookies_from,
+				body_kind,
+				body: body_text,
+				from: call.from,
+				follow_redirects: call.follow_redirects,
+				acting_as: call.acting_as,
+			})))
+		}
 	}
 
 	## Records a failure when no row of the table has these column values. `Null` matches SQL NULL.

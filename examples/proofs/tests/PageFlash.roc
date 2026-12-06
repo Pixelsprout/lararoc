@@ -12,8 +12,7 @@ PageFlash := [].{
 	## The exact props text shows that the toast is not a prop.
 	a_redirect_carries_its_page_flash_to_the_next_page : Test
 	a_redirect_carries_its_page_flash_to_the_next_page = Test.new("a redirect carries its page flash to the next page", |{}| {
-		saved = Test.request("/flash/redirect").method("POST").send!().assert_redirect_to!("/flash/target")
-		_ = Test.request("/flash/target").header("X-Inertia", "true").with_cookies_from(saved).send!()
+		_ = Test.post("/flash/redirect").header("X-Inertia", "true").follow_redirects().send!()
 			.assert_ok!()
 			.assert_json!({ flash: { toast: { type: "success", message: "Saved." } } })
 			.assert_see!("\"props\":{\"errors\":{},\"shared\":\"yes\",\"status\":null,\"head\":[\"<title data-inertia=\\\"title\\\">Laravel</title>\"]},\"url\"")
@@ -22,8 +21,7 @@ PageFlash := [].{
 
 	the_page_flash_lasts_for_one_page : Test
 	the_page_flash_lasts_for_one_page = Test.new("the page flash lasts for one page", |{}| {
-		saved = Test.request("/flash/redirect").method("POST").send!()
-		toast_page = Test.request("/flash/target").header("X-Inertia", "true").with_cookies_from(saved).send!().assert_see!("Saved.")
+		toast_page = Test.post("/flash/redirect").header("X-Inertia", "true").follow_redirects().send!().assert_see!("Saved.")
 		_ = Test.request("/flash/target").header("X-Inertia", "true").with_cookies_from(toast_page).send!()
 			.assert_ok!()
 			.assert_dont_see!("toast")
