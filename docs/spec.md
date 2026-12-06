@@ -310,6 +310,56 @@ note = request.model!("note")?
 - A type without `table` and `parser_for` is a compile error at the call.
 - The key is the `id` column only. A second call for the same parameter queries again.
 
+### Validation
+
+`request.validate!(rules) : Try(form, Laravel.Error)` validates the request input (ADR 0020). The
+rule set is a record. Each field holds a list of `Rule` tags, as the Laravel rules array does. The
+taught form annotates the line before it with the record of the validated fields.
+
+```roc
+form : { title : Str, body : Nullable(Str) }
+form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+```
+
+`Rule` is the closed union `[Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed,
+Unique(Str, Str)]`. The host maps each tag to one `laravel-rust` rule.
+
+| Tag | Laravel rule | `laravel-rust` rule |
+| --- | --- | --- |
+| `Required` | `required` | `Rule::required()` |
+| `Nullable` | `nullable` | `Rules::nullable(field)` |
+| `String` | `string` | `Rule::string()` |
+| `Email` | `email` | `Rule::email()` |
+| `Max(n)` | `max:n` | `Rule::max_length(n)`. No numeric rule exists yet, so `Max` measures a string. |
+| `Min(n)` | `min:n` | `Rule::min_length(n)` |
+| `Confirmed` | `confirmed` | `Rule::confirmed()`. It reads `<field>_confirmation`. |
+| `Unique(table, column)` | `unique:table,column` | `Rule::unique_in::<String>` for a text value, `Rule::unique_in::<i64>` for a number value. It queries the default connection. |
+
+- The input is the transformed input, after `TrimStrings` and `ConvertEmptyStringsToNull`. It is
+  the query, with the form or JSON body over it, as Laravel `all()`.
+- A failed rule returns the `laravel-rust` `InvalidInput` as `Framework(failure)`. Let it leave
+  through `?`. The framework renders it with no Roc code:
+  - A request that expects JSON gets 422 and `{ message, errors: { field: [messages] } }`.
+  - A browser form gets a redirect back with the errors and the old input in the session. The old
+    input has no `password`, `password_confirmation`, or `current_password`.
+  - The next Inertia page gets the `errors` prop with the first message of each field, such as
+    `{ title: "The title field is required." }`.
+- A pass reads each field of the rule set that has a value in the input into `form`, as Laravel
+  `validated()` does. A field type is `Str`, `Nullable(Str)`, an integer type, `Dec`, or `Bool`.
+  An integer or a `Dec` also reads from text, because a form body sends text.
+- A `Nullable` field that is absent or `null` reads as `Null`. `body: ""` with `[Nullable, String]`
+  reads as `Null`.
+- A `form` field with no rule gives `Framework(failure)` with a message that names the field. Roc
+  cannot compare the fields of two records at compile time.
+- A rule set that is not a record of tag lists, an unknown tag such as `Requird`, or `Max(2.5)`
+  gives `Framework(failure)` with a message that names the field. The rule set has one level of
+  fields.
+- `validate!` outside a route handler or a middleware gives `Framework(failure)`.
+- The rule set encodes as fields in record order, which Roc sorts by name. The first failed field
+  in that order gives the JSON `message`.
+- Nested fields, wildcard paths, custom messages, labels, named error bags, `Unique` `ignore`, and
+  the other `laravel-rust` rules do not exist yet. The app cannot read the errors or the old input.
+
 ### The response
 
 `Response` is pure data. A constructor returns a bare `Response`, so a handler wraps it:
@@ -1713,6 +1763,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | The Application check | every rule of section 5 written and run | `tests/check/`, the `expect` lines of each module |
 | `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | run on the platform host | `examples/proofs/tests/Sections.roc`, `tests/cors/preflight.sh`, `tests/postgres/parity.sh` |
 | `Session` effects | run on the platform host | `examples/proofs/tests/Sessions.roc` |
+| `request.validate!`, `Rule`, the 422 JSON, the redirect back with errors and old input | run on the platform host | `examples/proofs/tests/Validation.roc`, the `expect` lines of `platform/Rule.roc` |
 | `error_page` | run on the platform host | `examples/example-app/tests/Welcome.roc` |
 | `Laravel.Failure` as a host handle | run on the platform host | `examples/proofs/tests/Failure.roc` |
 | Postgres | run on the platform host; `example-app` equals the Rust `example-app` | `tests/postgres/parity.sh` |

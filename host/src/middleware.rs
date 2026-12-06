@@ -10,7 +10,7 @@ use laravel::inertia::{self, Props};
 
 use crate::bridge::describe::{GroupsDescription, MiddlewareDescription};
 use crate::bridge;
-use crate::routing::snapshot;
+use crate::routing::{snapshot, validation_input};
 use crate::context::{self, Context};
 use crate::roc_platform_abi::Group;
 
@@ -56,7 +56,8 @@ impl Middleware for RocMiddleware {
     async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
         let (group, index) = (self.group, self.index);
         let snapshot = snapshot(&request);
-        let context = Context::capture().with_session(&request).with_next(request, next);
+        let input = validation_input(&request);
+        let context = Context::capture().with_session(&request).with_input(input).with_next(request, next);
         let (reply, held) = context::enter_with(context, move || bridge::middleware::handle(group, index, snapshot)).await?;
         if let bridge::Reply::Downstream { status, headers } = reply {
             let response = held.ok_or_else(|| laravel::abort_with(500, "a middleware returned a response that next.run! did not give"))?;

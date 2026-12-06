@@ -32,7 +32,7 @@ fn cell_from_roc(cell: &RocCell) -> Cell {
     }
 }
 
-fn cell_to_roc(cell: Cell) -> RocCell {
+pub(super) fn cell_to_roc(cell: Cell) -> RocCell {
     let (tag, payload) = match cell {
         Cell::Null => (RocCellTag::Null, RocCellPayload { null: [] }),
         Cell::BigInteger(value) => (RocCellTag::BigInteger, RocCellPayload { big_integer: ManuallyDrop::new(value) }),

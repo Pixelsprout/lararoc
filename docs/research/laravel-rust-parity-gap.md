@@ -124,13 +124,13 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 
 ### Views, Inertia, session, and validation
 
-Supported: `Inertia.render` with eager props, shared props, `error_page`, the Inertia page flash (`Response.flash`, ADR 0022), the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`.
+Supported: `Inertia.render` with eager props, shared props, `error_page`, the Inertia page flash (`Response.flash`, ADR 0022), the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`, the first cut of validation: `request.validate!` with `Required`, `Nullable`, `String`, `Email`, `Max`, `Min`, `Confirmed`, and `Unique`, the 422 JSON, the redirect back with errors and old input, and the Inertia `errors` prop.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
-| Validation: rules, 422 JSON, redirect back with errors and old input | M (first cut) / L (full) | design |
+| Validation: the other rules, custom messages, labels, named error bags | M | wrap, design |
 | Validation: nested data, custom and async rules, password and file rules | M | design |
-| Validation: `unique` and `exists` rules | S | wrap |
+| Validation: `exists` rule, `unique` `ignore` | S | wrap |
 | MiniJinja view responses, `share`, `fragment`, `with_html`, `exists` | S each | wrap |
 | Custom template filters and functions | M | design |
 | Deferred, optional, lazy, once, and merge props | M (markers S) | design |
@@ -141,7 +141,7 @@ Supported: `Inertia.render` with eager props, shared props, `error_page`, the In
 | Inertia page assertions, view assertions, session assertions | M + S + S | design, wrap |
 | Custom session store | M | design |
 
-Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)` is a runtime builder with about 80 rules (`laravel-rust-http/src/validation/mod.rs:1107`). `Rule::custom` takes a value, so one host rule type can call into Roc. The host must attach the old input itself.
+Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)` is a runtime builder with about 80 rules (`laravel-rust-http/src/validation/mod.rs:1107`). `Rule::custom` takes a value, so one host rule type can call into Roc. The framework renderer of `InvalidInput` attaches the old input from the request.
 
 ### Database
 

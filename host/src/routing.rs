@@ -129,6 +129,17 @@ fn body_input(request: &Request) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The input that `Request.validate!` reads, as Laravel `all()`: the query, then the body over it.
+/// It keeps the JSON values, and a field that became `null` stays `null`.
+pub fn validation_input(request: &Request) -> serde_json::Map<String, serde_json::Value> {
+    let mut input: serde_json::Map<String, serde_json::Value> =
+        query_input(request).into_iter().map(|(name, value)| (name, serde_json::Value::String(value))).collect();
+    if let Ok(body) = request.parse::<serde_json::Map<String, serde_json::Value>>() {
+        input.extend(body);
+    }
+    input
+}
+
 /// `laravel-rust` 0.1.6 transforms the query only in `pub(crate)` code, so the host repeats its
 /// default `TrimStrings` and `ConvertEmptyStringsToNull`. Keep this in step with them.
 fn query_input(request: &Request) -> Vec<(String, String)> {
@@ -150,7 +161,7 @@ async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Respo
     let route = &TABLE.get().expect("a route ran before the table was filled")[SLOT];
     let (group, index) = (route.group, route.index);
     let snapshot = snapshot(&request);
-    let context = Context::capture().with_session(&request);
+    let context = Context::capture().with_session(&request).with_input(validation_input(&request));
     let (reply, _) = context::enter_with(context, move || {
         crate::testing::trace("handler", &snapshot.path);
         bridge::routing::handle(group, index, snapshot)

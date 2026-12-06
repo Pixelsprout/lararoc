@@ -18,6 +18,8 @@ pub struct Context {
     /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
     next: Option<(Request, Next)>,
+    /// The transformed input of the request, for `Request.validate!`. None outside a handler or a middleware.
+    input: Option<serde_json::Map<String, serde_json::Value>>,
     /// The response of `next.run!`, which the middleware dispatch function returns to the framework.
     held: Option<Response>,
     threads: Option<Arc<Threads>>,
@@ -37,6 +39,7 @@ impl Context {
             transaction: None,
             session,
             next: None,
+            input: None,
             held: None,
             threads,
             failures: Vec::new(),
@@ -47,6 +50,11 @@ impl Context {
         if let Some(session) = request.extension::<Session>() {
             self.session = Some(session.clone());
         }
+        self
+    }
+
+    pub fn with_input(mut self, input: serde_json::Map<String, serde_json::Value>) -> Self {
+        self.input = Some(input);
         self
     }
 
@@ -122,6 +130,10 @@ pub async fn enter_with<T: Send + 'static>(
 
 pub fn session() -> Option<Session> {
     CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.session.clone()))
+}
+
+pub fn input() -> Option<serde_json::Map<String, serde_json::Value>> {
+    CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.input.clone()))
 }
 
 /// `next.run!`: runs the rest of the pipeline once and keeps its response in the context.

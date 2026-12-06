@@ -12,6 +12,7 @@ import RouteMiddleware
 import Routes
 import Sections
 import Sessions
+import Validation
 
 Tests := [].{
 	all : List(Test)
@@ -76,6 +77,15 @@ Tests := [].{
 		Sessions.a_request_with_no_session_reads_nothing,
 		Sessions.a_write_with_no_session_is_a_framework_failure,
 		Sessions.inertia_render_outside_the_web_group_is_a_500,
+		Validation.an_empty_title_redirects_back,
+		Validation.a_long_title_fails_on_title,
+		Validation.the_next_inertia_page_has_the_errors_prop,
+		Validation.a_json_request_gets_422,
+		Validation.a_taken_email_fails_unique,
+		Validation.a_password_without_its_confirmation_fails,
+		Validation.an_empty_nullable_field_reads_as_null,
+		Validation.a_form_field_with_no_rule_is_a_framework_failure,
+		Validation.a_form_reads_integer_and_bool_fields,
 		RouteMiddleware.authenticate_sends_a_guest_to_the_login_route,
 		RouteMiddleware.authenticate_gives_a_json_guest_401,
 		RouteMiddleware.authenticate_lets_a_user_through,

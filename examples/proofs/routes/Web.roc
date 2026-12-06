@@ -5,6 +5,7 @@ import pf.Redirect
 import pf.Response
 import pf.Route
 import pf.Session
+import ../http/handlers/Forms as Forms
 import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
 import ../http/handlers/Notes as Notes
@@ -68,6 +69,12 @@ Web := [].{
 				}
 				Ok(Response.json({ ignored: 100.U64 }))
 			}),
+			Route.get("/notes/create", Forms.create!),
+			Route.post("/notes", Forms.store!),
+			Route.post("/notes/unruled", Forms.unruled!),
+			Route.post("/register", Forms.register!),
+			Route.post("/numbers", Forms.numbers!),
+			Route.get("/form/state", Forms.state!),
 			Route.get("/notes/{note}", Notes.show!),
 			Route.get("/things/{thing}", Notes.thing!),
 			Route.get("/note-or-404", |_request| {

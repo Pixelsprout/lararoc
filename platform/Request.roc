@@ -1,6 +1,9 @@
+import HostRequest
+import Input
 import Laravel
 import Model
 import Row
+import Rule
 
 ## An immutable snapshot of the request that the host builds before the call.
 ## The host sends header names in lower case.
@@ -44,7 +47,25 @@ Request := {
 		}
 		Err(NotFound) => Err(Framework(Laravel.Failure.from_message("can't find a model: the route has no `${name}` parameter")))
 	}
+
+	## Validates the input with a record of rule lists, such as `{ title: [Required, Max(255)] }`,
+	## and reads the validated fields into the annotated record. A failure is the framework's
+	## `InvalidInput`, which renders as a redirect back with errors and old input, or a 422 JSON.
+	validate! : Request, rules => Try(form, Laravel.Error)
+		where [
+			rules.encoder_for : Rule.Format -> Rule.Encoder(rules),
+			form.parser_for : Input.Format -> Input.Parser(form),
+		]
+	validate! = |_request, rules| {
+		Form : form
+		rule_set = Rule.encode(rules).map_err(|text| message("can't validate: ${text}"))?
+		fields = HostRequest.validate!(rule_set.text).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))?
+		Input.read(Form.parser_for(Input.Format.Fields), rule_set.fields, fields).map_err(|error| message(Input.describe(error)))
+	}
 }
+
+message : Str -> Laravel.Error
+message = |text| Framework(Laravel.Failure.from_message(text))
 
 find : List(Request.Field), Str -> Try(Str, [NotFound])
 find = |fields, name| match fields.find_first(|field| field.name == name) {
