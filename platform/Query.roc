@@ -1,0 +1,114 @@
+import HostDb
+import Laravel
+import Operand
+import Row
+import Values
+
+## A query chain on the table of one model. Each step is pure. A read verb runs the chain.
+## A problem is a step that cannot become a condition, such as `filter("ann")`. The read verb
+## fails with the first problem and sends no query.
+Query(a) := {
+	chain : HostDb.Chain,
+	problems : List(Str),
+	parse : Row.Parser(a),
+}.{
+	Operator : Operand.Operator
+	Condition : HostDb.Condition
+	Order : HostDb.Order
+	Chain : HostDb.Chain
+
+	new : Str, Row.Parser(a) -> Query(a)
+	new = |table, parse| Query.{
+		chain: { table, conditions: [], orders: [], limit: All, offset: 0 },
+		problems: [],
+		parse,
+	}
+
+	## Equalities, joined with AND, as `first_where!` takes them.
+	filter : Query(a), filter -> Query(a)
+		where [filter.encoder_for : Values.Format -> Values.Encoder(filter)]
+	filter = |query, record| {
+		Filter : filter
+		match Values.pairs(Filter.encoder_for(Values.Format.Pairs), record) {
+			Ok(pairs) => change(query, |chain| { ..chain, conditions: chain.conditions.concat(pairs.map(|pair| { column: pair.column, operator: Eq(pair.cell) })) })
+			Err(NotARecord) => problem(query, "the filter is not a record; write { email: email }, because { email } is a block")
+		}
+	}
+
+	## One condition with an operator tag. The tags copy the `laravel-rust` condition names:
+	## `Eq`, `Ne`, `Lt`, `Le`, `Gt`, `Ge`, `In`, `NotIn`, `Between`, `Like`, `IsNull`, `IsNotNull`.
+	## A closed tag union cannot type `IsNull`, because its value type never resolves, so the
+	## operator is any tag and a wrong one is a problem at the first run.
+	filter_by : Query(a), Str, op -> Query(a)
+		where [op.encoder_for : Operand.Format -> Operand.Encoder(op)]
+	filter_by = |query, column, operator| {
+		Op : op
+		match Operand.operator(Op.encoder_for(Operand.Format.Operands), operator) {
+			Ok(cells) => change(query, |chain| { ..chain, conditions: chain.conditions.append({ column, operator: cells }) })
+			Err(message) => problem(query, message)
+		}
+	}
+
+	latest : Query(a) -> Query(a)
+	latest = |query| order(query, "created_at", Desc)
+
+	oldest : Query(a) -> Query(a)
+	oldest = |query| order(query, "created_at", Asc)
+
+	order_by : Query(a), Str -> Query(a)
+	order_by = |query, column| order(query, column, Asc)
+
+	order_by_desc : Query(a), Str -> Query(a)
+	order_by_desc = |query, column| order(query, column, Desc)
+
+	limit : Query(a), U64 -> Query(a)
+	limit = |query, count| change(query, |chain| { ..chain, limit: Limit(count) })
+
+	offset : Query(a), U64 -> Query(a)
+	offset = |query, count| change(query, |chain| { ..chain, offset: count })
+
+	get! : Query(a) => Try(List(a), Laravel.Error)
+	get! = |query| {
+		columns = Row.probe(query.parse)
+		found = run!(query, columns, Get)?
+		found.rows.map_try(|cells| Row.read(query.parse, columns, cells)).map_err(|error| failure(Row.describe(error)))
+	}
+
+	first! : Query(a) => Try(Try(a, [NotFound]), Laravel.Error)
+	first! = |query| {
+		columns = Row.probe(query.parse)
+		found = run!(query, columns, First)?
+		match found.rows.first() {
+			Ok(cells) => match Row.read(query.parse, columns, cells) {
+				Ok(model) => Ok(Ok(model))
+				Err(error) => Err(failure(Row.describe(error)))
+			}
+			Err(_) => Ok(Err(NotFound))
+		}
+	}
+
+	## With a limit or an offset, it counts the rows that the query returns, as `laravel-rust` does.
+	count! : Query(a) => Try(U64, Laravel.Error)
+	count! = |query| Ok(run!(query, [], Count)?.count)
+
+	exists! : Query(a) => Try(Bool, Laravel.Error)
+	exists! = |query| Ok(run!(query, [], Exists)?.count > 0)
+
+	run! : Query(a), List(Row.Column), [Get, First, Count, Exists] => Try({ rows : List(List(Row.Cell)), count : U64 }, Laravel.Error)
+	run! = |query, columns, verb| match query.problems.first() {
+		Ok(message) => Err(failure(message))
+		Err(_) => HostDb.query!(query.chain, columns, verb).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))
+	}
+
+	order : Query(a), Str, [Asc, Desc] -> Query(a)
+	order = |query, column, direction| change(query, |chain| { ..chain, orders: chain.orders.append({ column, direction }) })
+
+	problem : Query(a), Str -> Query(a)
+	problem = |query, message| Query.{ chain: query.chain, problems: query.problems.append(message), parse: query.parse }
+
+	change : Query(a), (HostDb.Chain -> HostDb.Chain) -> Query(a)
+	change = |query, step| Query.{ chain: step(query.chain), problems: query.problems, parse: query.parse }
+
+	failure : Str -> Laravel.Error
+	failure = |message| Framework(Laravel.Failure.from_message(message))
+}

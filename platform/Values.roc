@@ -18,6 +18,9 @@ Values := [].{
 		encode_i64 : I64, State -> Try(State, _never_fails)
 		encode_i64 = |value, state| Ok(put(state, BigInteger(value)))
 
+		encode_dec : Dec, State -> Try(State, _never_fails)
+		encode_dec = |value, state| Ok(put(state, Row.from_dec(value)))
+
 		encode_str : Str, State -> Try(State, _never_fails)
 		encode_str = |value, state| Ok(put(state, Text(value)))
 

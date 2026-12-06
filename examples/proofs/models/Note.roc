@@ -25,6 +25,9 @@ Note := {
 	first_where! : Model.FirstWhere(Note, _)
 	first_where! = Model.first_where!
 
+	query : Model.Query(Note)
+	query = Model.query
+
 	title : Note -> Str
 	title = |note| note.title
 }

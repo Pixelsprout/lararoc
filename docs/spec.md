@@ -509,6 +509,56 @@ find! = Model.find!
 - `Hash.make!(text) : Try(PasswordHash, Laravel.Error)`. A hash is explicit:
   `password: Hash.make!("password")?`.
 
+### The query chain
+
+A model starts a query chain with one more forwarding entry (ADR 0016):
+
+```roc
+query : Model.Query(Note)
+query = Model.query
+```
+
+`Note.query()` returns a `Query(Note)` value. Each step is a pure function that returns a new
+`Query(Note)`. A read verb ends the chain and runs it as one effect. The call needs no annotation:
+
+```roc
+notes = Note.query().filter({ user_id: user_id }).latest().limit(15).get!()?
+```
+
+| Step | Laravel | Adds |
+| --- | --- | --- |
+| `filter(record)` | `where([...])` | One equality for each field. The conditions join with AND. |
+| `filter_by(column, operator)` | `where($column, $op, $value)` | One condition with an operator tag. |
+| `latest()` | `latest()` | `order by created_at desc` |
+| `oldest()` | `oldest()` | `order by created_at asc` |
+| `order_by(column)` | `orderBy($column)` | An ascending order. Each order adds to the earlier orders. |
+| `order_by_desc(column)` | `orderByDesc($column)` | A descending order. |
+| `limit(n)` | `limit($n)` | At most `n` rows. `n` is a `U64`. |
+| `offset(n)` | `offset($n)` | Skips `n` rows. `n` is a `U64`. |
+
+The operator tags copy the `laravel-rust` condition names: `Eq(v)`, `Ne(v)`, `Lt(v)`, `Le(v)`,
+`Gt(v)`, `Ge(v)`, `In(list)`, `NotIn(list)`, `Between(low, high)`, `Like(pattern)`, `IsNull`, and
+`IsNotNull`. A value is an `I64`, a `Str`, a `Bool`, a `Timestamp`, a `Nullable`, or a number
+literal. A whole number literal compares as an integer.
+
+| Verb | Result |
+| --- | --- |
+| `get!()` | `Try(List(Note), Laravel.Error)` |
+| `first!()` | `Try(Try(Note, [NotFound]), Laravel.Error)`, the same shape as `first_where!` |
+| `count!()` | `Try(U64, Laravel.Error)` |
+| `exists!()` | `Try(Bool, Laravel.Error)` |
+
+- A wrong column compiles and fails at the first run as `Framework(failure)`.
+- The operator is any tag, because a closed tag union cannot type `IsNull`: its value type never
+  resolves in Roc 0.1.0. A wrong tag, such as `Gte(5)`, compiles. The verb then returns
+  `Framework(failure)` and sends no query.
+- A filter that is not a record, such as `filter("ann")`, fails the verb in the same way.
+- `count!` on a chain with a limit or an offset counts the rows that the chain returns, as
+  `laravel-rust` does.
+- `latest()` adds no `id` order. Rows with the same `created_at` come in the order of the database.
+- A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
+- Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
+
 ### Transactions
 
 ```roc

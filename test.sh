@@ -18,6 +18,9 @@ for app in examples/*/; do
 	APP_ENV=testing roc App.roc test || fail "$app feature tests"
 done
 
+step "host tests"
+(cd "$ROOT/host" && cargo test --release --lib --locked) || fail "host tests"
+
 cd "$ROOT/examples/example-app"
 step "the test gate refuses APP_ENV=local"
 if APP_ENV=local roc App.roc test >/dev/null 2>&1; then fail "the test gate"; else echo "refused"; fi

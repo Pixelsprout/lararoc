@@ -2,7 +2,7 @@ use std::mem::ManuallyDrop;
 
 use super::{roc_host, roc_str};
 use crate::{context, failure};
-use crate::database::{self, Cell, Column, Kind, Pair};
+use crate::database::{self, Cell, Chain, Column, Kind, Operator, Pair, Verb};
 use crate::roc_platform_abi::{
     self as abi, BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp as RocCell,
     BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload as RocCellPayload,
@@ -10,6 +10,10 @@ use crate::roc_platform_abi::{
     BigIntegerOrBooleanOrDoubleOrTextOrTimestamp as RocKind, HostDbBeginResult, HostDbBeginResultPayload,
     HostDbBeginResultTag, HostDbCreateResult, HostDbCreateResultPayload, HostDbCreateResultTag, HostDbFirstArg1,
     HostDbFirstArg2, HostDbFirstResult, HostDbFirstResultPayload, HostDbFirstResultTag, RocList, RocStr,
+    AllOrLimitTag, AscOrDesc, BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInList as RocOperator,
+    BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListTag as RocOperatorTag,
+    CountOrExistsOrFirstOrGet as RocVerb, HostDbQueryArg0, HostDbQueryOk, HostDbQueryResult, HostDbQueryResultPayload,
+    HostDbQueryResultTag,
 };
 
 fn cell_from_roc(cell: &RocCell) -> Cell {
@@ -52,15 +56,60 @@ fn row_to_roc(cells: Vec<Cell>) -> RocList<RocCell> {
     unsafe { RocList::from_slice(&cells, roc_host()) }
 }
 
-/// Copies the arguments of a query effect into Rust values and releases the Roc values.
-fn query_arguments(
-    table: RocStr,
-    pairs: RocList<HostDbFirstArg1>,
-    columns: RocList<HostDbFirstArg2>,
-) -> (String, Vec<Pair>, Vec<Column>) {
-    let name = table.as_str().to_owned();
-    let rust_pairs = pairs.as_slice().iter().map(|pair| (pair.column.as_str().to_owned(), cell_from_roc(&pair.cell))).collect();
-    let rust_columns = columns
+fn cells_from_roc(cells: &RocList<RocCell>) -> Vec<Cell> {
+    cells.as_slice().iter().map(cell_from_roc).collect()
+}
+
+fn operator_from_roc(operator: &RocOperator) -> Operator {
+    unsafe {
+        match operator.tag {
+            RocOperatorTag::Eq => Operator::Eq(cell_from_roc(operator.borrow_payload_eq_unchecked())),
+            RocOperatorTag::Ne => Operator::Ne(cell_from_roc(operator.borrow_payload_ne_unchecked())),
+            RocOperatorTag::Lt => Operator::Lt(cell_from_roc(operator.borrow_payload_lt_unchecked())),
+            RocOperatorTag::Le => Operator::Le(cell_from_roc(operator.borrow_payload_le_unchecked())),
+            RocOperatorTag::Gt => Operator::Gt(cell_from_roc(operator.borrow_payload_gt_unchecked())),
+            RocOperatorTag::Ge => Operator::Ge(cell_from_roc(operator.borrow_payload_ge_unchecked())),
+            RocOperatorTag::InList => Operator::In(cells_from_roc(operator.borrow_payload_in_list_unchecked())),
+            RocOperatorTag::NotInList => Operator::NotIn(cells_from_roc(operator.borrow_payload_not_in_list_unchecked())),
+            RocOperatorTag::Between => {
+                let bounds = operator.borrow_payload_between_unchecked();
+                Operator::Between(cell_from_roc(&bounds._0), cell_from_roc(&bounds._1))
+            }
+            RocOperatorTag::Like => Operator::Like(operator.borrow_payload_like_unchecked().as_str().to_owned()),
+            RocOperatorTag::IsNull => Operator::IsNull,
+            RocOperatorTag::IsNotNull => Operator::IsNotNull,
+        }
+    }
+}
+
+/// Copies the chain into Rust values and releases the Roc value.
+fn chain_from_roc(chain: HostDbQueryArg0) -> Chain {
+    let copied = Chain {
+        table: chain.table.as_str().to_owned(),
+        conditions: chain
+            .conditions
+            .as_slice()
+            .iter()
+            .map(|condition| (condition.column.as_str().to_owned(), operator_from_roc(&condition.operator)))
+            .collect(),
+        orders: chain
+            .orders
+            .as_slice()
+            .iter()
+            .map(|order| (order.column.as_str().to_owned(), matches!(order.direction, AscOrDesc::Desc)))
+            .collect(),
+        limit: match chain.limit.tag {
+            AllOrLimitTag::All => None,
+            AllOrLimitTag::Limit => Some(unsafe { *chain.limit.borrow_payload_limit_unchecked() }),
+        },
+        offset: chain.offset,
+    };
+    unsafe { chain.decref(roc_host()) };
+    copied
+}
+
+fn columns_from_roc(columns: &RocList<HostDbFirstArg2>) -> Vec<Column> {
+    columns
         .as_slice()
         .iter()
         .map(|column| {
@@ -73,7 +122,18 @@ fn query_arguments(
             };
             (column.name.as_str().to_owned(), kind)
         })
-        .collect();
+        .collect()
+}
+
+/// Copies the arguments of a query effect into Rust values and releases the Roc values.
+fn query_arguments(
+    table: RocStr,
+    pairs: RocList<HostDbFirstArg1>,
+    columns: RocList<HostDbFirstArg2>,
+) -> (String, Vec<Pair>, Vec<Column>) {
+    let name = table.as_str().to_owned();
+    let rust_pairs = pairs.as_slice().iter().map(|pair| (pair.column.as_str().to_owned(), cell_from_roc(&pair.cell))).collect();
+    let rust_columns = columns_from_roc(&columns);
     unsafe {
         table.decref(roc_host());
         abi::decref_list_of_anon_struct7ab8752fd5873470(pairs, roc_host());
@@ -117,6 +177,30 @@ pub extern "C" fn roc_db_create(
         Err(error) => HostDbCreateResult {
             payload: HostDbCreateResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
             tag: HostDbCreateResultTag::Err,
+        },
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_db_query(chain: HostDbQueryArg0, columns: RocList<HostDbFirstArg2>, verb: RocVerb) -> HostDbQueryResult {
+    let chain = chain_from_roc(chain);
+    let rust_columns = columns_from_roc(&columns);
+    unsafe { abi::decref_list_of_anon_struct6ff20c899bbc9eab(columns, roc_host()) };
+    let verb = match verb {
+        RocVerb::Get => Verb::Get,
+        RocVerb::First => Verb::First,
+        RocVerb::Count => Verb::Count,
+        RocVerb::Exists => Verb::Exists,
+    };
+    match context::block_on(database::query(chain, rust_columns, verb)) {
+        Ok(found) => {
+            let rows: Vec<RocList<RocCell>> = found.rows.into_iter().map(row_to_roc).collect();
+            let ok = HostDbQueryOk { count: found.count, rows: unsafe { RocList::from_slice(&rows, roc_host()) } };
+            HostDbQueryResult { payload: HostDbQueryResultPayload { ok: ManuallyDrop::new(ok) }, tag: HostDbQueryResultTag::Ok }
+        }
+        Err(error) => HostDbQueryResult {
+            payload: HostDbQueryResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
+            tag: HostDbQueryResultTag::Err,
         },
     }
 }

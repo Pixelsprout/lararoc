@@ -7,4 +7,7 @@ MissingRow := { id : I64, name : Str }.{
 
 	find! : Model.Find(MissingRow)
 	find! = Model.find!
+
+	query : Model.Query(MissingRow)
+	query = Model.query
 }

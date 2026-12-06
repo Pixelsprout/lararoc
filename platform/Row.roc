@@ -136,6 +136,10 @@ Row := [].{
 
 	Parser(a) : State -> Try({ value : a, rest : State }, Error)
 
+	## A number literal, such as the 1 of `{ user_id: 1 }`, is a `Dec`. A whole number is an integer cell.
+	from_dec : Dec -> Cell
+	from_dec = |value| if value.trunc() == value BigInteger(value.to_i64_wrap()) else Double(value.to_f64())
+
 	## The columns of a record type, with no row.
 	probe : Parser(a) -> List(Column)
 	probe = |parse| match parse(State.{ probe: Bool.True, columns: [], cells: [], at: 0, name: "" }) {

@@ -145,12 +145,12 @@ Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)
 
 ### Database
 
-Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
+Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
-| Query chain: many rows, operators, `in`, `between`, or-groups, order, group, limit, offset | M (core) | design, roc |
-| Aggregates: `count`, `sum`, `min`, `max`, `avg`, `exists` | S after the chain | wrap |
+| Query chain: or-groups, group, having (the read chain is supported) | S after the chain | design, roc |
+| Aggregates: `sum`, `min`, `max`, `avg` (`count` and `exists` are supported) | S | wrap |
 | Update, delete, upsert, increment, bulk insert | S to M | wrap |
 | Joins, unions, subqueries, raw expressions | L | design |
 | Chunking and streaming | M | design |

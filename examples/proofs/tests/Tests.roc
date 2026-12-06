@@ -3,6 +3,7 @@ import Events
 import Factories
 import Failure
 import Input
+import Queries
 import Reads
 import Routes
 import Sections
@@ -59,5 +60,5 @@ Tests := [].{
 		Sessions.a_request_with_no_session_reads_nothing,
 		Sessions.a_write_with_no_session_is_a_framework_failure,
 		Sessions.inertia_render_outside_the_web_group_is_a_500,
-	]
+	].concat(Queries.all)
 }
