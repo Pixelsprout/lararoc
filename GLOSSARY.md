@@ -200,3 +200,13 @@ A named test that sends a request through the host to the app and asserts on the
 
 **Assertion**
 A check that a feature test makes on a response. A failed assertion fails the test, and the test continues to its end.
+
+**Rule set**
+The rules that a handler states for each input field, keyed by field name. A request passes when every field obeys its rules.
+
+**Validated input**
+The input fields that have rules, read after a request passes its rule set. Fields with no rule are not part of it.
+
+**Old input**
+The input of a request that failed its rule set. The framework flashes it for the next request, without the password fields.
+_Avoid_: old values, previous input
