@@ -1442,6 +1442,84 @@ const _: () = assert!(core::mem::size_of::<AnonStruct6ff20c899bbc9eab>() == 16, 
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStruct6ff20c899bbc9eab>() == 4, "AnonStruct6ff20c899bbc9eab alignment mismatch");
 
+/// Element type for __AnonStruct_c7f4c64e15245d28
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructC7f4c64e15245d28 {
+    pub current_page: u64,
+    pub from: u64,
+    pub last_page: u64,
+    pub per_page: u64,
+    pub to: u64,
+    pub total: u64,
+    pub first_page_url: RocStr,
+    pub last_page_url: RocStr,
+    pub links: RocList<AnonStruct32ab8e760b608f3f>,
+    pub next_page_url: RocStr,
+    pub path: RocStr,
+    pub prev_page_url: RocStr,
+}
+
+/// Element type for __AnonStruct_c7f4c64e15245d28
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStructC7f4c64e15245d28 {
+    pub current_page: u64,
+    pub from: u64,
+    pub last_page: u64,
+    pub per_page: u64,
+    pub to: u64,
+    pub total: u64,
+    pub first_page_url: RocStr,
+    pub last_page_url: RocStr,
+    pub links: RocList<AnonStruct32ab8e760b608f3f>,
+    pub next_page_url: RocStr,
+    pub path: RocStr,
+    pub prev_page_url: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStructC7f4c64e15245d28>() == 192, "AnonStructC7f4c64e15245d28 size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStructC7f4c64e15245d28>() == 8, "AnonStructC7f4c64e15245d28 alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStructC7f4c64e15245d28>() == 120, "AnonStructC7f4c64e15245d28 size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStructC7f4c64e15245d28>() == 8, "AnonStructC7f4c64e15245d28 alignment mismatch");
+
+/// Element type for __AnonStruct_32ab8e760b608f3f
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct32ab8e760b608f3f {
+    pub page: u64,
+    pub label: RocStr,
+    pub url: RocStr,
+    pub active: bool,
+}
+
+/// Element type for __AnonStruct_32ab8e760b608f3f
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct32ab8e760b608f3f {
+    pub page: u64,
+    pub label: RocStr,
+    pub url: RocStr,
+    pub active: bool,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStruct32ab8e760b608f3f>() == 64, "AnonStruct32ab8e760b608f3f size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStruct32ab8e760b608f3f>() == 8, "AnonStruct32ab8e760b608f3f alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStruct32ab8e760b608f3f>() == 40, "AnonStruct32ab8e760b608f3f size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStruct32ab8e760b608f3f>() == 8, "AnonStruct32ab8e760b608f3f alignment mismatch");
+
 /// Element type for __AnonStruct_7ab8752fd5873470
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
@@ -4500,6 +4578,55 @@ const _: () = assert!(core::mem::size_of::<HostConfigAppRetRecord>() == 40, "Hos
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<HostConfigAppRetRecord>() == 4, "HostConfigAppRetRecord alignment mismatch");
 
+/// Return type record for HostDb.page!
+/// Fields ordered by compiler-emitted ABI offsets.
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbPageRetRecord {
+    pub current_page: u64,
+    pub from: u64,
+    pub last_page: u64,
+    pub per_page: u64,
+    pub to: u64,
+    pub total: u64,
+    pub first_page_url: RocStr,
+    pub last_page_url: RocStr,
+    pub links: RocList<AnonStruct32ab8e760b608f3f>,
+    pub next_page_url: RocStr,
+    pub path: RocStr,
+    pub prev_page_url: RocStr,
+}
+
+/// Return type record for HostDb.page!
+/// Fields ordered by compiler-emitted ABI offsets.
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbPageRetRecord {
+    pub current_page: u64,
+    pub from: u64,
+    pub last_page: u64,
+    pub per_page: u64,
+    pub to: u64,
+    pub total: u64,
+    pub first_page_url: RocStr,
+    pub last_page_url: RocStr,
+    pub links: RocList<AnonStruct32ab8e760b608f3f>,
+    pub next_page_url: RocStr,
+    pub path: RocStr,
+    pub prev_page_url: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostDbPageRetRecord>() == 192, "HostDbPageRetRecord size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostDbPageRetRecord>() == 8, "HostDbPageRetRecord alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostDbPageRetRecord>() == 120, "HostDbPageRetRecord size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostDbPageRetRecord>() == 8, "HostDbPageRetRecord alignment mismatch");
+
 /// Return type record for HostTime.now!
 /// Fields ordered by compiler-emitted ABI offsets.
 #[cfg(target_pointer_width = "32")]
@@ -4559,6 +4686,18 @@ pub struct HostDbFirstArgs {
     pub arg0: RocStr,
     pub arg1: RocList<AnonStruct7ab8752fd5873470>,
     pub arg2: RocList<AnonStruct6ff20c899bbc9eab>,
+}
+
+/// Arguments for HostDb.page!
+/// Roc signature: U64, U64, U64, U64 => { current_page : U64, first_page_url : Str, from : U64, last_page : U64, last_page_url : Str, links : List({ active : Bool, label : Str, page : U64, url : Str }), next_page_url : Str, path : Str, per_page : U64, prev_page_url : Str, to : U64, total : U64 }
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostDbPageArgs {
+    pub arg0: u64,
+    pub arg1: u64,
+    pub arg2: u64,
+    pub arg3: u64,
 }
 
 /// Arguments for HostDb.query!
@@ -4697,6 +4836,8 @@ pub type HostDbFirstOk = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
 pub type HostDbFirstOkPayload = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampPayload;
 pub type HostDbFirstOkTag = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestampTag;
 pub type HostDbFirstOkTimestamp = AnonStruct1b1e6a6e86dde882;
+pub type HostDbPage = AnonStructC7f4c64e15245d28;
+pub type HostDbPageLinks = AnonStruct32ab8e760b608f3f;
 pub type HostDbQueryArg0 = AnonStruct4242b1149231b732;
 pub type HostDbQueryArg0Conditions = AnonStructEfd3ad61c010f69f;
 pub type BetweenOrEqOrGeOrGtOrInListOrIsNotNullOrIsNullOrLeOrLikeOrLtOrNeOrNotInListBetween = BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp;
@@ -5394,6 +5535,76 @@ pub struct CountOrExistsOrFirstOrGetRelease;
 
 unsafe impl RocRelease<CountOrExistsOrFirstOrGet> for CountOrExistsOrFirstOrGetRelease {
     unsafe fn release(value: CountOrExistsOrFirstOrGet, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStructC7f4c64e15245d28 {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.first_page_url.decref(roc_host); }
+        unsafe { value.last_page_url.decref(roc_host); }
+        unsafe { decref_list_of_anon_struct32ab8e760b608f3f(value.links, roc_host); }
+        unsafe { value.next_page_url.decref(roc_host); }
+        unsafe { value.path.decref(roc_host); }
+        unsafe { value.prev_page_url.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.first_page_url.incref(amount); }
+        unsafe { value.last_page_url.incref(amount); }
+        unsafe { value.links.incref(amount); }
+        unsafe { value.next_page_url.incref(amount); }
+        unsafe { value.path.incref(amount); }
+        unsafe { value.prev_page_url.incref(amount); }
+    }
+}
+
+pub struct AnonStructC7f4c64e15245d28Release;
+
+unsafe impl RocRelease<AnonStructC7f4c64e15245d28> for AnonStructC7f4c64e15245d28Release {
+    unsafe fn release(value: AnonStructC7f4c64e15245d28, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStruct32ab8e760b608f3f {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.label.decref(roc_host); }
+        unsafe { value.url.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.label.incref(amount); }
+        unsafe { value.url.incref(amount); }
+    }
+}
+
+pub struct AnonStruct32ab8e760b608f3fRelease;
+
+unsafe impl RocRelease<AnonStruct32ab8e760b608f3f> for AnonStruct32ab8e760b608f3fRelease {
+    unsafe fn release(value: AnonStruct32ab8e760b608f3f, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -6298,6 +6509,17 @@ pub unsafe fn decref_list_of_anon_struct6ff20c899bbc9eab(value: RocList<AnonStru
     unsafe { value.release_with::<AnonStruct6ff20c899bbc9eabRelease>(roc_host); }
 }
 
+/// Release one owned reference to a `RocList<AnonStruct32ab8e760b608f3f>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct32ab8e760b608f3f(value: RocList<AnonStruct32ab8e760b608f3f>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStruct32ab8e760b608f3fRelease>(roc_host); }
+}
+
 /// Release one owned reference to a `RocList<AnonStruct7ab8752fd5873470>`.
 ///
 /// The allocation's final reference is claimed atomically before any element
@@ -6424,6 +6646,10 @@ unsafe extern "C" {
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_db_create(arg0: RocStr, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbCreateResult;
 
+    /// Hosted symbol for HostDb.current_page!
+    /// Roc signature: {} => U64
+    pub fn roc_db_current_page() -> u64;
+
     /// Hosted symbol for HostDb.first!
     /// Roc signature: Str, List({ cell : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], column : Str }), List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }) => Try(List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), U64)
     /// Owned arguments. Release each exactly once before returning, unless it is
@@ -6433,6 +6659,11 @@ unsafe extern "C" {
     ///     unsafe { decref_list_of_anon_struct6ff20c899bbc9eab(arg2, roc_host); }
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_db_first(arg0: RocStr, arg1: RocList<AnonStruct7ab8752fd5873470>, arg2: RocList<AnonStruct6ff20c899bbc9eab>) -> HostDbFirstResult;
+
+    /// Hosted symbol for HostDb.page!
+    /// Roc signature: U64, U64, U64, U64 => { current_page : U64, first_page_url : Str, from : U64, last_page : U64, last_page_url : Str, links : List({ active : Bool, label : Str, page : U64, url : Str }), next_page_url : Str, path : Str, per_page : U64, prev_page_url : Str, to : U64, total : U64 }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_db_page(arg0: u64, arg1: u64, arg2: u64, arg3: u64) -> AnonStructC7f4c64e15245d28;
 
     /// Hosted symbol for HostDb.query!
     /// Roc signature: { conditions : List({ column : Str, operator : [Between([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })], [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Eq([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ge([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Gt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), InList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])), IsNotNull, IsNull, Le([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Like(Str), Lt([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), Ne([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]), NotInList(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })]))] }), limit : [All, Limit(U64)], offset : U64, orders : List({ column : Str, direction : [Asc, Desc] }), table : Str }, List({ kind : [BigInteger, Boolean, Double, Text, Timestamp], name : Str }), [Count, Exists, First, Get] => Try({ count : U64, rows : List(List([BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })])) }, U64)

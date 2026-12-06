@@ -65,6 +65,7 @@ Web := [].{
 				}
 				Ok(Response.json({ ignored: 100.U64 }))
 			}),
+			Route.get("/notes/paged/{per_page}", Notes.paged!),
 			Route.get("/notes/{note}", Notes.show!),
 			Route.get("/things/{thing}", Notes.thing!),
 			Route.get("/note-or-404", |_request| {

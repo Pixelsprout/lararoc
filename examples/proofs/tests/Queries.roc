@@ -1,4 +1,6 @@
+import pf.Inertia
 import pf.Laravel
+import pf.Query
 import pf.Test
 import ../models/MissingRow as MissingRow
 import ../models/Note as Note
@@ -13,6 +15,7 @@ Queries := [].{
 		first_on_a_missing_table_is_a_framework_failure,
 		count_and_exists_follow_the_filter,
 		a_wrong_operator_fails_the_read,
+		the_paginator_needs_no_annotation,
 	]
 
 	get_returns_the_rows_of_the_chain : Test
@@ -84,6 +87,19 @@ Queries := [].{
 			Ok(count) => fail("a wrong operator gave the count ${count.to_str()}")
 		}
 	})
+
+	# The notes table has no user_id column, so the query compiles and fails at its run.
+	the_paginator_needs_no_annotation : Test
+	the_paginator_needs_no_annotation = Test.new("the paginator needs no annotation", |{}| {
+		match Note.query().filter({ user_id: 1 }).latest().paginate!(15) {
+			Err(Framework(_)) => Ok({})
+			Err(error) => Err(error)
+			Ok(notes) => {
+				_ = Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) })
+				fail("a filter on a missing column gave a page")
+			}
+		}
+	})
 }
 
 create_notes! : () => Try({}, Laravel.Error)
@@ -142,3 +158,11 @@ expect Note.query().filter_by("id", 2).problems == ["the operator of filter_by i
 
 user_id : I64
 user_id = 7
+
+expect Query.page_rows(1, 15, 0) == Skip
+expect Query.page_rows(1, 15, 20) == Fetch({ limit: 15, offset: 0 })
+expect Query.page_rows(2, 15, 20) == Fetch({ limit: 15, offset: 15 })
+expect Query.page_rows(3, 15, 20) == Skip
+expect Query.page_rows(2, 10, 20) == Fetch({ limit: 10, offset: 10 })
+expect Query.page_rows(3, 10, 20) == Skip
+expect Query.page_rows(4294967295, 1099511627776, 20) == Skip

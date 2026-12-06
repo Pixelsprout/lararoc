@@ -1,6 +1,7 @@
 import HostDb
 import Laravel
 import Operand
+import Paginator
 import Row
 import Values
 
@@ -93,6 +94,28 @@ Query(a) := {
 
 	exists! : Query(a) => Try(Bool, Laravel.Error)
 	exists! = |query| Ok(run!(query, [], Exists)?.count > 0)
+
+	## Counts the rows of the chain without its limit and offset, then fetches page `page` of the
+	## request. The `Paginator` values come from `laravel-rust`.
+	paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
+	paginate! = |query, per_page| {
+		page = HostDb.current_page!({})
+		size = if per_page == 0 1 else per_page
+		total = change(query, |chain| { ..chain, limit: All, offset: 0 }).count!()?
+		items = match page_rows(page, size, total) {
+			Fetch(rows) => query.limit(rows.limit).offset(rows.offset).get!()?
+			Skip => []
+		}
+		Ok(Paginator.from_host(HostDb.page!(total, size, page, items.len()), items))
+	}
+
+	## The limit and offset of page `page`, or `Skip` when the page starts at or past the total.
+	## `page` and `per_page` are at least 1.
+	page_rows : U64, U64, U64 -> [Fetch({ limit : U64, offset : U64 }), Skip]
+	page_rows = |page, per_page, total| {
+		pages = total // per_page + (if total % per_page > 0 1 else 0)
+		if page <= pages Fetch({ limit: per_page, offset: (page - 1) * per_page }) else Skip
+	}
 
 	run! : Query(a), List(Row.Column), [Get, First, Count, Exists] => Try({ rows : List(List(Row.Cell)), count : U64 }, Laravel.Error)
 	run! = |query, columns, verb| match query.problems.first() {
