@@ -40,11 +40,12 @@ pub struct Snapshot {
 /// The reply of a dispatch function, decoded from `Reply` in `platform/Reply.roc`.
 pub enum Reply {
     Done,
-    /// `headers` is a JSON list of `{ name, value }`, or empty.
-    Json { status: u16, body: String, headers: String },
-    Inertia { status: u16, component: String, props: String, headers: String },
-    Text { status: u16, text: String, headers: String },
-    Redirect { status: u16, target: Target, headers: String },
+    /// `headers` is a JSON list of `{ name, value }`, or empty. `page_flash` is a JSON list of
+    /// `{ key, value }` with `value` as JSON text, or empty.
+    Json { status: u16, body: String, headers: String, page_flash: String },
+    Inertia { status: u16, component: String, props: String, headers: String, page_flash: String },
+    Text { status: u16, text: String, headers: String, page_flash: String },
+    Redirect { status: u16, target: Target, headers: String, page_flash: String },
     /// The response of `next.run!`, with the status and the full header list of the middleware.
     Downstream { status: u16, headers: String },
     Shared(String),
@@ -146,24 +147,31 @@ fn reply(response: &abi::Reply) -> Reply {
             Tag::Done => Reply::Done,
             Tag::Json => {
                 let json = response.borrow_payload_json_unchecked();
-                Reply::Json { status: json.status, body: text(&json.body), headers: text(&json.headers) }
+                Reply::Json { status: json.status, body: text(&json.body), headers: text(&json.headers), page_flash: text(&json.page_flash) }
             }
             Tag::Inertia => {
                 let page = response.borrow_payload_inertia_unchecked();
-                Reply::Inertia { status: page.status, component: text(&page.component), props: text(&page.props), headers: text(&page.headers) }
+                Reply::Inertia {
+                    status: page.status,
+                    component: text(&page.component),
+                    props: text(&page.props),
+                    headers: text(&page.headers),
+                    page_flash: text(&page.page_flash),
+                }
             }
             Tag::Text => {
                 let body = response.borrow_payload_text_unchecked();
-                Reply::Text { status: body.status, text: text(&body.text), headers: text(&body.headers) }
+                Reply::Text { status: body.status, text: text(&body.text), headers: text(&body.headers), page_flash: text(&body.page_flash) }
             }
             Tag::RedirectPath => {
                 let redirect = response.borrow_payload_redirect_path_unchecked();
-                Reply::Redirect { status: redirect.status, target: Target::Path(text(&redirect.path)), headers: text(&redirect.headers) }
+                let target = Target::Path(text(&redirect.path));
+                Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers), page_flash: text(&redirect.page_flash) }
             }
             Tag::RedirectRoute => {
                 let redirect = response.borrow_payload_redirect_route_unchecked();
                 let target = Target::Route { name: text(&redirect.name), params: text(&redirect.params) };
-                Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers) }
+                Reply::Redirect { status: redirect.status, target, headers: text(&redirect.headers), page_flash: text(&redirect.page_flash) }
             }
             Tag::Downstream => {
                 let downstream = response.borrow_payload_downstream_unchecked();

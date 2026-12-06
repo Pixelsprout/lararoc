@@ -48,6 +48,8 @@ pub struct RouteDescription {
     pub name: String,
     /// The `Middleware.BuiltIn` names that the route excludes.
     pub without: Vec<String>,
+    /// The `Middleware.RouteBuiltIn` names that the route adds, in order.
+    pub middleware: Vec<String>,
 }
 
 #[derive(Clone, Default, Deserialize)]

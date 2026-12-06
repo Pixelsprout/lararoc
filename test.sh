@@ -104,6 +104,9 @@ else
 	fail "BadAssertion exit $code"; printf '%s\n' "$output"
 fi
 
+step "route middleware in an app with no login or home route"
+APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
+
 step "a private channel with a Reverb connection"
 "$ROOT/tests/serve/channels.sh" || fail "the channels"
 

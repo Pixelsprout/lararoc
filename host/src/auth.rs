@@ -53,6 +53,12 @@ impl Authenticatable for RocUser {
     }
 }
 
+/// The guard user with this id, for `acting_as` in a feature test.
+pub async fn find(id: i64) -> laravel::Result<Option<RocUser>> {
+    let table = TABLE.get().cloned().ok_or_else(|| laravel::Error::msg("the app has no session guard"))?;
+    RocUsers { table }.find(&id).await
+}
+
 pub struct RocUsers {
     table: String,
 }

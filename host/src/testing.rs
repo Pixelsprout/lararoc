@@ -207,7 +207,7 @@ pub fn trace(function: &str, detail: &str) {
 
 /// `Test.get!` on the Roc thread of the test body.
 pub fn get(path: String) -> u64 {
-    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new(), body: String::new() })
+    send(Call { path, method: "GET".to_owned(), headers: Vec::new(), cookies_from: Vec::new(), body: String::new(), acting_as: Vec::new() })
 }
 
 #[derive(serde::Deserialize)]
@@ -219,6 +219,9 @@ pub struct Call {
     /// Empty sends no body.
     #[serde(default)]
     body: String,
+    /// Empty, or the id of the one user that the request acts as.
+    #[serde(default)]
+    acting_as: Vec<i64>,
 }
 
 #[derive(serde::Deserialize)]
@@ -253,7 +256,17 @@ pub fn send(call: Call) -> u64 {
         }
         request
     };
-    let response = context::block_on(async move { Ok::<_, laravel::Error>(request.await) });
+    let acting_as = call.acting_as.first().copied();
+    let response = context::block_on(async move {
+        let request = match acting_as {
+            Some(id) => match crate::auth::find(id).await? {
+                Some(user) => request.acting_as(&user),
+                None => return Err(laravel::Error::msg(format!("acting_as found no user with the id {id}"))),
+            },
+            None => request,
+        };
+        Ok::<_, laravel::Error>(request.await)
+    });
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
     match response {

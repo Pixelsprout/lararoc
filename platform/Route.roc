@@ -11,6 +11,7 @@ Route := {
 	name : [Unnamed, Named(Str)],
 	handler : Request => Try(Response, Laravel.Error),
 	without : List(Middleware.BuiltIn),
+	with_middleware : List(Middleware.RouteBuiltIn),
 }.{
 	Handler : Request => Try(Response, Laravel.Error)
 
@@ -44,6 +45,14 @@ Route := {
 	without_middleware : Route, Middleware.BuiltIn -> Route
 	without_middleware = |route, built_in| { ..route, without: route.without.append(built_in) }
 
+	## Adds the tag after the tags that the route already has. A duplicate keeps the first.
+	middleware : Route, Middleware.RouteBuiltIn -> Route
+	middleware = |route, tag| { ..route, with_middleware: unique(route.with_middleware.append(tag)) }
+
+	## Adds the tags before the tags that each route already has, so an outer group runs first.
+	group : List(Middleware.RouteBuiltIn), List(Route) -> List(Route)
+	group = |tags, routes| routes.map(|route| { ..route, with_middleware: unique(tags.concat(route.with_middleware)) })
+
 	## A second `.name(..)` replaces the first.
 	name : Route, Str -> Route
 	name = |route, text| { ..route, name: Named(text) }
@@ -63,26 +72,46 @@ Route := {
 		labelled = web.map(|route| { group: "web", prefix: "", route }).concat(api.map(|route| { group: "api", prefix: "/api", route }))
 		var $named = []
 		var $fallbacks = []
+		var $auth = []
 		for item in labelled {
 			label = label_of(item.group, item.prefix, item.route)
+			has_session = item.group == "web" and !item.route.without.contains(StartSession)
+			if !has_session {
+				for tag in item.route.with_middleware {
+					$auth = $auth.append("${label} has the route middleware ${Middleware.route_built_in_name(tag)}, which needs the session of the web group")
+				}
+			}
 			match item.route.name {
 				Unnamed => {}
-				Named(text) =>
+				Named(text) => {
 					if item.route.method == "FALLBACK" and !text.is_empty() {
 						$fallbacks = $fallbacks.append("${label} has the name \"${text}\"; a fallback route cannot have a name")
 					} else {
 						$named = $named.append({ label, name: text })
+						if auth_pages.contains(text) and item.route.method != "GET" and item.route.method != "ANY" {
+							$auth = $auth.append("${label} has the name \"${text}\", so it must be a GET or ANY route")
+						}
 					}
+				}
 			}
 		}
 		$fallbacks
+			.concat($auth)
 			.concat(Problems.names($named))
 			.concat(Problems.too_many(labelled.len(), limit, "routes"))
 	}
 }
 
 on : Str, Str, Route.Handler -> Route
-on = |method, uri, handler| { method, uri, name: Unnamed, handler, without: [] }
+on = |method, uri, handler| { method, uri, name: Unnamed, handler, without: [], with_middleware: [] }
+
+## Laravel `unique()`: the first of equal tags stays.
+unique : List(Middleware.RouteBuiltIn) -> List(Middleware.RouteBuiltIn)
+unique = |tags| tags.fold([], |kept, tag| if kept.contains(tag) { kept } else { kept.append(tag) })
+
+## The host marks the routes with these names as the login and home pages.
+auth_pages : List(Str)
+auth_pages = ["login", "dashboard", "home"]
 
 label_of : Str, Str, Route -> Str
 label_of = |group, prefix, route| {
@@ -120,3 +149,29 @@ expect Route.problems([Route.post("/a", ok!).name("a"), Route.any("/a", ok!).nam
 	== ["web: POST /a and web: ANY /a both have the name \"a\""]
 
 expect Route.fallback(ok!).without_middleware(PreventRequestForgery).without == [PreventRequestForgery]
+
+expect Route.get("/", ok!).middleware(Authenticate).middleware(RedirectIfAuthenticated).with_middleware == [Authenticate, RedirectIfAuthenticated]
+
+expect Route.get("/", ok!).middleware(Authenticate).middleware(Authenticate).with_middleware == [Authenticate]
+
+expect Route.group([RedirectIfAuthenticated], Route.group([Authenticate], [Route.get("/", ok!)])).map(|route| route.with_middleware)
+	== [[RedirectIfAuthenticated, Authenticate]]
+
+expect Route.group([Authenticate], [Route.get("/", ok!).middleware(RedirectIfAuthenticated).middleware(Authenticate)]).map(|route| route.with_middleware)
+	== [[Authenticate, RedirectIfAuthenticated]]
+
+expect Route.group([Authenticate, Authenticate], [Route.get("/", ok!)]).map(|route| route.with_middleware) == [[Authenticate]]
+
+expect Route.problems(Route.group([Authenticate], [Route.get("/notes", ok!)]), Route.group([Authenticate], [Route.get("/notes", ok!)]))
+	== ["api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group"]
+
+expect Route.problems([Route.get("/login", ok!).middleware(RedirectIfAuthenticated).without_middleware(StartSession)], [])
+	== ["web: GET /login has the route middleware RedirectIfAuthenticated, which needs the session of the web group"]
+
+expect Route.problems([Route.get("/a", ok!).without_middleware(StartSession), Route.get("/b", ok!).middleware(Authenticate).without_middleware(PreventRequestForgery)], []) == []
+
+expect Route.problems([Route.post("/login", ok!).name("login"), Route.any("/home", ok!).name("home"), Route.put("/dashboard", ok!).name("dashboard")], [Route.post("/x", ok!).name("x")])
+	== [
+		"web: POST /login has the name \"login\", so it must be a GET or ANY route",
+		"web: PUT /dashboard has the name \"dashboard\", so it must be a GET or ANY route",
+	]

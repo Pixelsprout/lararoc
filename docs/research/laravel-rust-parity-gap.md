@@ -95,11 +95,11 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF, route model binding with `request.model!` for `I64` keys.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, the route middleware `Authenticate` and `RedirectIfAuthenticated` on one route or a list of routes (ADR 0018), abort, CSRF, route model binding with `request.model!` for `I64` keys.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
-| Middleware on one route or group | S to M | wrap |
+| App middleware on one route or group. The built-in route middleware is supported (ADR 0018) | S to M | wrap, identity |
 | Exclude one app middleware from a route | L | identity |
 | Prepend, replace, or remove built-in middleware. CSRF `except`, `EncryptCookies::except`, trusted proxies, security headers, body limit | M (all) | wrap |
 | Throttle middleware, `rate_limit::attempt/hit/clear`, limit chosen per request | S + M | wrap, design |
@@ -124,7 +124,7 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 
 ### Views, Inertia, session, and validation
 
-Supported: `Inertia.render` with eager props, shared props, `error_page`, the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`, the first cut of validation: `request.validate!` with `Required`, `Nullable`, `String`, `Email`, `Max`, `Min`, `Confirmed`, and `Unique`, the 422 JSON, the redirect back with errors and old input, and the Inertia `errors` prop.
+Supported: `Inertia.render` with eager props, shared props, `error_page`, the Inertia page flash (`Response.flash`, ADR 0022), the root view with Vite, session `get`, `has`, `put`, `flash`, `forget`, every session driver through `.env`, the first cut of validation: `request.validate!` with `Required`, `Nullable`, `String`, `Email`, `Max`, `Min`, `Confirmed`, and `Unique`, the 422 JSON, the redirect back with errors and old input, and the Inertia `errors` prop.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -209,8 +209,8 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | --- | --- | --- |
 | `Auth.id!`, `check!`, current user | S | wrap |
 | `attempt!`, `login!`, `remember`, `logout!` | M | wrap, design |
-| `Authenticate` and `RedirectIfAuthenticated` middleware | S | wrap |
-| Auth page marks: login, home, reset, verify | S | identity (the route pool solves it) |
+| `Authenticate` and `RedirectIfAuthenticated` middleware | Supported (ADR 0018) | wrap |
+| Auth page marks: reset, verify. Login and home are supported, from the route names (ADR 0018) | S | identity (the route pool solves it) |
 | `Hash.check!`, `needs_rehash` | S | wrap |
 | Login throttle | M | wrap |
 | Login field other than `email`, other user columns | S | design |
