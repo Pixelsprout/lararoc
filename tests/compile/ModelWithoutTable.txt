@@ -1,0 +1,1 @@
+A where clause requires the table method here, but the type being used doesn't

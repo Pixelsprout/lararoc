@@ -1,4 +1,5 @@
 import pf.Test
+import Bindings
 import Events
 import Factories
 import Failure
@@ -12,6 +13,10 @@ import Sessions
 Tests := [].{
 	all : List(Test)
 	all = [
+		Bindings.the_route_parameter_finds_the_model,
+		Bindings.a_key_that_is_not_an_integer_gives_404,
+		Bindings.a_key_with_no_row_gives_404,
+		Bindings.a_route_without_the_parameter_is_a_framework_failure,
 		Events.dispatch_runs_the_listeners_in_order,
 		Events.an_err_stops_the_later_listeners_and_is_the_result,
 		Events.a_listener_joins_the_transaction_of_its_dispatcher,
