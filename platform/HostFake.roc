@@ -3,4 +3,6 @@ HostFake := [].{
 	name! : {} => Str
 	email! : {} => Str
 	unique_email! : {} => Str
+	sentence! : {} => Str
+	paragraph! : {} => Str
 }

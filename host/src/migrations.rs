@@ -138,7 +138,10 @@ macro_rules! pool {
 pool!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31);
 
 async fn replay(slot: usize, tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
-    let migration = &TABLE.get().expect("the host fills the table before configure")[slot];
+    run(&TABLE.get().expect("the host fills the table before configure")[slot], tx).await
+}
+
+async fn run(migration: &MigrationDescription, tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     for schema in &migration.schemas {
         match (schema.operation.as_str(), schema.table.as_str()) {
             ("framework", "cache") => cache_tables::migrate(tx).await?,
@@ -211,7 +214,30 @@ fn apply(table: &mut Blueprint, item: &ItemDescription) -> Result<(), String> {
         "soft_deletes" => table.soft_deletes(),
         kind => return Err(format!("unknown column kind `{kind}`")),
     };
-    item.modifiers.iter().try_for_each(|modifier| modify(column, modifier))
+    // Modifiers before `constrained` go to the column, and modifiers after it go to the foreign key.
+    let split = item.modifiers.iter().position(|modifier| modifier.name == "constrained");
+    let (column_modifiers, key_modifiers) = item.modifiers.split_at(split.unwrap_or(item.modifiers.len()));
+    for modifier in column_modifiers {
+        if modifier.name == "cascade_on_delete" {
+            return Err("`cascade_on_delete` must come after `constrained`".to_owned());
+        }
+        modify(column, modifier)?;
+    }
+    let Some((_, key_modifiers)) = key_modifiers.split_first() else {
+        return Ok(());
+    };
+    if item.kind != "foreign_id" {
+        return Err(format!("`constrained` needs a `foreign_id` column, not `{}`", item.kind));
+    }
+    let key = column.constrained();
+    for modifier in key_modifiers {
+        match modifier.name.as_str() {
+            "cascade_on_delete" => key.cascade_on_delete(),
+            "constrained" => return Err("`constrained` comes twice".to_owned()),
+            name => return Err(format!("`{name}` must come before `constrained`")),
+        };
+    }
+    Ok(())
 }
 
 fn modify(column: &mut ColumnDefinition, modifier: &ModifierDescription) -> Result<(), String> {
@@ -226,4 +252,142 @@ fn modify(column: &mut ColumnDefinition, modifier: &ModifierDescription) -> Resu
         name => return Err(format!("unknown modifier `{name}`")),
     };
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use laravel::config::database::{ConnectionConfig, Database};
+    use laravel::db::schema::ReferentialAction;
+    use laravel::db::{AnyConnection, DatabaseManager};
+
+    use super::{ItemDescription, MigrationDescription, ModifierDescription, SchemaDescription, run};
+
+    // A file, not `sqlite::memory:`: each pooled connection to memory opens its own empty database.
+    fn database() -> AnyConnection {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let file = format!("roc-host-migrations-{}-{}.sqlite", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+        let path = std::env::temp_dir().join(file);
+        let _ = std::fs::remove_file(&path);
+        DatabaseManager::new(&Database::default(), std::env::temp_dir())
+            .connect(ConnectionConfig::new(format!("sqlite://{}?mode=rwc", path.display())))
+            .expect("the test database connects")
+    }
+
+    fn block_on<T>(future: impl Future<Output = T>) -> T {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().expect("a runtime").block_on(future)
+    }
+
+    fn item(kind: &str, name: &str, modifiers: &[&str]) -> ItemDescription {
+        ItemDescription {
+            kind: kind.to_owned(),
+            name: name.to_owned(),
+            modifiers: modifiers.iter().map(|name| ModifierDescription { name: (*name).to_owned(), value: 0 }).collect(),
+        }
+    }
+
+    fn create(table: &str, items: Vec<ItemDescription>) -> SchemaDescription {
+        SchemaDescription { operation: "create".to_owned(), table: table.to_owned(), items }
+    }
+
+    /// `users`, then `notes` with `note_user` as its user column.
+    fn notes_migration(note_user: ItemDescription) -> MigrationDescription {
+        MigrationDescription {
+            name: "create_notes".to_owned(),
+            schemas: vec![
+                create("users", vec![item("id", "", &[])]),
+                create("notes", vec![item("id", "", &[]), note_user, item("string", "title", &[])]),
+            ],
+        }
+    }
+
+    async fn migrate(db: &AnyConnection, migration: &MigrationDescription) -> laravel::Result<()> {
+        db.transaction(async |tx| run(migration, tx).await).await
+    }
+
+    #[test]
+    fn constrained_cascade_on_delete_adds_a_foreign_key_to_users_id() {
+        let db = database();
+        let migration = notes_migration(item("foreign_id", "user_id", &["constrained", "cascade_on_delete"]));
+        let keys = block_on(async {
+            migrate(&db, &migration).await.expect("the migration runs");
+            db.schema().foreign_keys("notes").await.expect("the foreign keys")
+        });
+        assert_eq!(keys.len(), 1);
+        assert_eq!(keys[0].columns, ["user_id"]);
+        assert_eq!(keys[0].foreign_table, "users");
+        assert_eq!(keys[0].foreign_columns, ["id"]);
+        assert_eq!(keys[0].on_delete, ReferentialAction::Cascade);
+    }
+
+    fn cascading_notes() -> AnyConnection {
+        let db = database();
+        let migration = notes_migration(item("foreign_id", "user_id", &["constrained", "cascade_on_delete"]));
+        block_on(migrate(&db, &migration)).expect("the migration runs");
+        db
+    }
+
+    #[test]
+    fn deleting_a_user_deletes_its_notes() {
+        let db = cascading_notes();
+        let remaining = block_on(async {
+            db.query("insert into users (id) values (1), (2)").statement().await.expect("the users");
+            db.query("insert into notes (user_id, title) values (1, 'a'), (1, 'b'), (2, 'c')").statement().await.expect("the notes");
+            db.query("delete from users where id = 1").statement().await.expect("the delete");
+            db.query("select count(*) from notes").scalar::<i64>().await.expect("the count")
+        });
+        assert_eq!(remaining, Some(1));
+    }
+
+    #[test]
+    fn a_note_with_no_user_fails_to_insert() {
+        let db = cascading_notes();
+        let inserted = block_on(db.query("insert into notes (user_id, title) values (7, 'a')").statement());
+        let error = inserted.err().expect("the insert fails").to_string();
+        assert!(error.contains("FOREIGN KEY constraint failed"), "{error}");
+    }
+
+    #[test]
+    fn nullable_before_constrained_makes_a_nullable_column() {
+        let db = database();
+        let migration = notes_migration(item("foreign_id", "user_id", &["nullable", "constrained"]));
+        let (columns, keys) = block_on(async {
+            migrate(&db, &migration).await.expect("the migration runs");
+            (db.schema().columns("notes").await.expect("the columns"), db.schema().foreign_keys("notes").await.expect("the keys"))
+        });
+        let user_id = columns.iter().find(|column| column.name == "user_id").expect("the user_id column");
+        assert!(user_id.nullable);
+        assert_eq!(keys.len(), 1);
+        assert_eq!(keys[0].foreign_table, "users");
+    }
+
+    fn migration_error(note_user: ItemDescription) -> String {
+        let db = database();
+        block_on(migrate(&db, &notes_migration(note_user))).err().expect("the migration fails").to_string()
+    }
+
+    #[test]
+    fn cascade_on_delete_before_constrained_fails_the_migration() {
+        let error = migration_error(item("foreign_id", "user_id", &["cascade_on_delete", "constrained"]));
+        assert!(error.contains("table 'notes': `cascade_on_delete` must come after `constrained`"), "{error}");
+    }
+
+    #[test]
+    fn cascade_on_delete_with_no_constrained_fails_the_migration() {
+        let error = migration_error(item("foreign_id", "user_id", &["cascade_on_delete"]));
+        assert!(error.contains("`cascade_on_delete` must come after `constrained`"), "{error}");
+    }
+
+    #[test]
+    fn a_column_modifier_after_constrained_fails_the_migration() {
+        let error = migration_error(item("foreign_id", "user_id", &["constrained", "nullable"]));
+        assert!(error.contains("table 'notes': `nullable` must come before `constrained`"), "{error}");
+    }
+
+    #[test]
+    fn constrained_on_a_column_that_is_not_foreign_id_fails_the_migration() {
+        let error = migration_error(item("big_integer", "user_id", &["constrained"]));
+        assert!(error.contains("table 'notes': `constrained` needs a `foreign_id` column, not `big_integer`"), "{error}");
+    }
 }

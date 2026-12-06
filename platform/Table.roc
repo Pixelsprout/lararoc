@@ -104,6 +104,15 @@ Table := { kind : Str, name : Str, modifiers : List(Table.Modifier) }.{
 
 	use_current : Table -> Table
 	use_current = |table| modify(table, "use_current", 0)
+
+	## Add a foreign key from a `foreign_id` column to the `id` of the table its name points to:
+	## `user_id` references `users`. Column modifiers come before it, and key modifiers after it.
+	constrained : Table -> Table
+	constrained = |table| modify(table, "constrained", 0)
+
+	## Delete this row when the row it references is deleted. It comes after `constrained`.
+	cascade_on_delete : Table -> Table
+	cascade_on_delete = |table| modify(table, "cascade_on_delete", 0)
 }
 
 item : Str, Str -> Table
@@ -113,3 +122,5 @@ modify : Table, Str, U64 -> Table
 modify = |table, name, value| { ..table, modifiers: table.modifiers.append({ name, value }) }
 
 expect Table.string("ip_address").length(45).nullable().modifiers == [{ name: "length", value: 45 }, { name: "nullable", value: 0 }]
+
+expect Table.foreign_id("user_id").constrained().cascade_on_delete().modifiers == [{ name: "constrained", value: 0 }, { name: "cascade_on_delete", value: 0 }]
