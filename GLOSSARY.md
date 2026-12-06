@@ -177,6 +177,16 @@ A visitor with no logged-in user.
 **Intended page**
 The page that a guest asked for before the app sent them to the login page. A login returns them to it.
 
+**Policy**
+The pure functions in an app that decide whether the logged-in user may do an action on one model.
+_Avoid_: gate, permission
+
+**Ability**
+One function of a policy, named for one action, such as `view` or `update`.
+
+**Authorize**
+To run one ability for the logged-in user, and refuse the request with 403 when the ability denies.
+
 **Event**
 A named value that an app dispatches to say that something happened, such as `ExampleEvent`. An event states its name.
 
