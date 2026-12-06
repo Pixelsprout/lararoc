@@ -102,6 +102,10 @@ The key and value store that Laravel keeps for one visitor across requests. Only
 **Flash**
 To store a session value for the current request and the next request only.
 
+**Page flash**
+One-time data for the next rendered page. It is outside the props and the browser history does not keep it. The notes app sends its toast this way.
+_Avoid_: flash (for this meaning), toast prop
+
 **Command**
 A named task that a developer or the schedule runs from the command line, such as `inspire`. An app command is a command that the app authors; a framework command is a command that Laravel provides, such as `serve` or `migrate`.
 
