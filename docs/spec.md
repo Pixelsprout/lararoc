@@ -672,7 +672,47 @@ literal. A whole number literal compares as an integer.
 - `latest()` adds no `id` order. Rows with the same `created_at` come in the order of the database.
   A feature test calls `Test.travel!` between two creates to give the rows different times.
 - A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
-- Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
+- Or-groups, `group_by`, `having`, joins, and raw expressions are not in the chain.
+
+### Pagination
+
+`paginate!(per_page)` ends a chain and returns one page of rows (ADR 0017):
+
+```roc
+notes = Note.query().filter({ user_id: user_id }).latest().paginate!(15)?
+Ok(Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) }))
+```
+
+```roc
+paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
+map : Paginator(a), (a -> b) -> Paginator(b)
+```
+
+`paginate!` reads the page from the `page` query parameter. It runs `count!` on the chain without
+its limit and offset. If the page starts before the total, it fetches the page with `limit` and
+`offset`. The host then builds the other values with the `laravel-rust` `Paginator`.
+
+`Paginator(a)` is opaque. Its only function is `map`, which changes each item and keeps the other
+values. A model has no JSON encoder, so a handler maps each row to a prop record before it renders.
+The paginator encodes as the flat `laravel-rust` paginator JSON:
+
+| Key | Value |
+| --- | --- |
+| `current_page`, `last_page`, `per_page`, `total` | Numbers. `last_page` is at least 1. |
+| `data` | The items. |
+| `from`, `to` | The 1-based positions of the first and last item, or `null` on an empty page. |
+| `path`, `first_page_url`, `last_page_url` | URLs from the request URL. |
+| `prev_page_url`, `next_page_url` | A URL, or `null` on the first or the last page. |
+| `links` | A list of `{ url, label, page, active }`: the previous page, a window of pages, and the next page. |
+
+- A missing, zero, or non-numeric `page` gives page 1. A `per_page` of 0 becomes 1.
+- A page past the last page gives an empty `data`, `null` for `from` and `to`, and no redirect.
+- With more than 13 pages, `links` shows a window around the current page, plus the first two and
+  the last two pages, as `laravel-rust` does. A gap entry `{ url: null, label: "...", page: null, active: false }`
+  stands for the pages between. The `laravel-rust` gap entry has no `page` key.
+- The page URLs drop the other query parameters of the request.
+- `simple_paginate`, `cursor_paginate`, a page parameter with another name, `with_query_string`,
+  `appends`, a `Note.paginate!` model verb, and accessors such as `total` are not supported.
 
 ### Update and delete
 
@@ -1019,6 +1059,26 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
   `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
   the response, so the chain continues.
+- `assert_inertia!` takes a pure chain of page checks. The host runs each check on the
+  `laravel-rust` `AssertablePage`, and each failed check records its own failure. With no check,
+  the response must hold an Inertia page. The page checks are:
+  - `.component(name)`: the page component is `name`.
+  - `.has_count(path, count)`: the prop at `path` is a list or a record with `count` items.
+  - `.equals(path, value)`: the prop at `path` equals `value`. Records match in any field order.
+  - `.flash(path, value)`: the page `flash` field at `path` equals `value` (ADR 0022). It does not
+    read the props.
+  - A path is dotted, and a number selects a list item, such as `notes.data.0.id`. A `value`
+    satisfies `Json.Encodable([])`. The names come from `laravel-rust`, because `where` is a
+    reserved word in Roc.
+  - A missing prop fails `has_count` and `equals`. There is no check for a missing prop or a missing
+    page flash key.
+
+```roc
+_ = Test.post("/notes").form({ title: "Groceries" }).follow_redirects().send!()
+	.assert_inertia!(|page| page.component("Notes/Show")
+		.equals("note.title", "Groceries")
+		.flash("toast", { type: "success", message: "Note created." }))
+```
 - Session and validation assertions read the session that the request left.
   - `assert_invalid!(fields)` fails when a field has no validation error. It reads the session
     `errors`, or the JSON `errors` of a 422. An empty list fails when no field has an error.

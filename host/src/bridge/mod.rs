@@ -15,6 +15,7 @@ pub mod hash;
 pub mod laravel;
 pub mod log;
 pub mod middleware;
+pub mod pagination;
 pub mod request;
 pub mod routing;
 pub mod seeder;

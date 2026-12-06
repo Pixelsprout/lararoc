@@ -86,20 +86,33 @@ TestResponse := { id : U64 }.{
 
 	assert_inertia! : TestResponse, (Page -> Page) => TestResponse
 	assert_inertia! = |response, describe| {
-		page = describe(Page.{ components: [] })
-		if page.components.is_empty() {
+		page = describe(Page.{ checks: [] })
+		if page.checks.is_empty() {
 			HostTest.assert!(response.id, InertiaPage)
 		} else {
-			for component in page.components {
-				HostTest.assert!(response.id, InertiaComponent(component))
+			for check in page.checks {
+				HostTest.assert!(response.id, check)
 			}
 		}
 		response
 	}
 
-	## A pure chain of page checks. The host runs each check on the Inertia page.
-	Page := { components : List(Str) }.{
+	## A pure chain of page checks. The host runs each check on the Inertia page, and each
+	## failed check records its own failure. A path is dotted, such as `notes.data.0.id`.
+	Page := { checks : List(HostTest.Assertion) }.{
 		component : Page, Str -> Page
-		component = |page, name| Page.{ components: page.components.append(name) }
+		component = |page, name| Page.{ checks: page.checks.append(InertiaComponent(name)) }
+
+		## The prop must be a list or a record with `count` items.
+		has_count : Page, Str, U64 -> Page
+		has_count = |page, path, count| Page.{ checks: page.checks.append(InertiaHasCount({ path, count })) }
+
+		## Records match in any field order.
+		equals : Page, Str, a -> Page where [a.Json.Encodable([])]
+		equals = |page, path, value| Page.{ checks: page.checks.append(InertiaEquals({ path, value: Json.to_str(value) })) }
+
+		## Reads the page `flash` field, not the props.
+		flash : Page, Str, a -> Page where [a.Json.Encodable([])]
+		flash = |page, path, value| Page.{ checks: page.checks.append(InertiaFlash({ path, value: Json.to_str(value) })) }
 	}
 }

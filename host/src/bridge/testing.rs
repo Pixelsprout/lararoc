@@ -27,6 +27,18 @@ fn decode(assertion: HostTestAssertion) -> Assertion {
             Tag::Json => Assertion::Json(text(assertion.borrow_payload_json_unchecked())),
             Tag::InertiaPage => Assertion::InertiaPage,
             Tag::InertiaComponent => Assertion::InertiaComponent(text(assertion.borrow_payload_inertia_component_unchecked())),
+            Tag::InertiaHasCount => {
+                let check = assertion.borrow_payload_inertia_has_count_unchecked();
+                Assertion::InertiaHasCount { path: text(&check.path), count: check.count }
+            }
+            Tag::InertiaEquals => {
+                let check = assertion.borrow_payload_inertia_equals_unchecked();
+                Assertion::InertiaEquals { path: text(&check.path), value: text(&check.value) }
+            }
+            Tag::InertiaFlash => {
+                let check = assertion.borrow_payload_inertia_flash_unchecked();
+                Assertion::InertiaFlash { path: text(&check.path), value: text(&check.value) }
+            }
             Tag::Status => Assertion::Status(*assertion.borrow_payload_status_unchecked()),
             Tag::See => Assertion::See(text(assertion.borrow_payload_see_unchecked())),
             Tag::DontSee => Assertion::DontSee(text(assertion.borrow_payload_dont_see_unchecked())),

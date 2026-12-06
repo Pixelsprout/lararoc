@@ -138,14 +138,14 @@ Supported: `Inertia.render` with eager props, shared props, `error_page`, the In
 | `Redirect.with`, `with_input`, `with_errors`, `Inertia.location` | S each | wrap |
 | History encryption, `clear_history`, SSR control | S | wrap |
 | Session `pull`, `all`, `reflash`, `keep`, `now`, `flush`, `regenerate`, `invalidate` | S | wrap |
-| Inertia page assertions, view assertions, session assertions | M + S + S | design, wrap |
+| Inertia page checks `component`, `has_count`, `equals`, and `flash` are supported (`assert_inertia!`). The other page checks, view assertions, and session assertions other than `assert_session_has_input` remain | M + S + S | supported (page checks) |
 | Custom session store | M | design |
 
 Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)` is a runtime builder with about 80 rules (`laravel-rust-http/src/validation/mod.rs:1107`). `Rule::custom` takes a value, so one host rule type can call into Roc. The framework renderer of `InvalidInput` attaches the old input from the request.
 
 ### Database
 
-Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), update and delete of a row and of a chain, `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
+Supported: connection from the env plus `add_connection`, the model verbs `find!`, `find_or_fail!`, `first_where!`, `create!`, the read query chain (`filter`, `filter_by` with 12 operators, `latest`, `oldest`, `order_by`, `order_by_desc`, `limit`, `offset`, then `get!`, `first!`, `count!`, `exists!`), update and delete of a row and of a chain, offset pagination (`paginate!` and the `Paginator(a)` JSON), `DB.transaction!`, typed rows of I64, Str, Bool, Timestamp, and Nullable, `Schema.create`, `alter`, `drop`, 26 column types, 7 modifiers, the foreign-key modifiers `constrained` and `cascade_on_delete`, migrations as data, `migrate`, `migrate:status`, `migrate:fresh --seed`, `schema:dump`, the cache and queue tables.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ Supported: connection from the env plus `add_connection`, the model verbs `find!
 | Session, feature, and workflow framework tables | S each | wrap |
 | Migration without a transaction | S to M | identity |
 | Effectful migration body (backfill) | L | design |
-| Pagination: `paginate`, `simple_paginate`, `cursor_paginate`, paginator JSON | M + M | design |
+| Pagination: `simple_paginate`, `cursor_paginate`, `page_name`, `with_query_string`, `appends` (`paginate` and its JSON are supported) | M | design |
 | Redis commands, connection choice | S (core) / M (all) | wrap |
 | Redis pipelines, pub/sub | M + S (publish) / L (subscribe) | design |
 

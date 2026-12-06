@@ -359,6 +359,9 @@ pub enum Assertion {
     Json(String),
     InertiaPage,
     InertiaComponent(String),
+    InertiaHasCount { path: String, count: u64 },
+    InertiaEquals { path: String, value: String },
+    InertiaFlash { path: String, value: String },
     Status(u16),
     See(String),
     DontSee(String),
@@ -397,6 +400,18 @@ pub fn assert(id: u64, assertion: Assertion) {
         }
         Assertion::InertiaComponent(name) => {
             response.assert_inertia().component(&name);
+        }
+        Assertion::InertiaHasCount { path, count } => {
+            let count = usize::try_from(count).expect("a page check counts fewer than usize::MAX items");
+            response.assert_inertia().has_count(&path, count);
+        }
+        Assertion::InertiaEquals { path, value } => {
+            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            response.assert_inertia().equals(&path, value);
+        }
+        Assertion::InertiaFlash { path, value } => {
+            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            response.assert_inertia().flash(&path, value);
         }
         Assertion::Status(status) => {
             response.assert_status(status);

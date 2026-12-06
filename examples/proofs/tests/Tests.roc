@@ -7,7 +7,9 @@ import Fakes
 import Failure
 import Input
 import Logins
+import PageChecks
 import PageFlash
+import Pages
 import Queries
 import Reads
 import Requests
@@ -96,6 +98,8 @@ Tests := [].{
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_on_the_login_route_home,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
+		PageChecks.has_count_counts_the_items,
+		PageChecks.equals_reads_a_dotted_path,
 		PageFlash.a_render_shows_its_page_flash,
 		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
 		PageFlash.the_page_flash_lasts_for_one_page,
@@ -121,5 +125,5 @@ Tests := [].{
 		ResponseAssertions.assert_invalid_reads_the_json_errors,
 		ResponseAssertions.assert_session_has_input_reads_the_old_input,
 		ResponseAssertions.a_login_is_authenticated_and_a_logout_is_a_guest,
-	].concat(Queries.all).concat(DatabaseAssertions.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all)
 }
