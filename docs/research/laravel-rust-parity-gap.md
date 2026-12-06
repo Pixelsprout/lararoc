@@ -176,7 +176,7 @@ Supported: connection from the env plus `add_connection`, the model verbs `find!
 
 ### Models
 
-Supported: a model as a nominal record with a table, timestamps filled on create, factories with states and counts, effectful definitions that create parents, one transactional seeder, `db:seed`, `migrate --seed`, a fake generator with a seed per test.
+Supported: a model as a nominal record with a table, timestamps filled on create, factories with states and counts, effectful definitions that create parents, one transactional seeder, `db:seed`, `migrate --seed`, a fake generator with a seed per test, `Fake.sentence!` and `Fake.paragraph!`.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ Supported: a model as a nominal record with a table, timestamps filled on create
 | Polymorphic relations | L | design |
 | Factory `make`, sequences, `after_create`, bulk insert | S each | design, wrap |
 | Factory relation helpers: `has`, `for`, `recycle` | M | design |
-| More fake generators, `Fake.seed!` | S | wrap |
+| More fake generators (`word!`, `paragraphs!`, `slug!`, and others), `Fake.seed!` | S | wrap |
 | Named seeders, `db:seed --class` | M | macro, identity |
 | `Test.seed!` | S | design |
 

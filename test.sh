@@ -104,6 +104,17 @@ else
 	fail "BadAssertion exit $code"; printf '%s\n' "$output"
 fi
 
+step "a seeded test draws the same fake values in two runs"
+fake_values() { APP_ENV=testing TRACE=1 roc Fakes.roc test 2>&1 >/dev/null | sed 's/^\[thread [^]]*\] //'; }
+first=$(fake_values)
+if ! printf '%s\n' "$first" | grep -q '^Fake [a-z].*\.$'; then
+	fail "no sentence in the Fake trace"; printf '%s\n' "$first"
+elif [ "$first" = "$(fake_values)" ]; then
+	echo "same values"
+else
+	fail "the Fake values changed between runs"
+fi
+
 step "a private channel with a Reverb connection"
 "$ROOT/tests/serve/channels.sh" || fail "the channels"
 
