@@ -293,6 +293,21 @@ with the Rust port's names.
 The request has no setter, no `session()`, and no `user()`. State outside the request message is
 a subsystem effect.
 
+`request.model!(name) : Try(a, Laravel.Error)` is route model binding (ADR 0023). It reads the
+route parameter `name`, parses it as an `I64` key, and calls `Model.find_or_fail!`. It is pure Roc
+and takes the model from its result type, so the taught form annotates the line before it.
+
+```roc
+note : Note
+note = request.model!("note")?
+```
+
+- A key that is not an `I64`, such as `/notes/abc`, gives `Abort(404)`.
+- A key that finds no row gives `Abort(404)`.
+- A route with no parameter `name` gives `Framework(failure)`, a 500 that names the parameter.
+- A type without `table` and `parser_for` is a compile error at the call.
+- The key is the `id` column only. A second call for the same parameter queries again.
+
 ### The response
 
 `Response` is pure data. A constructor returns a bare `Response`, so a handler wraps it:
@@ -1656,7 +1671,7 @@ prevent a later addition, the line says so.
 - Command arguments and options, exit codes, tables, prompts, progress bars, `Schedule.call`, and
   the `laravel` CLI. `Command.Input` is opaque, so arguments do not change the body type.
 - The `DB.table` chain, rows with no model, the verbs `update`, `delete`, `all`, `count`,
-  ordering, limits, and route model binding. `where` is a reserved word in Roc, so a chain needs a
+  ordering, and limits. `where` is a reserved word in Roc, so a chain needs a
   different name.
 - A database error tag that an app can read, and model events.
 - A nested `DB.transaction!` (a savepoint) and `next.run!` inside a Roc transaction. The host store

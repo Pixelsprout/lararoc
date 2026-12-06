@@ -7,6 +7,7 @@ import pf.Route
 import pf.Session
 import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
+import ../http/handlers/Notes as Notes
 import ../http/handlers/Users as Users
 import ../models/MissingRow as MissingRow
 import ../models/Note as Note
@@ -63,6 +64,8 @@ Web := [].{
 			}
 			Ok(Response.json({ ignored: 100.U64 }))
 		}),
+		Route.get("/notes/{note}", Notes.show!),
+		Route.get("/things/{thing}", Notes.thing!),
 		Route.get("/note-or-404", |_request| {
 			note = Note.find_or_fail!(1)?
 			Ok(Response.json({ title: note.title() }))
