@@ -290,7 +290,7 @@ with the Rust port's names.
 | `request.path()` | `Str` |
 | `request.header(name)` | `Try(Str, [NotFound])` |
 | `request.route(name)` | `Try(Str, [NotFound])`, a route parameter |
-| `request.input(name)` | `Try(Str, [NotFound])`, as Laravel `input`: a value of a form-urlencoded body or a JSON object body, then of the query string. A JSON value that is a string, a number, or a bool comes as text. A middleware sees only the query string. |
+| `request.input(name)` | `Try(Str, [NotFound])`, as Laravel `input`: a value of a form-urlencoded body or a JSON object body, then of the query string. `Request.input` reads the transformed input, after `TrimStrings` and `ConvertEmptyStringsToNull`. A value has no leading or trailing whitespace, except `password`, `password_confirmation`, and `current_password`. An empty value reads as `Err(NotFound)`, as Laravel `input` returns `null`. A JSON value that is a string, a number, or a bool comes as text. A body larger than the 2 MB `LimitBody` gives 413 before the handler runs. A middleware sees only the query string. |
 
 The request has no setter, no `session()`, and no `user()`. State outside the request message is
 a subsystem effect.
@@ -324,10 +324,30 @@ note = request.model!("note")?
 | `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
 | `.status(code)` | Sets the status. |
 | `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
+| `.flash(key, value)` | Adds a page flash entry. `value` satisfies `Json.Encodable([])`. A second `.flash` of the same key replaces the value. |
 | `response.find_header(name)` | `Try(Str, [NotFound])`, the first value of a header. Names match in any case. |
 
 `response.status` and `response.headers` are the fields that a middleware reads. `headers` is a
 `List({ name : Str, value : Str })`.
+
+The page flash (ADR 0022):
+
+```roc
+Response.flash : Response, Str, a -> Response where [a.Json.Encodable([])]
+```
+
+- `Redirect.route("notes.index", {}).flash("toast", { type: "success", message: "Saved." })`
+  puts the value in the `flash` field of the next Inertia page, not in its props.
+- `Inertia.render(..).flash(key, value)` puts the value in the `flash` field of that page.
+- The page flash lasts for one page. The page after it has no entry.
+- `response.page_flash` is a `List({ key : Str, value : Str })`. Each `value` is JSON text. The
+  list keeps the order of the first `.flash` of each key.
+- The host calls `laravel-rust` `inertia::flash(key, value)` for each entry, in list order, before
+  it builds the framework response.
+- A page flash on a route without the Inertia middleware is `Framework(failure)`, so the request
+  gives a 500.
+- The page flash is not the session flash. `Session.flash!` writes a session key for the next
+  request.
 
 JSON rules for `Response.json`, props, session values, and event payloads:
 
@@ -649,6 +669,18 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
   `time`, `binary`, `uuid`, `ulid`, `foreign_id`, `soft_deletes()`. Built modifiers beyond the
   proven ones: `unsigned`, `use_current`. `length` takes a `U64`. The first spec promised every
   Laravel schema method by name, so the platform builds these common ones now.
+- Foreign-key modifiers: `constrained` and `cascade_on_delete`.
+  `Table.foreign_id("user_id").constrained().cascade_on_delete()` adds a foreign key from `user_id`
+  to `users.id` and deletes a note when its user is deleted. `constrained` takes the table from the
+  column name, as laravel-rust does: it removes `_id` and makes the plural.
+- The host applies the modifiers in list order. Column modifiers such as `nullable` come before
+  `constrained`. Key modifiers such as `cascade_on_delete` come after it.
+  `Table.foreign_id("user_id").nullable().constrained()` makes a nullable column with a foreign key.
+- Each of these orders fails the migration with a message that names the modifier: a
+  `cascade_on_delete` before `constrained` or with no `constrained`, a column modifier after
+  `constrained`, and `constrained` on an item that is not `foreign_id`.
+- Out of scope: `references(table)`, `column`, the other on-delete and on-update actions,
+  `drop_foreign`, and foreign keys with more than one column.
 - The proven and built items and modifiers are the full set. Each other Laravel schema method takes
   its Laravel name in Roc casing when it is added.
 - Schema operations: `Schema.create`, `Schema.table` (alter), `Schema.drop`, `Schema.drop_if_exists`.
@@ -682,8 +714,10 @@ unverified = |user| { ..user, email_verified_at: Null }
 - `User.factory().create!()` returns one model. `.count(10).create!()` returns a list.
 - A state and an override are one mechanism: a pure function on the fillable record, given to
   `.state`. `.state(User.unverified)`, `.state(|user| { ..user, name: "Test User" })`.
-- Fake values are hosted effects: `Fake.name!()`, `Fake.email!()`, `Fake.unique_email!()`. The
-  unique history lasts for one process.
+- Fake values are hosted effects: `Fake.name!()`, `Fake.email!()`, `Fake.unique_email!()`,
+  `Fake.sentence!()`, `Fake.paragraph!()`. The unique history lasts for one process.
+- `Fake.sentence!()` gives 4 to 10 lorem words and a full stop. `Fake.paragraph!()` gives 3 to 6
+  such sentences, one on each line. The ranges are those of the framework `Faker`.
 - `Hash.make!` in a definition runs bcrypt for each row, about 170 ms outside a test.
 
 ### The seeder
@@ -1678,13 +1712,13 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | App middleware, `next.run!`, the downstream status and headers | run on the platform host; one Roc thread at middleware depth 2 | `examples/proofs/tests/Routes.roc`, `tests/inertia/parity.sh` |
 | The bridge rule, an inline dispatch function, `block_in_place` in a transaction | run on the platform host | `examples/proofs/tests/Events.roc`, the seeder steps of `test.sh` |
 | Route pool, URL building, `route:list`, response modifiers | run on the platform host | `examples/proofs/tests/Routes.roc`, `test.sh` |
-| `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc` |
+| `Request.header`, `route`, `input` | run on the platform host | `examples/proofs/tests/Routes.roc`, `examples/proofs/tests/Input.roc` |
 | `Url.route!`, `Url.to!`, `Redirect.*`, `Response.text`, `.status`, `.header` | run on the platform host | `examples/proofs/tests/Routes.roc` |
 | The health check | run on the platform host, sqlite and Postgres | `examples/example-app/tests/Api.roc`, `tests/postgres/parity.sh` |
 | Model verbs, typed rows, `Hash.make!`, `DB.transaction!` | run on the platform host | `examples/proofs/tests/Reads.roc` |
 | Migration pool, `migrate`, `migrate:fresh`, `migrate:status`, `schema:dump` | run on the platform host, sqlite and Postgres | `test.sh`, `tests/postgres/parity.sh` |
 | Migration data, `Cache.tables`, `Queue.tables` | run on the platform host; the schema equals the Rust `example-app` schema on sqlite and on Postgres | `tests/migrate/expected-schema.sql`, `tests/postgres/parity.sh` |
-| Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `tests/postgres/parity.sh` |
+| Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `examples/proofs/tests/Fakes.roc`, `tests/postgres/parity.sh` |
 | Session guard, events, listeners in a transaction, `Log`, channels | run on the platform host | `test.sh`, `examples/proofs/tests/Events.roc` |
 | Feature tests, assertions, test database | run on the platform host, sqlite and Postgres | `roc App.roc test` in both apps, `tests/postgres/parity.sh` |
 | Command pool, `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | run on the platform host | `test.sh` |

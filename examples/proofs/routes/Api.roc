@@ -29,6 +29,7 @@ Api := [].{
 			Ok(Response.json({}))
 		}),
 		Route.get("/page", |_request| Ok(Inertia.render("Page", {}))),
+		Route.get("/flash", |_request| Ok(Response.json({}).flash("toast", "never shown"))),
 		Route.get("/required", |_request| Ok(Response.json(Config.get!(Proofs.required)?))),
 	]
 }

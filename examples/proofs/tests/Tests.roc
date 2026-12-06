@@ -3,8 +3,10 @@ import Bindings
 import DatabaseAssertions
 import Events
 import Factories
+import Fakes
 import Failure
 import Input
+import PageFlash
 import Queries
 import Reads
 import RouteMiddleware
@@ -24,6 +26,8 @@ Tests := [].{
 		Events.a_listener_joins_the_transaction_of_its_dispatcher,
 		Factories.count_creates_a_list,
 		Factories.the_next_test_sees_no_row,
+		Fakes.a_sentence_has_4_to_10_words,
+		Fakes.a_paragraph_has_3_to_6_sentences,
 		Failure.the_debug_page_shows_the_original_error,
 		Failure.without_debug_a_failure_is_the_plain_500,
 		Failure.an_ignored_failure_does_not_fail_the_request,
@@ -56,6 +60,12 @@ Tests := [].{
 		Input.a_form_body_comes_before_the_query,
 		Input.a_json_body_gives_scalars_as_text,
 		Input.the_query_answers_what_the_body_lacks,
+		Input.a_form_field_is_trimmed,
+		Input.an_empty_form_field_is_missing,
+		Input.a_json_field_is_trimmed,
+		Input.a_password_keeps_its_spaces,
+		Input.a_query_value_is_trimmed,
+		Input.a_body_over_the_limit_is_413,
 		Routes.each_method_registers_its_route,
 		Routes.the_forgery_check_refuses_a_cross_site_post,
 		Routes.without_middleware_skips_the_forgery_check,
@@ -72,5 +82,9 @@ Tests := [].{
 		RouteMiddleware.authenticate_lets_a_user_through,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
+		PageFlash.a_render_shows_its_page_flash,
+		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
+		PageFlash.the_page_flash_lasts_for_one_page,
+		PageFlash.a_page_flash_without_the_inertia_middleware_is_a_500,
 	].concat(Queries.all).concat(DatabaseAssertions.all)
 }

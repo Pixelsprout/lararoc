@@ -1550,154 +1550,164 @@ const _: () = assert!(core::mem::size_of::<AnonStructA19a4f722ba25fbb>() == 24, 
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStructA19a4f722ba25fbb>() == 8, "AnonStructA19a4f722ba25fbb alignment mismatch");
 
-/// Element type for __AnonStruct_9558e10e4278a189
+/// Element type for __AnonStruct_cb805ba6576e1f0b
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct9558e10e4278a189 {
+pub struct AnonStructCb805ba6576e1f0b {
     pub component: RocStr,
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub props: RocStr,
     pub status: u16,
 }
 
-/// Element type for __AnonStruct_9558e10e4278a189
+/// Element type for __AnonStruct_cb805ba6576e1f0b
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct9558e10e4278a189 {
+pub struct AnonStructCb805ba6576e1f0b {
     pub component: RocStr,
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub props: RocStr,
     pub status: u16,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct9558e10e4278a189>() == 80, "AnonStruct9558e10e4278a189 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructCb805ba6576e1f0b>() == 104, "AnonStructCb805ba6576e1f0b size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct9558e10e4278a189>() == 8, "AnonStruct9558e10e4278a189 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructCb805ba6576e1f0b>() == 8, "AnonStructCb805ba6576e1f0b alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct9558e10e4278a189>() == 40, "AnonStruct9558e10e4278a189 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructCb805ba6576e1f0b>() == 52, "AnonStructCb805ba6576e1f0b size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct9558e10e4278a189>() == 4, "AnonStruct9558e10e4278a189 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructCb805ba6576e1f0b>() == 4, "AnonStructCb805ba6576e1f0b alignment mismatch");
 
-/// Element type for __AnonStruct_4bdaa71435bd8a21
+/// Element type for __AnonStruct_a695e7d7f01d8bf8
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct4bdaa71435bd8a21 {
+pub struct AnonStructA695e7d7f01d8bf8 {
     pub body: RocStr,
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub status: u16,
 }
 
-/// Element type for __AnonStruct_4bdaa71435bd8a21
+/// Element type for __AnonStruct_a695e7d7f01d8bf8
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct4bdaa71435bd8a21 {
+pub struct AnonStructA695e7d7f01d8bf8 {
     pub body: RocStr,
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub status: u16,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct4bdaa71435bd8a21>() == 56, "AnonStruct4bdaa71435bd8a21 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructA695e7d7f01d8bf8>() == 80, "AnonStructA695e7d7f01d8bf8 size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct4bdaa71435bd8a21>() == 8, "AnonStruct4bdaa71435bd8a21 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructA695e7d7f01d8bf8>() == 8, "AnonStructA695e7d7f01d8bf8 alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct4bdaa71435bd8a21>() == 28, "AnonStruct4bdaa71435bd8a21 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructA695e7d7f01d8bf8>() == 40, "AnonStructA695e7d7f01d8bf8 size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct4bdaa71435bd8a21>() == 4, "AnonStruct4bdaa71435bd8a21 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructA695e7d7f01d8bf8>() == 4, "AnonStructA695e7d7f01d8bf8 alignment mismatch");
 
-/// Element type for __AnonStruct_be47c29f5a8d05d3
+/// Element type for __AnonStruct_c0481e7abb995e6c
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructBe47c29f5a8d05d3 {
+pub struct AnonStructC0481e7abb995e6c {
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub path: RocStr,
     pub status: u16,
 }
 
-/// Element type for __AnonStruct_be47c29f5a8d05d3
+/// Element type for __AnonStruct_c0481e7abb995e6c
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructBe47c29f5a8d05d3 {
+pub struct AnonStructC0481e7abb995e6c {
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub path: RocStr,
     pub status: u16,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructBe47c29f5a8d05d3>() == 56, "AnonStructBe47c29f5a8d05d3 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructC0481e7abb995e6c>() == 80, "AnonStructC0481e7abb995e6c size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructBe47c29f5a8d05d3>() == 8, "AnonStructBe47c29f5a8d05d3 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructC0481e7abb995e6c>() == 8, "AnonStructC0481e7abb995e6c alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructBe47c29f5a8d05d3>() == 28, "AnonStructBe47c29f5a8d05d3 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructC0481e7abb995e6c>() == 40, "AnonStructC0481e7abb995e6c size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructBe47c29f5a8d05d3>() == 4, "AnonStructBe47c29f5a8d05d3 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructC0481e7abb995e6c>() == 4, "AnonStructC0481e7abb995e6c alignment mismatch");
 
-/// Element type for __AnonStruct_85e9a0741553f408
+/// Element type for __AnonStruct_116df39445e75f04
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct85e9a0741553f408 {
+pub struct AnonStruct116df39445e75f04 {
     pub headers: RocStr,
     pub name: RocStr,
+    pub page_flash: RocStr,
     pub params: RocStr,
     pub status: u16,
 }
 
-/// Element type for __AnonStruct_85e9a0741553f408
+/// Element type for __AnonStruct_116df39445e75f04
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStruct85e9a0741553f408 {
+pub struct AnonStruct116df39445e75f04 {
     pub headers: RocStr,
     pub name: RocStr,
+    pub page_flash: RocStr,
     pub params: RocStr,
     pub status: u16,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStruct85e9a0741553f408>() == 80, "AnonStruct85e9a0741553f408 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct116df39445e75f04>() == 104, "AnonStruct116df39445e75f04 size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStruct85e9a0741553f408>() == 8, "AnonStruct85e9a0741553f408 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct116df39445e75f04>() == 8, "AnonStruct116df39445e75f04 alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStruct85e9a0741553f408>() == 40, "AnonStruct85e9a0741553f408 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStruct116df39445e75f04>() == 52, "AnonStruct116df39445e75f04 size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStruct85e9a0741553f408>() == 4, "AnonStruct85e9a0741553f408 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStruct116df39445e75f04>() == 4, "AnonStruct116df39445e75f04 alignment mismatch");
 
-/// Element type for __AnonStruct_c347f4b63a6463f8
+/// Element type for __AnonStruct_c094759910be2005
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructC347f4b63a6463f8 {
+pub struct AnonStructC094759910be2005 {
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub text: RocStr,
     pub status: u16,
 }
 
-/// Element type for __AnonStruct_c347f4b63a6463f8
+/// Element type for __AnonStruct_c094759910be2005
 #[cfg(not(target_pointer_width = "32"))]
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct AnonStructC347f4b63a6463f8 {
+pub struct AnonStructC094759910be2005 {
     pub headers: RocStr,
+    pub page_flash: RocStr,
     pub text: RocStr,
     pub status: u16,
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<AnonStructC347f4b63a6463f8>() == 56, "AnonStructC347f4b63a6463f8 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructC094759910be2005>() == 80, "AnonStructC094759910be2005 size mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::align_of::<AnonStructC347f4b63a6463f8>() == 8, "AnonStructC347f4b63a6463f8 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructC094759910be2005>() == 8, "AnonStructC094759910be2005 alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<AnonStructC347f4b63a6463f8>() == 28, "AnonStructC347f4b63a6463f8 size mismatch");
+const _: () = assert!(core::mem::size_of::<AnonStructC094759910be2005>() == 40, "AnonStructC094759910be2005 size mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::align_of::<AnonStructC347f4b63a6463f8>() == 4, "AnonStructC347f4b63a6463f8 alignment mismatch");
+const _: () = assert!(core::mem::align_of::<AnonStructC094759910be2005>() == 4, "AnonStructC094759910be2005 alignment mismatch");
 
 /// Element type for Request
 #[cfg(target_pointer_width = "32")]
@@ -4206,12 +4216,12 @@ pub union ReplyPayload {
     pub done: [u8; 0],
     pub downstream: core::mem::ManuallyDrop<AnonStruct164fa19023978b2e>,
     pub failure: core::mem::ManuallyDrop<AnonStructA19a4f722ba25fbb>,
-    pub inertia: core::mem::ManuallyDrop<AnonStruct9558e10e4278a189>,
-    pub json: core::mem::ManuallyDrop<AnonStruct4bdaa71435bd8a21>,
-    pub redirect_path: core::mem::ManuallyDrop<AnonStructBe47c29f5a8d05d3>,
-    pub redirect_route: core::mem::ManuallyDrop<AnonStruct85e9a0741553f408>,
+    pub inertia: core::mem::ManuallyDrop<AnonStructCb805ba6576e1f0b>,
+    pub json: core::mem::ManuallyDrop<AnonStructA695e7d7f01d8bf8>,
+    pub redirect_path: core::mem::ManuallyDrop<AnonStructC0481e7abb995e6c>,
+    pub redirect_route: core::mem::ManuallyDrop<AnonStruct116df39445e75f04>,
     pub shared: core::mem::ManuallyDrop<RocStr>,
-    pub text: core::mem::ManuallyDrop<AnonStructC347f4b63a6463f8>,
+    pub text: core::mem::ManuallyDrop<AnonStructC094759910be2005>,
 }
 
 #[cfg(target_pointer_width = "32")]
@@ -4225,7 +4235,7 @@ pub struct ReplyPayloadAlignment;
 #[derive(Clone, Copy)]
 pub struct Reply {
     pub _payload_alignment: [ReplyPayloadAlignment; 0],
-    pub payload: [u8; 40],
+    pub payload: [u8; 52],
     pub tag: ReplyTag,
 }
 
@@ -4388,8 +4398,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Inertia` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_inertia_unchecked(&self) -> &AnonStruct9558e10e4278a189 {
-        unsafe { &*(self.payload.as_ptr() as *const AnonStruct9558e10e4278a189) }
+    pub unsafe fn borrow_payload_inertia_unchecked(&self) -> &AnonStructCb805ba6576e1f0b {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStructCb805ba6576e1f0b) }
     }
 
     /// Borrow the `Inertia` payload without creating another owner.
@@ -4397,8 +4407,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Inertia` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_inertia_unchecked(&self) -> &AnonStruct9558e10e4278a189 {
-        unsafe { &*(&self.payload.inertia as *const core::mem::ManuallyDrop<AnonStruct9558e10e4278a189> as *const AnonStruct9558e10e4278a189) }
+    pub unsafe fn borrow_payload_inertia_unchecked(&self) -> &AnonStructCb805ba6576e1f0b {
+        unsafe { &*(&self.payload.inertia as *const core::mem::ManuallyDrop<AnonStructCb805ba6576e1f0b> as *const AnonStructCb805ba6576e1f0b) }
     }
 
     /// Move the `Inertia` payload out of one owned tag-union shell.
@@ -4406,8 +4416,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Inertia`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_inertia_unchecked(&mut self) -> AnonStruct9558e10e4278a189 {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStruct9558e10e4278a189) }
+    pub unsafe fn take_payload_inertia_unchecked(&mut self) -> AnonStructCb805ba6576e1f0b {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructCb805ba6576e1f0b) }
     }
 
     /// Move the `Inertia` payload out of one owned tag-union shell.
@@ -4415,7 +4425,7 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Inertia`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_inertia_unchecked(&mut self) -> AnonStruct9558e10e4278a189 {
+    pub unsafe fn take_payload_inertia_unchecked(&mut self) -> AnonStructCb805ba6576e1f0b {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.inertia) }
     }
 
@@ -4424,8 +4434,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Json` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_json_unchecked(&self) -> &AnonStruct4bdaa71435bd8a21 {
-        unsafe { &*(self.payload.as_ptr() as *const AnonStruct4bdaa71435bd8a21) }
+    pub unsafe fn borrow_payload_json_unchecked(&self) -> &AnonStructA695e7d7f01d8bf8 {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStructA695e7d7f01d8bf8) }
     }
 
     /// Borrow the `Json` payload without creating another owner.
@@ -4433,8 +4443,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Json` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_json_unchecked(&self) -> &AnonStruct4bdaa71435bd8a21 {
-        unsafe { &*(&self.payload.json as *const core::mem::ManuallyDrop<AnonStruct4bdaa71435bd8a21> as *const AnonStruct4bdaa71435bd8a21) }
+    pub unsafe fn borrow_payload_json_unchecked(&self) -> &AnonStructA695e7d7f01d8bf8 {
+        unsafe { &*(&self.payload.json as *const core::mem::ManuallyDrop<AnonStructA695e7d7f01d8bf8> as *const AnonStructA695e7d7f01d8bf8) }
     }
 
     /// Move the `Json` payload out of one owned tag-union shell.
@@ -4442,8 +4452,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Json`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_json_unchecked(&mut self) -> AnonStruct4bdaa71435bd8a21 {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStruct4bdaa71435bd8a21) }
+    pub unsafe fn take_payload_json_unchecked(&mut self) -> AnonStructA695e7d7f01d8bf8 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructA695e7d7f01d8bf8) }
     }
 
     /// Move the `Json` payload out of one owned tag-union shell.
@@ -4451,7 +4461,7 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Json`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_json_unchecked(&mut self) -> AnonStruct4bdaa71435bd8a21 {
+    pub unsafe fn take_payload_json_unchecked(&mut self) -> AnonStructA695e7d7f01d8bf8 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.json) }
     }
 
@@ -4460,8 +4470,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectPath` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_redirect_path_unchecked(&self) -> &AnonStructBe47c29f5a8d05d3 {
-        unsafe { &*(self.payload.as_ptr() as *const AnonStructBe47c29f5a8d05d3) }
+    pub unsafe fn borrow_payload_redirect_path_unchecked(&self) -> &AnonStructC0481e7abb995e6c {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStructC0481e7abb995e6c) }
     }
 
     /// Borrow the `RedirectPath` payload without creating another owner.
@@ -4469,8 +4479,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectPath` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_redirect_path_unchecked(&self) -> &AnonStructBe47c29f5a8d05d3 {
-        unsafe { &*(&self.payload.redirect_path as *const core::mem::ManuallyDrop<AnonStructBe47c29f5a8d05d3> as *const AnonStructBe47c29f5a8d05d3) }
+    pub unsafe fn borrow_payload_redirect_path_unchecked(&self) -> &AnonStructC0481e7abb995e6c {
+        unsafe { &*(&self.payload.redirect_path as *const core::mem::ManuallyDrop<AnonStructC0481e7abb995e6c> as *const AnonStructC0481e7abb995e6c) }
     }
 
     /// Move the `RedirectPath` payload out of one owned tag-union shell.
@@ -4478,8 +4488,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectPath`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_redirect_path_unchecked(&mut self) -> AnonStructBe47c29f5a8d05d3 {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructBe47c29f5a8d05d3) }
+    pub unsafe fn take_payload_redirect_path_unchecked(&mut self) -> AnonStructC0481e7abb995e6c {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructC0481e7abb995e6c) }
     }
 
     /// Move the `RedirectPath` payload out of one owned tag-union shell.
@@ -4487,7 +4497,7 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectPath`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_redirect_path_unchecked(&mut self) -> AnonStructBe47c29f5a8d05d3 {
+    pub unsafe fn take_payload_redirect_path_unchecked(&mut self) -> AnonStructC0481e7abb995e6c {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.redirect_path) }
     }
 
@@ -4496,8 +4506,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectRoute` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_redirect_route_unchecked(&self) -> &AnonStruct85e9a0741553f408 {
-        unsafe { &*(self.payload.as_ptr() as *const AnonStruct85e9a0741553f408) }
+    pub unsafe fn borrow_payload_redirect_route_unchecked(&self) -> &AnonStruct116df39445e75f04 {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStruct116df39445e75f04) }
     }
 
     /// Borrow the `RedirectRoute` payload without creating another owner.
@@ -4505,8 +4515,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectRoute` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_redirect_route_unchecked(&self) -> &AnonStruct85e9a0741553f408 {
-        unsafe { &*(&self.payload.redirect_route as *const core::mem::ManuallyDrop<AnonStruct85e9a0741553f408> as *const AnonStruct85e9a0741553f408) }
+    pub unsafe fn borrow_payload_redirect_route_unchecked(&self) -> &AnonStruct116df39445e75f04 {
+        unsafe { &*(&self.payload.redirect_route as *const core::mem::ManuallyDrop<AnonStruct116df39445e75f04> as *const AnonStruct116df39445e75f04) }
     }
 
     /// Move the `RedirectRoute` payload out of one owned tag-union shell.
@@ -4514,8 +4524,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectRoute`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_redirect_route_unchecked(&mut self) -> AnonStruct85e9a0741553f408 {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStruct85e9a0741553f408) }
+    pub unsafe fn take_payload_redirect_route_unchecked(&mut self) -> AnonStruct116df39445e75f04 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStruct116df39445e75f04) }
     }
 
     /// Move the `RedirectRoute` payload out of one owned tag-union shell.
@@ -4523,7 +4533,7 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::RedirectRoute`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_redirect_route_unchecked(&mut self) -> AnonStruct85e9a0741553f408 {
+    pub unsafe fn take_payload_redirect_route_unchecked(&mut self) -> AnonStruct116df39445e75f04 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.redirect_route) }
     }
 
@@ -4568,8 +4578,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Text` and the payload must still be initialized.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn borrow_payload_text_unchecked(&self) -> &AnonStructC347f4b63a6463f8 {
-        unsafe { &*(self.payload.as_ptr() as *const AnonStructC347f4b63a6463f8) }
+    pub unsafe fn borrow_payload_text_unchecked(&self) -> &AnonStructC094759910be2005 {
+        unsafe { &*(self.payload.as_ptr() as *const AnonStructC094759910be2005) }
     }
 
     /// Borrow the `Text` payload without creating another owner.
@@ -4577,8 +4587,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Text` and the payload must still be initialized.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn borrow_payload_text_unchecked(&self) -> &AnonStructC347f4b63a6463f8 {
-        unsafe { &*(&self.payload.text as *const core::mem::ManuallyDrop<AnonStructC347f4b63a6463f8> as *const AnonStructC347f4b63a6463f8) }
+    pub unsafe fn borrow_payload_text_unchecked(&self) -> &AnonStructC094759910be2005 {
+        unsafe { &*(&self.payload.text as *const core::mem::ManuallyDrop<AnonStructC094759910be2005> as *const AnonStructC094759910be2005) }
     }
 
     /// Move the `Text` payload out of one owned tag-union shell.
@@ -4586,8 +4596,8 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Text`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(target_pointer_width = "32")]
-    pub unsafe fn take_payload_text_unchecked(&mut self) -> AnonStructC347f4b63a6463f8 {
-        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructC347f4b63a6463f8) }
+    pub unsafe fn take_payload_text_unchecked(&mut self) -> AnonStructC094759910be2005 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const AnonStructC094759910be2005) }
     }
 
     /// Move the `Text` payload out of one owned tag-union shell.
@@ -4595,24 +4605,24 @@ impl Reply {
     /// # Safety
     /// `self.tag` must be `ReplyTag::Text`. After this call, `self` is logically uninitialized and must not be read or destroyed.
     #[cfg(not(target_pointer_width = "32"))]
-    pub unsafe fn take_payload_text_unchecked(&mut self) -> AnonStructC347f4b63a6463f8 {
+    pub unsafe fn take_payload_text_unchecked(&mut self) -> AnonStructC094759910be2005 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.text) }
     }
 
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 88, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 112, "Reply size mismatch");
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::align_of::<Reply>() == 8, "Reply alignment mismatch");
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::offset_of!(Reply, tag) == 80, "Reply tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(Reply, tag) == 104, "Reply tag offset mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::size_of::<Reply>() == 48, "Reply size mismatch");
+const _: () = assert!(core::mem::size_of::<Reply>() == 56, "Reply size mismatch");
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<Reply>() == 8, "Reply alignment mismatch");
 #[cfg(target_pointer_width = "32")]
-const _: () = assert!(core::mem::offset_of!(Reply, tag) == 40, "Reply tag offset mismatch");
+const _: () = assert!(core::mem::offset_of!(Reply, tag) == 52, "Reply tag offset mismatch");
 
 /// Tag union: Group
 #[repr(u8)]
@@ -4936,11 +4946,11 @@ pub type RequestInput = AnonStruct82a96c5d55d63488;
 pub type RequestParams = AnonStruct82a96c5d55d63488;
 pub type ReplyDownstream = AnonStruct164fa19023978b2e;
 pub type ReplyFailure = AnonStructA19a4f722ba25fbb;
-pub type ReplyInertia = AnonStruct9558e10e4278a189;
-pub type ReplyJson = AnonStruct4bdaa71435bd8a21;
-pub type ReplyRedirectPath = AnonStructBe47c29f5a8d05d3;
-pub type ReplyRedirectRoute = AnonStruct85e9a0741553f408;
-pub type ReplyText = AnonStructC347f4b63a6463f8;
+pub type ReplyInertia = AnonStructCb805ba6576e1f0b;
+pub type ReplyJson = AnonStructA695e7d7f01d8bf8;
+pub type ReplyRedirectPath = AnonStructC0481e7abb995e6c;
+pub type ReplyRedirectRoute = AnonStruct116df39445e75f04;
+pub type ReplyText = AnonStructC094759910be2005;
 
 // Generated Refcount Helpers
 
@@ -6242,7 +6252,7 @@ unsafe impl RocRelease<AnonStructA19a4f722ba25fbb> for AnonStructA19a4f722ba25fb
     }
 }
 
-impl AnonStruct9558e10e4278a189 {
+impl AnonStructCb805ba6576e1f0b {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -6251,6 +6261,7 @@ impl AnonStruct9558e10e4278a189 {
         let value = self;
         unsafe { value.component.decref(roc_host); }
         unsafe { value.headers.decref(roc_host); }
+        unsafe { value.page_flash.decref(roc_host); }
         unsafe { value.props.decref(roc_host); }
     }
 
@@ -6263,19 +6274,20 @@ impl AnonStruct9558e10e4278a189 {
         let value = self;
         unsafe { value.component.incref(amount); }
         unsafe { value.headers.incref(amount); }
+        unsafe { value.page_flash.incref(amount); }
         unsafe { value.props.incref(amount); }
     }
 }
 
-pub struct AnonStruct9558e10e4278a189Release;
+pub struct AnonStructCb805ba6576e1f0bRelease;
 
-unsafe impl RocRelease<AnonStruct9558e10e4278a189> for AnonStruct9558e10e4278a189Release {
-    unsafe fn release(value: AnonStruct9558e10e4278a189, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStructCb805ba6576e1f0b> for AnonStructCb805ba6576e1f0bRelease {
+    unsafe fn release(value: AnonStructCb805ba6576e1f0b, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl AnonStruct4bdaa71435bd8a21 {
+impl AnonStructA695e7d7f01d8bf8 {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -6284,6 +6296,7 @@ impl AnonStruct4bdaa71435bd8a21 {
         let value = self;
         unsafe { value.body.decref(roc_host); }
         unsafe { value.headers.decref(roc_host); }
+        unsafe { value.page_flash.decref(roc_host); }
     }
 
     /// Increment Roc-owned fields.
@@ -6295,18 +6308,19 @@ impl AnonStruct4bdaa71435bd8a21 {
         let value = self;
         unsafe { value.body.incref(amount); }
         unsafe { value.headers.incref(amount); }
+        unsafe { value.page_flash.incref(amount); }
     }
 }
 
-pub struct AnonStruct4bdaa71435bd8a21Release;
+pub struct AnonStructA695e7d7f01d8bf8Release;
 
-unsafe impl RocRelease<AnonStruct4bdaa71435bd8a21> for AnonStruct4bdaa71435bd8a21Release {
-    unsafe fn release(value: AnonStruct4bdaa71435bd8a21, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStructA695e7d7f01d8bf8> for AnonStructA695e7d7f01d8bf8Release {
+    unsafe fn release(value: AnonStructA695e7d7f01d8bf8, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl AnonStructBe47c29f5a8d05d3 {
+impl AnonStructC0481e7abb995e6c {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -6314,6 +6328,7 @@ impl AnonStructBe47c29f5a8d05d3 {
     pub unsafe fn decref(self, roc_host: &RocHost) {
         let value = self;
         unsafe { value.headers.decref(roc_host); }
+        unsafe { value.page_flash.decref(roc_host); }
         unsafe { value.path.decref(roc_host); }
     }
 
@@ -6325,19 +6340,20 @@ impl AnonStructBe47c29f5a8d05d3 {
     pub unsafe fn incref(self, amount: isize) {
         let value = self;
         unsafe { value.headers.incref(amount); }
+        unsafe { value.page_flash.incref(amount); }
         unsafe { value.path.incref(amount); }
     }
 }
 
-pub struct AnonStructBe47c29f5a8d05d3Release;
+pub struct AnonStructC0481e7abb995e6cRelease;
 
-unsafe impl RocRelease<AnonStructBe47c29f5a8d05d3> for AnonStructBe47c29f5a8d05d3Release {
-    unsafe fn release(value: AnonStructBe47c29f5a8d05d3, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStructC0481e7abb995e6c> for AnonStructC0481e7abb995e6cRelease {
+    unsafe fn release(value: AnonStructC0481e7abb995e6c, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl AnonStruct85e9a0741553f408 {
+impl AnonStruct116df39445e75f04 {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -6346,6 +6362,7 @@ impl AnonStruct85e9a0741553f408 {
         let value = self;
         unsafe { value.headers.decref(roc_host); }
         unsafe { value.name.decref(roc_host); }
+        unsafe { value.page_flash.decref(roc_host); }
         unsafe { value.params.decref(roc_host); }
     }
 
@@ -6358,19 +6375,20 @@ impl AnonStruct85e9a0741553f408 {
         let value = self;
         unsafe { value.headers.incref(amount); }
         unsafe { value.name.incref(amount); }
+        unsafe { value.page_flash.incref(amount); }
         unsafe { value.params.incref(amount); }
     }
 }
 
-pub struct AnonStruct85e9a0741553f408Release;
+pub struct AnonStruct116df39445e75f04Release;
 
-unsafe impl RocRelease<AnonStruct85e9a0741553f408> for AnonStruct85e9a0741553f408Release {
-    unsafe fn release(value: AnonStruct85e9a0741553f408, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStruct116df39445e75f04> for AnonStruct116df39445e75f04Release {
+    unsafe fn release(value: AnonStruct116df39445e75f04, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
 
-impl AnonStructC347f4b63a6463f8 {
+impl AnonStructC094759910be2005 {
     /// Recursively decrement Roc-owned fields.
     ///
     /// # Safety
@@ -6378,6 +6396,7 @@ impl AnonStructC347f4b63a6463f8 {
     pub unsafe fn decref(self, roc_host: &RocHost) {
         let value = self;
         unsafe { value.headers.decref(roc_host); }
+        unsafe { value.page_flash.decref(roc_host); }
         unsafe { value.text.decref(roc_host); }
     }
 
@@ -6389,14 +6408,15 @@ impl AnonStructC347f4b63a6463f8 {
     pub unsafe fn incref(self, amount: isize) {
         let value = self;
         unsafe { value.headers.incref(amount); }
+        unsafe { value.page_flash.incref(amount); }
         unsafe { value.text.incref(amount); }
     }
 }
 
-pub struct AnonStructC347f4b63a6463f8Release;
+pub struct AnonStructC094759910be2005Release;
 
-unsafe impl RocRelease<AnonStructC347f4b63a6463f8> for AnonStructC347f4b63a6463f8Release {
-    unsafe fn release(value: AnonStructC347f4b63a6463f8, roc_host: &RocHost) {
+unsafe impl RocRelease<AnonStructC094759910be2005> for AnonStructC094759910be2005Release {
+    unsafe fn release(value: AnonStructC094759910be2005, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -6700,6 +6720,16 @@ unsafe extern "C" {
     /// Roc signature: {} => Str
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_fake_name() -> RocStr;
+
+    /// Hosted symbol for HostFake.paragraph!
+    /// Roc signature: {} => Str
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_fake_paragraph() -> RocStr;
+
+    /// Hosted symbol for HostFake.sentence!
+    /// Roc signature: {} => Str
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_fake_sentence() -> RocStr;
 
     /// Hosted symbol for HostFake.unique_email!
     /// Roc signature: {} => Str

@@ -69,6 +69,8 @@ platform ""
 		"roc_event_dispatch": HostEvent.dispatch!,
 		"roc_fake_email": HostFake.email!,
 		"roc_fake_name": HostFake.name!,
+		"roc_fake_paragraph": HostFake.paragraph!,
+		"roc_fake_sentence": HostFake.sentence!,
 		"roc_fake_unique_email": HostFake.unique_email!,
 		"roc_hash_make": HostHash.make!,
 		"roc_laravel_version": HostLaravel.version!,
