@@ -10,6 +10,7 @@ import Logins
 import PageChecks
 import PageFlash
 import Pages
+import Policies
 import Queries
 import Reads
 import Requests
@@ -120,5 +121,5 @@ Tests := [].{
 		Logins.acting_as_is_the_logged_in_user,
 		Logins.intended_goes_to_the_kept_page,
 		Logins.an_auth_effect_outside_a_request_fails,
-	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all).concat(Policies.all)
 }
