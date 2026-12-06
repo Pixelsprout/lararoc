@@ -5435,6 +5435,16 @@ unsafe extern "C" {
     /// The result is owned by Roc: return exactly one owned reference.
     pub fn roc_fake_name() -> RocStr;
 
+    /// Hosted symbol for HostFake.paragraph!
+    /// Roc signature: {} => Str
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_fake_paragraph() -> RocStr;
+
+    /// Hosted symbol for HostFake.sentence!
+    /// Roc signature: {} => Str
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_fake_sentence() -> RocStr;
+
     /// Hosted symbol for HostFake.unique_email!
     /// Roc signature: {} => Str
     /// The result is owned by Roc: return exactly one owned reference.
