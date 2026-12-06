@@ -1382,6 +1382,33 @@ const _: () = assert!(core::mem::size_of::<AnonStruct82a96c5d55d63488>() == 24, 
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::align_of::<AnonStruct82a96c5d55d63488>() == 4, "AnonStruct82a96c5d55d63488 alignment mismatch");
 
+/// Element type for __AnonStruct_5e2097072e24e0ff
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct5e2097072e24e0ff {
+    pub value: BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp,
+    pub name: RocStr,
+}
+
+/// Element type for __AnonStruct_5e2097072e24e0ff
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct AnonStruct5e2097072e24e0ff {
+    pub value: BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp,
+    pub name: RocStr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<AnonStruct5e2097072e24e0ff>() == 56, "AnonStruct5e2097072e24e0ff size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<AnonStruct5e2097072e24e0ff>() == 8, "AnonStruct5e2097072e24e0ff alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<AnonStruct5e2097072e24e0ff>() == 40, "AnonStruct5e2097072e24e0ff size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<AnonStruct5e2097072e24e0ff>() == 8, "AnonStruct5e2097072e24e0ff alignment mismatch");
+
 /// Element type for __AnonStruct_164fa19023978b2e
 #[cfg(target_pointer_width = "32")]
 #[repr(C)]
@@ -2609,6 +2636,133 @@ const _: () = assert!(core::mem::align_of::<HostHashMakeResult>() == 8, "HostHas
 #[cfg(target_pointer_width = "32")]
 const _: () = assert!(core::mem::offset_of!(HostHashMakeResult, tag) == 12, "HostHashMakeResult tag offset mismatch");
 
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostRequestValidateResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostRequestValidateResultPayload {
+    pub err: core::mem::ManuallyDrop<u64>,
+    pub ok: core::mem::ManuallyDrop<RocList<AnonStruct5e2097072e24e0ff>>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct HostRequestValidateResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostRequestValidateResult {
+    pub _payload_alignment: [HostRequestValidateResultPayloadAlignment; 0],
+    pub payload: [u8; 12],
+    pub tag: HostRequestValidateResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostRequestValidateResult {
+    pub payload: HostRequestValidateResultPayload,
+    pub tag: HostRequestValidateResultTag,
+}
+
+impl HostRequestValidateResult {
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Err` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Err` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<AnonStruct5e2097072e24e0ff> {
+        unsafe { &*(self.payload.as_ptr() as *const RocList<AnonStruct5e2097072e24e0ff>) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &RocList<AnonStruct5e2097072e24e0ff> {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<RocList<AnonStruct5e2097072e24e0ff>> as *const RocList<AnonStruct5e2097072e24e0ff>) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<AnonStruct5e2097072e24e0ff> {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocList<AnonStruct5e2097072e24e0ff>) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostRequestValidateResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> RocList<AnonStruct5e2097072e24e0ff> {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostRequestValidateResult>() == 32, "HostRequestValidateResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostRequestValidateResult>() == 8, "HostRequestValidateResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostRequestValidateResult, tag) == 24, "HostRequestValidateResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostRequestValidateResult>() == 16, "HostRequestValidateResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostRequestValidateResult>() == 8, "HostRequestValidateResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostRequestValidateResult, tag) == 12, "HostRequestValidateResult tag offset mismatch");
+
 /// Tag discriminant for HostSession.Write.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -3761,6 +3915,15 @@ pub struct HostLogWriteArgs {
     pub arg2: RocStr,
 }
 
+/// Arguments for HostRequest.validate!
+/// Roc signature: Str => Try(List({ name : Str, value : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })] }), U64)
+/// Refcounted fields are owned by the hosted function.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostRequestValidateArgs {
+    pub arg0: RocStr,
+}
+
 /// Arguments for HostSession.get!
 /// Roc signature: Str => Str
 /// Refcounted fields are owned by the hosted function.
@@ -3860,6 +4023,7 @@ pub type HostDbRollbackResult = HostDbBeginResult;
 pub type HostDbRollbackResultPayload = HostDbBeginResultPayload;
 pub type HostDbRollbackResultTag = HostDbBeginResultTag;
 pub type HostMiddlewareHeaders = AnonStruct82a96c5d55d63488;
+pub type HostRequestValidateOk = AnonStruct5e2097072e24e0ff;
 pub type HostTestAssertionHeader = AnonStruct82a96c5d55d63488;
 pub type HostTimeNow = AnonStruct1b1e6a6e86dde882;
 pub type RequestHeaders = AnonStruct82a96c5d55d63488;
@@ -4393,6 +4557,80 @@ pub struct AnonStruct82a96c5d55d63488Release;
 
 unsafe impl RocRelease<AnonStruct82a96c5d55d63488> for AnonStruct82a96c5d55d63488Release {
     unsafe fn release(value: AnonStruct82a96c5d55d63488, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl HostRequestValidateResult {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let mut value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostRequestValidateResultTag::Err => {},
+            HostRequestValidateResultTag::Ok => {
+                let payload = unsafe { value.take_payload_ok_unchecked() };
+                unsafe { decref_list_of_anon_struct5e2097072e24e0ff(payload, roc_host); }
+            },
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostRequestValidateResultTag::Err => {},
+            HostRequestValidateResultTag::Ok => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_ok_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+        }
+    }
+}
+
+pub struct HostRequestValidateResultRelease;
+
+unsafe impl RocRelease<HostRequestValidateResult> for HostRequestValidateResultRelease {
+    unsafe fn release(value: HostRequestValidateResult, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
+impl AnonStruct5e2097072e24e0ff {
+    /// Recursively decrement Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted field.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        unsafe { value.value.decref(roc_host); }
+        unsafe { value.name.decref(roc_host); }
+    }
+
+    /// Increment Roc-owned fields.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        unsafe { value.value.incref(amount); }
+        unsafe { value.name.incref(amount); }
+    }
+}
+
+pub struct AnonStruct5e2097072e24e0ffRelease;
+
+unsafe impl RocRelease<AnonStruct5e2097072e24e0ff> for AnonStruct5e2097072e24e0ffRelease {
+    unsafe fn release(value: AnonStruct5e2097072e24e0ff, roc_host: &RocHost) {
         unsafe { value.decref(roc_host); }
     }
 }
@@ -5030,6 +5268,17 @@ pub unsafe fn decref_list_of_anon_struct82a96c5d55d63488(value: RocList<AnonStru
     unsafe { value.release_with::<AnonStruct82a96c5d55d63488Release>(roc_host); }
 }
 
+/// Release one owned reference to a `RocList<AnonStruct5e2097072e24e0ff>`.
+///
+/// The allocation's final reference is claimed atomically before any element
+/// is read, so concurrent owners cannot skip or duplicate element teardown.
+///
+/// # Safety
+/// `value` must own one live Roc list reference.
+pub unsafe fn decref_list_of_anon_struct5e2097072e24e0ff(value: RocList<AnonStruct5e2097072e24e0ff>, roc_host: &RocHost) {
+    unsafe { value.release_with::<AnonStruct5e2097072e24e0ffRelease>(roc_host); }
+}
+
 
 // Runtime Symbols
 //
@@ -5200,6 +5449,14 @@ unsafe extern "C" {
     /// Hosted symbol for HostMiddleware.next!
     /// Roc signature: {} => U16
     pub fn roc_middleware_next() -> u16;
+
+    /// Hosted symbol for HostRequest.validate!
+    /// Roc signature: Str => Try(List({ name : Str, value : [BigInteger(I64), Boolean(Bool), Double(F64), Null, Text(Str), Timestamp({ nanos : U32, seconds : I64 })] }), U64)
+    /// Owned arguments. Release each exactly once before returning, unless it is
+    /// moved into storage or into the result:
+    ///     unsafe { arg0.decref(roc_host); }
+    /// The result is owned by Roc: return exactly one owned reference.
+    pub fn roc_request_validate(arg0: RocStr) -> HostRequestValidateResult;
 
     /// Hosted symbol for HostSession.get!
     /// Roc signature: Str => Str

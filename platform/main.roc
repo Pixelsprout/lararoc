@@ -32,6 +32,7 @@ platform ""
 		Request,
 		Response,
 		Route,
+		Rule,
 		Schedule,
 		Schema,
 		Session,
@@ -73,6 +74,7 @@ platform ""
 		"roc_log": HostLog.write!,
 		"roc_middleware_headers": HostMiddleware.headers!,
 		"roc_middleware_next": HostMiddleware.next!,
+		"roc_request_validate": HostRequest.validate!,
 		"roc_session_get": HostSession.get!,
 		"roc_session_has": HostSession.has!,
 		"roc_session_write": HostSession.write!,
@@ -113,6 +115,7 @@ import HostHash
 import HostLaravel
 import HostLog
 import HostMiddleware
+import HostRequest
 import HostSession
 import HostTest
 import HostTime
@@ -134,6 +137,7 @@ import Reply
 import Request
 import Response
 import Route
+import Rule
 import Schedule
 import Schema
 import Session
