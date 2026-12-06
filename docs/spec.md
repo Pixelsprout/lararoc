@@ -651,8 +651,10 @@ unverified = |user| { ..user, email_verified_at: Null }
 - `User.factory().create!()` returns one model. `.count(10).create!()` returns a list.
 - A state and an override are one mechanism: a pure function on the fillable record, given to
   `.state`. `.state(User.unverified)`, `.state(|user| { ..user, name: "Test User" })`.
-- Fake values are hosted effects: `Fake.name!()`, `Fake.email!()`, `Fake.unique_email!()`. The
-  unique history lasts for one process.
+- Fake values are hosted effects: `Fake.name!()`, `Fake.email!()`, `Fake.unique_email!()`,
+  `Fake.sentence!()`, `Fake.paragraph!()`. The unique history lasts for one process.
+- `Fake.sentence!()` gives 4 to 10 lorem words and a full stop. `Fake.paragraph!()` gives 3 to 6
+  such sentences, one on each line. The ranges are those of the framework `Faker`.
 - `Hash.make!` in a definition runs bcrypt for each row, about 170 ms outside a test.
 
 ### The seeder
@@ -1642,7 +1644,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | Model verbs, typed rows, `Hash.make!`, `DB.transaction!` | run on the platform host | `examples/proofs/tests/Reads.roc` |
 | Migration pool, `migrate`, `migrate:fresh`, `migrate:status`, `schema:dump` | run on the platform host, sqlite and Postgres | `test.sh`, `tests/postgres/parity.sh` |
 | Migration data, `Cache.tables`, `Queue.tables` | run on the platform host; the schema equals the Rust `example-app` schema on sqlite and on Postgres | `tests/migrate/expected-schema.sql`, `tests/postgres/parity.sh` |
-| Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `tests/postgres/parity.sh` |
+| Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `examples/proofs/tests/Fakes.roc`, `tests/postgres/parity.sh` |
 | Session guard, events, listeners in a transaction, `Log`, channels | run on the platform host | `test.sh`, `examples/proofs/tests/Events.roc` |
 | Feature tests, assertions, test database | run on the platform host, sqlite and Postgres | `roc App.roc test` in both apps, `tests/postgres/parity.sh` |
 | Command pool, `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | run on the platform host | `test.sh` |

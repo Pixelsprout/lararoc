@@ -7,6 +7,7 @@ use std::sync::{Mutex, PoisonError};
 
 use fake::Fake;
 use fake::faker::internet::en::SafeEmail;
+use fake::faker::lorem::en::{Paragraph, Sentence};
 use fake::faker::name::en::Name;
 use rand::SeedableRng;
 use rand::rngs::StdRng;
@@ -58,6 +59,15 @@ pub fn name() -> String {
 
 pub fn email() -> String {
     with(|generator| draw(generator, |rng| SafeEmail().fake_with_rng(rng), || SafeEmail().fake()))
+}
+
+/// The ranges of the framework `Faker::sentence` and `Faker::paragraph`.
+pub fn sentence() -> String {
+    with(|generator| draw(generator, |rng| Sentence(4..11).fake_with_rng(rng), || Sentence(4..11).fake()))
+}
+
+pub fn paragraph() -> String {
+    with(|generator| draw(generator, |rng| Paragraph(3..7).fake_with_rng(rng), || Paragraph(3..7).fake()))
 }
 
 pub fn unique_email() -> String {

@@ -2,6 +2,7 @@ import pf.Test
 import Bindings
 import Events
 import Factories
+import Fakes
 import Failure
 import Input
 import PageFlash
@@ -23,6 +24,8 @@ Tests := [].{
 		Events.a_listener_joins_the_transaction_of_its_dispatcher,
 		Factories.count_creates_a_list,
 		Factories.the_next_test_sees_no_row,
+		Fakes.a_sentence_has_4_to_10_words,
+		Fakes.a_paragraph_has_3_to_6_sentences,
 		Failure.the_debug_page_shows_the_original_error,
 		Failure.without_debug_a_failure_is_the_plain_500,
 		Failure.an_ignored_failure_does_not_fail_the_request,
