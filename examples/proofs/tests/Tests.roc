@@ -1,5 +1,6 @@
 import pf.Test
 import Bindings
+import DatabaseAssertions
 import Events
 import Factories
 import Failure
@@ -71,5 +72,5 @@ Tests := [].{
 		RouteMiddleware.authenticate_lets_a_user_through,
 		RouteMiddleware.redirect_if_authenticated_sends_a_user_to_the_home_route,
 		RouteMiddleware.redirect_if_authenticated_lets_a_guest_through,
-	].concat(Queries.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all)
 }

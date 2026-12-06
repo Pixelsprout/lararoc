@@ -599,6 +599,7 @@ literal. A whole number literal compares as an integer.
 - `count!` on a chain with a limit or an offset counts the rows that the chain returns, as
   `laravel-rust` does.
 - `latest()` adds no `id` order. Rows with the same `created_at` come in the order of the database.
+  A feature test calls `Test.travel!` between two creates to give the rows different times.
 - A chain is data, so a pure test can read it: `Note.query().limit(15).chain.limit == Limit(15)`.
 - Or-groups, `group_by`, `having`, joins, raw expressions, and pagination are not in the chain.
 
@@ -840,6 +841,17 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
   `assert_dont_see!(text)`, `assert_header!(name, value)`, `assert_redirect_to!(path)`, and
   `assert_inertia!(|page| page.component("Welcome"))`. An assertion records a failure and returns
   the response, so the chain continues.
+- Database assertions check a table of the test database. Each one records a failure and returns
+  `{}`.
+  - `Test.assert_database_has!(table, columns)` fails when no row has the column values.
+  - `Test.assert_database_missing!(table, columns)` fails when a row has the column values.
+  - `Test.assert_database_count!(table, count)` fails when the table has another number of rows.
+  - `columns` is any `Json.Encodable` record, such as `{ email: user.email }`. An annotated
+    `Nullable` `Null` matches SQL NULL. A number matches the same number, so `1` matches `1.0`.
+- `Test.travel!(Seconds(n))` moves the clock of the application forward and stops it there until the
+  test ends. The amount is `Seconds`, `Minutes`, `Hours`, or `Days`. `Timestamp.now!` and the
+  timestamps of a create read this clock. Travel twice to make two rows exactly `n` seconds apart:
+  the first travel stops the clock.
 - A test continues after a failed assertion. An `Err` from the body fails the test. A server error
   that no assertion read fails the test.
 - Each feature test gets a new application and a migrated test database. The host discards the

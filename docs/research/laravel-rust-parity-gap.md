@@ -294,14 +294,14 @@ Supported: the cache table, `Timestamp.now!`, RFC 3339 output, timestamps in row
 | Strings: case, slug, plural, substrings, padding (pure Roc) | M | design |
 | `Str.random`, `uuid`, `uuid7`, `ulid` | S | wrap |
 | Time: formatting, arithmetic, comparison, time zones, parsing | M | design, wrap |
-| Time travel in tests | S | wrap |
+| Time travel in tests: `travel_to`, `freeze_time`, `travel_back` (`Test.travel!` is supported) | S | wrap |
 | Lottery and its test controls | S | wrap |
 | Feature flags | L (own layer) | identity, macro |
 | Search | L (own layer) | identity, macro |
 
 ### Console, testing, config, and logging
 
-Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 9 response assertions, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
+Supported: commands with a name and a description, `line`, `info`, `warn`, `error`, feature tests with a fresh database for each test, request building, 9 response assertions, the database assertions `has`, `missing`, and `count`, `Test.travel!`, typed env reads, app-owned config sections, the Cors and Database sections, log levels, request spans.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Supported: commands with a name and a description, `line`, `info`, `warn`, `erro
 | Parallel tests | L | design |
 | Request helpers: `json`, `form`, `follow_redirects`, `with_session` | S | wrap |
 | More response assertions: JSON path, session, cookie, validation | M | wrap |
-| Database assertions | S to M | wrap |
+| Database assertions: `assert_database_empty`, `assert_model_exists`, `assert_model_missing` (`has`, `missing`, and `count` are supported) | S | wrap |
 | Framework config sections: logging, session, cache, mail, server, view | S to M each | wrap |
 | Environment tag, `is_local` | S | wrap |
 | Boot hook | S | wrap |
