@@ -222,10 +222,16 @@ for case in "$ROOT"/tests/check/*/; do
 	fi
 done
 
-# Each case is an app with a type error. `roc check` must fail and print the line in <case>.txt.
+# A case with <case>.txt has a type error: `roc check` must fail and print that line.
+# A case with no .txt must pass `roc check`.
 cd "$ROOT/tests/compile"
 for case in *.roc; do
 	name=${case%.roc}
+	if [ ! -f "$name.txt" ]; then
+		step "compiles: $name"
+		roc check --no-cache "$case" || fail "$name roc check"
+		continue
+	fi
 	step "compile error: $name"
 	if output=$(roc check --no-cache "$case" 2>&1); then
 		fail "$name passed roc check"

@@ -143,9 +143,8 @@ pub async fn first(table: String, filter: Vec<Pair>, columns: Vec<Column>) -> la
     Ok(query(chain, columns, Verb::First).await?.rows.into_iter().next())
 }
 
-pub async fn query(chain: Chain, columns: Vec<Column>, verb: Verb) -> laravel::Result<Found> {
-    let names: Vec<String> = columns.iter().map(|(name, _)| name.clone()).collect();
-    let mut query = db::table(chain.table).select(names);
+fn builder(chain: Chain) -> laravel::Result<db::Builder> {
+    let mut query = db::table(chain.table);
     for (column, operator) in chain.conditions {
         query = query.filter(condition(&column, operator)?);
     }
@@ -158,6 +157,12 @@ pub async fn query(chain: Chain, columns: Vec<Column>, verb: Verb) -> laravel::R
     if chain.offset > 0 {
         query = query.offset(chain.offset);
     }
+    Ok(query)
+}
+
+pub async fn query(chain: Chain, columns: Vec<Column>, verb: Verb) -> laravel::Result<Found> {
+    let names: Vec<String> = columns.iter().map(|(name, _)| name.clone()).collect();
+    let query = builder(chain)?.select(names);
     Ok(match verb {
         Verb::Get => {
             let rows = query.into_query().select().await?;
@@ -172,21 +177,58 @@ pub async fn query(chain: Chain, columns: Vec<Column>, verb: Verb) -> laravel::R
     })
 }
 
-pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<Vec<Cell>> {
+/// The pairs as values, with each stamp that the model has and the pairs do not set at `laravel::now()`.
+/// `db::table` fills no timestamps, so the model states them by field name.
+fn stamped(pairs: Vec<Pair>, columns: &[Column], stamps: &[&str]) -> laravel::Result<Values> {
     let mut values = Values::new();
     let mut written = Vec::new();
     for (column, cell) in pairs {
         values = set(values, &column, cell)?;
         written.push(column);
     }
-    // `db::table` fills no timestamps. The model states them by field name.
     let now = laravel::now();
-    for stamp in ["created_at", "updated_at"] {
+    for stamp in stamps {
         let in_model = columns.iter().any(|(name, _)| name == stamp);
         if in_model && !written.iter().any(|name| name == stamp) {
-            values = values.set(stamp, &now);
+            values = values.set(*stamp, &now);
         }
     }
+    Ok(values)
+}
+
+/// Updates the rows of the chain and returns their count. The builder refuses a chain with an
+/// order, a limit, or an offset.
+pub async fn update(chain: Chain, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<u64> {
+    let values = stamped(pairs, &columns, &["updated_at"])?;
+    builder(chain)?.update(values).await
+}
+
+pub async fn delete(chain: Chain) -> laravel::Result<u64> {
+    builder(chain)?.delete().await
+}
+
+/// Updates the row with the id and reads it back. A row that is gone is an error.
+pub async fn update_row(table: String, id: i64, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<Vec<Cell>> {
+    let by_id = |table: String| Chain {
+        table,
+        conditions: vec![("id".into(), Operator::Eq(Cell::BigInteger(id)))],
+        orders: Vec::new(),
+        limit: None,
+        offset: 0,
+    };
+    if update(by_id(table.clone()), pairs, columns.clone()).await? == 0 {
+        return Err(laravel::abort_with(500, format!("the row {id} of the table {table} is gone")));
+    }
+    query(by_id(table.clone()), columns, Verb::First)
+        .await?
+        .rows
+        .into_iter()
+        .next()
+        .ok_or_else(|| laravel::abort_with(500, format!("the row {id} of the table {table} is gone")))
+}
+
+pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<Vec<Cell>> {
+    let values = stamped(pairs, &columns, &["created_at", "updated_at"])?;
     let id = db::table(table.clone()).insert_get_id(values, "id").await?;
     first(table, vec![("id".into(), Cell::BigInteger(id))], columns)
         .await?
@@ -197,8 +239,11 @@ pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> la
 mod tests {
     use super::*;
 
+    /// The time of the application clock in `with_notes`.
+    const NOW_SECONDS: i64 = 1_900_000_000;
+
     /// Runs `body` in an application on a new sqlite file with four notes:
-    /// a (1 vote), b (2 votes, no body), c (3 votes), d (4 votes, no body).
+    /// a (1 vote), b (2 votes, no body), c (3 votes), d (4 votes, no body). No note has an `updated_at`.
     fn with_notes(name: &str, body: impl AsyncFnOnce() -> laravel::Result<()>) {
         let dir = std::env::temp_dir().join(format!("roc-host-query-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -208,10 +253,11 @@ mod tests {
             .for_testing(&dir)
             .with_envs([("DB_CONNECTION", "sqlite"), ("DATABASE_URL", url.as_str())])
             .create();
+        application.travel_to(Timestamp::from_second(NOW_SECONDS).unwrap());
         let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
         runtime
             .block_on(application.scope(async || {
-                db::query!("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, votes INTEGER NOT NULL, body TEXT)")
+                db::query!("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, votes INTEGER NOT NULL, body TEXT, updated_at DATETIME)")
                     .statement()
                     .await?;
                 for (title, votes, body) in [("a", 1, Some("x")), ("b", 2, None), ("c", 3, Some("y")), ("d", 4, None)] {
@@ -320,6 +366,97 @@ mod tests {
         with_notes("missing", async || {
             let missing = vec![("user_id", Operator::Eq(Cell::BigInteger(1)))];
             assert!(query(chain(missing, vec![], None, 0), vec![], Verb::Count).await.is_err());
+            Ok(())
+        });
+    }
+
+    fn note_columns() -> Vec<Column> {
+        ["id", "title", "votes", "updated_at"].map(|name| (name.to_owned(), if name == "title" { Kind::Text } else if name == "updated_at" { Kind::Timestamp } else { Kind::BigInteger })).into()
+    }
+
+    fn by_id(id: i64) -> Chain {
+        chain(vec![("id", Operator::Eq(Cell::BigInteger(id)))], vec![], None, 0)
+    }
+
+    /// The title, votes, and `updated_at` seconds of every note, in id order.
+    async fn notes() -> laravel::Result<Vec<(String, i64, Option<i64>)>> {
+        let found = query(chain(vec![], vec![("id", false)], None, 0), note_columns(), Verb::Get).await?;
+        Ok(found.rows.into_iter().map(|row| match row.as_slice() {
+            [_, Cell::Text(title), Cell::BigInteger(votes), Cell::Null] => (title.clone(), *votes, None),
+            [_, Cell::Text(title), Cell::BigInteger(votes), Cell::Timestamp(at)] => (title.clone(), *votes, Some((at / 1_000_000_000) as i64)),
+            other => panic!("a row of cells {other:?}"),
+        }).collect())
+    }
+
+    fn text(value: &str) -> Cell {
+        Cell::Text(value.to_owned())
+    }
+
+    #[test]
+    fn a_row_update_changes_only_that_row_and_returns_it() {
+        with_notes("update-row", async || {
+            let pairs = vec![("title".to_owned(), text("bb")), ("votes".to_owned(), Cell::BigInteger(20))];
+            let row = update_row("notes".into(), 2, pairs, note_columns()).await?;
+            assert!(matches!(row.as_slice(),
+                [Cell::BigInteger(2), Cell::Text(title), Cell::BigInteger(20), Cell::Timestamp(at)]
+                    if title == "bb" && *at == i128::from(NOW_SECONDS) * 1_000_000_000), "the row {row:?}");
+            assert_eq!(notes().await?, [
+                ("a".to_owned(), 1, None),
+                ("bb".to_owned(), 20, Some(NOW_SECONDS)),
+                ("c".to_owned(), 3, None),
+                ("d".to_owned(), 4, None),
+            ]);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn a_row_update_keeps_an_updated_at_that_the_fields_set() {
+        with_notes("update-row-stamp", async || {
+            let pairs = vec![("updated_at".to_owned(), Cell::Timestamp(5_000_000_000))];
+            update_row("notes".into(), 1, pairs, note_columns()).await?;
+            assert_eq!(notes().await?[0], ("a".to_owned(), 1, Some(5)));
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn a_row_that_is_gone_fails_the_update_and_not_the_delete() {
+        with_notes("gone", async || {
+            assert_eq!(delete(by_id(3)).await?, 1);
+            assert_eq!(delete(by_id(3)).await?, 0);
+            let pairs = vec![("title".to_owned(), text("cc"))];
+            assert!(update_row("notes".into(), 3, pairs, note_columns()).await.is_err());
+            assert_eq!(notes().await?.len(), 3);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn a_chain_update_and_delete_return_the_row_counts() {
+        with_notes("chain-writes", async || {
+            let at_least_two = || vec![("votes", Operator::Ge(Cell::BigInteger(2)))];
+            let pairs = vec![("title".to_owned(), text("many"))];
+            assert_eq!(update(chain(at_least_two(), vec![], None, 0), pairs, note_columns()).await?, 3);
+            assert_eq!(notes().await?, [
+                ("a".to_owned(), 1, None),
+                ("many".to_owned(), 2, Some(NOW_SECONDS)),
+                ("many".to_owned(), 3, Some(NOW_SECONDS)),
+                ("many".to_owned(), 4, Some(NOW_SECONDS)),
+            ]);
+            assert_eq!(delete(chain(vec![("body", Operator::IsNull)], vec![], None, 0)).await?, 2);
+            assert_eq!(titles(chain(vec![], vec![("id", false)], None, 0)).await?, ["a", "many"]);
+            Ok(())
+        });
+    }
+
+    #[test]
+    fn a_chain_update_without_updated_at_in_the_model_sets_only_the_fields() {
+        with_notes("chain-no-stamp", async || {
+            let columns = vec![("title".to_owned(), Kind::Text)];
+            let pairs = vec![("votes".to_owned(), Cell::BigInteger(0))];
+            assert_eq!(update(by_id(1), pairs, columns).await?, 1);
+            assert_eq!(notes().await?[0], ("a".to_owned(), 0, None));
             Ok(())
         });
     }
