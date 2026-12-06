@@ -307,10 +307,30 @@ a subsystem effect.
 | `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
 | `.status(code)` | Sets the status. |
 | `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
+| `.flash(key, value)` | Adds a page flash entry. `value` satisfies `Json.Encodable([])`. A second `.flash` of the same key replaces the value. |
 | `response.find_header(name)` | `Try(Str, [NotFound])`, the first value of a header. Names match in any case. |
 
 `response.status` and `response.headers` are the fields that a middleware reads. `headers` is a
 `List({ name : Str, value : Str })`.
+
+The page flash (ADR 0022):
+
+```roc
+Response.flash : Response, Str, a -> Response where [a.Json.Encodable([])]
+```
+
+- `Redirect.route("notes.index", {}).flash("toast", { type: "success", message: "Saved." })`
+  puts the value in the `flash` field of the next Inertia page, not in its props.
+- `Inertia.render(..).flash(key, value)` puts the value in the `flash` field of that page.
+- The page flash lasts for one page. The page after it has no entry.
+- `response.page_flash` is a `List({ key : Str, value : Str })`. Each `value` is JSON text. The
+  list keeps the order of the first `.flash` of each key.
+- The host calls `laravel-rust` `inertia::flash(key, value)` for each entry, in list order, before
+  it builds the framework response.
+- A page flash on a route without the Inertia middleware is `Framework(failure)`, so the request
+  gives a 500.
+- The page flash is not the session flash. `Session.flash!` writes a session key for the next
+  request.
 
 JSON rules for `Response.json`, props, session values, and event payloads:
 

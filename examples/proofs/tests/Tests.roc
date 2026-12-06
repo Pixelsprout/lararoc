@@ -3,6 +3,7 @@ import Events
 import Factories
 import Failure
 import Input
+import PageFlash
 import Reads
 import Routes
 import Sections
@@ -59,5 +60,9 @@ Tests := [].{
 		Sessions.a_request_with_no_session_reads_nothing,
 		Sessions.a_write_with_no_session_is_a_framework_failure,
 		Sessions.inertia_render_outside_the_web_group_is_a_500,
+		PageFlash.a_render_shows_its_page_flash,
+		PageFlash.a_redirect_carries_its_page_flash_to_the_next_page,
+		PageFlash.the_page_flash_lasts_for_one_page,
+		PageFlash.a_page_flash_without_the_inertia_middleware_is_a_500,
 	]
 }
