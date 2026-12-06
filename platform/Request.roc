@@ -1,3 +1,7 @@
+import Laravel
+import Model
+import Row
+
 ## An immutable snapshot of the request that the host builds before the call.
 ## The host sends header names in lower case.
 Request := {
@@ -26,6 +30,20 @@ Request := {
 	## A value of the query string.
 	input : Request, Str -> Try(Str, [NotFound])
 	input = |request, name| find(request.input, name)
+
+	## Route model binding: the model whose `id` is the route parameter `name`.
+	model! : Request, Str => Try(a, Laravel.Error)
+		where [
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	model! = |request, name| match request.route(name) {
+		Ok(text) => match I64.from_str(text) {
+			Ok(id) => Model.find_or_fail!(id)
+			Err(_) => Err(Abort(404))
+		}
+		Err(NotFound) => Err(Framework(Laravel.Failure.from_message("can't find a model: the route has no `${name}` parameter")))
+	}
 }
 
 find : List(Request.Field), Str -> Try(Str, [NotFound])
