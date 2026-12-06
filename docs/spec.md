@@ -54,7 +54,7 @@ These rules decide every name and shape in the API.
    `Session.get!("status")`. The request is an explicit handler argument.
 5. **A collection is a list. One item is a fluent chain.**
    `[Route.get("/", Welcome.show!), Route.fallback(not_found).without_middleware(PreventRequestForgery)]`.
-6. **The app is data.** `App.roc` exports one pure `Application` value. The host reads it one time
+6. **The app is data.** `main.roc` exports one pure `Application` value. The host reads it one time
    at start and is the only driver (ADR 0001).
 7. **Registration is explicit.** Roc has no discovery. Each route list, middleware, command,
    migration, listener, and test is in a field of the one bootstrap file.
@@ -78,20 +78,20 @@ The developer runs every command from the app root.
 
 | Job | Command |
 | --- | --- |
-| Serve during development | `roc App.roc serve`, and `npm run dev` in a second terminal |
-| Run any framework command | `roc App.roc migrate`, `roc App.roc route:list`, `roc App.roc db:seed` |
-| Run an app command | `roc App.roc inspire` |
-| Check the app | `roc check App.roc` |
-| Run the pure tests | `roc test App.roc` |
-| Run the feature tests | `roc App.roc test` |
+| Serve during development | `roc main.roc serve`, and `npm run dev` in a second terminal |
+| Run any framework command | `roc main.roc migrate`, `roc main.roc route:list`, `roc main.roc db:seed` |
+| Run an app command | `roc main.roc inspire` |
+| Check the app | `roc check main.roc` |
+| Run the pure tests | `roc test main.roc` |
+| Run the feature tests | `roc main.roc test` |
 | Format | `roc fmt` |
-| Build the executable | `roc build App.roc --output=app`, then `./app serve` |
+| Build the executable | `roc build main.roc --output=app`, then `./app serve` |
 
 Rules:
 
-- `roc check App.roc` is the gate. `roc build` writes an executable for a broken app, and that
+- `roc check main.roc` is the gate. `roc build` writes an executable for a broken app, and that
   executable stops at start with the same message.
-- `roc App.roc -- route:list` does not work. Write `roc App.roc route:list`.
+- `roc main.roc -- route:list` does not work. Write `roc main.roc route:list`.
 - The app executable is the only entry point. The spec does not support the `laravel` CLI.
 - Later, CI can make prebuilt host binaries, so that an app developer needs only Roc. This is
   intent only.
@@ -101,7 +101,7 @@ Rules:
 The app root is one flat directory. It has no `src/` and no `Cargo.toml`.
 
 ```
-App.roc                      the bootstrap file
+main.roc                     the bootstrap file
 routes/                      Web.roc, Api.roc, Channels.roc
 http/handlers/               one file per handler group
 http/middleware/             one file per middleware
@@ -137,7 +137,7 @@ The app `.gitignore` keeps `/node_modules`, `/.vite`, `/public/build`, `/public/
 
 ## 4. The bootstrap file and the Application
 
-`App.roc` exports `application : Application`. `Application` is a nominal record with defaulted
+`main.roc` exports `application : Application`. `Application` is a nominal record with defaulted
 fields. The app writes it as one literal and names the type, so that the defaults apply.
 
 | Field | Type | Default | Laravel source |
@@ -173,7 +173,7 @@ host runs.
 The platform runs a pure check on `application` in a top-level constant of `platform/main.roc`.
 The app writes nothing for it.
 
-- `roc check App.roc` fails with `compile time crash` and the message. The exit code is 1.
+- `roc check main.roc` fails with `compile time crash` and the message. The exit code is 1.
 - The same check stops the app at start with `[ROC CRASHED]` and the same message.
 - The compiler points at `platform/main.roc`. So each line of the message names the item.
 
@@ -900,7 +900,7 @@ The session guard declaration:
 auth : Auth.Provider(User)
 auth = Auth.provider()
 
-# App.roc
+# main.roc
 auth: Auth.session(User.auth),
 ```
 
@@ -1043,7 +1043,7 @@ Channel.private("example-channel", |_request| Ok(Bool.True))
 
 Two kinds of test, run by two commands (ADR 0015).
 
-**A pure test** is a top-level `expect` in any app module. `roc test App.roc` runs it with no
+**A pure test** is a top-level `expect` in any app module. `roc test main.roc` runs it with no
 host. Use it for a config section with `Config.Env.from_pairs`, for `to_props`, and for any pure
 function.
 
@@ -1061,7 +1061,7 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
 
 - One file per resource in `tests/`. `tests/Tests.roc` holds `all`. The bootstrap file has
   `tests: Tests.all`.
-- `roc App.roc test` runs the feature tests. It starts only when `APP_ENV` is `testing`. Keep a
+- `roc main.roc test` runs the feature tests. It starts only when `APP_ENV` is `testing`. Keep a
   `.env.testing` with `APP_ENV=testing`.
 - The test API is larger than `example-app` needs. The failure handle, the Inertia and session, and
   the routes work need `Test.request`, `assert_status!`, `assert_see!`, `assert_header!`, and
@@ -1157,8 +1157,8 @@ _ = Test.post("/notes").form({ title: "Groceries" }).follow_redirects().send!()
 | `{ email }` is a block, not a record. | `{ email: email }` |
 | `?` on the last expression of a function is a type error. | Bind the value, then return `Ok(value)`. |
 | An unsuffixed number literal is a `Dec`. | `1.U64`, `0.I64` |
-| `roc build` writes an executable for a broken app. | Run `roc check App.roc` first. |
-| `roc check` gives wrong errors after a check of one platform module. | `roc check --no-cache App.roc` |
+| `roc build` writes an executable for a broken app. | Run `roc check main.roc` first. |
+| `roc check` gives wrong errors after a check of one platform module. | `roc check --no-cache main.roc` |
 | `roc check` of the app can crash with a segmentation fault when a platform module has a type error. | Check the platform module alone. |
 | `==` on a nominal type does not compile. | Add `is_eq : _` to the type. |
 | `==` on `Try(_, Laravel.Error)` does not compile. | Match on the result. |
@@ -1174,12 +1174,12 @@ _ = Test.post("/notes").form({ title: "Groceries" }).follow_redirects().send!()
 ## 14. File map
 
 `examples/example-app/` in the platform repository holds every file of Part 2. Section 15 gives
-each file as it is there. `roc check App.roc`, `roc test App.roc`, and `roc App.roc test` pass, on
+each file as it is there. `roc check main.roc`, `roc test main.roc`, and `roc main.roc test` pass, on
 sqlite and on Postgres.
 
 | Rust file | Roc file |
 | --- | --- |
-| `src/main.rs`, `src/lib.rs`, `src/app.rs` | `App.roc` |
+| `src/main.rs`, `src/lib.rs`, `src/app.rs` | `main.roc` |
 | `src/routes/web.rs`, `api.rs`, `channels.rs` | `routes/Web.roc`, `Api.roc`, `Channels.roc` |
 | `src/http/handlers/welcome.rs` | `http/handlers/Welcome.roc` |
 | `src/http/middleware/handle_inertia_requests.rs` | `http/middleware/HandleInertiaRequests.roc` |
@@ -1198,7 +1198,7 @@ sqlite and on Postgres.
 
 ## 15. The files
 
-### `App.roc`
+### `main.roc`
 
 ```roc
 app [application] { pf: platform "../../platform/main.roc" }
@@ -1254,8 +1254,8 @@ application = Application.{
 - The header names the platform at `../../platform/main.roc`, because the app is in
   `examples/example-app/` of the platform repository. An app next to the platform repository
   names `../roc-laravel/platform/main.roc`.
-- `App.roc` imports `config/Services`, but no field uses it. Without the import, Roc does not
-  compile the module, and `roc test App.roc` does not run its `expect` lines.
+- `main.roc` imports `config/Services`, but no field uses it. Without the import, Roc does not
+  compile the module, and `roc test main.roc` does not run its `expect` lines.
 
 ### `routes/Web.roc`
 
@@ -1970,7 +1970,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | Migration data, `Cache.tables`, `Queue.tables` | run on the platform host; the schema equals the Rust `example-app` schema on sqlite and on Postgres | `tests/migrate/expected-schema.sql`, `tests/postgres/parity.sh` |
 | Factory, `Fake`, seeder, `db:seed`, `migrate --seed`, `migrate:fresh --seed` | run on the platform host, sqlite and Postgres | `test.sh`, `examples/proofs/tests/Factories.roc`, `examples/proofs/tests/Fakes.roc`, `tests/postgres/parity.sh` |
 | Session guard, events, listeners in a transaction, `Log`, channels | run on the platform host | `test.sh`, `examples/proofs/tests/Events.roc` |
-| Feature tests, assertions, test database | run on the platform host, sqlite and Postgres | `roc App.roc test` in both apps, `tests/postgres/parity.sh` |
+| Feature tests, assertions, test database | run on the platform host, sqlite and Postgres | `roc main.roc test` in both apps, `tests/postgres/parity.sh` |
 | Command pool, `Console`, `Inspiring.quote!`, `Schedule`, `schedule:run` | run on the platform host | `test.sh` |
 | The Application check | every rule of section 5 written and run | `tests/check/`, the `expect` lines of each module |
 | `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | run on the platform host | `examples/proofs/tests/Sections.roc`, `tests/cors/preflight.sh`, `tests/postgres/parity.sh` |
@@ -1991,7 +1991,7 @@ The sources disagree in these places. The spec takes the later decision.
 | Laravel version | `Laravel.version` | `Laravel.version!()`, as every prototype ran it |
 | Error union | `Abort` plus one tag per subsystem | `[Abort(U16), MissingEnv(Str), Framework(Failure)]` (ADR 0005) |
 | Command name checks | the host checks at start | the Application check, except a framework name (ADR 0008) |
-| Pure tests | the host runs them first | two commands: `roc test App.roc`, then `roc App.roc test` |
+| Pure tests | the host runs them first | two commands: `roc test main.roc`, then `roc main.roc test` |
 | Auth provider | `auth = Auth.provider` | `auth = Auth.provider()` |
 | `Failure` | the prototypes hold the message | an opaque host handle (ADR 0005), or a message that the platform finds in Roc |
 | `Inertia.Options.error_page` | `Str ?? ""` | `Str` with no default, because the options are a plain record |

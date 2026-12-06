@@ -13,7 +13,7 @@ if [ ! -x "$RUST" ]; then
 fi
 export APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" APP_NAME=Laravel APP_URL=http://localhost \
 	DB_CONNECTION=sqlite DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" SESSION_DRIVER=cookie
-ROC_THREADS=1 roc App.roc serve --port "$ROC_PORT" >/dev/null 2>&1 &
+ROC_THREADS=1 roc main.roc serve --port "$ROC_PORT" >/dev/null 2>&1 &
 roc_server=$!
 "$RUST" serve --port "$RUST_PORT" >/dev/null 2>&1 &
 rust_server=$!

@@ -1,6 +1,6 @@
 # A feature test is app data, and its assertions record
 
-`roc test` on Roc 0.1.0 does not link the host, and an `expect` that calls an effectful function is a compile error, so a feature test cannot run there. A feature test is `Test.new("the api reports laravels version", run!)` with `run! : {} => Try({}, Error)`, in a file in `tests/`. `tests/Tests.roc` holds the list `all`, and the bootstrap file has `tests: Tests.all`. The host adds the command `test`, so `roc App.roc test` runs each feature test in the host. An assertion is a hosted effect, `Test.get!("/api/version").assert_ok!().assert_json!({ .. })`. It records a failure in the host and returns the response, so the chain continues, and the host reports each failed assertion when the test ends. We chose this because a framework assertion panics, a panic cannot cross Roc, and the form keeps the Laravel chain.
+`roc test` on Roc 0.1.0 does not link the host, and an `expect` that calls an effectful function is a compile error, so a feature test cannot run there. A feature test is `Test.new("the api reports laravels version", run!)` with `run! : {} => Try({}, Error)`, in a file in `tests/`. `tests/Tests.roc` holds the list `all`, and the bootstrap file has `tests: Tests.all`. The host adds the command `test`, so `roc main.roc test` runs each feature test in the host. An assertion is a hosted effect, `Test.get!("/api/version").assert_ok!().assert_json!({ .. })`. It records a failure in the host and returns the response, so the chain continues, and the host reports each failed assertion when the test ends. We chose this because a framework assertion panics, a panic cannot cross Roc, and the form keeps the Laravel chain.
 
 ## Considered options
 
@@ -11,7 +11,7 @@
 ## Consequences
 
 - Test code is in the app executable. The `test` command starts only when `APP_ENV` is `testing`.
-- An app has two test commands. `roc test App.roc` runs the pure tests with no host. `roc App.roc test` runs the feature tests. The developer runs the pure tests first; the host does not run them, because it cannot run a top-level `expect`.
+- An app has two test commands. `roc test main.roc` runs the pure tests with no host. `roc main.roc test` runs the feature tests. The developer runs the pure tests first; the host does not run them, because it cannot run a top-level `expect`.
 - A test continues after a failed assertion. An `Err` from the body also fails the test.
 - The test name is the text in the report and the seed of the fake values. The Application check reports an empty test name and a test name that occurs twice.
 - Each feature test gets a new Laravel application and a test database that the host discards. The tests run one at a time, in list order.
