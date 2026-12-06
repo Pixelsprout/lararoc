@@ -95,7 +95,7 @@ Each table lists the gaps, not the supported parts. "Supported" lists what works
 
 ### HTTP
 
-Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF.
+Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route!`, `Url.to!`, `route:list`, CORS, the health route, method, path, headers, flat input from query, form, and JSON after `TrimStrings` and `ConvertEmptyStringsToNull`, JSON, text, and Inertia responses, status, headers, redirects to a path or a route, group middleware with parameters, `without_middleware` for 3 built-ins, abort, CSRF, route model binding with `request.model!` for `I64` keys.
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Supported: GET, POST, PUT, PATCH, DELETE, any, fallback, route names, `Url.route
 | Throttle middleware, `rate_limit::attempt/hit/clear`, limit chosen per request | S + M | wrap, design |
 | Route groups with a prefix, resource routes, redirect and view routes | S each | design (pure Roc) |
 | `options`, `on(&[methods])`, domain routing | S each | wrap |
-| Route model binding | S (helper) / L (typed) | design |
+| Route model binding: supported for `I64` keys with `request.model!`. Other key columns, scoped child bindings, and the `Bound` argument remain | L (typed) | supported (`I64` keys) |
 | Current route name, `route_is` | S | wrap |
 | Request `url`, `host`, `ip`, `is_secure`, `bearer_token`, content negotiation | S | wrap |
 | Raw and typed JSON body, nested input, arrays | M | design |
