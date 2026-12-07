@@ -88,6 +88,15 @@ Input := [].{
 			Ok({})
 		},
 	)
+
+	a_malformed_json_body_is_400 : Test
+	a_malformed_json_body_is_400 = Test.new(
+		"a json body that does not parse gives 400",
+		|{}| {
+			_ = post!("/echo", "application/json", "{\"name\":").assert_status!(400)
+			Ok({})
+		},
+	)
 }
 
 post! =|path, content_type, body| Test.request(path).method("POST").header("content-type", content_type).body(body).send!()

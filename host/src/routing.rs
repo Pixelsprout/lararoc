@@ -157,12 +157,19 @@ fn query_input(request: &Request) -> Vec<(String, String)> {
         .collect()
 }
 
-async fn roc_route<const SLOT: usize>(request: Request) -> laravel::Result<Response> {
+/// What a Roc handler or middleware reads of the request: its snapshot, its session for
+/// `respond`, and a context with the session and the validation input.
+pub fn capture(request: &Request) -> (Snapshot, Option<Session>, Context) {
+    let context = Context::capture().with_session(request).with_input(validation_input(request));
+    (snapshot(request), request.session().ok().cloned(), context)
+}
+
+async fn roc_route<const SLOT: usize>(mut request: Request) -> laravel::Result<Response> {
     let route = &TABLE.get().expect("a route ran before the table was filled")[SLOT];
     let (group, index) = (route.group, route.index);
-    let snapshot = snapshot(&request);
-    let session = request.session().ok().cloned();
-    let context = Context::capture().with_session(&request).with_input(validation_input(&request));
+    // A body over the limit fails with 413, and a body that does not parse fails with 400.
+    request.load_input().await?;
+    let (snapshot, session, context) = capture(&request);
     let (parts, _) = request.into_http().into_parts();
     let (reply, _) = context::enter_with(context.with_parts(parts), move || {
         crate::testing::trace("handler", &snapshot.path);
@@ -222,25 +229,22 @@ struct PageFlashEntry {
     value: String,
 }
 
-/// `session` is the request's session, for `Redirect.intended`.
+/// `session` is None on a route without `StartSession`.
 pub fn respond(reply: Reply, session: Option<&Session>) -> laravel::Result<Response> {
+    if let Some(page_flash) = reply.page_flash() {
+        queue_page_flash(page_flash)?;
+    }
     let (response, headers) = match reply {
-        Reply::Json { status, body, headers, page_flash } => {
+        Reply::Json { status, body, headers, .. } => {
             let body: serde_json::Value = serde_json::from_str(&body).map_err(|_| laravel::abort(500))?;
-            queue_page_flash(&page_flash)?;
             (Json(body).with_status(status), headers)
         }
-        Reply::Inertia { status, component, props, headers, page_flash } => {
+        Reply::Inertia { status, component, props, headers, .. } => {
             let props: serde_json::Value = serde_json::from_str(&props).map_err(|_| laravel::abort(500))?;
-            queue_page_flash(&page_flash)?;
             (inertia::render(component, props).into_response().with_status(status), headers)
         }
-        Reply::Text { status, text, headers, page_flash } => {
-            queue_page_flash(&page_flash)?;
-            (text.into_response().with_status(status), headers)
-        }
-        Reply::Redirect { status, target, headers, page_flash } => {
-            queue_page_flash(&page_flash)?;
+        Reply::Text { status, text, headers, .. } => (text.into_response().with_status(status), headers),
+        Reply::Redirect { status, target, headers, .. } => {
             let target = match target {
                 Target::Path(path) => path,
                 Target::Route { name, params } => url(&name, &params)?,
@@ -418,10 +422,9 @@ mod tests {
     // `laravel-rust` keeps the key `pub(crate)`, so only a round trip through `Authenticate` checks it.
     #[test]
     fn the_host_reads_the_page_that_authenticate_keeps() {
-        let dir = std::env::temp_dir().join(format!("roc-host-intended-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = crate::test_support::TempDir::new("intended");
         let application = laravel::Application::configure()
-            .for_testing(&dir)
+            .for_testing(dir.path())
             .with_auth(|auth, _| {
                 auth.session::<crate::auth::RocUsers>();
                 auth.__page(__PageKind::Login, login, "the host test");
@@ -434,13 +437,11 @@ mod tests {
                 });
             })
             .create();
-        let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
-        let peeked = runtime.block_on(application.scope(async || {
+        let peeked = crate::test_support::runtime().block_on(application.scope(async || {
             let rejected = application.get("/secret").await;
             rejected.assert_redirect_to("/login");
             Ok::<_, laravel::Error>(application.get("/peek").with_cookies_from(&rejected).await.text())
         }));
-        let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(peeked.unwrap(), "http://localhost/secret");
     }
 }

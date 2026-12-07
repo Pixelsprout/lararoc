@@ -30,7 +30,8 @@ Request := {
 	route : Request, Str -> Try(Str, [NotFound])
 	route = |request, name| find(request.params, name)
 
-	## A value of the query string.
+	## A value of a form or JSON object body, else of the query string, as Laravel `input` reads it
+	## after `TrimStrings` and `ConvertEmptyStringsToNull`. A value that became empty is `Err(NotFound)`.
 	input : Request, Str -> Try(Str, [NotFound])
 	input = |request, name| find(request.input, name)
 
