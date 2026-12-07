@@ -203,7 +203,7 @@ Every model gap must use the host approach: the untyped `db::table` builder, typ
 
 ### Auth
 
-Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, key rotation through the env, and the guard effects `Auth.attempt!`, `login!`, `logout!`, `id!`, and `user!` in a route handler (ADR 0019). Policies: pure abilities that return `Auth.Access`, and `Auth.authorize!` (ADR 0021).
+Supported: a session guard over a user model with fixed columns, `Hash.make!`, a `PasswordHash` column, `BCRYPT_ROUNDS`, `APP_KEY`, key rotation through the env, and the guard effects `Auth.attempt!`, `login!`, `logout!`, `id!`, and `user!` in a route handler, an app middleware, or the Inertia share (ADR 0019). Policies: pure abilities that return `Auth.Access`, and `Auth.authorize!` (ADR 0021).
 
 | Gap | Effort | Class |
 | --- | --- | --- |
@@ -383,7 +383,7 @@ Each wave starts with one design session for its decisions. The agents then work
 | 3 | Relations and eager loading, model events, factory extras, MiniJinja views, deferred Inertia props, broadcasting, head metadata, password reset and verification, social login | Waves 1 and 2 |
 | 4 | Prototypes and the long tail: workflows, our own feature-flag and search layers, the Linux target and a prebuilt host, parallel tests, tracing | Any wave |
 
-The "real CRUD app" milestone is the end of wave 2.
+The "real CRUD app" milestone is the end of wave 2. Its acceptance bar is `examples/notes-app`. Supported: register, log in, and log out, with the shared `auth.user` prop.
 
 ### How to run a wave
 

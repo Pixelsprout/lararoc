@@ -1,6 +1,7 @@
 import pf.Auth
 import pf.Hash
 import pf.Laravel
+import pf.Nullable
 import pf.Test
 import pf.TestResponse
 import ../models/User as User
@@ -90,6 +91,34 @@ Logins := [].{
 		Ok({})
 	})
 
+	the_share_reads_the_logged_in_user : Test
+	the_share_reads_the_logged_in_user = Test.new("the Inertia share reads the logged-in user with Auth.user!", |{}| {
+		user = ann!()?
+		no_user : Nullable({ id : I64, name : Str })
+		no_user = Null
+		_ = Test.request("/plain").header("X-Inertia", "true").send!()
+			.assert_ok!()
+			.assert_inertia!(|page| page.equals("auth.user", no_user))
+		_ = Test.request("/plain").header("X-Inertia", "true").acting_as(user).send!()
+			.assert_ok!()
+			.assert_inertia!(|page| page.equals("auth.user", { id: user.id, name: "Ann" }))
+		logged_in = log_in_ann_again!()
+		_ = Test.request("/plain").header("X-Inertia", "true").with_cookies_from(logged_in).send!()
+			.assert_inertia!(|page| page.equals("auth.user.name", "Ann"))
+		Ok({})
+	})
+
+	an_app_middleware_reads_the_logged_in_user : Test
+	an_app_middleware_reads_the_logged_in_user = Test.new("an app middleware reads the logged-in user with Auth.user! and Auth.id!", |{}| {
+		user = ann!()?
+		_ = Test.get!("/middleware/user").assert_ok!().assert_header!("X-User", "guest").assert_header!("X-User-Id", "none")
+		_ = Test.request("/middleware/user").acting_as(user).send!()
+			.assert_ok!()
+			.assert_header!("X-User", "Ann")
+			.assert_header!("X-User-Id", user.id.to_str())
+		Ok({})
+	})
+
 	an_auth_effect_outside_a_request_fails : Test
 	an_auth_effect_outside_a_request_fails = Test.new("an auth effect outside a request is a framework failure", |{}| {
 		match Auth.id!() {
@@ -107,3 +136,6 @@ log_in_ann! = || {
 	_ = ann!()?
 	Ok(Test.post("/login").form({ email: "ann@example.com", password: "secret-pass" }).send!().assert_redirect_to!("/welcome"))
 }
+
+log_in_ann_again! : () => TestResponse
+log_in_ann_again! = || Test.post("/login").form({ email: "ann@example.com", password: "secret-pass" }).send!().assert_redirect_to!("/welcome")

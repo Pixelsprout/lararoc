@@ -156,7 +156,7 @@ impl UserProvider for RocUsers {
 }
 
 fn request_parts(effect: &str) -> laravel::Result<Parts> {
-    context::request_parts().ok_or_else(|| laravel::Error::msg(format!("{effect} needs a request: call it in a route handler")))
+    context::request_parts().ok_or_else(|| laravel::Error::msg(format!("{effect} needs a request: call it in a route handler, a middleware, or share!")))
 }
 
 async fn request_auth(effect: &str) -> laravel::Result<Auth<RocUser>> {

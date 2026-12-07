@@ -19,7 +19,7 @@ pub struct Context {
     /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
     next: Option<(Request, Next)>,
-    /// The parts of a route handler's request, for the `Auth` effects. None outside a route handler.
+    /// The request parts, for the `Auth` effects. None outside a route handler, a middleware, or `share!`.
     parts: Option<Parts>,
     /// The transformed input of the request, for `Request.validate!`. None outside a handler or a middleware.
     input: Option<serde_json::Map<String, serde_json::Value>>,
