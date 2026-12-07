@@ -260,11 +260,12 @@ pub extern "C" fn roc_crashed(bytes: *const u8, len: usize) {
     DefaultHandlers::roc_crashed(roc_host_ptr(), bytes, len);
 }
 
-/// The Roc link needs a C `main`. `Application::run()` reads the arguments from the process.
-/// A host test binary has the `main` of the test harness.
+/// The Roc link needs a C `main`. A host test binary has the `main` of the test harness.
 #[cfg(not(test))]
 #[unsafe(no_mangle)]
-pub extern "C" fn main(_argc: i32, _argv: *const *const std::ffi::c_char) -> i32 {
+pub extern "C" fn main(argc: i32, argv: *const *const std::ffi::c_char) -> i32 {
+    // SAFETY: the C runtime passes `argc` valid strings in `argv`.
+    unsafe { crate::args::save(argc, argv) };
     match crate::laravel_app::run() {
         code if code == std::process::ExitCode::SUCCESS => 0,
         _ => 1,

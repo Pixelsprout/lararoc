@@ -2,6 +2,7 @@
 // A host test has no C `main`, so most of the bridge is unreachable there.
 #![cfg_attr(test, allow(dead_code))]
 
+mod args;
 mod auth;
 mod bridge;
 mod channels;

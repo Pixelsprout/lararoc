@@ -1,5 +1,7 @@
 /host/target
 /platform/targets/arm64mac
+/platform/targets/x64musl
+/platform/targets/arm64musl
 *.sqlite
 *.sqlite-journal
 node_modules/

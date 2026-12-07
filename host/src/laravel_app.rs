@@ -15,14 +15,17 @@ pub fn run() -> ExitCode {
         eprintln!("{message}");
         return ExitCode::FAILURE;
     }
-    if let Err(message) = crate::migrations::refuse_prune(&std::env::args().collect::<Vec<_>>()) {
+    let mut args = crate::args::all();
+    let lossy: Vec<String> = args.iter().map(|arg| arg.to_string_lossy().into_owned()).collect();
+    if let Err(message) = crate::migrations::refuse_prune(&lossy) {
         eprintln!("{message}");
         return ExitCode::FAILURE;
     }
-    if std::env::args().nth(1).as_deref() == Some("test") {
+    if lossy.get(1).map(String::as_str) == Some("test") {
         return crate::testing::run(description);
     }
-    configure(description).run()
+    let program = if args.is_empty() { "app".into() } else { args.remove(0) };
+    configure(description).run_with(program, args)
 }
 
 /// The one application of the Roc description. The command `test` builds one for each test.

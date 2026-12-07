@@ -24,3 +24,7 @@ lto = true
 strip = "debuginfo"
 # The command `test` catches a framework assertion panic at the effect boundary.
 panic = "unwind"
+
+# Adds `run_with`, so the host can pass `argv` on musl. Drop it when laravel-rust has the method.
+[patch.crates-io]
+laravel-rust = { git = "https://github.com/Pixelsprout/rust-framework", rev = "f21280a3351cbb4b8870f378124a495ddd6f784b" }
