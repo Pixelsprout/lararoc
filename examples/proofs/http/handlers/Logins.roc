@@ -9,7 +9,7 @@ import ../../models/Note as Note
 import ../../models/User as User
 
 Logins := [].{
-	store! : Request => Try(Response, Laravel.Error)
+	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		credentials : { email : Str, password : Str }
 		credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?

@@ -1,6 +1,8 @@
+import Inertia
 import Laravel
 import Middleware
 import Problems
+import Redirect
 import Reply
 import Request
 import Response
@@ -9,37 +11,38 @@ Route := {
 	method : Str,
 	uri : Str,
 	name : [Unnamed, Named(Str)],
-	handler : Request => Try(Response, Laravel.Error),
+	handler : Handler(Response),
 	without : List(Middleware.BuiltIn),
 	with_middleware : List(Middleware.RouteBuiltIn),
 }.{
-	Handler : Request => Try(Response, Laravel.Error)
+	## `out` is the outcome type, such as `Inertia.Page`, `Redirect`, or `Response`.
+	Handler(out) : Request => Try(out, Laravel.Error)
 
 	## Keep equal to `POOL_SIZE` in `host/src/routing.rs`.
 	limit : U64
 	limit = 1024
 
-	get : Str, Handler -> Route
-	get = |uri, handler| on("GET", uri, handler)
+	get : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	get = |uri, handler!| on("GET", uri, handler!)
 
-	post : Str, Handler -> Route
-	post = |uri, handler| on("POST", uri, handler)
+	post : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	post = |uri, handler!| on("POST", uri, handler!)
 
-	put : Str, Handler -> Route
-	put = |uri, handler| on("PUT", uri, handler)
+	put : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	put = |uri, handler!| on("PUT", uri, handler!)
 
-	patch : Str, Handler -> Route
-	patch = |uri, handler| on("PATCH", uri, handler)
+	patch : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	patch = |uri, handler!| on("PATCH", uri, handler!)
 
-	delete : Str, Handler -> Route
-	delete = |uri, handler| on("DELETE", uri, handler)
+	delete : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	delete = |uri, handler!| on("DELETE", uri, handler!)
 
 	## Every method.
-	any : Str, Handler -> Route
-	any = |uri, handler| on("ANY", uri, handler)
+	any : Str, Handler(out) -> Route where [out.to_response : out -> Response]
+	any = |uri, handler!| on("ANY", uri, handler!)
 
-	fallback : Handler -> Route
-	fallback = |handler| on("FALLBACK", "", handler)
+	fallback : Handler(out) -> Route where [out.to_response : out -> Response]
+	fallback = |handler!| on("FALLBACK", "", handler!)
 
 	## Only a built-in middleware can be excluded, because an app middleware has no identity.
 	without_middleware : Route, Middleware.BuiltIn -> Route
@@ -102,8 +105,18 @@ Route := {
 	}
 }
 
-on : Str, Str, Route.Handler -> Route
-on = |method, uri, handler| { method, uri, name: Unnamed, handler, without: [], with_middleware: [] }
+## The stored handler keeps one type, so one `List(Route)` holds every outcome type.
+on : Str, Str, Route.Handler(out) -> Route where [out.to_response : out -> Response]
+on = |method, uri, handler!| {
+	erased! = |request| respond(handler!(request))
+	{ method, uri, name: Unnamed, handler: erased!, without: [], with_middleware: [] }
+}
+
+respond : Try(out, Laravel.Error) -> Try(Response, Laravel.Error) where [out.to_response : out -> Response]
+respond = |result| match result {
+	Ok(out) => Ok(out.to_response())
+	Err(error) => Err(error)
+}
 
 ## Laravel `unique()`: the first of equal tags stays.
 unique : List(Middleware.RouteBuiltIn) -> List(Middleware.RouteBuiltIn)
@@ -131,6 +144,47 @@ label_of = |group, prefix, route| {
 
 ok! : Request => Try(Response, Laravel.Error)
 ok! = |_request| Ok(Response.json({}))
+
+page! : Request => Try(Inertia.Page, Laravel.Error)
+page! = |_request| Ok(Inertia.render("Notes/Index", {}).status(201))
+
+redirect! : Request => Try(Redirect, Laravel.Error)
+redirect! = |_request| Ok(Redirect.to("/notes"))
+
+## Handlers are effectful, so a pure test reads what `respond` gives for the handler's result.
+summary : Try(Response, Laravel.Error) -> Try({ status : U16, body : Str }, [Aborted(U16), Other])
+summary = |result| match result {
+	Ok(response) => match response.body {
+		InertiaPage({ component, .. }) => Ok({ status: response.status, body: component })
+		RedirectTo(path) => Ok({ status: response.status, body: path })
+		JsonBody(json) => Ok({ status: response.status, body: json })
+		_ => Err(Other)
+	}
+	Err(Abort(status)) => Err(Aborted(status))
+	Err(_) => Err(Other)
+}
+
+expect summary(respond(Ok(Inertia.render("Notes/Index", {}).status(201)))) == Ok({ status: 201, body: "Notes/Index" })
+
+expect summary(respond(Ok(Redirect.to("/notes")))) == Ok({ status: 302, body: "/notes" })
+
+expect summary(respond(Ok(Response.json({})))) == Ok({ status: 200, body: "{}" })
+
+expect {
+	failed : Try(Inertia.Page, Laravel.Error)
+	failed = Err(Abort(404))
+	summary(respond(failed)) == Err(Aborted(404))
+}
+
+expect [
+	Route.get("/notes", page!),
+	Route.post("/notes", redirect!),
+	Route.put("/notes", |_request| Ok(Redirect.to("/inline"))),
+	Route.patch("/notes", ok!),
+	Route.delete("/notes", redirect!),
+	Route.any("/notes", page!),
+	Route.fallback(|_request| Laravel.abort(404)),
+].map(|route| route.method) == ["GET", "POST", "PUT", "PATCH", "DELETE", "ANY", "FALLBACK"]
 
 expect Route.problems([Route.get("/", ok!).name("home"), Route.get("/a", ok!)], [Route.get("/b", ok!).name("b")]) == []
 
