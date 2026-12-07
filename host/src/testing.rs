@@ -367,6 +367,11 @@ pub enum Assertion {
     DontSee(String),
     Header { name: String, value: String },
     RedirectTo(String),
+    Invalid(Vec<String>),
+    /// `value` is JSON text.
+    SessionHasInput { key: String, value: String },
+    Authenticated,
+    Guest,
 }
 
 /// A failure is recorded, and the test goes on.
@@ -422,6 +427,19 @@ pub fn assert(id: u64, assertion: Assertion) {
         }
         Assertion::RedirectTo(target) => {
             response.assert_redirect_to(&target);
+        }
+        Assertion::Invalid(fields) => {
+            response.assert_invalid(&fields.iter().map(String::as_str).collect::<Vec<_>>());
+        }
+        Assertion::SessionHasInput { key, value } => {
+            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            response.assert_session_has_input(&key, value);
+        }
+        Assertion::Authenticated => {
+            response.assert_authenticated();
+        }
+        Assertion::Guest => {
+            response.assert_guest();
         }
     });
     if let Err(message) = checked {

@@ -47,6 +47,13 @@ fn decode(assertion: HostTestAssertion) -> Assertion {
                 Assertion::Header { name: text(&header.name), value: text(&header.value) }
             }
             Tag::RedirectTo => Assertion::RedirectTo(text(assertion.borrow_payload_redirect_to_unchecked())),
+            Tag::Invalid => Assertion::Invalid(assertion.borrow_payload_invalid_unchecked().as_slice().iter().map(text).collect()),
+            Tag::SessionHasInput => {
+                let input = assertion.borrow_payload_session_has_input_unchecked();
+                Assertion::SessionHasInput { key: text(&input.key), value: text(&input.value) }
+            }
+            Tag::Authenticated => Assertion::Authenticated,
+            Tag::Guest => Assertion::Guest,
         }
     };
     unsafe { assertion.decref(roc_host()) };
