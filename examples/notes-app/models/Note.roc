@@ -40,20 +40,18 @@ Note := {
 	to_prop : Note -> { id : I64, title : Str, body : Nullable(Str), updated_at : Str }
 	to_prop = |note| { id: note.id, title: note.title, body: note.body, updated_at: note.updated_at.to_rfc3339() }
 
+	## Each note gets a new owner.
 	factory : () -> Factory(Note, Fillable)
-	factory = || Factory.new(definition!, Note.create!)
+	factory = || Factory.new(|| definition!(User.factory().create!()?), Note.create!)
 
-	# The definition makes a new owner each time, also when `owned_by` replaces `user_id` after it.
-	definition! : () => Try(Fillable, Laravel.Error)
-	definition! = || {
-		owner = User.factory().create!()?
-		Ok({
-			user_id: owner.id,
-			title: Fake.sentence!(),
-			body: Value(Fake.paragraph!()),
-		})
-	}
+	## Each note belongs to the user, as Laravel `Note::factory()->for($user)`.
+	factory_for : User -> Factory(Note, Fillable)
+	factory_for = |owner| Factory.new(|| definition!(owner), Note.create!)
 
-	owned_by : User -> (Fillable -> Fillable)
-	owned_by = |user| |note| { ..note, user_id: user.id }
+	definition! : User => Try(Fillable, Laravel.Error)
+	definition! = |owner| Ok({
+		user_id: owner.id,
+		title: Fake.sentence!(),
+		body: Value(Fake.paragraph!()),
+	})
 }
