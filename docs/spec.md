@@ -1790,7 +1790,7 @@ host/
   src/bridge/            the only module that touches Roc; one file per subsystem
 examples/example-app/    Part 2
 examples/proofs/         feature tests of spec behaviour that `example-app` does not use
-examples/notes-app/      the notes app: auth and notes CRUD (the "real CRUD app" milestone)
+examples/notes-app/      the notes app: auth, notes CRUD, and ownership (the "real CRUD app" milestone)
 tests/check/<case>/      an app that breaks rules, and the `roc check` message it must give
 tests/compile/           apps with a type error, and a line that the `roc check` output must contain
 tests/cors/  tests/inertia/  tests/postgres/   comparisons with the Rust example-app binary

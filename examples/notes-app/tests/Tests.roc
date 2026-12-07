@@ -2,6 +2,7 @@ import pf.Test
 import Authentication
 import NoteCrud
 import NoteValidation
+import Ownership
 import Registration
 
 Tests := [].{
@@ -31,5 +32,11 @@ Tests := [].{
 		NoteValidation.a_title_has_at_most_255_characters,
 		NoteValidation.the_errors_reach_the_page,
 		NoteValidation.a_json_request_gets_422,
+		Ownership.a_user_cannot_view_another_users_note,
+		Ownership.a_user_cannot_edit_another_users_note,
+		Ownership.a_user_cannot_update_another_users_note,
+		Ownership.a_user_cannot_delete_another_users_note,
+		Ownership.a_missing_note_is_404,
+		Ownership.another_users_notes_are_not_listed,
 	]
 }

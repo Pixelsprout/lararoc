@@ -2,7 +2,7 @@
 
 A notes app in Roc on this platform, with the shape of a Laravel Breeze app with Inertia and React. It is the acceptance bar of the "real CRUD app" milestone.
 
-A user registers, logs in, and logs out. A logged-in user lists their notes, newest first, 15 per page, and creates, shows, edits, and deletes notes. A toast shows after each write.
+A user registers, logs in, and logs out. A logged-in user lists their notes, newest first, 15 per page, and creates, shows, edits, and deletes notes. A toast shows after each write. Only the owner of a note views, edits, or deletes it. Another user gets 403 and the `Error` page.
 
 ## Run the app
 
@@ -32,8 +32,9 @@ A user registers, logs in, and logs out. A logged-in user lists their notes, new
 | `models/Note.roc` | The note model, its query verbs, its factory, and `owned_by`. |
 | `database/` | The migrations and the seeder. |
 | `routes/Web.roc` | The guest routes, the authenticated routes with the seven note routes, and the fallback. |
-| `http/handlers/` | `Register` and `AuthenticatedSession`, with the Breeze names, and the seven `Notes` handlers. |
+| `http/handlers/` | `Register` and `AuthenticatedSession`, with the Breeze names, and the seven `Notes` handlers. `show`, `edit`, `update`, and `destroy` call `Auth.authorize!`. |
 | `http/middleware/HandleInertiaRequests.roc` | The shared prop `auth.user`. |
+| `policies/NotePolicy.roc` | The abilities `view`, `update`, and `delete`. Each one allows only the owner. |
 | `tests/` | The feature tests. |
 
 ## Inertia pages

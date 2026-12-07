@@ -6,6 +6,7 @@ import pf.Redirect
 import pf.Request
 import pf.Response
 import ../../models/Note as Note
+import ../../policies/NotePolicy as NotePolicy
 
 ## Breeze-style resource handlers for one user's notes.
 Notes := [].{
@@ -35,6 +36,7 @@ Notes := [].{
 	show! = |request| {
 		note : Note
 		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.view, note)?
 		Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
 	}
 
@@ -42,6 +44,7 @@ Notes := [].{
 	edit! = |request| {
 		note : Note
 		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.update, note)?
 		Ok(Inertia.render("Notes/Edit", { note: note.to_prop() }))
 	}
 
@@ -49,6 +52,7 @@ Notes := [].{
 	update! = |request| {
 		note : Note
 		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.update, note)?
 		form : { title : Str, body : Nullable(Str) }
 		form = request.validate!(rules)?
 		updated = note.update!(form)?
@@ -59,6 +63,7 @@ Notes := [].{
 	destroy! = |request| {
 		note : Note
 		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.delete, note)?
 		note.delete!()?
 		Ok(Redirect.route("notes.index", {}).flash("toast", success("Note deleted.")))
 	}
