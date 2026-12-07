@@ -16,7 +16,7 @@
 
 An event is a named value that the app dispatches to say that something happened. A listener is a function that runs when one event is dispatched. Events let one part of the app react to another part without a direct call between them.
 
-Laravel finds the listeners of an event from the type in each listener's signature. Roc has no discovery, so laravel-roc uses two explicit steps. An event states its name, and the bootstrap file lists each listener.
+Laravel finds the listeners of an event from the type in each listener's signature. In laravel-roc, an event states its name, and the bootstrap file lists each listener.
 
 <a name="defining-events"></a>
 ## Defining Events

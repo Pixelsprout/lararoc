@@ -11,7 +11,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A laravel-roc application has the directory layout of a Laravel application, with Roc files in place of PHP classes. Roc has no discovery, so the bootstrap file, `main.roc`, names each route list, middleware, command, migration, listener, and test.
+A laravel-roc application has the directory layout of a Laravel application, with Roc files in place of PHP classes. The bootstrap file, `main.roc`, names each route list, middleware, command, migration, listener, and test that the application uses.
 
 <a name="the-root-directory"></a>
 ## The Root Directory
