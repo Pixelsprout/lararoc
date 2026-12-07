@@ -12,6 +12,9 @@ HostAuth := [].{
 
 	id! : {} => Try(I64, U64)
 
+	## Whether a user is logged in.
+	check! : {} => Try(Bool, U64)
+
 	## The table of the model, then its columns. The guest has no row. The one row of a user
 	## holds the cells of the kept user row, in the order of the columns.
 	user! : Str, List(Row.Column) => Try(List(List(Row.Cell)), U64)

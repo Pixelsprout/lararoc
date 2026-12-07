@@ -968,7 +968,7 @@ Auth.authorize! : (u, m -> Auth.Access), m => Try({}, Laravel.Error)
 - `Deny` is the `laravel-rust` `Access::deny("This action is unauthorized.").authorize()`, as
   `Framework(failure)`. The framework renders a 403: the Inertia error page with `error.message`, a
   JSON `{"message": "This action is unauthorized."}`, or the HTML error page.
-- A guest gets the same 403, and the ability does not run.
+- A guest gets the same 403 before the guard table check, and the ability does not run.
 - A user model whose `table()` is not the guard table is `Framework(failure)`, as with `Auth.user!`.
 - Outside a request, `Auth.authorize!` is `Framework(failure)`.
 - `authorize!` does not find the record. A missing record is a 404 from the lookup first.
@@ -1122,6 +1122,8 @@ _ = Test.post("/notes").form({ title: "Groceries" }).follow_redirects().send!()
     `errors`, or the JSON `errors` of a 422. An empty list fails when no field has an error.
   - `assert_session_has_input!(key, value)` fails when the old input at the dot-notation key is not
     `value`. `value` is any `Json.Encodable` value, such as `"Milk"`.
+  - `assert_session_missing_input!(key)` fails when the request flashed old input at the
+    dot-notation key, as for a `password` field.
   - `assert_authenticated!()` fails when the session holds no logged-in user. It reads
     `_auth.web.id`, so a request sent `acting_as` a user fails it.
   - `assert_guest!()` fails when the session holds a logged-in user.

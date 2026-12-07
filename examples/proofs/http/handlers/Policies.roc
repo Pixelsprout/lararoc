@@ -33,4 +33,12 @@ Policies := [].{
 		Auth.authorize!(NotePolicy.anyone, note)?
 		Ok(Response.json({ title: note.title() }))
 	}
+
+	wrong_user! : Request => Try(Response, Laravel.Error)
+	wrong_user! = |request| {
+		note : Note
+		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.with_a_note_as_user, note)?
+		Ok(Response.json({ title: note.title() }))
+	}
 }

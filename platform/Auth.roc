@@ -73,17 +73,23 @@ Auth := [].{
 	}
 
 	## Runs the ability with the logged-in user and the model. A deny, and a guest, fail as the
-	## framework's 403 "This action is unauthorized.". The ability does not run for a guest.
+	## framework's 403 "This action is unauthorized.". A guest gets the 403 before the guard table
+	## check of `Auth.user!`, and the ability does not run.
 	authorize! : (u, m -> Access), m => Try({}, Laravel.Error)
 		where [
 			u.parser_for : Row.Format -> Row.Parser(u),
 			u.table : () -> Str,
 		]
 	authorize! = |ability, model| {
-		allowed = match user!()? {
-			Ok(user) => ability(user, model) == Allow
-			Err(Guest) => Bool.False
-		}
+		allowed =
+			if HostAuth.check!({}).map_err(host_failure)? {
+				match user!()? {
+					Ok(user) => ability(user, model) == Allow
+					Err(Guest) => Bool.False
+				}
+			} else {
+				Bool.False
+			}
 		if allowed Ok({}) else Err(host_failure(HostAuth.deny!({})))
 	}
 }

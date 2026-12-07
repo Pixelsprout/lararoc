@@ -13,6 +13,7 @@ Policies := [].{
 		another_user_gets_403_and_the_inertia_error_page,
 		another_user_gets_a_json_403,
 		a_guest_gets_403_and_the_ability_does_not_run,
+		a_guest_gets_403_before_the_table_check,
 		a_deny_on_a_write_route_leaves_the_row,
 		authorize_outside_a_request_fails,
 	]
@@ -54,6 +55,18 @@ Policies := [].{
 		_ = Test.request("/policy/anyone/${note.id.to_str()}").header("Accept", "application/json").send!()
 			.assert_status!(403)
 			.assert_json!({ message: "This action is unauthorized." })
+		Ok({})
+	})
+
+	a_guest_gets_403_before_the_table_check : Test
+	a_guest_gets_403_before_the_table_check = Test.new("Auth.authorize! gives a guest 403 when the user model is not the guard model", |{}| {
+		ann = user!("ann@example.com")?
+		note = Note.create!({ title: "Ann's", author: "ann@example.com" })?
+		path = "/policy/wrong-user/${note.id.to_str()}"
+		_ = Test.request(path).header("Accept", "application/json").send!()
+			.assert_status!(403)
+			.assert_json!({ message: "This action is unauthorized." })
+		_ = Test.request(path).acting_as(ann).send!().assert_status!(500).assert_see!("the guard table is users")
 		Ok({})
 	})
 

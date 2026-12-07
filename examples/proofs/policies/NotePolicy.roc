@@ -11,6 +11,10 @@ NotePolicy := [].{
 
 	anyone : User, Note -> Auth.Access
 	anyone = |_user, _note| Allow
+
+	## The user model is a note, which is not the guard model.
+	with_a_note_as_user : Note, Note -> Auth.Access
+	with_a_note_as_user = |_user, _note| Allow
 }
 
 expect NotePolicy.update(user("ann@example.com"), note("ann@example.com")) == Allow
