@@ -4,7 +4,6 @@ import pf.Laravel
 import pf.Nullable
 import pf.Redirect
 import pf.Request
-import pf.Response
 import ../../models/Note as Note
 import ../../policies/NotePolicy as NotePolicy
 
@@ -13,7 +12,7 @@ Notes := [].{
 	## The validated input of `store!` and `update!`.
 	Form : { title : Str, body : Nullable(Str) }
 
-	index! : Request => Try(Response, Laravel.Error)
+	index! : Request => Try(Inertia.Page, Laravel.Error)
 	index! = |_request| {
 		user_id = Auth.id!()?
 		notes = Note.query()
@@ -23,10 +22,10 @@ Notes := [].{
 		Ok(Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) }))
 	}
 
-	create! : Request => Try(Response, Laravel.Error)
+	create! : Request => Try(Inertia.Page, Laravel.Error)
 	create! = |_request| Ok(Inertia.render("Notes/Create", {}))
 
-	store! : Request => Try(Response, Laravel.Error)
+	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		form : Form
 		form = request.validate!(rules)?
@@ -35,7 +34,7 @@ Notes := [].{
 		Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
 	}
 
-	show! : Request => Try(Response, Laravel.Error)
+	show! : Request => Try(Inertia.Page, Laravel.Error)
 	show! = |request| {
 		note : Note
 		note = request.model!("note")?
@@ -43,7 +42,7 @@ Notes := [].{
 		Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
 	}
 
-	edit! : Request => Try(Response, Laravel.Error)
+	edit! : Request => Try(Inertia.Page, Laravel.Error)
 	edit! = |request| {
 		note : Note
 		note = request.model!("note")?
@@ -51,7 +50,7 @@ Notes := [].{
 		Ok(Inertia.render("Notes/Edit", { note: note.to_prop() }))
 	}
 
-	update! : Request => Try(Response, Laravel.Error)
+	update! : Request => Try(Redirect, Laravel.Error)
 	update! = |request| {
 		note : Note
 		note = request.model!("note")?
@@ -62,7 +61,7 @@ Notes := [].{
 		Ok(Redirect.route("notes.show", { note: updated.id }).flash("toast", success("Note updated.")))
 	}
 
-	destroy! : Request => Try(Response, Laravel.Error)
+	destroy! : Request => Try(Redirect, Laravel.Error)
 	destroy! = |request| {
 		note : Note
 		note = request.model!("note")?

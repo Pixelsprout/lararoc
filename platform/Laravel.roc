@@ -24,6 +24,9 @@ Laravel := [].{
 
 	Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
 
+	## The success type stays `Response`: a generic one leaves `out` unresolved in
+	## `Route.fallback(|_request| Laravel.abort(404))`. A `Page` or `Redirect` handler returns
+	## `Err(Abort(status))`.
 	abort : U16 -> Try(Response, [Abort(U16)])
 	abort = |status| Err(Abort(status))
 

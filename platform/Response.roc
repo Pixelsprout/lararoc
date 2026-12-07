@@ -71,6 +71,10 @@ Response := {
 	}
 
 	## The first value of a header. Names match in any case.
+	## For a route constructor: a handler can return a `Response` as its outcome.
+	to_response : Response -> Response
+	to_response = |response| response
+
 	find_header : Response, Str -> Try(Str, [NotFound])
 	find_header = |response, name| {
 		key = name.with_ascii_lowercased()
