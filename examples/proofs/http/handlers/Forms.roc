@@ -6,7 +6,7 @@ import pf.Response
 import pf.Session
 
 Forms := [].{
-	create! : Request => Try(Response, Laravel.Error)
+	create! : Request => Try(Inertia.Page, Laravel.Error)
 	create! = |_request| Ok(Inertia.render("Notes/Create", {}))
 
 	store! : Request => Try(Response, Laravel.Error)

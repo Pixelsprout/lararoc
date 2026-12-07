@@ -4,15 +4,14 @@ import pf.Inertia
 import pf.Laravel
 import pf.Redirect
 import pf.Request
-import pf.Response
 import ../../models/User as User
 
 ## Breeze: `RegisteredUserController`.
 Register := [].{
-	create! : Request => Try(Response, Laravel.Error)
+	create! : Request => Try(Inertia.Page, Laravel.Error)
 	create! = |_request| Ok(Inertia.render("Auth/Register", {}))
 
-	store! : Request => Try(Response, Laravel.Error)
+	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		form : { name : Str, email : Str, password : Str }
 		form = request.validate!({

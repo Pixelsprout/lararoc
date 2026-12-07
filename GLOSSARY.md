@@ -37,7 +37,11 @@ The one file in an app that defines the Application: routing, middleware, auth, 
 The directory that holds the bootstrap file and every other file of an app. A developer runs commands from it.
 
 **Handler**
-An effectful function in an app that takes one Request and returns a Response or an error. A route names one handler.
+An effectful function in an app that takes one Request and returns an outcome or an error. A route names one handler.
+
+**Outcome**
+The value that a handler returns when it succeeds: a Page, a Redirect, or a Response. The handler's type names it.
+_Avoid_: result (a result includes the error)
 
 **Route name**
 The optional dotted string that identifies one route, such as `users.show`. An app builds the URL of a route from its route name.
@@ -46,7 +50,14 @@ The optional dotted string that identifies one route, such as `users.show`. An a
 The immutable value that describes one HTTP request. A handler reads it with pure accessors.
 
 **Response**
-The pure value that a handler returns. The host turns it into the HTTP response.
+The pure value that describes one HTTP response. Every outcome becomes a Response, and the host turns the Response into the HTTP response.
+
+**Page**
+The outcome that renders one Inertia page: a component name and its props.
+_Avoid_: view, Inertia response
+
+**Redirect**
+The outcome that sends the browser to another URL: a path, a named route, or the intended page.
 
 **Subsystem**
 A platform module of hosted effects for one Laravel service, such as `DB`, `Session`, or `Auth`. It is the only way an app reaches a framework service.

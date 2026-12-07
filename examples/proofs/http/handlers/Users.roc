@@ -10,10 +10,10 @@ Users := [].{
 		Err(NotFound) => Laravel.abort(404)
 	}
 
-	redirect! : Request => Try(Response, Laravel.Error)
+	redirect! : Request => Try(Redirect, Laravel.Error)
 	redirect! = |request| match request.route("id") {
 		Ok(id) => Ok(Redirect.route("users.show", { id: id }))
-		Err(NotFound) => Laravel.abort(404)
+		Err(NotFound) => Err(Abort(404))
 	}
 
 	store! : Request => Try(Response, Laravel.Error)
