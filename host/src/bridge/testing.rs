@@ -52,6 +52,7 @@ fn decode(assertion: HostTestAssertion) -> Assertion {
                 let input = assertion.borrow_payload_session_has_input_unchecked();
                 Assertion::SessionHasInput { key: text(&input.key), value: text(&input.value) }
             }
+            Tag::SessionMissingInput => Assertion::SessionMissingInput(text(assertion.borrow_payload_session_missing_input_unchecked())),
             Tag::Authenticated => Assertion::Authenticated,
             Tag::Guest => Assertion::Guest,
         }

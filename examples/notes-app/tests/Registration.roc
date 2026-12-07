@@ -52,6 +52,8 @@ Registration := [].{
 			.send!()
 			.assert_session_has_input!("name", "Ada")
 			.assert_session_has_input!("email", "ada@example.com")
+			.assert_session_missing_input!("password")
+			.assert_session_missing_input!("password_confirmation")
 		Ok({})
 	})
 }
