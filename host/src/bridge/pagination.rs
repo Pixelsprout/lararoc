@@ -1,7 +1,7 @@
-use super::{roc_host, roc_str};
+use super::{list_to_roc, roc_str};
 use crate::context;
 use crate::pagination::{self, Page};
-use crate::roc_platform_abi::{HostDbPage, HostDbPageLinks, RocList};
+use crate::roc_platform_abi::{HostDbPage, HostDbPageLinks};
 
 #[unsafe(no_mangle)]
 pub extern "C" fn roc_db_current_page() -> u64 {
@@ -11,9 +11,9 @@ pub extern "C" fn roc_db_current_page() -> u64 {
 /// A null number is 0 and a null URL is "", as `HostDb.Page` states.
 #[unsafe(no_mangle)]
 pub extern "C" fn roc_db_page(total: u64, per_page: u64, current_page: u64, count: u64) -> HostDbPage {
-    let page = context::block_on(async { Ok(pagination::page(total, per_page, current_page, count)) })
-        .unwrap_or_else(|_| pagination::page(total, per_page, current_page, count));
-    page_to_roc(page)
+    let page = || pagination::page(total, per_page, current_page, count);
+    // The paginator builds its URLs from the request in the Laravel context, when there is one.
+    page_to_roc(context::block_on(async { Ok(page()) }).unwrap_or_else(|_| page()))
 }
 
 fn url_to_roc(url: Option<String>) -> crate::roc_platform_abi::RocStr {
@@ -40,7 +40,7 @@ fn page_to_roc(page: Page) -> HostDbPage {
         total: page.total,
         first_page_url: roc_str(&page.first_page_url),
         last_page_url: roc_str(&page.last_page_url),
-        links: unsafe { RocList::from_slice(&links, roc_host()) },
+        links: list_to_roc(&links),
         next_page_url: url_to_roc(page.next_page_url),
         path: roc_str(&page.path),
         prev_page_url: url_to_roc(page.prev_page_url),

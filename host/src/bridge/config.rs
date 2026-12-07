@@ -2,7 +2,7 @@ use std::sync::RwLock;
 
 use laravel::config::Env;
 
-use super::{roc_host, roc_str};
+use super::{list_to_roc, roc_str};
 use crate::context;
 use crate::roc_platform_abi::{self as abi, HostConfigApp, HostConfigEnv, RocList};
 
@@ -35,7 +35,7 @@ pub extern "C" fn roc_config_env() -> RocList<HostConfigEnv> {
         .iter()
         .map(|(key, value)| HostConfigEnv { key: roc_str(key), value: roc_str(value) })
         .collect();
-    unsafe { RocList::from_slice(&pairs, roc_host()) }
+    list_to_roc(&pairs)
 }
 
 #[unsafe(no_mangle)]

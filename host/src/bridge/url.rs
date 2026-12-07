@@ -1,22 +1,19 @@
 use std::mem::ManuallyDrop;
 
-use super::{roc_str, take_str};
-use crate::{context, failure};
+use super::{roc_str, take_str, try_to_roc};
+use crate::context;
 use crate::roc_platform_abi::{HostUrlRouteResult, HostUrlRouteResultPayload, HostUrlRouteResultTag, RocStr};
 
 #[unsafe(no_mangle)]
 pub extern "C" fn roc_url_route(name: RocStr, params: RocStr) -> HostUrlRouteResult {
     let (name, params) = (take_str(name), take_str(params));
-    match context::block_on(async { crate::routing::url(&name, &params) }) {
-        Ok(url) => HostUrlRouteResult {
-            payload: HostUrlRouteResultPayload { ok: ManuallyDrop::new(roc_str(&url)) },
-            tag: HostUrlRouteResultTag::Ok,
-        },
-        Err(error) => HostUrlRouteResult {
-            payload: HostUrlRouteResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostUrlRouteResultTag::Err,
-        },
-    }
+    try_to_roc!(
+        context::block_on(async { crate::routing::url(&name, &params) }),
+        HostUrlRouteResult,
+        HostUrlRouteResultPayload,
+        HostUrlRouteResultTag,
+        |url| ManuallyDrop::new(roc_str(&url))
+    )
 }
 
 #[unsafe(no_mangle)]
