@@ -1,0 +1,257 @@
+# HTTP Responses
+
+- [Introduction](#introduction)
+- [Handler Outcomes](#handler-outcomes)
+    - [Choosing the Outcome Type](#choosing-the-outcome-type)
+    - [Handlers With Two Outcomes](#handlers-with-two-outcomes)
+- [Creating Responses](#creating-responses)
+    - [JSON Responses](#json-responses)
+    - [Text Responses](#text-responses)
+    - [Pages](#pages)
+    - [Status Codes and Headers](#status-codes-and-headers)
+- [Redirects](#redirects)
+    - [Redirecting to Named Routes](#redirecting-to-named-routes)
+    - [Redirecting to the Intended Page](#redirecting-to-the-intended-page)
+- [Page Flash](#page-flash)
+- [Errors and Aborts](#errors-and-aborts)
+    - [The Error Union](#the-error-union)
+    - [Aborting a Request](#aborting-a-request)
+    - [Converting Your Own Errors](#converting-your-own-errors)
+
+<a name="introduction"></a>
+## Introduction
+
+A handler returns `Try(out, Laravel.Error)`. On success, `out` is the outcome: an `Inertia.Page`, a `Redirect`, or a `Response`. On failure, the error is one tag of `Laravel.Error`, and the framework renders it.
+
+Each outcome is pure data. A constructor returns a bare value, so the handler wraps it in `Ok`:
+
+```roc
+store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+	form : Form
+	form = request.validate!(rules)?
+	user_id = Auth.id!()?
+	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+	Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
+}
+```
+
+<a name="handler-outcomes"></a>
+## Handler Outcomes
+
+<a name="choosing-the-outcome-type"></a>
+### Choosing the Outcome Type
+
+Use the narrowest outcome type:
+
+| Outcome | Use it for | Constructors |
+| --- | --- | --- |
+| `Inertia.Page` | a handler that renders a page | `Inertia.render` |
+| `Redirect` | a handler that redirects | `Redirect.to`, `Redirect.route`, `Redirect.intended` |
+| `Response` | a JSON or text body, or a handler with two outcomes | `Response.json`, `Response.text` |
+
+Each of the three types has a `to_response` method. The route constructor calls it on the success value. A success value with no `to_response` is a compile error.
+
+<a name="handlers-with-two-outcomes"></a>
+### Handlers With Two Outcomes
+
+A handler that can render a page or redirect returns `Response`. It calls `.to_response()` in each branch:
+
+```roc
+either! : Request => Try(Response, Laravel.Error)
+either! = |request|
+	if request.path() == "/done" {
+		Ok(Redirect.to("/").to_response())
+	} else {
+		Ok(Inertia.render("Form", {}).to_response())
+	}
+```
+
+<a name="creating-responses"></a>
+## Creating Responses
+
+<a name="json-responses"></a>
+### JSON Responses
+
+`Response.json` takes any value that encodes as JSON and returns a `Response` with status 200:
+
+```roc
+Route.get("/version", |_request| Ok(Response.json({ laravel: Laravel.version!() })))
+```
+
+A record is a JSON object. Each field name is the key, unchanged, so write `{ laravelVersion: .. }` for a camel case key. These rules apply to JSON responses, page props, session values, and page flash values:
+
+- An unsuffixed number literal is a `Dec` and encodes as `1.0`. Write `1.U64` or `7.I64` for a whole number.
+- For a JSON `null`, use `Nullable`. `Null` encodes as `null`, and `Value(x)` encodes as `x`.
+- A nominal type encodes as JSON only if it defines `encoder_for`.
+
+<a name="text-responses"></a>
+### Text Responses
+
+`Response.text` returns a `Response` with a plain text body and status 200:
+
+```roc
+store! : Request => Try(Response, Laravel.Error)
+store! = |_request| Ok(Response.text("made").status(201).header("X-Proof", "yes"))
+```
+
+<a name="pages"></a>
+### Pages
+
+`Inertia.render` takes a component name and a props record and returns an `Inertia.Page`:
+
+```roc
+show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |_request| Ok(Inertia.render("Welcome", { laravelVersion: Laravel.version!() }))
+```
+
+The [Inertia documentation](inertia.md) describes pages, props, and shared props.
+
+<a name="status-codes-and-headers"></a>
+### Status Codes and Headers
+
+These modifiers work on a `Response`, an `Inertia.Page`, and a `Redirect`:
+
+| Modifier | Result |
+| --- | --- |
+| `.status(code)` | Sets the status. |
+| `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
+| `.flash(key, value)` | Adds a [page flash](#page-flash) entry. |
+| `.to_response()` | Returns the `Response`. On a `Response`, it returns the same value. |
+
+```roc
+Ok(Inertia.render("Notes/Index", {}).status(201))
+Ok(Redirect.to("/notes").status(303))
+```
+
+`response.find_header(name)` returns the first value of a header, as `Try(Str, [NotFound])`. A [middleware](middleware.md#middleware-and-responses) uses it to read the response of the handler.
+
+<a name="redirects"></a>
+## Redirects
+
+`Redirect.to` redirects to a path, with status 302:
+
+```roc
+destroy! : Request => Try(Redirect, Laravel.Error)
+destroy! = |_request| {
+	Auth.logout!()?
+	Ok(Redirect.to("/"))
+}
+```
+
+There is no `Redirect.back`. A request that fails [validation](validation.md) redirects back by itself.
+
+<a name="redirecting-to-named-routes"></a>
+### Redirecting to Named Routes
+
+`Redirect.route` takes a route name and a record of route parameters:
+
+```roc
+Ok(Redirect.route("notes.show", { note: updated.id }))
+Ok(Redirect.route("notes.index", {}))
+```
+
+The host builds the URL from the name, as [`Url.route!`](routing.md#generating-urls-to-named-routes) does. A field that matches no placeholder becomes a query string value. An unknown name or a missing parameter fails the request with a 500.
+
+<a name="redirecting-to-the-intended-page"></a>
+### Redirecting to the Intended Page
+
+When `Authenticate` sends a guest to the login page, it keeps the page that the guest asked for. `Redirect.intended` sends the user to that page, else to the named route:
+
+```roc
+store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+	credentials : { email : Str, password : Str }
+	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+	Auth.attempt!(credentials)?
+	Ok(Redirect.intended("notes.index", {}))
+}
+```
+
+The [authentication documentation](authentication.md) describes the login flow.
+
+<a name="page-flash"></a>
+## Page Flash
+
+`.flash(key, value)` adds one-time data for the next rendered page. On a redirect, the data reaches the page after the redirect. On a page, the data reaches that page:
+
+```roc
+Ok(Redirect.route("notes.index", {}).flash("toast", { type: "success", message: "Note deleted." }))
+```
+
+The value is in the `flash` field of the Inertia page, not in its props. The browser history does not keep it, and the page after it has no entry. The notes app shows its toast this way. Its `use-flash-toast` hook reads `page.flash.toast` as `{ type, message }`.
+
+A second `.flash` with the same key replaces the value. The value can be any value that encodes as JSON.
+
+> [!WARNING]
+> A page flash needs the Inertia middleware. A response with a page flash on a route without it, such as an `api` route, fails with a 500.
+
+The page flash is not the session flash. `Session.flash!` writes a session key for the next request. The [session documentation](session.md#flash-data) describes it.
+
+<a name="errors-and-aborts"></a>
+## Errors and Aborts
+
+<a name="the-error-union"></a>
+### The Error Union
+
+`Laravel.Error` is a closed tag union:
+
+```roc
+Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
+```
+
+| Tag | Meaning |
+| --- | --- |
+| `Abort(status)` | Stop the request with an HTTP error status. Laravel renders the error. |
+| `MissingEnv(name)` | A required variable of an app-owned config section is missing. The request gets 500. See [configuration](configuration.md). |
+| `Framework(failure)` | A framework error inside an effect, such as a failed query or a failed validation. The framework renders it as Laravel does. |
+
+`Laravel.Failure` is opaque. You can pass a `Framework(failure)` up with `?`, and you cannot read it or build one.
+
+Because the union is closed, `?` passes the error of each effect up with no conversion. A failed validation renders as a redirect back or a 422, and a failed `find_or_fail!` renders as a 404.
+
+In the `web` group, the Inertia middleware can render an HTTP error inside the app's own layout. The [Inertia documentation](inertia.md) describes the error page.
+
+<a name="aborting-a-request"></a>
+### Aborting a Request
+
+`Laravel.abort(status)` returns `Err(Abort(status))` with the success type `Response`. Use it as the whole body of a `Response` handler:
+
+```roc
+Route.fallback(|_request| Laravel.abort(404))
+```
+
+Inside a body, put it behind `?`:
+
+```roc
+admin! : Request => Try(Response, Laravel.Error)
+admin! = |request| {
+	if request.header("X-Admin").is_err() {
+		_ = Laravel.abort(403)?
+	}
+	Ok(Response.text("hello"))
+}
+```
+
+A handler of type `Inertia.Page` or `Redirect` returns `Err(Abort(status))` itself:
+
+```roc
+redirect! : Request => Try(Redirect, Laravel.Error)
+redirect! = |request| match request.route("id") {
+	Ok(id) => Ok(Redirect.route("users.show", { id: id }))
+	Err(NotFound) => Err(Abort(404))
+}
+```
+
+To refuse a request with 403 from a policy, use `Auth.authorize!`. The [authorization documentation](authorization.md#authorizing-actions) describes it.
+
+<a name="converting-your-own-errors"></a>
+### Converting Your Own Errors
+
+An error tag of your own cannot leave a handler. Convert it where it occurs, with `?` and a function:
+
+```roc
+reserve!(id) ? |OutOfStock| Abort(409)
+```
+
+A Roc `crash` is not an error. The host reports the message and stops the process. `Try` is the only way to recover.

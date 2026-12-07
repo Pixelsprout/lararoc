@@ -17,7 +17,7 @@
 laravel-roc is an experimental [Roc](https://www.roc-lang.org) platform for
 writing Laravel-style web apps. You write routes, models, policies and tests
 in Roc, and [Laravel Rust](https://github.com/laravel/rust-framework) runs the
-HTTP server, the database, the session and the queue.
+HTTP server, the database and the session.
 
 The platform is a Rust host, and your app is a Roc app. You write no Rust and
 no PHP. The same app runs on macOS arm64, Linux x64 and Linux arm64.

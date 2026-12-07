@@ -1,0 +1,121 @@
+# Installation
+
+- [Meet laravel-roc](#meet-laravel-roc)
+    - [Why laravel-roc?](#why-laravel-roc)
+- [Creating an Application](#creating-an-application)
+    - [Installing Roc and Node](#installing-roc-and-node)
+    - [Creating the Application](#creating-the-application)
+    - [Serving the Application](#serving-the-application)
+- [Initial Configuration](#initial-configuration)
+- [Commands](#commands)
+- [Next Steps](#next-steps)
+
+<a name="meet-laravel-roc"></a>
+## Meet laravel-roc
+
+laravel-roc is a [Roc](https://www.roc-lang.org) platform for writing web applications in the shape of a Laravel application. You write routes, handlers, models, policies, and tests in Roc. [Laravel Rust](https://github.com/laravel/rust-framework) runs the HTTP server, the database, the session, and the framework commands.
+
+An application is a Roc app. The platform is a prebuilt Rust host, so you do not need Rust or PHP to write an application.
+
+> [!WARNING]
+> laravel-roc is experimental. Many Laravel features are missing, and a new release can break the API.
+
+<a name="why-laravel-roc"></a>
+### Why laravel-roc?
+
+If you know Laravel, you already know the names. Routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. Roc adds a type check on all of it. A wrong field name in a create record, a missing route name, or two routes with the same name fail `roc check` before the application runs.
+
+The application is plain data. The `main.roc` file holds one `Application` record that lists the routes, the middleware, the migrations, the seeder, and the tests. Nothing is discovered at run time.
+
+<a name="creating-an-application"></a>
+## Creating an Application
+
+<a name="installing-roc-and-node"></a>
+### Installing Roc and Node
+
+Each laravel-roc release pins one Roc version. This release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
+
+```shell
+roc version
+```
+
+The platform runs on macOS on Apple silicon, Linux x64, and Linux arm64.
+
+The starter application renders its pages with [Inertia](inertia.md) and React, so you also need [Node](https://nodejs.org) and npm.
+
+<a name="creating-the-application"></a>
+### Creating the Application
+
+Each [release](https://github.com/Pixelsprout/laravel-roc/releases) attaches `starter.tar.gz`. It is a copy of the [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app), and its `main.roc` header names the platform bundle of that release. Download it and unpack it into a new directory:
+
+```shell
+mkdir my-app && cd my-app
+curl -fsSL https://github.com/Pixelsprout/laravel-roc/releases/latest/download/starter.tar.gz | tar xz
+```
+
+The first line of `main.roc` names the platform by its release URL. Roc downloads and caches the platform bundle the first time you run a command:
+
+```roc
+app [application] { pf: platform "https://github.com/Pixelsprout/laravel-roc/releases/download/..." }
+```
+
+Next, create the `.env` file, generate the application key, run the migrations and the seeder, and install the npm packages:
+
+```shell
+cp .env.example .env
+roc main.roc key:generate
+roc main.roc migrate --seed
+npm install
+```
+
+The seeder adds the user `test@example.com` with the password `password`.
+
+<a name="serving-the-application"></a>
+### Serving the Application
+
+Start the HTTP server:
+
+```shell
+roc main.roc serve
+```
+
+In a second terminal, start the Vite development server:
+
+```shell
+npm run dev:vite
+```
+
+Open `http://localhost:8000` in your browser.
+
+<a name="initial-configuration"></a>
+## Initial Configuration
+
+The host reads the `.env` file from the directory in which you run a command. Run every command from the application root.
+
+The `.env.example` file of the starter uses SQLite. To use PostgreSQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. The [configuration documentation](configuration.md) describes the environment and the config sections.
+
+<a name="commands"></a>
+## Commands
+
+The application is the only entry point. You run each framework command and each command of your own through `roc main.roc`:
+
+| Job | Command |
+| --- | --- |
+| Serve the application | `roc main.roc serve` |
+| Run a framework command | `roc main.roc migrate`, `roc main.roc route:list`, `roc main.roc db:seed` |
+| Run a command of the application | `roc main.roc inspire` |
+| Check the types and the `Application` record | `roc check main.roc` |
+| Run the pure tests | `roc test main.roc` |
+| Run the feature tests | `APP_ENV=testing roc main.roc test` |
+| Format the code | `roc fmt` |
+| Build an executable | `roc build main.roc --output=app`, then `./app serve` |
+
+> [!NOTE]
+> Write `roc main.roc route:list`, not `roc main.roc -- route:list`. The `--` form does not work.
+
+`roc check main.roc` is the gate. `roc build` writes an executable for an application with errors, and that executable stops at start with the same message that `roc check` gives.
+
+<a name="next-steps"></a>
+## Next Steps
+
+Read the [directory structure](structure.md) to learn where each file goes, then [routing](routing.md) to add a page. The [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app) shows every part of a small application: log in, a model, validation, a policy, Inertia pages, and feature tests.

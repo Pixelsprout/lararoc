@@ -1,0 +1,178 @@
+# Middleware
+
+- [Introduction](#introduction)
+- [Defining Middleware](#defining-middleware)
+    - [Middleware and Responses](#middleware-and-responses)
+    - [Stopping a Request](#stopping-a-request)
+- [Registering Middleware](#registering-middleware)
+    - [Middleware Groups](#middleware-groups)
+    - [Excluding Middleware](#excluding-middleware)
+- [Route Middleware](#route-middleware)
+    - [Authenticate](#authenticate)
+    - [RedirectIfAuthenticated](#redirectifauthenticated)
+
+<a name="introduction"></a>
+## Introduction
+
+A middleware runs around the handler. It can stop a request before the handler runs, or change the status and the headers of the response after the handler runs.
+
+There are three kinds of middleware:
+
+- An app middleware is a function that you write. You add it to a middleware group in the bootstrap file.
+- A built-in middleware is a framework middleware in a middleware group, such as `StartSession`. A route can exclude one by tag.
+- A route middleware is a framework middleware that one route or one route group adds by tag, such as `Authenticate`.
+
+<a name="defining-middleware"></a>
+## Defining Middleware
+
+Put each middleware in its own file in `http/middleware`. A middleware is a `handle!` function that takes the `Request` and a `Next`. `Middleware.new` makes a `Middleware` value from it:
+
+```roc
+import pf.Laravel
+import pf.Middleware
+import pf.Next
+import pf.Request
+import pf.Response
+
+ExampleMiddleware := [].{
+	middleware : Middleware
+	middleware = Middleware.new(handle!)
+
+	handle! : Request, Next => Try(Response, Laravel.Error)
+	handle! = |request, next| Ok(next.run!(request))
+}
+```
+
+`next.run!(request)` runs the rest of the pipeline and returns the `Response`. The `Request` has no setter, so the rest of the pipeline gets the original request.
+
+A middleware can call effects, such as `Auth.user!` or `Session.get!`. It reads only the query string as input. The request body is not loaded when a middleware runs.
+
+<a name="middleware-and-responses"></a>
+### Middleware and Responses
+
+Code before `next.run!` runs before the handler. Code after it runs after the handler. A middleware reads the response with the `status` and `headers` fields and with `find_header`, and changes it with `.status` and `.header`:
+
+```roc
+stamp : Middleware
+stamp = Middleware.new(|request, next| {
+	response = next.run!(request)
+	seen = match response.find_header("X-From-Handler") {
+		Ok(value) => value
+		Err(NotFound) => "nothing"
+	}
+	Ok(response.status(203).header("X-Seen", seen))
+})
+```
+
+`headers` is a `List({ name : Str, value : Str })`. `find_header` matches names in any case and returns the first value. `.header` replaces each header with the same name, in any case.
+
+A middleware cannot read or change the body of the response from `next.run!`. The host holds the body. The headers that the middleware returns replace the headers of that response, so a repeated header such as `set-cookie` stays repeated.
+
+`next.run!` returns a plain `Response`, not a `Try`. If the handler fails, the middleware gets a response with the error status, such as 404 or 500.
+
+<a name="stopping-a-request"></a>
+### Stopping a Request
+
+To stop a request, return a response without a call to `next.run!`, or return an error:
+
+```roc
+token : Middleware
+token = Middleware.new(|request, next| {
+	match request.header("X-Token") {
+		Ok(_) => Ok(next.run!(request))
+		Err(NotFound) => Err(Abort(403))
+	}
+})
+```
+
+The handler does not run. The [responses documentation](responses.md#errors-and-aborts) describes `Abort` and the other error tags.
+
+<a name="registering-middleware"></a>
+## Registering Middleware
+
+<a name="middleware-groups"></a>
+### Middleware Groups
+
+The bootstrap file adds each app middleware to one middleware group with `Middleware.append`:
+
+```roc
+application : Application
+application = Application.{
+	routing: Application.Routing.{
+		web: Web.routes,
+	},
+	middleware: Application.Groups.{
+		web: [
+			Middleware.append(HandleInertiaRequests.middleware),
+			Middleware.append(ExampleMiddleware.middleware),
+		],
+	},
+}
+```
+
+There are three middleware groups:
+
+| Group | Runs for | Framework middleware |
+| --- | --- | --- |
+| `global` | every request | `SecurityHeaders`, `TrustHosts`, `HandleCors`, `SpoofMethods`, `TrimStrings`, `ConvertEmptyStringsToNull` |
+| `web` | each route in `routing.web` | `EncryptCookies`, `StartSession`, `PreventRequestForgery` |
+| `api` | each route in `routing.api` | none |
+
+The app middleware of a group runs after the framework middleware of that group, in list order. Route middleware runs after the group middleware.
+
+`Middleware.append` is the only operation on a group. You cannot remove or reorder a framework middleware in a group.
+
+The [Inertia](inertia.md) middleware is also an item of the `web` group. `Inertia.middleware` makes it.
+
+<a name="excluding-middleware"></a>
+### Excluding Middleware
+
+`.without_middleware` removes one built-in middleware of the group from one route:
+
+```roc
+Route.post("/webhook", Webhooks.store!).without_middleware(PreventRequestForgery)
+```
+
+The tag is a `Middleware.BuiltIn`: `EncryptCookies`, `PreventRequestForgery`, or `StartSession`. `PreventRequestForgery` refuses a cross-site `POST` with 419. A route without `StartSession` has no session.
+
+A route cannot exclude an app middleware. An app middleware has no name, so the type check rejects it as an argument of `.without_middleware`.
+
+<a name="route-middleware"></a>
+## Route Middleware
+
+A route middleware is a `Middleware.RouteBuiltIn` tag: `Authenticate` or `RedirectIfAuthenticated`. `.middleware` adds a tag to one route, and `Route.group` adds tags to a list of routes:
+
+```roc
+routes = [
+	Route.group([RedirectIfAuthenticated], [
+		Route.get("/login", AuthenticatedSession.create!).name("login"),
+		Route.post("/login", AuthenticatedSession.store!),
+	]),
+	Route.group([Authenticate], [
+		Route.get("/notes", Notes.index!).name("notes.index"),
+	]),
+].join()
+```
+
+The [routing documentation](routing.md#route-groups) describes the order of the tags.
+
+A route middleware needs the session. `roc check main.roc` fails for an `api` route with a route middleware, and for a `web` route that excludes `StartSession`:
+
+```
+The Application has 1 problem.
+- api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group
+```
+
+You cannot add an app middleware to one route. Add it to a middleware group, and read `request.path()` in it if it must act on some routes only.
+
+<a name="authenticate"></a>
+### Authenticate
+
+`Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and keeps the page that the guest asked for as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
+
+<a name="redirectifauthenticated"></a>
+### RedirectIfAuthenticated
+
+`RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes.
+
+The [authentication documentation](authentication.md) describes the session guard and the intended page.

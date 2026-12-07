@@ -1,0 +1,34 @@
+- ## Getting Started
+    - [Installation](installation.md)
+    - [Configuration](configuration.md)
+    - [Directory Structure](structure.md)
+- ## The Basics
+    - [Routing](routing.md)
+    - [Middleware](middleware.md)
+    - [Requests](requests.md)
+    - [Responses](responses.md)
+    - [Validation](validation.md)
+    - [Session](session.md)
+    - [Logging](logging.md)
+- ## Frontend
+    - [Inertia](inertia.md)
+- ## Security
+    - [Authentication](authentication.md)
+    - [Authorization](authorization.md)
+- ## Database
+    - [Getting Started](database.md)
+    - [Models](models.md)
+    - [Queries](queries.md)
+    - [Pagination](pagination.md)
+    - [Migrations](migrations.md)
+    - [Factories](factories.md)
+    - [Seeding](seeding.md)
+- ## Digging Deeper
+    - [Console Commands](console.md)
+    - [Task Scheduling](scheduling.md)
+    - [Events](events.md)
+    - [Broadcasting](broadcasting.md)
+- ## Testing
+    - [Getting Started](testing.md)
+    - [HTTP Tests](http-tests.md)
+    - [Database Testing](database-testing.md)

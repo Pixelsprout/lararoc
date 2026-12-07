@@ -5,3 +5,5 @@
 node_modules/
 /examples/*/app
 /.claude/worktrees
+/guide/assets/logo
+/guide/_site
