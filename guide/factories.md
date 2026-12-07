@@ -20,7 +20,7 @@ A factory makes rows of one model with fake data, for the [seeder](seeding.md) o
 users = User.factory().state(User.unverified).count(10).create!()?
 ```
 
-Laravel puts a factory class in `database/factories`. In laravel-roc, the factory lives in its model. Roc has no circular imports, so a factory in its own file that imports `User` would stop `User.factory()` from existing.
+Laravel puts a factory class in `database/factories`. In lararoc, the factory lives in its model. Roc has no circular imports, so a factory in its own file that imports `User` would stop `User.factory()` from existing.
 
 <a name="defining-factories"></a>
 ## Defining Factories

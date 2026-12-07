@@ -1,7 +1,7 @@
 # Installation
 
-- [Meet laravel-roc](#meet-laravel-roc)
-    - [Why laravel-roc?](#why-laravel-roc)
+- [Meet lararoc](#meet-lararoc)
+    - [Why lararoc?](#why-lararoc)
 - [Creating an Application](#creating-an-application)
     - [Installing Roc and Node](#installing-roc-and-node)
     - [Creating the Application](#creating-the-application)
@@ -10,18 +10,18 @@
 - [Commands](#commands)
 - [Next Steps](#next-steps)
 
-<a name="meet-laravel-roc"></a>
-## Meet laravel-roc
+<a name="meet-lararoc"></a>
+## Meet lararoc
 
-laravel-roc is a [Roc](https://www.roc-lang.org) platform for writing web applications in the shape of a Laravel application. You write routes, handlers, models, policies, and tests in Roc. [Laravel Rust](https://github.com/laravel/rust-framework) runs the HTTP server, the database, the session, and the framework commands.
+lararoc is a [Roc](https://www.roc-lang.org) platform for writing web applications in the shape of a Laravel application. You write routes, handlers, models, policies, and tests in Roc. [Laravel Rust](https://github.com/laravel/rust-framework) runs the HTTP server, the database, the session, and the framework commands.
 
 An application is a Roc app. The platform is a prebuilt Rust host, so you do not need Rust or PHP to write an application.
 
 > [!WARNING]
-> laravel-roc is experimental. Many Laravel features are missing, and a new release can break the API.
+> lararoc is experimental. Many Laravel features are missing, and a new release can break the API.
 
-<a name="why-laravel-roc"></a>
-### Why laravel-roc?
+<a name="why-lararoc"></a>
+### Why lararoc?
 
 If you know Laravel, you already know the names. Routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. Roc adds a type check on all of it. A wrong field name in a create record, a missing route name, or two routes with the same name fail `roc check` before the application runs.
 
@@ -33,7 +33,7 @@ The application is plain data. The `main.roc` file holds one `Application` recor
 <a name="installing-roc-and-node"></a>
 ### Installing Roc and Node
 
-Each laravel-roc release pins one Roc version. This release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
+Each lararoc release pins one Roc version. This release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
 
 ```shell
 roc version
@@ -46,10 +46,10 @@ The starter application renders its pages with [Inertia](inertia.md) and React, 
 <a name="creating-the-application"></a>
 ### Creating the Application
 
-Each [release](https://github.com/Pixelsprout/laravel-roc/releases) publishes the laravel-roc installer as a Roc bundle, the `installer-<hash>.tar.zst` asset. This command installs the installer of the latest release under the name `laravel_roc`:
+Each [release](https://github.com/Pixelsprout/lararoc/releases) publishes the lararoc installer as a Roc bundle, the `installer-<hash>.tar.zst` asset. This command installs the installer of the latest release under the name `lararoc`:
 
 ```shell
-roc install laravel_roc https://github.com/Pixelsprout/laravel-roc/releases/download/<version>/<hash>.tar.zst
+roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/<version>/<hash>.tar.zst
 ```
 
 `roc install` downloads the bundle, checks it against the hash in the URL, and builds the installer one time. The installation belongs to the Roc version that made it. If you change your Roc version, install the installer again.
@@ -57,10 +57,10 @@ roc install laravel_roc https://github.com/Pixelsprout/laravel-roc/releases/down
 Next, create the application:
 
 ```shell
-roc run laravel_roc new my-app
+roc run lararoc new my-app
 ```
 
-The `new` command writes the starter application into the `my-app` directory. The directory must not exist. The starter is a copy of the [example app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/example-app). Then the command does these steps in `my-app`:
+The `new` command writes the starter application into the `my-app` directory. The directory must not exist. The starter is a copy of the [example app](https://github.com/Pixelsprout/lararoc/tree/main/examples/example-app). Then the command does these steps in `my-app`:
 
 1. It copies `.env.example` to `.env`.
 2. It generates the application key with `roc main.roc key:generate`.
@@ -74,7 +74,7 @@ If a step fails, `new` stops and lists the commands that it did not finish. Fix 
 The first line of `main.roc` names the platform bundle of the same release. Roc downloads and caches the platform bundle the first time you run a command:
 
 ```roc
-app [application] { pf: platform "https://github.com/Pixelsprout/laravel-roc/releases/download/..." }
+app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 ```
 
 Each installer creates applications for its own release. To create an application for a newer release, install the installer of that release.
@@ -127,4 +127,4 @@ The application is the only entry point. You run each framework command and each
 <a name="next-steps"></a>
 ## Next Steps
 
-Read the [directory structure](structure.md) to learn where each file goes, then [routing](routing.md) to add a page. The [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app) shows every part of a small application: log in, a model, validation, a policy, Inertia pages, and feature tests.
+Read the [directory structure](structure.md) to learn where each file goes, then [routing](routing.md) to add a page. The [notes app](https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app) shows every part of a small application: log in, a model, validation, a policy, Inertia pages, and feature tests.

@@ -11,7 +11,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A laravel-roc application has the directory layout of a Laravel application, with Roc files in place of PHP classes. The bootstrap file, `main.roc`, names each route list, middleware, command, migration, listener, and test that the application uses.
+A lararoc application has the directory layout of a Laravel application, with Roc files in place of PHP classes. The bootstrap file, `main.roc`, names each route list, middleware, command, migration, listener, and test that the application uses.
 
 <a name="the-root-directory"></a>
 ## The Root Directory
@@ -37,7 +37,7 @@ package.json  vite.config.ts  tsconfig.json  the same as in a Laravel applicatio
 .env  .env.example  .env.testing
 ```
 
-An application uses only the directories it needs. The [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app) has no `config/`, `console/`, `events/`, or `listeners/` directory.
+An application uses only the directories it needs. The [notes app](https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app) has no `config/`, `console/`, `events/`, or `listeners/` directory.
 
 The host reads `.env`, `resources/`, and `public/` from the working directory, so run every command from the application root.
 
@@ -73,7 +73,7 @@ import ../http/handlers/Welcome as WelcomeHandler
 `main.roc` exports one value, `application`, of the type `Application`. This value is the whole application. The host reads it one time at start:
 
 ```roc
-app [application] { pf: platform "https://github.com/Pixelsprout/laravel-roc/releases/download/..." }
+app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 
 import pf.Application
 import pf.Auth

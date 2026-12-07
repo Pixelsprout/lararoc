@@ -17,7 +17,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A query chain describes which rows of one model to read or change. Laravel calls this the query builder. In laravel-roc, each step of the chain is a pure function that returns a new chain. Nothing reaches the database until one verb ends the chain and runs it as one effect:
+A query chain describes which rows of one model to read or change. Laravel calls this the query builder. In lararoc, each step of the chain is a pure function that returns a new chain. Nothing reaches the database until one verb ends the chain and runs it as one effect:
 
 ```roc
 notes = Note.query().filter({ user_id: user_id }).latest().limit(15).get!()?

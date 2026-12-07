@@ -20,7 +20,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A model is a type in the application that describes one row of one database table, such as `Note` for the `notes` table. Laravel calls this an Eloquent model. In laravel-roc, a model is a nominal record that states its table. It reads and writes rows through model verbs, such as `create!` and `find_or_fail!`.
+A model is a type in the application that describes one row of one database table, such as `Note` for the `notes` table. Laravel calls this an Eloquent model. In lararoc, a model is a nominal record that states its table. It reads and writes rows through model verbs, such as `create!` and `find_or_fail!`.
 
 Models live in the `models` directory. Each model is one file, such as `models/Note.roc`. To read many rows, start a [query chain](queries.md) on the model.
 
@@ -289,7 +289,7 @@ To send a list or a [paginator](pagination.md), map each model with the method: 
 <a name="hidden-columns"></a>
 ### Hidden Columns
 
-A hidden column is a column that must never reach a page, such as `password`. Laravel lists hidden columns in `$hidden`. In laravel-roc, a model with a hidden column has no `encoder_for`, so the compiler refuses it as a prop. Its `to_prop` method leaves the hidden columns out:
+A hidden column is a column that must never reach a page, such as `password`. Laravel lists hidden columns in `$hidden`. In lararoc, a model with a hidden column has no `encoder_for`, so the compiler refuses it as a prop. Its `to_prop` method leaves the hidden columns out:
 
 ```roc
 ## The user as a shared prop, without the hidden columns `password` and `remember_token`.

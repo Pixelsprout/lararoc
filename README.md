@@ -1,20 +1,20 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/laravel-roc-wordmark-dark.svg">
-    <img src="docs/logo/laravel-roc-wordmark.svg" alt="laravel-roc" width="360">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/lararoc-wordmark-dark.svg">
+    <img src="docs/logo/lararoc-wordmark.svg" alt="lararoc" width="266">
   </picture>
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Pixelsprout/laravel-roc/releases/latest"><img src="https://img.shields.io/github/v/release/Pixelsprout/laravel-roc" alt="Latest release"></a>
-  <a href="https://github.com/Pixelsprout/laravel-roc/actions/workflows/ci.yml"><img src="https://github.com/Pixelsprout/laravel-roc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pixelsprout.github.io/laravel-roc/"><img src="https://img.shields.io/badge/docs-github.io-blue" alt="Docs"></a>
+  <a href="https://github.com/Pixelsprout/lararoc/releases/latest"><img src="https://img.shields.io/github/v/release/Pixelsprout/lararoc" alt="Latest release"></a>
+  <a href="https://github.com/Pixelsprout/lararoc/actions/workflows/ci.yml"><img src="https://github.com/Pixelsprout/lararoc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pixelsprout.github.io/lararoc/"><img src="https://img.shields.io/badge/docs-github.io-blue" alt="Docs"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-UPL--1.0-blue" alt="Licence: UPL-1.0"></a>
 </p>
 
-## What is laravel-roc?
+## What is lararoc?
 
-laravel-roc is an experimental [Roc](https://www.roc-lang.org) platform for
+lararoc is an experimental [Roc](https://www.roc-lang.org) platform for
 writing Laravel-style web apps. You write routes, models, policies and tests
 in Roc, and [Laravel Rust](https://github.com/laravel/rust-framework) runs the
 HTTP server, the database and the session.
@@ -24,12 +24,12 @@ no PHP. The same app runs on macOS arm64, Linux x64 and Linux arm64.
 
 ## Warning
 
-laravel-roc is in the early stages of development. Many Laravel features are
+lararoc is in the early stages of development. Many Laravel features are
 missing, and a new release can break the API. Each release pins one Roc
 version and one Laravel Rust version. Roc itself can change from one version
 to the next.
 
-laravel-roc is not an official Laravel project. It is not affiliated with or
+lararoc is not an official Laravel project. It is not affiliated with or
 endorsed by Laravel Holdings Inc.
 
 ## Design goals
@@ -50,9 +50,11 @@ endorsed by Laravel Holdings Inc.
 
 ## Docs
 
-- [Installation](https://pixelsprout.github.io/laravel-roc/installation).
+- [Installation](https://pixelsprout.github.io/lararoc/installation).
   Install Roc, then make and run a first app from a release. Start here.
-- [Documentation](https://pixelsprout.github.io/laravel-roc/). One page per
+- [Why lararoc?](https://pixelsprout.github.io/lararoc/why). The
+  reasons to write a Laravel-style app in Roc, and what we measured.
+- [Documentation](https://pixelsprout.github.io/lararoc/). One page per
   topic, such as routing, models, validation, authorization and testing.
 - [Examples](examples/). Runnable apps. In the
   [notes app](examples/notes-app/), a user registers, logs in, and creates,
@@ -65,8 +67,8 @@ endorsed by Laravel Holdings Inc.
 
 - [Roc Zulip](https://roc.zulipchat.com) is the Roc community's chat. Ask
   questions about Roc there.
-- [GitHub Issues](https://github.com/Pixelsprout/laravel-roc/issues) is for
-  bug reports and feature requests for laravel-roc.
+- [GitHub Issues](https://github.com/Pixelsprout/lararoc/issues) is for
+  bug reports and feature requests for lararoc.
 
 ### Contributing
 
@@ -75,7 +77,7 @@ work, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Getting started
 
-Follow [Installation](https://pixelsprout.github.io/laravel-roc/installation)
+Follow [Installation](https://pixelsprout.github.io/lararoc/installation)
 to make an app with only Roc installed.
 
 A handler is a Roc function. This one, from the notes app, validates a form,
@@ -97,5 +99,5 @@ The full file is
 
 ## Licence
 
-laravel-roc is licensed under the Universal Permissive License 1.0 (UPL-1.0).
+lararoc is licensed under the Universal Permissive License 1.0 (UPL-1.0).
 See [LICENSE](LICENSE).

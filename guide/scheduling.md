@@ -83,7 +83,7 @@ These methods take arguments:
 
 An invalid cron expression stops the application at start.
 
-The framework methods that take a weekday or a list, such as `weekly_on` and `days`, do not exist in laravel-roc.
+The framework methods that take a weekday or a list, such as `weekly_on` and `days`, do not exist in lararoc.
 
 <a name="combining-frequencies"></a>
 ### Combining Frequencies

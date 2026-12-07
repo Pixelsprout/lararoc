@@ -12,7 +12,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-laravel-roc uses the database layer of Laravel Rust. The host opens the connections, builds the SQL, and runs the framework migration commands. An application reads and writes rows through its [models](models.md) and [query chains](queries.md).
+lararoc uses the database layer of Laravel Rust. The host opens the connections, builds the SQL, and runs the framework migration commands. An application reads and writes rows through its [models](models.md) and [query chains](queries.md).
 
 The platform supports SQLite and PostgreSQL. The `DB` module has one function, `DB.transaction!`. There is no raw SQL API, so every query goes through a model.
 

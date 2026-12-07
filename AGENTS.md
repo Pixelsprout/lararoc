@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `Pixelsprout/laravel-roc` (the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `Pixelsprout/lararoc` (the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

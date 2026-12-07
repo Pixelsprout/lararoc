@@ -19,7 +19,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A Laravel application keeps its configuration in `config/*.php` files that call `env()`. In laravel-roc, a config section is a pure Roc function. It takes the environment, which the platform calls the Env, and returns a record. The host reads the Env one time at start and runs the section when you read it.
+A Laravel application keeps its configuration in `config/*.php` files that call `env()`. In lararoc, a config section is a pure Roc function. It takes the environment, which the platform calls the Env, and returns a record. The host reads the Env one time at start and runs the section when you read it.
 
 Each section lives in a file under `config/`, one file for each Laravel config file. A section has no effects, so you can test it with `expect`.
 

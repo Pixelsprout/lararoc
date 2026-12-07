@@ -72,10 +72,10 @@ jobs:
           ROC: ${{ steps.find.outputs.roc }}
         run: |
           sed -i \
-            -e "s|^roc install laravel_roc .*|roc install laravel_roc $URL|" \
+            -e "s|^roc install lararoc .*|roc install lararoc $URL|" \
             -e "s|This release uses Roc [^ ]*\.|This release uses Roc $ROC.|" \
             guide/installation.md
-          grep -qxF "roc install laravel_roc $URL" guide/installation.md
+          grep -qxF "roc install lararoc $URL" guide/installation.md
           grep -qF "This release uses Roc $ROC." guide/installation.md
           if git diff --quiet; then
             echo "The guide already names $URL and Roc $ROC."

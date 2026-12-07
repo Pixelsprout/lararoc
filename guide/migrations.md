@@ -22,7 +22,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A migration is a named list of schema operations that changes the database one time. In Laravel, a migration has an `up` method that runs code. In laravel-roc, a migration is pure schema data. The host replays the schema operations inside a transaction, and Roc does not run during `migrate`.
+A migration is a named list of schema operations that changes the database one time. In Laravel, a migration has an `up` method that runs code. In lararoc, a migration is pure schema data. The host replays the schema operations inside a transaction, and Roc does not run during `migrate`.
 
 A migration cannot insert or change rows. Use the [seeder](seeding.md) or a [command](console.md) for that work.
 

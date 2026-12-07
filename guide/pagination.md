@@ -103,7 +103,7 @@ With more than 13 pages, the window shows the pages around the current page, plu
 ```
 
 > [!NOTE]
-> The Laravel Rust gap entry has no `page` key. The laravel-roc gap entry has `"page": null`.
+> The Laravel Rust gap entry has no `page` key. The lararoc gap entry has `"page": null`.
 
 <a name="rendering-page-links"></a>
 ## Rendering Page Links

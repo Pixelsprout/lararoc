@@ -1,5 +1,6 @@
 - ## Getting Started
     - [Installation](installation.md)
+    - [Why lararoc?](why.md)
     - [Configuration](configuration.md)
     - [Directory Structure](structure.md)
 - ## The Basics

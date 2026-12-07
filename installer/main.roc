@@ -47,7 +47,7 @@ new! = |dir| {
 		Path.write_bytes!(Path.utf8(target), file.bytes)?
 	}
 	Path.copy!(Path.utf8("${dir}/.env.example"), Path.utf8("${dir}/.env"))?
-	Stdout.line!("Created ${dir} from laravel-roc ${Starter.version}.\n")?
+	Stdout.line!("Created ${dir} from lararoc ${Starter.version}.\n")?
 
 	installed = Cmd.new("roc").arg("version").capture!()?.trim()
 	if installed != "Roc compiler version ${Starter.roc_version}" {
@@ -99,10 +99,10 @@ next_steps = |dir|
 
 usage : Str
 usage =
-	\\Create a laravel-roc application.
+	\\Create a lararoc application.
 	\\
 	\\Usage:
-	\\  roc run laravel_roc new <DIR>
+	\\  roc run lararoc new <DIR>
 	\\
 	\\new writes the starter application into DIR, which must not exist. Then it
 	\\creates .env, generates the application key, runs the migrations and the

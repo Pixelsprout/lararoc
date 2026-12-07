@@ -55,17 +55,17 @@ def write(name, content):
         f.write(content)
 
 
-write("laravel-roc-mark.svg", svg("10 5 80 90", mark(LIGHT), "laravel-roc"))
-write("laravel-roc-mark-dark.svg", svg("10 5 80 90", mark(DARK), "laravel-roc"))
+write("lararoc-mark.svg", svg("10 5 80 90", mark(LIGHT), "lararoc"))
+write("lararoc-mark-dark.svg", svg("10 5 80 90", mark(DARK), "lararoc"))
 
-word, x = text_path("laravel", TEXT_X)
-accent, x = text_path("-roc", x)
+word, x = text_path("lara", TEXT_X)
+accent, x = text_path("roc", x)
 width = round(x - TRACK + 6, 1)
 for name, colours, ink, accent_ink in [
-    ("laravel-roc-wordmark.svg", LIGHT, "#1c1c21", "#7c38f5"),
-    ("laravel-roc-wordmark-dark.svg", DARK, "#f2f2f5", "#9c7cea"),
+    ("lararoc-wordmark.svg", LIGHT, "#1c1c21", "#7c38f5"),
+    ("lararoc-wordmark-dark.svg", DARK, "#f2f2f5", "#9c7cea"),
 ]:
     body = mark(colours) + f'<path d="{word}" fill="{ink}"/><path d="{accent}" fill="{accent_ink}"/>'
-    write(name, svg(f"10 5 {width - 10} 90", body, "laravel-roc"))
+    write(name, svg(f"10 5 {width - 10} 90", body, "lararoc"))
 
 print("wordmark width", width)

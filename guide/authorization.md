@@ -15,7 +15,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A policy decides whether the logged-in user may do an action on one model. In laravel-roc, a policy is a module of pure functions. Each function is an ability, such as `view` or `update`. An ability takes the user and the model and returns `Allow` or `Deny`.
+A policy decides whether the logged-in user may do an action on one model. In lararoc, a policy is a module of pure functions. Each function is an ability, such as `view` or `update`. An ability takes the user and the model and returns `Allow` or `Deny`.
 
 A handler authorizes an action with `Auth.authorize!`. If the ability denies, the framework refuses the request with 403.
 

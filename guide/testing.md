@@ -15,7 +15,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-laravel-roc has two kinds of test, and two commands to run them:
+lararoc has two kinds of test, and two commands to run them:
 
 - A pure test is a top-level `expect`. It needs no host, and `roc test main.roc` runs it.
 - A feature test sends a request through the host to the app and asserts on the response. `roc main.roc test` runs it.

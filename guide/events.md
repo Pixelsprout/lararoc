@@ -16,7 +16,7 @@
 
 An event is a named value that the app dispatches to say that something happened. A listener is a function that runs when one event is dispatched. Events let one part of the app react to another part without a direct call between them.
 
-Laravel finds the listeners of an event from the type in each listener's signature. In laravel-roc, an event states its name, and the bootstrap file lists each listener.
+Laravel finds the listeners of an event from the type in each listener's signature. In lararoc, an event states its name, and the bootstrap file lists each listener.
 
 <a name="defining-events"></a>
 ## Defining Events
@@ -104,7 +104,7 @@ Event.dispatch!(ExampleEvent.{ id: 1 })?
 
 The listeners run inline, one after another, before `Event.dispatch!` returns. Each listener runs inside the unit of work of its dispatcher, such as the request or the command. A dispatch of an event with no listener does nothing and returns `Ok({})`.
 
-Queued listeners do not exist in laravel-roc.
+Queued listeners do not exist in lararoc.
 
 <a name="stopping-the-dispatch"></a>
 ### Stopping the Dispatch

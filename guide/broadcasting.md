@@ -10,9 +10,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-A channel is a named stream of broadcast messages that a browser can subscribe to. A private channel has an authorize function that accepts or refuses one subscription. In laravel-roc you write the authorize function of each private channel in Roc, and the framework answers the subscription request with it.
+A channel is a named stream of broadcast messages that a browser can subscribe to. A private channel has an authorize function that accepts or refuses one subscription. In lararoc you write the authorize function of each private channel in Roc, and the framework answers the subscription request with it.
 
-laravel-roc supports only private channels and their authorization. An app cannot broadcast an event yet, and presence channels do not exist.
+lararoc supports only private channels and their authorization. An app cannot broadcast an event yet, and presence channels do not exist.
 
 <a name="configuration"></a>
 ## Configuration

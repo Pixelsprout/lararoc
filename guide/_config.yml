@@ -1,7 +1,7 @@
-title: laravel-roc
+title: lararoc
 description: A Roc platform for writing Laravel-style web applications.
 url: https://pixelsprout.github.io
-baseurl: /laravel-roc
+baseurl: /lararoc
 
 markdown: kramdown
 kramdown:

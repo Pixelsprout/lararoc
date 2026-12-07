@@ -46,7 +46,7 @@ done
 ## The app that \`new\` writes, and the release that it belongs to.
 Starter := [].{
 
-	## The laravel-roc release of this installer.
+	## The lararoc release of this installer.
 	version : Str
 	version = "$VERSION"
 
