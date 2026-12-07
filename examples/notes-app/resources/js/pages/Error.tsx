@@ -1,3 +1,7 @@
+import { Link } from '@inertiajs/react';
+
+import AppLayout from '@/layouts/AppLayout';
+
 interface Props {
     error: {
         status: number;
@@ -7,15 +11,15 @@ interface Props {
 
 export default function Error({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
+        <AppLayout title={String(error.status)}>
+            <div className="rounded-lg border border-neutral-200 bg-white p-6">
+                <p>{error.message}</p>
             </div>
-        </>
+            <div className="mt-6 text-sm">
+                <Link href="/notes" className="underline underline-offset-4">
+                    Back to notes
+                </Link>
+            </div>
+        </AppLayout>
     );
 }

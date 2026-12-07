@@ -383,7 +383,7 @@ Each wave starts with one design session for its decisions. The agents then work
 | 3 | Relations and eager loading, model events, factory extras, MiniJinja views, deferred Inertia props, broadcasting, head metadata, password reset and verification, social login | Waves 1 and 2 |
 | 4 | Prototypes and the long tail: workflows, our own feature-flag and search layers, the Linux target and a prebuilt host, parallel tests, tracing | Any wave |
 
-The "real CRUD app" milestone is the end of wave 2. Its acceptance bar is `examples/notes-app`. Supported: register, log in, and log out, with the shared `auth.user` prop. Supported: list, create, show, edit, and delete notes, with validation, pagination, and a toast from the page flash.
+The "real CRUD app" milestone is the end of wave 2. Its acceptance bar is `examples/notes-app`. Status: done. Supported: register, log in, and log out, with the shared `auth.user` prop. Supported: list, create, show, edit, and delete notes, with validation, pagination, and a toast from the page flash. Supported: only the owner views, edits, or deletes a note (`NotePolicy` and `Auth.authorize!`).
 
 ### How to run a wave
 
