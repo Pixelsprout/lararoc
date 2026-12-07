@@ -14,21 +14,21 @@ step "host tests"
 for app in examples/*/; do
 	cd "$ROOT/$app"
 	step "$app: roc check"
-	roc check App.roc || fail "$app roc check"
+	roc check main.roc || fail "$app roc check"
 	step "$app: pure tests"
-	roc test App.roc || fail "$app roc test"
+	roc test main.roc || fail "$app roc test"
 	step "$app: feature tests"
-	APP_ENV=testing roc App.roc test || fail "$app feature tests"
+	APP_ENV=testing roc main.roc test || fail "$app feature tests"
 done
 
 cd "$ROOT/examples/example-app"
 step "the test gate refuses APP_ENV=local"
-if APP_ENV=local roc App.roc test >/dev/null 2>&1; then fail "the test gate"; else echo "refused"; fi
+if APP_ENV=local roc main.roc test >/dev/null 2>&1; then fail "the test gate"; else echo "refused"; fi
 
 step "the database section adds the postgres connection"
 # An undefined connection gives "isn't defined". The defined one connects, or names its server.
 output=$(APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
-	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc App.roc migrate:status --database=postgres 2>&1)
+	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc main.roc migrate:status --database=postgres 2>&1)
 if ! printf '%s\n' "$output" | grep -q "isn't defined" && printf '%s\n' "$output" | grep -q -i -e postgres -e migration; then
 	echo "defined"
 else
@@ -39,7 +39,7 @@ step "a CORS preflight to /api/version"
 "$ROOT/tests/cors/preflight.sh" || fail "the CORS preflight"
 
 step "the session guard: example-app starts with it"
-if APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" roc App.roc route:list >/dev/null 2>&1; then
+if APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" roc main.roc route:list >/dev/null 2>&1; then
 	echo "started"
 else
 	fail "example-app with the guard"
@@ -64,7 +64,7 @@ command() {
 }
 cd "$ROOT/examples/example-app"
 step "commands: inspire, list, help, schedule:list"
-if output=$(command App.roc inspire 2>&1) && printf '%s\n' "$output" | grep -q '^[^ ].* - [A-Z]'; then
+if output=$(command main.roc inspire 2>&1) && printf '%s\n' "$output" | grep -q '^[^ ].* - [A-Z]'; then
 	echo "ok: inspire prints a quote"
 else
 	fail "inspire"; printf '%s\n' "$output"
@@ -72,23 +72,23 @@ fi
 expect_line() {
 	if printf '%s\n' "$2" | grep -qE "$3"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$2"; fi
 }
-expect_line "list shows inspire" "$(command App.roc list 2>&1)" '^  inspire +Display an inspiring quote$'
-expect_line "help inspire" "$(command App.roc help inspire 2>&1)" '^Display an inspiring quote$'
-expect_line "schedule:list shows inspire hourly" "$(command App.roc schedule:list 2>&1)" '^inspire +0 \* \* \* \* '
+expect_line "list shows inspire" "$(command main.roc list 2>&1)" '^  inspire +Display an inspiring quote$'
+expect_line "help inspire" "$(command main.roc help inspire 2>&1)" '^Display an inspiring quote$'
+expect_line "schedule:list shows inspire hourly" "$(command main.roc schedule:list 2>&1)" '^inspire +0 \* \* \* \* '
 cd "$ROOT/examples/proofs"
 step "commands: an Err exits with 1 and prints one line"
-output=$(command App.roc proofs:abort 2>&1); code=$?
+output=$(command main.roc proofs:abort 2>&1); code=$?
 if [ "$code" = 1 ] && [ "$output" = "the command stopped with Abort(1)" ]; then echo "ok: Abort(1)"; else fail "Abort(1) exit $code"; printf '%s\n' "$output"; fi
-output=$(command App.roc proofs:framework-failure 2>&1); code=$?
+output=$(command main.roc proofs:framework-failure 2>&1); code=$?
 if [ "$code" = 1 ] && [ "$(printf '%s\n' "$output" | wc -l | tr -d ' ')" = 1 ] && printf '%s\n' "$output" | grep -q '^no such table: missing_rows'; then
 	echo "ok: the framework failure"
 else
 	fail "the framework failure exit $code"; printf '%s\n' "$output"
 fi
 step "commands: Console styles and schedule:run"
-expect_line "Console.line!" "$(command App.roc proofs:write 2>/dev/null)" '^a line$'
-expect_line "Console.error!" "$(command App.roc proofs:write 2>&1 >/dev/null)" 'an error'
-expect_line "schedule:run starts proofs:write" "$(command App.roc schedule:run 2>&1)" 'proofs:write'
+expect_line "Console.line!" "$(command main.roc proofs:write 2>/dev/null)" '^a line$'
+expect_line "Console.error!" "$(command main.roc proofs:write 2>&1 >/dev/null)" 'an error'
+expect_line "schedule:run starts proofs:write" "$(command main.roc schedule:run 2>&1)" 'proofs:write'
 step "commands: a framework command name stops the app at start"
 output=$(command BadCommand.roc inspire 2>&1); code=$?
 expected='The Application has 2 problems.
@@ -199,7 +199,7 @@ fi
 cd "$ROOT/examples/example-app"
 MIGRATE_DIR=$(mktemp -d)
 migrate() {
-	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$MIGRATE_DIR/database.sqlite?mode=rwc" roc App.roc "$@" 2>&1
+	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$MIGRATE_DIR/database.sqlite?mode=rwc" roc main.roc "$@" 2>&1
 }
 expect_output() {
 	if printf '%s\n' "$2" | grep -q "$3"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$2"; fi
@@ -222,7 +222,7 @@ rm -rf "$MIGRATE_DIR"
 cd "$ROOT/examples/example-app"
 SEED_DIR=$(mktemp -d)
 seed() {
-	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$SEED_DIR/database.sqlite?mode=rwc" roc App.roc "$@" 2>&1
+	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$SEED_DIR/database.sqlite?mode=rwc" roc main.roc "$@" 2>&1
 }
 seeded_user() {
 	sqlite3 "$SEED_DIR/database.sqlite" "select count(*), min(name), min(email), min(substr(password, 1, 4)), count(created_at), count(updated_at) from users"
@@ -252,12 +252,12 @@ rm -rf "$SEED_DIR"
 # The host replaces route:list. A Roc route shows its name, or Closure when it has none.
 cd "$ROOT/examples/example-app"
 step "route:list"
-if [ "$(APP_ENV=local roc App.roc route:list 2>&1)" = "$(cat "$ROOT/tests/routes/example-app.txt")" ]; then echo "ok: route:list"; else fail "route:list"; diff <(APP_ENV=local roc App.roc route:list 2>&1) "$ROOT/tests/routes/example-app.txt"; fi
-FALLBACK_MIDDLEWARE=$(APP_ENV=local roc App.roc route:list --json 2>&1 | python3 -c 'import json, sys; print(" ".join(m for r in json.load(sys.stdin) if r["uri"] == "/{fallback}" for m in r["middleware"]))')
+if [ "$(APP_ENV=local roc main.roc route:list 2>&1)" = "$(cat "$ROOT/tests/routes/example-app.txt")" ]; then echo "ok: route:list"; else fail "route:list"; diff <(APP_ENV=local roc main.roc route:list 2>&1) "$ROOT/tests/routes/example-app.txt"; fi
+FALLBACK_MIDDLEWARE=$(APP_ENV=local roc main.roc route:list --json 2>&1 | python3 -c 'import json, sys; print(" ".join(m for r in json.load(sys.stdin) if r["uri"] == "/{fallback}" for m in r["middleware"]))')
 if printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q StartSession && ! printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q PreventRequestForgery; then echo "ok: the web fallback excludes PreventRequestForgery"; else fail "the web fallback middleware: $FALLBACK_MIDDLEWARE"; fi
 cd "$ROOT/examples/proofs"
-expect_output "route:list names a route" "$(APP_ENV=local roc App.roc route:list 2>&1)" "/users/{id} *┆ users.show "
-ROUTES_JSON=$(APP_ENV=local roc App.roc route:list --json 2>&1)
+expect_output "route:list names a route" "$(APP_ENV=local roc main.roc route:list 2>&1)" "/users/{id} *┆ users.show "
+ROUTES_JSON=$(APP_ENV=local roc main.roc route:list --json 2>&1)
 expect_output "route:list --json adds a name" "$ROUTES_JSON" '"name":"users.show"'
 expect_output "route:list --json adds a null name" "$ROUTES_JSON" '"name":null'
 expect_output "route:list --json keeps the framework fields" "$ROUTES_JSON" '"middleware":\['
@@ -266,7 +266,7 @@ expect_output "route:list --json keeps the framework fields" "$ROUTES_JSON" '"mi
 for case in "$ROOT"/tests/check/*/; do
 	cd "$case"
 	step "check message: $(basename "$case")"
-	if output=$(roc check --no-cache App.roc 2>&1); then
+	if output=$(roc check --no-cache main.roc 2>&1); then
 		fail "$(basename "$case") passed roc check"
 		continue
 	fi

@@ -7,7 +7,7 @@ HERE=$(pwd)
 PORT=${CORS_PORT:-8712}
 cd ../../examples/example-app
 APP_ENV=local APP_KEY="base64:$(head -c 32 /dev/urandom | base64)" DB_CONNECTION=sqlite \
-	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc App.roc serve --port "$PORT" >/dev/null 2>&1 &
+	DATABASE_URL="sqlite://storage/app/database.sqlite?mode=rwc" roc main.roc serve --port "$PORT" >/dev/null 2>&1 &
 server=$!
 trap 'pkill -P $server 2>/dev/null; kill $server 2>/dev/null' EXIT
 for _ in $(seq 1 120); do
