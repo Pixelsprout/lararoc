@@ -8,7 +8,7 @@ A Roc platform host wraps `laravel-rust`. The host is compiled once. The Roc app
 
 ## Sources
 
-- Framework clone: `/private/tmp/claude-501/s/733879081706/scratchpad/refs/lrs`, commit `213c0c6`, workspace version `0.1.6`. All paths below are relative to this clone unless they start with `example-app/`.
+- Framework clone: `laravel/rust-framework`, commit `213c0c6`, workspace version `0.1.6`. All paths below are relative to this clone unless they start with `example-app/`.
 - Model app: `example-app/` (`Cargo.lock` pins `laravel-rust 0.1.5`).
 - Published source: `~/.cargo/registry/src/*/laravel-rust-*-0.1.5`. I spot-checked the two hardest blockers there (`Migrations::__new`, `Step`, `Commands::add`). They match 0.1.6. I did not diff the other items.
 - Line numbers are from the 0.1.6 clone.

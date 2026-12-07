@@ -28,7 +28,7 @@ Sources read (shallow clones, HEAD on 2026-12-04):
 | `agu-z/roc-pg` | `de60d69` | 2025-06-17 |
 | `Hasnep/roc-html` | HEAD | 2026-07-09 |
 
-Experiment files: `/private/tmp/claude-501/s/733879081706/scratchpad/exp/{a,b,c,d}/` (temporary, not committed). Section 8 reproduces the important code.
+Experiment files: four directories in a temporary scratch directory (not committed). Section 8 reproduces the important code.
 
 ## 1. Summary
 
@@ -528,6 +528,6 @@ expect log!("x") == "x"                # error: effectful expect
 - `roc-htmx-playground`: `src/main.roc`, `src/Route.roc`, `src/Company.roc`, `src/CompanyStore.roc`, `src/CompanyHandler.roc`, `docs/development.md`. <https://github.com/lukewilliamboswell/roc-htmx-playground>
 - `roc-signals`: `README.md`, `platform/main.roc`. <https://github.com/lukewilliamboswell/roc-signals>
 - `roc-pg`: `README.md`, `examples/basic-webserver.roc`. <https://github.com/agu-z/roc-pg>
-- Template: `/private/tmp/claude-501/s/733879081706/scratchpad/refs/tpl/platform/main.roc`, `docs/platform.adoc`, `examples/all_roc_syntax/main.roc`. <https://github.com/lukewilliamboswell/roc-platform-template-rust>
+- Template: `tpl:platform/main.roc`, `docs/platform.adoc`, `examples/all_roc_syntax/main.roc`. <https://github.com/lukewilliamboswell/roc-platform-template-rust>
 - Language reference: `docs/langref/{modules,platforms,functions,types,records,static-dispatch,errors,operators}.md` in <https://github.com/roc-lang/roc>.
 - Releases: `roc` 0.1.0 (2026-11-30), `basic-webserver` 0.22.0 (2026-11-16), `basic-cli` 0.28.1 (2026-11-13).

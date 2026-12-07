@@ -2,11 +2,11 @@
 
 ### Issue tracker
 
-Issues live as dex tasks in `.dex/tasks.jsonl` (the `dex` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `Pixelsprout/laravel-roc` (the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default five roles, recorded on a `Status:` line in each dex task description. See `docs/agents/triage-labels.md`.
+Default five roles, applied as GitHub labels. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

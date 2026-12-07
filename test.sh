@@ -196,13 +196,17 @@ step "Log.info! writes one JSON line"
 "$ROOT/tests/serve/log.sh" || fail "the log line"
 
 step "Inertia pages equal the Rust example-app, one Roc thread per request"
-"$ROOT/tests/inertia/parity.sh" || fail "the Inertia pages"
+if [ -n "${RUST_EXAMPLE_APP:-}" ]; then
+	"$ROOT/tests/inertia/parity.sh" || fail "the Inertia pages"
+else
+	echo "skipped: set RUST_EXAMPLE_APP"
+fi
 
 step "example-app on Postgres equals the Rust example-app"
 if [ -n "${POSTGRES_CONTAINER:-}" ]; then
 	"$ROOT/tests/postgres/parity.sh" || fail "the Postgres parity"
 else
-	echo "skipped: set POSTGRES_CONTAINER, POSTGRES_PORT, and RUST_PG_EXAMPLE_APP"
+	echo "skipped: set POSTGRES_CONTAINER, POSTGRES_PORT, RUST_PG_EXAMPLE_APP, and RUST_EXAMPLE_APP_ENV"
 fi
 
 step "migrations: each file name is M and the migration name"

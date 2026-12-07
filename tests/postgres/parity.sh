@@ -5,13 +5,13 @@
 #
 # POSTGRES_CONTAINER names a running Postgres container that trusts the user postgres.
 # POSTGRES_PORT is its port on 127.0.0.1. RUST_PG_EXAMPLE_APP is a Rust example-app binary built
-# with the feature database-postgres.
+# with the feature database-postgres. RUST_EXAMPLE_APP_ENV is the .env of that app.
 set -u
 cd "$(dirname "$0")/../../examples/example-app"
 CONTAINER=${POSTGRES_CONTAINER:?set POSTGRES_CONTAINER}
 PG_PORT=${POSTGRES_PORT:?set POSTGRES_PORT}
 RUST=${RUST_PG_EXAMPLE_APP:?set RUST_PG_EXAMPLE_APP}
-RUST_ENV=${RUST_EXAMPLE_APP_ENV:-/Users/braedenfoster/playground/roc-laravel-experiment/example-app/.env}
+RUST_ENV=${RUST_EXAMPLE_APP_ENV:?set RUST_EXAMPLE_APP_ENV}
 ROC_PORT=${POSTGRES_ROC_PORT:-8732}
 RUST_PORT=${POSTGRES_RUST_PORT:-8733}
 BASE="postgres://postgres@127.0.0.1:$PG_PORT"

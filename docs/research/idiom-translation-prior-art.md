@@ -10,10 +10,10 @@ All claims about the ports come from primary sources read on disk.
 
 | Short name | Source | Revision read |
 | --- | --- | --- |
-| `lrs/` | `laravel/rust-framework`, clone at `/private/tmp/claude-501/s/733879081706/scratchpad/refs/lrs` | branch `0.x`, commit `213c0c6e` |
-| `rs-app/` | Rust app skeleton at `/Users/braedenfoster/playground/roc-laravel-experiment/example-app` | working copy |
-| `lgo/` | `laravel/go-framework`, cloned with `gh` to `/private/tmp/claude-501/s/733879081706/scratchpad/refs/lgo-framework` | branch `0.x`, commit `c621424b` |
-| `go-app/` | `laravel/go`, cloned with `gh` to `/private/tmp/claude-501/s/733879081706/scratchpad/refs/lgo-app` | commit `47666168` |
+| `lrs/` | `laravel/rust-framework`, a local clone | branch `0.x`, commit `213c0c6e` |
+| `rs-app/` | A local Rust app skeleton on `laravel-rust` | working copy |
+| `lgo/` | `laravel/go-framework`, a local clone | branch `0.x`, commit `c621424b` |
+| `go-app/` | `laravel/go`, a local clone | commit `47666168` |
 
 Labels used below:
 

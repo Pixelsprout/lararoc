@@ -4,7 +4,7 @@
 # With ROC_THREADS=1 the host reports the peak of Roc threads of each request in x-roc-threads.
 set -u
 cd "$(dirname "$0")/../../examples/example-app"
-RUST=${RUST_EXAMPLE_APP:-/Users/braedenfoster/playground/roc-laravel-experiment/example-app/target/release/example-app}
+RUST=${RUST_EXAMPLE_APP:?set RUST_EXAMPLE_APP}
 ROC_PORT=${INERTIA_ROC_PORT:-8722}
 RUST_PORT=${INERTIA_RUST_PORT:-8723}
 if [ ! -x "$RUST" ]; then

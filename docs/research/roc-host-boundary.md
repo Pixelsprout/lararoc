@@ -15,7 +15,7 @@ Primary sources:
 - Roc compiler source at tag `0.1.0` (commit `ee835686f9ea`), `github.com/roc-lang/roc`. Paths below named `roc:` refer to this tag.
 - `roc-platform-template-rust` at commit `eb17ac6` (release 1.3.0). Paths below named `tpl:` refer to this commit.
 - `roc-lang/basic-webserver` at commit `02929fa` (release 0.22.0), used only as a precedent.
-- Local compiler: `/Users/braedenfoster/tools/roc-macos_apple_silicon-0.1.0/roc`. `roc version` prints `Roc compiler version 0.1.0`.
+- Local compiler: the macOS Apple Silicon release of Roc 0.1.0. `roc version` prints `Roc compiler version 0.1.0`.
 
 The experiments ran in a temporary scratch directory. The experiment code is not in this repository. The section "Experiment record" gives enough detail to repeat it.
 
