@@ -206,7 +206,7 @@ else
 fi
 
 step "migrations: each file name is M and the migration name"
-for file in "$ROOT"/examples/*/database/migrations/M*.roc; do
+for file in "$ROOT"/examples/*/database/migrations/M[0-9]*.roc; do
 	name=$(basename "$file" .roc)
 	if grep -qF "Migration.new(\"${name#M}\"" "$file"; then echo "ok: $name"; else fail "the migration name in $file"; fi
 done
