@@ -1,8 +1,8 @@
-import pf.Inertia
 import pf.Laravel
 import pf.Redirect
 import pf.Route
 import ../http/handlers/AuthenticatedSession as AuthenticatedSession
+import ../http/handlers/Notes as Notes
 import ../http/handlers/Register as Register
 
 Web := [].{
@@ -20,9 +20,13 @@ Web := [].{
 		]),
 		Route.group([Authenticate], [
 			Route.post("/logout", AuthenticatedSession.destroy!).name("logout"),
-			# Placeholder pages. The notes slice replaces them.
-			Route.get("/notes", |_request| Ok(Inertia.render("Notes/Index", {}))).name("notes.index"),
-			Route.get("/notes/create", |_request| Ok(Inertia.render("Notes/Create", {}))).name("notes.create"),
+			Route.get("/notes", Notes.index!).name("notes.index"),
+			Route.get("/notes/create", Notes.create!).name("notes.create"),
+			Route.post("/notes", Notes.store!).name("notes.store"),
+			Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+			Route.get("/notes/{note}/edit", Notes.edit!).name("notes.edit"),
+			Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+			Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
 		]),
 		[
 			Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery),

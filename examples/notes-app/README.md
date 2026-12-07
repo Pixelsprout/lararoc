@@ -2,14 +2,14 @@
 
 A notes app in Roc on this platform, with the shape of a Laravel Breeze app with Inertia and React. It is the acceptance bar of the "real CRUD app" milestone.
 
-This slice has register, log in, and log out. The notes pages are placeholders.
+A user registers, logs in, and logs out. A logged-in user lists their notes, newest first, 15 per page, and creates, shows, edits, and deletes notes. A toast shows after each write.
 
 ## Run the app
 
 1. In the repository root, run `./build.sh`.
 2. In this directory, run `cp .env.example .env`.
 3. Run `roc main.roc key:generate`.
-4. Run `roc main.roc migrate --seed`. The seeder adds the user `test@example.com` with the password `password`.
+4. Run `roc main.roc migrate --seed`. The seeder adds the user `test@example.com` with the password `password`, and 30 notes for that user.
 5. Run `npm install`.
 6. Run `roc main.roc serve`.
 7. In a second terminal, run `npm run dev:vite`.
@@ -29,9 +29,10 @@ This slice has register, log in, and log out. The notes pages are placeholders.
 | --- | --- |
 | `main.roc` | The bootstrap file. |
 | `models/User.roc` | The user model, its guard provider, and its factory. |
+| `models/Note.roc` | The note model, its query verbs, its factory, and `owned_by`. |
 | `database/` | The migrations and the seeder. |
-| `routes/Web.roc` | The guest routes, the authenticated routes, and the fallback. |
-| `http/handlers/` | `Register` and `AuthenticatedSession`, with the Breeze names. |
+| `routes/Web.roc` | The guest routes, the authenticated routes with the seven note routes, and the fallback. |
+| `http/handlers/` | `Register` and `AuthenticatedSession`, with the Breeze names, and the seven `Notes` handlers. |
 | `http/middleware/HandleInertiaRequests.roc` | The shared prop `auth.user`. |
 | `tests/` | The feature tests. |
 
@@ -41,8 +42,12 @@ This slice has register, log in, and log out. The notes pages are placeholders.
 | --- | --- |
 | `Auth/Register` | none |
 | `Auth/Login` | none |
-| `Notes/Index` | none |
+| `Notes/Index` | `notes`: the laravel-rust paginator JSON, each item `{ id, title, body, updated_at }` |
 | `Notes/Create` | none |
+| `Notes/Show` | `note: { id, title, body, updated_at }` |
+| `Notes/Edit` | `note: { id, title, body, updated_at }` |
 | `Error` | `error: { status, message }` |
 
 Every page also gets `errors` (from Inertia) and `auth.user` (from the share). `auth.user` is `null` for a guest.
+
+A note write sends the page flash `toast: { type, message }`. The `use-flash-toast` hook in `resources/js/hooks` reads it, and `AppLayout` shows it. The page flash is not in the browser history, so a reload shows no toast.

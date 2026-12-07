@@ -1,5 +1,7 @@
 import pf.Test
 import Authentication
+import NoteCrud
+import NoteValidation
 import Registration
 
 Tests := [].{
@@ -18,5 +20,16 @@ Tests := [].{
 		Authentication.a_user_is_sent_away_from_login,
 		Authentication.a_user_logs_out,
 		Authentication.every_page_shares_the_logged_in_user,
+		NoteCrud.the_index_lists_my_notes_newest_first_15_per_page,
+		NoteCrud.page_two_has_the_rest,
+		NoteCrud.a_user_creates_a_note,
+		NoteCrud.the_flash_reaches_the_next_page,
+		NoteCrud.an_empty_body_is_stored_as_null,
+		NoteCrud.a_user_updates_a_note,
+		NoteCrud.a_user_deletes_a_note,
+		NoteValidation.a_note_needs_a_title,
+		NoteValidation.a_title_has_at_most_255_characters,
+		NoteValidation.the_errors_reach_the_page,
+		NoteValidation.a_json_request_gets_422,
 	]
 }
