@@ -2,7 +2,7 @@ import pf.Migration
 import pf.Schema
 import pf.Table
 
-Users := [].{
+M0001_01_01_000000_create_users_table := [].{
 	migration : Migration
 	migration = Migration.new("0001_01_01_000000_create_users_table", [
 		Schema.create("users", [

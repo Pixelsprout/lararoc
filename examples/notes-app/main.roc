@@ -3,10 +3,8 @@ app [application] { pf: platform "../../platform/main.roc" }
 import pf.Application
 import pf.Auth
 import pf.Middleware
-import database/CacheTables
-import database/Notes
 import database/Seeder
-import database/Users
+import database/migrations/Migrations
 import http/middleware/HandleInertiaRequests
 import models/User
 import routes/Web
@@ -21,7 +19,7 @@ application = Application.{
 		web: [Middleware.append(HandleInertiaRequests.middleware)],
 	},
 	auth: Auth.session(User.auth),
-	migrations: [Users.migration, CacheTables.migration, Notes.migration],
+	migrations: Migrations.all,
 	seeder: Seeder.run!,
 	tests: Tests.all,
 }
