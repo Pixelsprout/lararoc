@@ -4,9 +4,8 @@ use std::mem::ManuallyDrop;
 use ::laravel::console::Console;
 use ::laravel::foundation::Inspiring;
 
-use super::{Reply, reply, roc_str, take_str};
+use super::{Reply, reply, roc_str, take_str, try_to_roc};
 use crate::context;
-use crate::failure;
 use crate::roc_platform_abi::{self as abi, HostConsoleQuoteResult, HostConsoleQuoteResultPayload, HostConsoleQuoteResultTag, RocStr};
 
 thread_local! {
@@ -50,14 +49,7 @@ pub extern "C" fn roc_console_quote() -> HostConsoleQuoteResult {
         let inspiring = ::laravel::container::resolve::<Inspiring>().await?;
         Ok(inspiring.quote().to_owned())
     });
-    match quote {
-        Ok(text) => HostConsoleQuoteResult {
-            payload: HostConsoleQuoteResultPayload { ok: ManuallyDrop::new(roc_str(&text)) },
-            tag: HostConsoleQuoteResultTag::Ok,
-        },
-        Err(error) => HostConsoleQuoteResult {
-            payload: HostConsoleQuoteResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostConsoleQuoteResultTag::Err,
-        },
-    }
+    try_to_roc!(quote, HostConsoleQuoteResult, HostConsoleQuoteResultPayload, HostConsoleQuoteResultTag, |text| {
+        ManuallyDrop::new(roc_str(&text))
+    })
 }

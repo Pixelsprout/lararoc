@@ -61,7 +61,6 @@ pub struct RocUser {
     pub id: i64,
     password: PasswordHash,
     remember_token: Option<String>,
-    /// Every guard column, in the order of the guard columns.
     row: Arc<Vec<Cell>>,
 }
 
@@ -180,9 +179,15 @@ pub async fn logout() -> laravel::Result<()> {
 
 /// A guest gets the error that `Authenticate` gives one.
 pub async fn id() -> laravel::Result<i64> {
-    // `laravel-rust` keeps the unauthenticated error private, and this extractor gives it to a guest.
+    // `laravel::auth` does not re-export `unauthenticated` (only `laravel-rust-http` does), and
+    // this extractor returns it for a guest.
     let mut parts = request_parts("Auth.id!")?;
     Ok(Authenticated::<RocUser>::from_request_parts(&mut parts, &()).await?.id)
+}
+
+/// `Auth.authorize!` asks this first, so a guest gets the 403 before the guard table check.
+pub async fn check() -> laravel::Result<bool> {
+    request_auth("Auth.authorize!").await?.check().await
 }
 
 /// The cells of the kept row in the order of `columns`, or None for a guest.

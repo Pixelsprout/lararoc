@@ -56,6 +56,19 @@ pub enum Reply {
     Failure(::laravel::Error),
 }
 
+impl Reply {
+    /// The page flash of a reply that renders or redirects.
+    pub fn page_flash(&self) -> Option<&str> {
+        match self {
+            Reply::Json { page_flash, .. }
+            | Reply::Inertia { page_flash, .. }
+            | Reply::Text { page_flash, .. }
+            | Reply::Redirect { page_flash, .. } => Some(page_flash),
+            _ => None,
+        }
+    }
+}
+
 pub enum Target {
     Path(String),
     /// `params` is the JSON object of `Redirect.route`.
@@ -114,6 +127,27 @@ fn roc_str(value: &str) -> RocStr {
     RocStr::from_str(value, roc_host())
 }
 
+/// Moves the items into a new Roc list. Each item moves, so the shallow copy of `from_slice`
+/// makes no second owner.
+fn list_to_roc<T: Copy>(items: &[T]) -> RocList<T> {
+    unsafe { RocList::from_slice(items, roc_host()) }
+}
+
+/// A glue `Try` result. `$ok` builds the `ok` payload from the value, and an error becomes the
+/// handle of a kept failure.
+macro_rules! try_to_roc {
+    ($result:expr, $result_type:ident, $payload:ident, $tag:ident, |$value:pat_param| $ok:expr) => {
+        match $result {
+            Ok($value) => $result_type { payload: $payload { ok: $ok }, tag: $tag::Ok },
+            Err(error) => $result_type {
+                payload: $payload { err: ::std::mem::ManuallyDrop::new($crate::failure::keep(error)) },
+                tag: $tag::Err,
+            },
+        }
+    };
+}
+use try_to_roc;
+
 /// Copies a Roc string argument and releases it. A hosted effect owns its arguments.
 fn take_str(value: RocStr) -> String {
     let text = value.as_str().to_owned();
@@ -135,8 +169,7 @@ fn request(snapshot: &Snapshot) -> abi::Request {
 fn fields(pairs: &[(String, String)]) -> RocList<abi::RequestHeaders> {
     let fields: Vec<abi::RequestHeaders> =
         pairs.iter().map(|(name, value)| abi::RequestHeaders { name: roc_str(name), value: roc_str(value) }).collect();
-    // Each field moves into the list, so the shallow copy of `from_slice` makes no second owner.
-    unsafe { RocList::from_slice(&fields, roc_host()) }
+    list_to_roc(&fields)
 }
 
 fn text(value: &RocStr) -> String {

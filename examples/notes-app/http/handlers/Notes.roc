@@ -9,6 +9,9 @@ import ../../policies/NotePolicy as NotePolicy
 
 ## Breeze-style resource handlers for one user's notes.
 Notes := [].{
+	## The validated input of `store!` and `update!`.
+	Form : { title : Str, body : Nullable(Str) }
+
 	index! : Request => Try(Inertia.Page, Laravel.Error)
 	index! = |_request| {
 		user_id = Auth.id!()?
@@ -24,7 +27,7 @@ Notes := [].{
 
 	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
-		form : { title : Str, body : Nullable(Str) }
+		form : Form
 		form = request.validate!(rules)?
 		user_id = Auth.id!()?
 		note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
@@ -52,7 +55,7 @@ Notes := [].{
 		note : Note
 		note = request.model!("note")?
 		Auth.authorize!(NotePolicy.update, note)?
-		form : { title : Str, body : Nullable(Str) }
+		form : Form
 		form = request.validate!(rules)?
 		updated = note.update!(form)?
 		Ok(Redirect.route("notes.show", { note: updated.id }).flash("toast", success("Note updated.")))

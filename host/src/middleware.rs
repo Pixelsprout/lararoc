@@ -11,7 +11,7 @@ use laravel::inertia::{self, Props};
 
 use crate::bridge::describe::{GroupsDescription, MiddlewareDescription};
 use crate::bridge;
-use crate::routing::{snapshot, validation_input};
+use crate::routing::{capture, snapshot};
 use crate::context::{self, Context};
 use crate::roc_platform_abi::Group;
 
@@ -57,11 +57,9 @@ struct RocMiddleware {
 impl Middleware for RocMiddleware {
     async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
         let (group, index) = (self.group, self.index);
-        let snapshot = snapshot(&request);
-        let input = validation_input(&request);
-        let session = request.session().ok().cloned();
+        let (snapshot, session, context) = capture(&request);
         let (request, parts) = copy_parts(request);
-        let context = Context::capture().with_session(&request).with_input(input).with_parts(parts).with_next(request, next);
+        let context = context.with_parts(parts).with_next(request, next);
         let (reply, held) = context::enter_with(context, move || bridge::middleware::handle(group, index, snapshot)).await?;
         if let bridge::Reply::Downstream { status, headers } = reply {
             let response = held.ok_or_else(|| laravel::abort_with(500, "a middleware returned a response that next.run! did not give"))?;
@@ -120,6 +118,12 @@ struct RocInertia {
 }
 
 impl inertia::Middleware for RocInertia {
+    /// The command `test` uses no asset version, so a test with `X-Inertia` does not depend on
+    /// local Vite output.
+    fn version(&self) -> Option<String> {
+        crate::testing::active().then(String::new)
+    }
+
     fn share(&self, request: &Request) -> impl Future<Output = laravel::Result<Props>> + Send {
         let (group, index) = (self.group, self.index);
         let snapshot = snapshot(request);

@@ -138,7 +138,7 @@ Supported: `Inertia.render` with eager props, shared props, `error_page`, the In
 | `Redirect.with`, `with_input`, `with_errors`, `Inertia.location` | S each | wrap |
 | History encryption, `clear_history`, SSR control | S | wrap |
 | Session `pull`, `all`, `reflash`, `keep`, `now`, `flush`, `regenerate`, `invalidate` | S | wrap |
-| Inertia page checks `component`, `has_count`, `equals`, and `flash` are supported (`assert_inertia!`). The other page checks, view assertions, and session assertions other than `assert_session_has_input` remain | M + S + S | supported (page checks) |
+| Inertia page checks `component`, `has_count`, `equals`, and `flash` are supported (`assert_inertia!`). The other page checks, view assertions, and session assertions other than `assert_session_has_input` and `assert_session_missing_input` remain | M + S + S | supported (page checks) |
 | Custom session store | M | design |
 
 Validation needs no macro. `Rules::new().field(name, [Rule::...]).validate(&map)` is a runtime builder with about 80 rules (`laravel-rust-http/src/validation/mod.rs:1107`). `Rule::custom` takes a value, so one host rule type can call into Roc. The framework renderer of `InvalidInput` attaches the old input from the request.
@@ -209,7 +209,6 @@ Supported: a session guard over a user model with fixed columns, `Hash.make!`, a
 | --- | --- | --- |
 | `Auth.id!` and the current user (`Auth.user!`) are supported (ADR 0019). `check!` remains | S | supported (`id!`, `user!`) |
 | `attempt!`, `login!`, and `logout!` are supported (ADR 0019). `remember` remains | M | supported (`attempt!`, `login!`, `logout!`) |
-| The auth effects in an app middleware and in the Inertia share | S | wrap |
 | `Authenticate` and `RedirectIfAuthenticated` middleware | Supported (ADR 0018) | wrap |
 | Auth page marks: reset, verify. Login and home are supported, from the route names (ADR 0018) | S | identity (the route pool solves it) |
 | `Hash.check!`, `needs_rehash` | S | wrap |
@@ -317,7 +316,7 @@ Supported: commands with a name and a description, `line`, `info`, `warn`, `erro
 | Test name filter | S | tooling |
 | Parallel tests | L | design |
 | Request helpers: `post`, `put`, `delete`, `json`, `form`, `from`, `follow_redirects`, and `acting_as` are supported. `with_session` remains | S | supported (except `with_session`) |
-| More response assertions: JSON path, session, cookie, and the other validation assertions (`assert_invalid`, `assert_session_has_input`, `assert_authenticated`, and `assert_guest` are supported) | M | wrap |
+| More response assertions: JSON path, session, cookie, and the other validation assertions (`assert_invalid`, `assert_session_has_input`, `assert_session_missing_input`, `assert_authenticated`, and `assert_guest` are supported) | M | wrap |
 | Database assertions: `assert_database_empty`, `assert_model_exists`, `assert_model_missing` (`has`, `missing`, and `count` are supported) | S | wrap |
 | Framework config sections: logging, session, cache, mail, server, view | S to M each | wrap |
 | Environment tag, `is_local` | S | wrap |
@@ -383,7 +382,7 @@ Each wave starts with one design session for its decisions. The agents then work
 | 3 | Relations and eager loading, model events, factory extras, MiniJinja views, deferred Inertia props, broadcasting, head metadata, password reset and verification, social login | Waves 1 and 2 |
 | 4 | Prototypes and the long tail: workflows, our own feature-flag and search layers, the Linux target and a prebuilt host, parallel tests, tracing | Any wave |
 
-The "real CRUD app" milestone is the end of wave 2. Its acceptance bar is `examples/notes-app`. Status: done. Supported: register, log in, and log out, with the shared `auth.user` prop. Supported: list, create, show, edit, and delete notes, with validation, pagination, and a toast from the page flash. Supported: only the owner views, edits, or deletes a note (`NotePolicy` and `Auth.authorize!`).
+The "real CRUD app" milestone is the end of wave 2. Its acceptance bar is `examples/notes-app`. Status: done in the feature tests. A browser check of the pages is pending. Supported: register, log in, and log out, with the shared `auth.user` prop. Supported: list, create, show, edit, and delete notes, with validation, pagination, and a toast from the page flash. Supported: only the owner views, edits, or deletes a note (`NotePolicy` and `Auth.authorize!`).
 
 ### How to run a wave
 

@@ -20,5 +20,7 @@ mod pagination;
 mod roc_platform_abi;
 mod routing;
 mod seeder;
+#[cfg(test)]
+mod test_support;
 mod testing;
 mod validation;

@@ -69,6 +69,13 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	## The response must flash no old input at this dot-notation key, as for a password field.
+	assert_session_missing_input! : TestResponse, Str => TestResponse
+	assert_session_missing_input! = |response, key| {
+		HostTest.assert!(response.id, SessionMissingInput(key))
+		response
+	}
+
 	## The session must hold a logged-in user after the request. A request sent `acting_as` a
 	## user does not pass, because `acting_as` writes no session.
 	assert_authenticated! : TestResponse => TestResponse

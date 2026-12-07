@@ -7,7 +7,7 @@ Seeder := [].{
 	run! : {} => Try({}, Laravel.Error)
 	run! = |{}| {
 		user = User.factory().state(|fields| { ..fields, name: "Test User", email: "test@example.com" }).create!()?
-		_ = Note.factory().state(Note.owned_by(user)).count(30).create!()?
+		_ = Note.factory_for(user).count(30).create!()?
 		Ok({})
 	}
 }

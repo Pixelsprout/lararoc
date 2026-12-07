@@ -7,6 +7,10 @@ failed=0
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { echo "FAILED: $*"; failed=1; }
+# expect <label> <grep option: -E, -F, or -G> <text> <pattern>. A failure prints the text.
+expect() {
+	if printf '%s\n' "$3" | grep -q "$2" -- "$4"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$3"; fi
+}
 
 step "host tests"
 (set -o pipefail; cd "$ROOT/host" && cargo test --release --lib --locked 2>&1 | grep -E '^test |panicked|^error') || fail "host tests"
@@ -69,12 +73,9 @@ if output=$(command main.roc inspire 2>&1) && printf '%s\n' "$output" | grep -q 
 else
 	fail "inspire"; printf '%s\n' "$output"
 fi
-expect_line() {
-	if printf '%s\n' "$2" | grep -qE "$3"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$2"; fi
-}
-expect_line "list shows inspire" "$(command main.roc list 2>&1)" '^  inspire +Display an inspiring quote$'
-expect_line "help inspire" "$(command main.roc help inspire 2>&1)" '^Display an inspiring quote$'
-expect_line "schedule:list shows inspire hourly" "$(command main.roc schedule:list 2>&1)" '^inspire +0 \* \* \* \* '
+expect "list shows inspire" -E "$(command main.roc list 2>&1)" '^  inspire +Display an inspiring quote$'
+expect "help inspire" -E "$(command main.roc help inspire 2>&1)" '^Display an inspiring quote$'
+expect "schedule:list shows inspire hourly" -E "$(command main.roc schedule:list 2>&1)" '^inspire +0 \* \* \* \* '
 cd "$ROOT/examples/proofs"
 step "commands: an Err exits with 1 and prints one line"
 output=$(command main.roc proofs:abort 2>&1); code=$?
@@ -86,9 +87,9 @@ else
 	fail "the framework failure exit $code"; printf '%s\n' "$output"
 fi
 step "commands: Console styles and schedule:run"
-expect_line "Console.line!" "$(command main.roc proofs:write 2>/dev/null)" '^a line$'
-expect_line "Console.error!" "$(command main.roc proofs:write 2>&1 >/dev/null)" 'an error'
-expect_line "schedule:run starts proofs:write" "$(command main.roc schedule:run 2>&1)" 'proofs:write'
+expect "Console.line!" -E "$(command main.roc proofs:write 2>/dev/null)" '^a line$'
+expect "Console.error!" -E "$(command main.roc proofs:write 2>&1 >/dev/null)" 'an error'
+expect "schedule:run starts proofs:write" -E "$(command main.roc schedule:run 2>&1)" 'proofs:write'
 step "commands: a framework command name stops the app at start"
 output=$(command BadCommand.roc inspire 2>&1); code=$?
 expected='The Application has 2 problems.
@@ -137,32 +138,42 @@ fi
 
 step "a failed database assertion records a failure and the test goes on"
 output=$(APP_ENV=testing roc BadDatabaseAssertion.roc test 2>&1); code=$?
-expect_failure() {
-	if printf '%s\n' "$output" | grep -qF -- "$2"; then echo "ok: $1"; else fail "$1"; fi
-}
 if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadDatabaseAssertion exit $code"; fi
-expect_failure "three failed tests" 'Tests: 3 failed, 0 passed, 3 total'
-expect_failure "has with another email" 'expected the `users` table to have a row matching {"email":"other@example.com"}, but its only row is:'
-expect_failure "missing with a present row" 'expected the `users` table to have no row matching {"email":'
-expect_failure "the first failed count" 'expected the `users` table to have 5 rows, but it has 0 rows'
-expect_failure "the count after the failure" 'expected the `users` table to have 6 rows, but it has 1 row'
+expect "three failed tests" -F "$output" 'Tests: 3 failed, 0 passed, 3 total'
+expect "has with another email" -F "$output" 'expected the `users` table to have a row matching {"email":"other@example.com"}, but its only row is:'
+expect "missing with a present row" -F "$output" 'expected the `users` table to have no row matching {"email":'
+expect "the first failed count" -F "$output" 'expected the `users` table to have 5 rows, but it has 0 rows'
+expect "the count after the failure" -F "$output" 'expected the `users` table to have 6 rows, but it has 1 row'
 if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
 
 step "a failed response assertion records a failure and the chain goes on"
 output=$(APP_ENV=testing roc BadResponseAssertion.roc test 2>&1); code=$?
 if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadResponseAssertion exit $code"; fi
-expect_failure "four failed tests" 'Tests: 4 failed, 0 passed, 4 total'
-expect_failure "assert_invalid! on body" '- expected validation errors for `body`'
-expect_failure "assert_session_has_input! after the failure" '- expected the old input `body` to be "Bread", but it'"'"'s "Milk"'
-expect_failure "assert_invalid! on a valid post" '- expected validation errors'
-expect_failure "assert_authenticated! for a guest" '- expected a user to be logged in, but the session has none'
-expect_failure "assert_guest! after a login" '- expected no user to be logged in, but the user with ID 1 is'
-expect_failure "the assertion after assert_guest!" '- expected a redirect to http://localhost/nowhere'
+expect "four failed tests" -F "$output" 'Tests: 4 failed, 0 passed, 4 total'
+expect "assert_invalid! on body" -F "$output" '- expected validation errors for `body`'
+expect "assert_session_has_input! after the failure" -F "$output" '- expected the old input `body` to be "Bread", but it'"'"'s "Milk"'
+expect "assert_session_missing_input! on a flashed field" -F "$output" '- expected no old input `body`, but it'"'"'s "Milk"'
+expect "assert_invalid! on a valid post" -F "$output" '- expected validation errors'
+expect "assert_authenticated! for a guest" -F "$output" '- expected a user to be logged in, but the session has none'
+expect "assert_guest! after a login" -F "$output" '- expected no user to be logged in, but the user with ID 1 is'
+expect "the assertion after assert_guest!" -F "$output" '- expected a redirect to http://localhost/nowhere'
 if [ "$(printf '%s\n' "$output" | grep -c -- '- expected a user to be logged in')" = 2 ]; then
 	echo "ok: acting_as fails assert_authenticated!"
 else
 	fail "acting_as and assert_authenticated!"; printf '%s\n' "$output"
 fi
+
+step "notes-app feature tests do not read local Vite output"
+cd "$ROOT/examples/notes-app"
+if [ -e public/build ]; then
+	echo "skipped: public/build exists, and the feature tests above ran with it"
+else
+	mkdir -p public/build
+	echo '{"resources/js/app.tsx":{"file":"assets/app-test.js","isEntry":true,"src":"resources/js/app.tsx"}}' >public/build/manifest.json
+	APP_ENV=testing roc main.roc test >/dev/null || fail "notes-app feature tests with a Vite manifest"
+	rm -rf public/build
+fi
+cd "$ROOT/examples/proofs"
 
 step "route middleware in an app with no login or home route"
 APP_ENV=testing roc NoAuthPages.roc test || fail "NoAuthPages feature tests"
@@ -194,6 +205,12 @@ else
 	echo "skipped: set POSTGRES_CONTAINER, POSTGRES_PORT, and RUST_PG_EXAMPLE_APP"
 fi
 
+step "migrations: each file name is M and the migration name"
+for file in "$ROOT"/examples/*/database/migrations/M[0-9]*.roc; do
+	name=$(basename "$file" .roc)
+	if grep -qF "Migration.new(\"${name#M}\"" "$file"; then echo "ok: $name"; else fail "the migration name in $file"; fi
+done
+
 # The framework migration commands on the example-app migrations. expected-schema.sql is the
 # sqlite schema that the Rust example-app creates.
 cd "$ROOT/examples/example-app"
@@ -201,22 +218,19 @@ MIGRATE_DIR=$(mktemp -d)
 migrate() {
 	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$MIGRATE_DIR/database.sqlite?mode=rwc" roc main.roc "$@" 2>&1
 }
-expect_output() {
-	if printf '%s\n' "$2" | grep -q "$3"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$2"; fi
-}
 step "migrations: migrate:status, migrate, migrate:fresh"
-expect_output "status lists 3 pending" "$(migrate migrate:status)" "0001_01_01_000002_create_jobs_table *pending"
-expect_output "migrate runs 3" "$(migrate migrate)" "3 migrations ran"
-expect_output "batch 1" "$(migrate migrate:status)" "0001_01_01_000000_create_users_table *1 *ran"
-expect_output "second migrate runs none" "$(migrate migrate)" "No pending migrations"
+expect "status lists 3 pending" -G "$(migrate migrate:status)" "0001_01_01_000002_create_jobs_table *pending"
+expect "migrate runs 3" -G "$(migrate migrate)" "3 migrations ran"
+expect "batch 1" -G "$(migrate migrate:status)" "0001_01_01_000000_create_users_table *1 *ran"
+expect "second migrate runs none" -G "$(migrate migrate)" "No pending migrations"
 if [ "$(sqlite3 "$MIGRATE_DIR/database.sqlite" .schema)" = "$(cat "$ROOT/tests/migrate/expected-schema.sql")" ]; then echo "ok: schema"; else fail "schema"; fi
 sqlite3 "$MIGRATE_DIR/database.sqlite" "insert into cache (key, value, expiration) values ('k', 'v', 0)"
-expect_output "migrate:fresh runs 3" "$(migrate migrate:fresh)" "3 migrations ran"
+expect "migrate:fresh runs 3" -G "$(migrate migrate:fresh)" "3 migrations ran"
 if [ "$(sqlite3 "$MIGRATE_DIR/database.sqlite" "select count(*) from cache")" = 0 ]; then echo "ok: fresh tables"; else fail "fresh tables"; fi
 step "migrations: commands that a Roc app cannot use"
 if migrate make:migration create_posts_table >/dev/null; then fail "make:migration exit code"; else echo "ok: make:migration exits 1"; fi
 if migrate schema:dump --prune --path "$MIGRATE_DIR/schema.sql" >/dev/null; then fail "schema:dump --prune exit code"; else echo "ok: schema:dump --prune exits 1"; fi
-expect_output "schema:dump works" "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
+expect "schema:dump works" -G "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
 rm -rf "$MIGRATE_DIR"
 
 cd "$ROOT/examples/example-app"
@@ -241,6 +255,14 @@ seed migrate --seed >/dev/null || fail "migrate --seed exit code"
 expect_user "migrate --seed creates Test User"
 rm -f "$SEED_DIR/database.sqlite"
 
+cd "$ROOT/examples/notes-app"
+step "seeder: the notes-app seeder makes one user who owns 30 notes"
+seed migrate >/dev/null
+seed db:seed >/dev/null || fail "notes-app db:seed exit code"
+seeded=$(sqlite3 "$SEED_DIR/database.sqlite" "select (select count(*) from users), (select count(*) from notes where user_id = (select id from users where email = 'test@example.com'))")
+if [ "$seeded" = "1|30" ]; then echo "ok: 1 user, 30 notes"; else fail "the notes-app seeder: users|owned notes = $seeded"; fi
+rm -f "$SEED_DIR/database.sqlite"
+
 # The proofs seeder writes rows and then returns Err.
 cd "$ROOT/examples/proofs"
 step "seeder: an Err rolls back every row"
@@ -256,11 +278,11 @@ if [ "$(APP_ENV=local roc main.roc route:list 2>&1)" = "$(cat "$ROOT/tests/route
 FALLBACK_MIDDLEWARE=$(APP_ENV=local roc main.roc route:list --json 2>&1 | python3 -c 'import json, sys; print(" ".join(m for r in json.load(sys.stdin) if r["uri"] == "/{fallback}" for m in r["middleware"]))')
 if printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q StartSession && ! printf '%s' "$FALLBACK_MIDDLEWARE" | grep -q PreventRequestForgery; then echo "ok: the web fallback excludes PreventRequestForgery"; else fail "the web fallback middleware: $FALLBACK_MIDDLEWARE"; fi
 cd "$ROOT/examples/proofs"
-expect_output "route:list names a route" "$(APP_ENV=local roc main.roc route:list 2>&1)" "/users/{id} *┆ users.show "
+expect "route:list names a route" -G "$(APP_ENV=local roc main.roc route:list 2>&1)" "/users/{id} *┆ users.show "
 ROUTES_JSON=$(APP_ENV=local roc main.roc route:list --json 2>&1)
-expect_output "route:list --json adds a name" "$ROUTES_JSON" '"name":"users.show"'
-expect_output "route:list --json adds a null name" "$ROUTES_JSON" '"name":null'
-expect_output "route:list --json keeps the framework fields" "$ROUTES_JSON" '"middleware":\['
+expect "route:list --json adds a name" -G "$ROUTES_JSON" '"name":"users.show"'
+expect "route:list --json adds a null name" -G "$ROUTES_JSON" '"name":null'
+expect "route:list --json keeps the framework fields" -G "$ROUTES_JSON" '"middleware":\['
 
 # Each case is an app that breaks rules. `roc check` must fail with the message in expected.txt.
 for case in "$ROOT"/tests/check/*/; do

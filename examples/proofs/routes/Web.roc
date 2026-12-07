@@ -102,6 +102,7 @@ Web := [].{
 			Route.get("/policy/notes/{note}", Policies.show!),
 			Route.put("/policy/notes/{note}", Policies.update!),
 			Route.get("/policy/anyone/{note}", Policies.anyone!),
+			Route.get("/policy/wrong-user/{note}", Policies.wrong_user!),
 			Route.get("/welcome", |_request| Ok(Response.json({ page: "welcome" }))).name("welcome"),
 			Route.get("/nested-transaction", |_request| {
 				DB.transaction!(|| DB.transaction!(|| Ok(Response.json({}))))

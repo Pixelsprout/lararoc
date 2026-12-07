@@ -2031,6 +2031,133 @@ const _: () = assert!(core::mem::offset_of!(HostAuthIdResult, tag) == 8, "HostAu
 /// Tag discriminant for Try.
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostAuthCheckResultTag {
+    Err = 0,
+    Ok = 1,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union HostAuthCheckResultPayload {
+    pub err: core::mem::ManuallyDrop<u64>,
+    pub ok: core::mem::ManuallyDrop<bool>,
+}
+
+#[cfg(target_pointer_width = "32")]
+#[repr(align(8))]
+#[derive(Clone, Copy)]
+pub struct HostAuthCheckResultPayloadAlignment;
+
+/// Tag union: Try
+#[cfg(target_pointer_width = "32")]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostAuthCheckResult {
+    pub _payload_alignment: [HostAuthCheckResultPayloadAlignment; 0],
+    pub payload: [u8; 8],
+    pub tag: HostAuthCheckResultTag,
+}
+
+/// Tag union: Try
+#[cfg(not(target_pointer_width = "32"))]
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct HostAuthCheckResult {
+    pub payload: HostAuthCheckResultPayload,
+    pub tag: HostAuthCheckResultTag,
+}
+
+impl HostAuthCheckResult {
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Err` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Borrow the `Err` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Err` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_err_unchecked(&self) -> &u64 {
+        unsafe { &*(&self.payload.err as *const core::mem::ManuallyDrop<u64> as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const u64) }
+    }
+
+    /// Move the `Err` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Err`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_err_unchecked(&mut self) -> u64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.err) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Ok` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &bool {
+        unsafe { &*(self.payload.as_ptr() as *const bool) }
+    }
+
+    /// Borrow the `Ok` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Ok` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_ok_unchecked(&self) -> &bool {
+        unsafe { &*(&self.payload.ok as *const core::mem::ManuallyDrop<bool> as *const bool) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> bool {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const bool) }
+    }
+
+    /// Move the `Ok` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostAuthCheckResultTag::Ok`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_ok_unchecked(&mut self) -> bool {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.ok) }
+    }
+
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<HostAuthCheckResult>() == 16, "HostAuthCheckResult size mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::align_of::<HostAuthCheckResult>() == 8, "HostAuthCheckResult alignment mismatch");
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::offset_of!(HostAuthCheckResult, tag) == 8, "HostAuthCheckResult tag offset mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::size_of::<HostAuthCheckResult>() == 16, "HostAuthCheckResult size mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::align_of::<HostAuthCheckResult>() == 8, "HostAuthCheckResult alignment mismatch");
+#[cfg(target_pointer_width = "32")]
+const _: () = assert!(core::mem::offset_of!(HostAuthCheckResult, tag) == 8, "HostAuthCheckResult tag offset mismatch");
+
+/// Tag discriminant for Try.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HostAuthUserResultTag {
     Err = 0,
     Ok = 1,
@@ -4264,7 +4391,8 @@ pub enum HostTestAssertionTag {
     RedirectTo = 12,
     See = 13,
     SessionHasInput = 14,
-    Status = 15,
+    SessionMissingInput = 15,
+    Status = 16,
 }
 
 #[repr(C)]
@@ -4285,6 +4413,7 @@ pub union HostTestAssertionPayload {
     pub redirect_to: core::mem::ManuallyDrop<RocStr>,
     pub see: core::mem::ManuallyDrop<RocStr>,
     pub session_has_input: core::mem::ManuallyDrop<AnonStructDc65e65c6eae34f9>,
+    pub session_missing_input: core::mem::ManuallyDrop<RocStr>,
     pub status: core::mem::ManuallyDrop<u16>,
 }
 
@@ -4707,6 +4836,42 @@ impl HostTestAssertion {
     #[cfg(not(target_pointer_width = "32"))]
     pub unsafe fn take_payload_session_has_input_unchecked(&mut self) -> AnonStructDc65e65c6eae34f9 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.session_has_input) }
+    }
+
+    /// Borrow the `SessionMissingInput` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionMissingInput` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_session_missing_input_unchecked(&self) -> &RocStr {
+        unsafe { &*(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Borrow the `SessionMissingInput` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionMissingInput` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_session_missing_input_unchecked(&self) -> &RocStr {
+        unsafe { &*(&self.payload.session_missing_input as *const core::mem::ManuallyDrop<RocStr> as *const RocStr) }
+    }
+
+    /// Move the `SessionMissingInput` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionMissingInput`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_session_missing_input_unchecked(&mut self) -> RocStr {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const RocStr) }
+    }
+
+    /// Move the `SessionMissingInput` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `HostTestAssertionTag::SessionMissingInput`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_session_missing_input_unchecked(&mut self) -> RocStr {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.session_missing_input) }
     }
 
     /// Borrow the `Status` payload without creating another owner.
@@ -6117,6 +6282,43 @@ unsafe impl RocRelease<HostAuthIdResult> for HostAuthIdResultRelease {
     }
 }
 
+impl HostAuthCheckResult {
+    /// Recursively decrement Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must own one live Roc reference for each refcounted payload.
+    pub unsafe fn decref(self, roc_host: &RocHost) {
+        let value = self;
+        let _ = roc_host;
+        match value.tag {
+            HostAuthCheckResultTag::Err => {},
+            HostAuthCheckResultTag::Ok => {},
+        }
+    }
+
+    /// Increment Roc-owned payloads.
+    ///
+    /// # Safety
+    /// `self` must point at live Roc allocations. The retained references must
+    /// be balanced by later decrefs.
+    pub unsafe fn incref(self, amount: isize) {
+        let value = self;
+        let _ = amount;
+        match value.tag {
+            HostAuthCheckResultTag::Err => {},
+            HostAuthCheckResultTag::Ok => {},
+        }
+    }
+}
+
+pub struct HostAuthCheckResultRelease;
+
+unsafe impl RocRelease<HostAuthCheckResult> for HostAuthCheckResultRelease {
+    unsafe fn release(value: HostAuthCheckResult, roc_host: &RocHost) {
+        unsafe { value.decref(roc_host); }
+    }
+}
+
 impl HostAuthUserResult {
     /// Recursively decrement Roc-owned payloads.
     ///
@@ -7354,6 +7556,10 @@ impl HostTestAssertion {
                 let payload = unsafe { value.take_payload_session_has_input_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
+            HostTestAssertionTag::SessionMissingInput => {
+                let payload = unsafe { value.take_payload_session_missing_input_unchecked() };
+                unsafe { payload.decref(roc_host); }
+            },
             HostTestAssertionTag::Status => {},
         }
     }
@@ -7413,6 +7619,10 @@ impl HostTestAssertion {
             },
             HostTestAssertionTag::SessionHasInput => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_session_has_input_unchecked()) };
+                unsafe { payload.incref(amount); }
+            },
+            HostTestAssertionTag::SessionMissingInput => {
+                let payload = unsafe { core::ptr::read(value.borrow_payload_session_missing_input_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
             HostTestAssertionTag::Status => {},
@@ -8178,6 +8388,10 @@ unsafe extern "C" {
     ///     unsafe { arg0.decref(roc_host); }
     ///     unsafe { arg1.decref(roc_host); }
     pub fn roc_auth_attempt(arg0: RocStr, arg1: RocStr) -> u64;
+
+    /// Hosted symbol for HostAuth.check!
+    /// Roc signature: {} => Try(Bool, U64)
+    pub fn roc_auth_check() -> HostAuthCheckResult;
 
     /// Hosted symbol for HostAuth.deny!
     /// Roc signature: {} => U64

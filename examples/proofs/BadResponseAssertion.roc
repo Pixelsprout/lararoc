@@ -20,6 +20,7 @@ application = Application.{
 			_ = Test.post("/notes").form({ title: "", body: "Milk" }).send!()
 				.assert_invalid!(["body"])
 				.assert_session_has_input!("body", "Bread")
+				.assert_session_missing_input!("body")
 				.assert_invalid!(["title"])
 			Ok({})
 		}),

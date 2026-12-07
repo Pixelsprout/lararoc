@@ -91,6 +91,13 @@ Logins := [].{
 		Ok({})
 	})
 
+	intended_without_a_kept_page_goes_to_the_named_route : Test
+	intended_without_a_kept_page_goes_to_the_named_route = Test.new("Redirect.intended with no kept page goes to the named route", |{}| {
+		_ = ann!()?
+		_ = Test.post("/login").form({ email: "ann@example.com", password: "secret-pass" }).send!().assert_redirect_to!("/welcome")
+		Ok({})
+	})
+
 	the_share_reads_the_logged_in_user : Test
 	the_share_reads_the_logged_in_user = Test.new("the Inertia share reads the logged-in user with Auth.user!", |{}| {
 		user = ann!()?

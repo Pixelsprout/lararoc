@@ -7,10 +7,10 @@ NoteCrud := [].{
 	the_index_lists_my_notes_newest_first_15_per_page : Test
 	the_index_lists_my_notes_newest_first_15_per_page = Test.new("the index lists my notes newest first 15 per page", |{}| {
 		user = User.factory().create!()?
-		_ = Note.factory().state(Note.owned_by(user)).count(20).create!()?
+		_ = Note.factory_for(user).count(20).create!()?
 		_ = Note.factory().count(3).create!()?
 		Test.travel!(Seconds(1))
-		newest = Note.factory().state(Note.owned_by(user)).state(|n| { ..n, title: "Newest" }).create!()?
+		newest = Note.factory_for(user).state(|n| { ..n, title: "Newest" }).create!()?
 		_ = Test.request("/notes")
 			.acting_as(user)
 			.send!()
@@ -26,7 +26,7 @@ NoteCrud := [].{
 	page_two_has_the_rest : Test
 	page_two_has_the_rest = Test.new("page two has the rest", |{}| {
 		user = User.factory().create!()?
-		_ = Note.factory().state(Note.owned_by(user)).count(20).create!()?
+		_ = Note.factory_for(user).count(20).create!()?
 		_ = Test.request("/notes?page=2")
 			.acting_as(user)
 			.send!()
@@ -78,7 +78,7 @@ NoteCrud := [].{
 	a_user_updates_a_note : Test
 	a_user_updates_a_note = Test.new("a user updates a note", |{}| {
 		user = User.factory().create!()?
-		note = Note.factory().state(Note.owned_by(user)).create!()?
+		note = Note.factory_for(user).create!()?
 		_ = Test.put("/notes/${note.id.to_str()}")
 			.acting_as(user)
 			.form({ title: "Renamed", body: "New body" })
@@ -95,7 +95,7 @@ NoteCrud := [].{
 	a_user_deletes_a_note : Test
 	a_user_deletes_a_note = Test.new("a user deletes a note", |{}| {
 		user = User.factory().create!()?
-		note = Note.factory().state(Note.owned_by(user)).create!()?
+		note = Note.factory_for(user).create!()?
 		_ = Test.delete("/notes/${note.id.to_str()}")
 			.acting_as(user)
 			.follow_redirects()

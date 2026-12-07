@@ -37,6 +37,7 @@ HostTest := [].{
 		RedirectTo(Str),
 		Invalid(List(Str)),
 		SessionHasInput({ key : Str, value : Str }),
+		SessionMissingInput(Str),
 		Authenticated,
 		Guest,
 	]

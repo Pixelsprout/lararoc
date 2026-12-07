@@ -29,8 +29,9 @@ A user registers, logs in, and logs out. A logged-in user lists their notes, new
 | --- | --- |
 | `main.roc` | The bootstrap file. |
 | `models/User.roc` | The user model, its guard provider, and its factory. |
-| `models/Note.roc` | The note model, its query verbs, its factory, and `owned_by`. |
-| `database/` | The migrations and the seeder. |
+| `models/Note.roc` | The note model, its query verbs, and its factories `factory` and `factory_for`. |
+| `database/migrations/` | One `M<timestamp>_<name>.roc` file for each migration, and `Migrations.roc` with `all`. |
+| `database/Seeder.roc` | The seeder. |
 | `routes/Web.roc` | The guest routes, the authenticated routes with the seven note routes, and the fallback. |
 | `http/handlers/` | `Register` and `AuthenticatedSession`, with the Breeze names, and the seven `Notes` handlers. `show`, `edit`, `update`, and `destroy` call `Auth.authorize!`. |
 | `http/middleware/HandleInertiaRequests.roc` | The shared prop `auth.user`. |

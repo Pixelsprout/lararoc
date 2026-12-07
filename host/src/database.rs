@@ -242,20 +242,16 @@ mod tests {
     /// The time of the application clock in `with_notes`.
     const NOW_SECONDS: i64 = 1_900_000_000;
 
-    /// Runs `body` in an application on a new sqlite file with four notes:
-    /// a (1 vote), b (2 votes, no body), c (3 votes), d (4 votes, no body). No note has an `updated_at`.
+    /// Runs `body` in an application on a new sqlite file with four notes.
     fn with_notes(name: &str, body: impl AsyncFnOnce() -> laravel::Result<()>) {
-        let dir = std::env::temp_dir().join(format!("roc-host-query-{}-{name}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let url = format!("sqlite://{}?mode=rwc", dir.join("database.sqlite").display());
+        let dir = crate::test_support::TempDir::new(&format!("query-{name}"));
+        let url = format!("sqlite://{}?mode=rwc", dir.path().join("database.sqlite").display());
         let application = laravel::Application::configure()
-            .for_testing(&dir)
+            .for_testing(dir.path())
             .with_envs([("DB_CONNECTION", "sqlite"), ("DATABASE_URL", url.as_str())])
             .create();
         application.travel_to(Timestamp::from_second(NOW_SECONDS).unwrap());
-        let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
-        runtime
+        crate::test_support::runtime()
             .block_on(application.scope(async || {
                 db::query!("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, votes INTEGER NOT NULL, body TEXT, updated_at DATETIME)")
                     .statement()
@@ -267,7 +263,6 @@ mod tests {
                 body().await
             }))
             .unwrap();
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn chain(conditions: Vec<(&str, Operator)>, orders: Vec<(&str, bool)>, limit: Option<u64>, offset: u64) -> Chain {

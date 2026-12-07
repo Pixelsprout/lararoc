@@ -6,6 +6,7 @@ use std::cell::Cell;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -29,6 +30,13 @@ struct Running {
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+
+/// Set for the whole command `test`, also between tests.
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+
+pub fn active() -> bool {
+    ACTIVE.load(Relaxed)
+}
 
 thread_local! {
     static QUIET: Cell<bool> = const { Cell::new(false) };
@@ -89,6 +97,7 @@ pub fn run(description: AppDescription) -> ExitCode {
         }
     }
     install_quiet_hook();
+    ACTIVE.store(true, Relaxed);
     let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().expect("no test runtime");
 
     let started = Instant::now();
@@ -269,8 +278,9 @@ fn json_value(text: &str) -> Result<serde_json::Value, String> {
     serde_json::from_str(text).map_err(|error| format!("the JSON body is not valid: {error}"))
 }
 
+/// Records the failure of a request that did not run.
 fn fail(failure: String) -> u64 {
-    running().as_mut().expect("no test is running").failures.push(failure);
+    record(failure);
     NOT_SENT
 }
 
@@ -335,22 +345,15 @@ pub fn send(call: Call) -> u64 {
         })
     };
     let response = response.and_then(|request| quietly(|| context::block_on(async move { Ok::<_, laravel::Error>(request.await) })));
+    let response = match response {
+        Ok(Ok(response)) => response,
+        Ok(Err(error)) => return fail(format!("{label} did not run: {error}")),
+        Err(message) => return fail(format!("{label} did not run: {message}")),
+    };
     let mut running = running();
     let running = running.as_mut().expect("no test is running");
-    match response {
-        Ok(Ok(response)) => {
-            running.responses.push(Slot { request: label, response, read: false });
-            (running.responses.len() - 1) as u64
-        }
-        Ok(Err(error)) => {
-            running.failures.push(format!("{label} did not run: {error}"));
-            NOT_SENT
-        }
-        Err(message) => {
-            running.failures.push(format!("{label} did not run: {message}"));
-            NOT_SENT
-        }
-    }
+    running.responses.push(Slot { request: label, response, read: false });
+    (running.responses.len() - 1) as u64
 }
 
 /// A check of `TestResponse`. `Json` holds JSON text.
@@ -370,8 +373,13 @@ pub enum Assertion {
     Invalid(Vec<String>),
     /// `value` is JSON text.
     SessionHasInput { key: String, value: String },
+    SessionMissingInput(String),
     Authenticated,
     Guest,
+}
+
+fn platform_json(text: &str) -> serde_json::Value {
+    serde_json::from_str(text).expect("the platform sends JSON")
 }
 
 /// A failure is recorded, and the test goes on.
@@ -392,7 +400,7 @@ pub fn assert(id: u64, assertion: Assertion) {
             response.assert_ok();
         }
         Assertion::Json(expected) => {
-            let expected: serde_json::Value = serde_json::from_str(&expected).expect("the platform sends JSON");
+            let expected = platform_json(&expected);
             response.assert_json(expected);
         }
         Assertion::InertiaPage => {
@@ -406,11 +414,11 @@ pub fn assert(id: u64, assertion: Assertion) {
             response.assert_inertia().has_count(&path, count);
         }
         Assertion::InertiaEquals { path, value } => {
-            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            let value = platform_json(&value);
             response.assert_inertia().equals(&path, value);
         }
         Assertion::InertiaFlash { path, value } => {
-            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            let value = platform_json(&value);
             response.assert_inertia().flash(&path, value);
         }
         Assertion::Status(status) => {
@@ -432,8 +440,11 @@ pub fn assert(id: u64, assertion: Assertion) {
             response.assert_invalid(&fields.iter().map(String::as_str).collect::<Vec<_>>());
         }
         Assertion::SessionHasInput { key, value } => {
-            let value: serde_json::Value = serde_json::from_str(&value).expect("the platform sends JSON");
+            let value = platform_json(&value);
             response.assert_session_has_input(&key, value);
+        }
+        Assertion::SessionMissingInput(key) => {
+            response.assert_session_missing_input(&key);
         }
         Assertion::Authenticated => {
             response.assert_authenticated();
@@ -457,7 +468,7 @@ pub enum DatabaseAssertion {
 /// `Test.assert_database_has!` and its siblings. A failure is recorded, and the test goes on.
 pub fn assert_database(table: String, assertion: DatabaseAssertion) {
     let application = running().as_ref().expect("no test is running").application.clone();
-    let columns = |text: &str| serde_json::from_str::<serde_json::Value>(text).expect("the platform sends JSON");
+    let columns = platform_json;
     let checked = quietly(|| {
         let assertion = match &assertion {
             DatabaseAssertion::Has(text) => application.assert_database_has(&table, columns(text)),

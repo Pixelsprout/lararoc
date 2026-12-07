@@ -1,7 +1,7 @@
 use std::mem::ManuallyDrop;
 
-use super::{roc_host, roc_str};
-use crate::{context, failure};
+use super::{list_to_roc, roc_host, roc_str, try_to_roc};
+use crate::context;
 use crate::database::{self, Cell, Chain, Column, Kind, Operator, Pair, Verb};
 use crate::roc_platform_abi::{
     self as abi, BigIntegerOrBooleanOrDoubleOrNullOrTextOrTimestamp as RocCell,
@@ -50,10 +50,9 @@ pub(super) fn cell_to_roc(cell: Cell) -> RocCell {
     RocCell { payload, tag }
 }
 
-// Each cell moves into the list, so the shallow copy of `from_slice` makes no second owner.
 pub(super) fn row_to_roc(cells: Vec<Cell>) -> RocList<RocCell> {
     let cells: Vec<RocCell> = cells.into_iter().map(cell_to_roc).collect();
-    unsafe { RocList::from_slice(&cells, roc_host()) }
+    list_to_roc(&cells)
 }
 
 fn cells_from_roc(cells: &RocList<RocCell>) -> Vec<Cell> {
@@ -147,17 +146,10 @@ pub extern "C" fn roc_db_first(
     columns: RocList<HostDbFirstArg2>,
 ) -> HostDbFirstResult {
     let (table, pairs, columns) = query_arguments(table, pairs, columns);
-    match context::block_on(database::first(table, pairs, columns)) {
-        Ok(row) => {
-            let rows: Vec<RocList<RocCell>> = row.into_iter().map(row_to_roc).collect();
-            let list = unsafe { RocList::from_slice(&rows, roc_host()) };
-            HostDbFirstResult { payload: HostDbFirstResultPayload { ok: ManuallyDrop::new(list) }, tag: HostDbFirstResultTag::Ok }
-        }
-        Err(error) => HostDbFirstResult {
-            payload: HostDbFirstResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbFirstResultTag::Err,
-        },
-    }
+    try_to_roc!(context::block_on(database::first(table, pairs, columns)), HostDbFirstResult, HostDbFirstResultPayload, HostDbFirstResultTag, |row| {
+        let rows: Vec<RocList<RocCell>> = row.into_iter().map(row_to_roc).collect();
+        ManuallyDrop::new(list_to_roc(&rows))
+    })
 }
 
 #[unsafe(no_mangle)]
@@ -167,16 +159,7 @@ pub extern "C" fn roc_db_create(
     columns: RocList<HostDbFirstArg2>,
 ) -> HostDbCreateResult {
     let (table, pairs, columns) = query_arguments(table, pairs, columns);
-    match context::block_on(database::create(table, pairs, columns)) {
-        Ok(row) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { ok: ManuallyDrop::new(row_to_roc(row)) },
-            tag: HostDbCreateResultTag::Ok,
-        },
-        Err(error) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbCreateResultTag::Err,
-        },
-    }
+    row_result(context::block_on(database::create(table, pairs, columns)))
 }
 
 #[unsafe(no_mangle)]
@@ -190,17 +173,10 @@ pub extern "C" fn roc_db_query(chain: HostDbQueryArg0, columns: RocList<HostDbFi
         RocVerb::Count => Verb::Count,
         RocVerb::Exists => Verb::Exists,
     };
-    match context::block_on(database::query(chain, rust_columns, verb)) {
-        Ok(found) => {
-            let rows: Vec<RocList<RocCell>> = found.rows.into_iter().map(row_to_roc).collect();
-            let ok = HostDbQueryOk { count: found.count, rows: unsafe { RocList::from_slice(&rows, roc_host()) } };
-            HostDbQueryResult { payload: HostDbQueryResultPayload { ok: ManuallyDrop::new(ok) }, tag: HostDbQueryResultTag::Ok }
-        }
-        Err(error) => HostDbQueryResult {
-            payload: HostDbQueryResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbQueryResultTag::Err,
-        },
-    }
+    try_to_roc!(context::block_on(database::query(chain, rust_columns, verb)), HostDbQueryResult, HostDbQueryResultPayload, HostDbQueryResultTag, |found| {
+        let rows: Vec<RocList<RocCell>> = found.rows.into_iter().map(row_to_roc).collect();
+        ManuallyDrop::new(HostDbQueryOk { count: found.count, rows: list_to_roc(&rows) })
+    })
 }
 
 fn pairs_from_roc(pairs: RocList<HostDbFirstArg1>) -> Vec<Pair> {
@@ -210,13 +186,11 @@ fn pairs_from_roc(pairs: RocList<HostDbFirstArg1>) -> Vec<Pair> {
 }
 
 fn count_result(result: laravel::Result<u64>) -> HostDbDeleteResult {
-    match result {
-        Ok(count) => HostDbDeleteResult { payload: HostDbDeleteResultPayload { ok: ManuallyDrop::new(count) }, tag: HostDbDeleteResultTag::Ok },
-        Err(error) => HostDbDeleteResult {
-            payload: HostDbDeleteResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbDeleteResultTag::Err,
-        },
-    }
+    try_to_roc!(result, HostDbDeleteResult, HostDbDeleteResultPayload, HostDbDeleteResultTag, |count| ManuallyDrop::new(count))
+}
+
+fn row_result(result: laravel::Result<Vec<Cell>>) -> HostDbCreateResult {
+    try_to_roc!(result, HostDbCreateResult, HostDbCreateResultPayload, HostDbCreateResultTag, |row| ManuallyDrop::new(row_to_roc(row)))
 }
 
 #[unsafe(no_mangle)]
@@ -253,26 +227,11 @@ pub extern "C" fn roc_db_update_row(
     columns: RocList<HostDbFirstArg2>,
 ) -> HostDbCreateResult {
     let (table, pairs, columns) = query_arguments(table, pairs, columns);
-    match context::block_on(database::update_row(table, id, pairs, columns)) {
-        Ok(row) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { ok: ManuallyDrop::new(row_to_roc(row)) },
-            tag: HostDbCreateResultTag::Ok,
-        },
-        Err(error) => HostDbCreateResult {
-            payload: HostDbCreateResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbCreateResultTag::Err,
-        },
-    }
+    row_result(context::block_on(database::update_row(table, id, pairs, columns)))
 }
 
 fn unit_result(result: laravel::Result<()>) -> HostDbBeginResult {
-    match result {
-        Ok(()) => HostDbBeginResult { payload: HostDbBeginResultPayload { ok: [] }, tag: HostDbBeginResultTag::Ok },
-        Err(error) => HostDbBeginResult {
-            payload: HostDbBeginResultPayload { err: ManuallyDrop::new(failure::keep(error)) },
-            tag: HostDbBeginResultTag::Err,
-        },
-    }
+    try_to_roc!(result, HostDbBeginResult, HostDbBeginResultPayload, HostDbBeginResultTag, |()| [])
 }
 
 #[unsafe(no_mangle)]
