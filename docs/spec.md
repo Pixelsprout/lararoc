@@ -233,14 +233,31 @@ not a check.
 
 ### The handler type
 
-Every handler has one type (ADR 0002):
+A handler states its outcome type (ADR 0002, ADR 0024):
 
 ```roc
-Handler : Request => Try(Response, Laravel.Error)
+Route.Handler(out) : Request => Try(out, Laravel.Error)
+Route.get : Str, Route.Handler(out) -> Route where [out.to_response : out -> Response]
+```
+
+- `out` is `Inertia.Page`, `Redirect`, or `Response`. Each has a `to_response` method.
+- Use the narrowest type: `Inertia.Page` for a page, `Redirect` for a redirect. A handler with two
+  outcomes, or a JSON or text body, returns `Response`. It calls `.to_response()` on a page or a
+  redirect.
+- `get`, `post`, `put`, `patch`, `delete`, `any`, and `fallback` take the same handler type. Each
+  calls `to_response` on the success value. The route stores `Route.Handler(Response)`, so one
+  `List(Route)` holds every outcome type. The host ABI does not change.
+- A success value with no `to_response` is a compile error.
+
+```roc
+show! : Request => Try(Inertia.Page, Laravel.Error)
+store! : Request => Try(Redirect, Laravel.Error)
+either! : Request => Try(Response, Laravel.Error)
+either! = |request| if request.path() == "/done" { Ok(Redirect.to("/").to_response()) } else { Ok(Inertia.render("Form", {}).to_response()) }
 ```
 
 A handler that does not read the request still takes it: `|_request|`. An inline lambda is legal
-in a route.
+in a route, and needs no annotation: `Route.get("/", |_request| Ok(Redirect.to("/notes")))`.
 
 ### The error union
 
@@ -269,12 +286,15 @@ conversion. An app's own error tag cannot leave a handler. Convert it where it o
 reserve!(id) ? |OutOfStock| Abort(409)
 ```
 
-`Laravel.abort : U16 -> Try(a, [Abort(U16)])` works as a whole body and inside a body:
+`Laravel.abort : U16 -> Try(Response, [Abort(U16)])` works as a whole body and inside a body:
 
 ```roc
 Route.fallback(|_request| Laravel.abort(404))
 if !allowed { Laravel.abort(403)? }
 ```
+
+The success type is `Response`, because a generic one leaves `out` unresolved in the fallback
+above. A `Page` or `Redirect` handler returns `Err(Abort(404))` as its whole body.
 
 A Roc `crash` is not contained. The host reports the message and the route through the Laravel
 reporter, and ends the process. `Try` is the only recoverable path.
@@ -362,21 +382,26 @@ Unique(Str, Str)]`. The host maps each tag to one `laravel-rust` rule.
 
 ### The response
 
-`Response` is pure data. A constructor returns a bare `Response`, so a handler wraps it:
-`Ok(Inertia.render(..))`.
+`Response`, `Inertia.Page`, and `Redirect` are pure data. A constructor returns a bare value, so
+a handler wraps it: `Ok(Inertia.render(..))`. `Page` and `Redirect` hold a `Response`, and their
+modifiers change it (ADR 0024).
 
 | Constructor or modifier | Result |
 | --- | --- |
-| `Response.json(value)` | JSON body. `value` satisfies `Json.Encodable([])`. |
-| `Response.text(text)` | Plain text body. |
-| `Inertia.render(component, props)` | An Inertia page. See section 7. |
-| `Redirect.to(path)` | A redirect to a path. |
-| `Redirect.route(name, params)` | A redirect to a named route. The host resolves the URL. |
-| `Redirect.intended(name, params)` | A redirect to the page that `Authenticate` kept, else to the named route. See section 11. |
-| `.status(code)` | Sets the status. |
-| `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. |
-| `.flash(key, value)` | Adds a page flash entry. `value` satisfies `Json.Encodable([])`. A second `.flash` of the same key replaces the value. |
+| `Response.json(value)` | A `Response` with a JSON body. `value` satisfies `Json.Encodable([])`. |
+| `Response.text(text)` | A `Response` with a plain text body. |
+| `Inertia.render(component, props)` | An `Inertia.Page`. See section 7. |
+| `Redirect.to(path)` | A `Redirect` to a path. |
+| `Redirect.route(name, params)` | A `Redirect` to a named route. The host resolves the URL. |
+| `Redirect.intended(name, params)` | A `Redirect` to the page that `Authenticate` kept, else to the named route. See section 11. |
+| `.status(code)` | Sets the status. On a `Response`, a `Page`, or a `Redirect`. |
+| `.header(name, value)` | Sets a header. It replaces each header with the same name, in any case. On a `Response`, a `Page`, or a `Redirect`. |
+| `.flash(key, value)` | Adds a page flash entry. `value` satisfies `Json.Encodable([])`. A second `.flash` of the same key replaces the value. On a `Response`, a `Page`, or a `Redirect`. |
+| `.to_response()` | The `Response` of a `Page` or a `Redirect`. On a `Response`, the same value. |
 | `response.find_header(name)` | `Try(Str, [NotFound])`, the first value of a header. Names match in any case. |
+
+`Response.inertia` and `Response.redirect_*` are the constructors that `Inertia.render` and
+`Redirect` use. They are public because they are in another module. An app does not call them.
 
 `response.status` and `response.headers` are the fields that a middleware reads. `headers` is a
 `List({ name : Str, value : Str })`.
@@ -461,7 +486,7 @@ URL building (ADR 0006):
 ### Inertia
 
 ```roc
-Inertia.render : Str, props -> Response where [props.Json.Encodable([])]
+Inertia.render : Str, props -> Inertia.Page where [props.Json.Encodable([])]
 Inertia.middleware : Inertia.Options(props) -> Middleware
 Inertia.Options(props) : { share! : Request => Try(props, Laravel.Error), error_page : Str }
 ```
@@ -918,7 +943,7 @@ Auth.logout! : () => Try({}, Laravel.Error)
 Auth.id! : () => Try(I64, Laravel.Error)
 Auth.user! : () => Try(Try(a, [Guest]), Laravel.Error)
 	where [a.parser_for : Row.Format -> Row.Parser(a), a.table : () -> Str]
-Redirect.intended : Str, params -> Response where [params.Json.Encodable([])]
+Redirect.intended : Str, params -> Redirect where [params.Json.Encodable([])]
 ```
 
 - `Auth.attempt!` checks the password and logs the user in. A mismatch is the `laravel-rust`
@@ -944,7 +969,7 @@ Redirect.intended : Str, params -> Response where [params.Json.Encodable([])]
   throttle do not exist yet.
 
 ```roc
-store! : Request => Try(Response, Laravel.Error)
+store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
 	credentials : { email : Str, password : Str }
 	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
@@ -981,7 +1006,7 @@ update : User, Note -> Auth.Access
 update = |user, note| if note.user_id == user.id Allow else Deny
 
 # http/handlers/Notes.roc
-update! : Request => Try(Response, Laravel.Error)
+update! : Request => Try(Redirect, Laravel.Error)
 update! = |request| {
 	note : Note
 	note = request.model!("note")?
@@ -1309,10 +1334,9 @@ Channels := [].{
 import pf.Inertia
 import pf.Laravel
 import pf.Request
-import pf.Response
 
 Welcome := [].{
-	show! : Request => Try(Response, Laravel.Error)
+	show! : Request => Try(Inertia.Page, Laravel.Error)
 	show! = |_request| Ok(Inertia.render("Welcome", { laravelVersion: Laravel.version!() }))
 }
 ```
@@ -2029,9 +2053,9 @@ prevent a later addition, the line says so.
   for app middleware. The `Middleware` type must not prevent them.
 - `request.route_name()` and `route_is`.
 - Lazy, optional, deferred, merge, once, scroll, and live props, and large integer precision. The
-  `Response` type must not prevent `Inertia.render(..).defer(..)`.
+  `Inertia.Page` type must not prevent `Inertia.render(..).defer(..)`.
 - The session methods `pull`, `now`, `reflash`, `keep`, `all`, `flush`, `old`, and
-  `Redirect.to(..).with(..)`. The `Response` type must not prevent `.with`.
+  `Redirect.to(..).with(..)`. The `Redirect` type must not prevent `.with`.
 - A Roc `make:migration`, a schema squash in Roc, `schema:dump --prune`, a `down` migration, and
   an effectful migration body. `Migration` is opaque, so `Migration.run(name, migrate!)` can come
   later.
