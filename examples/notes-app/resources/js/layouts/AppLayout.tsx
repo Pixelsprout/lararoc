@@ -1,10 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { useFlashToast } from '@/hooks/use-flash-toast';
 import type { SharedProps } from '@/types';
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
     const { auth } = usePage<SharedProps>().props;
+    const [toast, dismiss] = useFlashToast();
 
     return (
         <div className="min-h-screen bg-neutral-50 text-neutral-900">
@@ -27,6 +29,18 @@ export default function AppLayout({ title, children }: { title: string; children
                 <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
                 {children}
             </main>
+            {toast && (
+                <div
+                    role="status"
+                    className="fixed right-6 bottom-6 flex items-center gap-4 rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg data-[type=error]:border-red-600"
+                    data-type={toast.type}
+                >
+                    <span>{toast.message}</span>
+                    <button type="button" onClick={dismiss} className="text-neutral-500" aria-label="Dismiss">
+                        ×
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

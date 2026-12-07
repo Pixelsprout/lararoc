@@ -4,6 +4,7 @@ import pf.Application
 import pf.Auth
 import pf.Middleware
 import database/CacheTables
+import database/Notes
 import database/Seeder
 import database/Users
 import http/middleware/HandleInertiaRequests
@@ -20,7 +21,7 @@ application = Application.{
 		web: [Middleware.append(HandleInertiaRequests.middleware)],
 	},
 	auth: Auth.session(User.auth),
-	migrations: [Users.migration, CacheTables.migration],
+	migrations: [Users.migration, CacheTables.migration, Notes.migration],
 	seeder: Seeder.run!,
 	tests: Tests.all,
 }
