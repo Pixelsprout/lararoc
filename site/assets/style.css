@@ -1,0 +1,173 @@
+/* Geist and Geist Mono are under the SIL Open Font License: see fonts/OFL.txt. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #ffffff;
+  --text: #1c1c21;
+  --body: #33333b;
+  --faded: #55555e;
+  --line: #ecebf3;
+  --accent: #7c38f5;
+  --link: #6325db;
+  --link-hover: #4b3a80;
+  --callout-bg: #f5f4fb;
+  --callout-border: #e4dff6;
+  --warning: #b42338;
+  --warning-bg: #fdf3f4;
+  --warning-border: #f6dade;
+  --code-bg: #1c1c21;
+  --code-border: #1c1c21;
+  --code-text: #e6e4f0;
+  --code-keyword: #c4a7ff;
+  --code-string: #8fd4a8;
+  --code-number: #f2c48d;
+  --code-comment: #7d7a90;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151517;
+    --text: #f2f2f5;
+    --body: #d6d6dc;
+    --faded: #a9a9b4;
+    --line: #2a2a33;
+    --accent: #9c7cea;
+    --link: #b79df7;
+    --link-hover: #d4c4fb;
+    --callout-bg: #1d1a2b;
+    --callout-border: #332c4d;
+    --warning: #fc7a7a;
+    --warning-bg: #2a1a1e;
+    --warning-border: #4a262d;
+    --code-bg: #1c1c21;
+    --code-border: #2a2a33;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.7; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+a:hover { color: var(--link-hover); }
+:target, [name] { scroll-margin-top: 24px; }
+
+.top-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 18px 40px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.brand:hover { color: var(--text); }
+.brand span { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+.project-links { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 500; }
+.project-links a { color: var(--faded); text-decoration: none; }
+.project-links a:hover, .project-links a[aria-current] { color: var(--text); }
+.menu-link { display: none; }
+
+.layout {
+  display: flex; flex-wrap: wrap; gap: 0 48px;
+  max-width: 1280px; margin: 0 auto; padding: 0 40px;
+}
+
+.sidebar { flex: 1 1 200px; max-width: 230px; padding: 40px 0; font-size: 14.5px; }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar > ul > li { margin-bottom: 24px; }
+.nav-group { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-weight: 600; color: var(--text); }
+.nav-group .icon { flex: none; color: var(--accent); }
+.sidebar li li { padding-left: 24px; margin-bottom: 6px; line-height: 1.5; }
+.sidebar li li a { color: var(--faded); text-decoration: none; }
+.sidebar li li a:hover { color: var(--text); }
+.sidebar a[aria-current="page"] { color: var(--link); font-weight: 600; }
+
+.content { flex: 999 1 520px; min-width: 0; max-width: 720px; padding: 32px 0 64px; font-size: 16.5px; color: var(--body); }
+.content h1, .content h2, .content h3, .content h4 { color: var(--text); }
+.content h1 { font-size: 44px; line-height: 1.15; margin: 8px 0 28px; letter-spacing: -0.025em; font-weight: 700; }
+.content h2 { font-size: 28px; line-height: 1.25; margin: 44px 0 14px; letter-spacing: -0.015em; font-weight: 700; }
+.content h3 { font-size: 21px; line-height: 1.3; margin: 32px 0 10px; font-weight: 600; }
+.content h4 { font-size: 17px; margin: 24px 0 8px; font-weight: 600; }
+.content p, .content ul, .content ol { margin: 0 0 18px; }
+.content li { margin-bottom: 4px; }
+/* The guide puts an empty anchor paragraph before each heading. */
+.content p:has(> a[name]:only-child:empty) { margin: 0; }
+.content h1 + p:has(> a[name]:only-child:empty) + h2 { margin-top: 0; }
+
+code, samp { font-family: var(--font-mono); font-variant-ligatures: none; }
+:not(pre) > code { font-size: 0.88em; color: var(--link); }
+pre {
+  margin: 0 0 24px; padding: 20px 24px; overflow-x: auto;
+  background: var(--code-bg); color: var(--code-text); border: 1px solid var(--code-border); border-radius: 12px;
+  font-size: 14px; line-height: 1.65; tab-size: 4;
+}
+pre code, pre samp { font-size: inherit; color: inherit; background: none; padding: 0; }
+
+/* basic-ssg gives Roc code short classes, and JSON and HTML code TextMate scope classes. */
+.language-roc .kw, pre .entity.name.tag { color: var(--code-keyword); }
+.language-roc .str, pre .string { color: var(--code-string); }
+.language-roc .number, pre .constant { color: var(--code-number); }
+.language-roc .comment { color: var(--code-comment); font-style: italic; }
+
+table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0 0 24px; font-size: 15px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 16px 8px 0; text-align: left; vertical-align: top; }
+th { color: var(--text); font-weight: 600; }
+
+blockquote {
+  margin: 0 0 24px; padding: 16px 20px 16px 56px; position: relative;
+  background: var(--callout-bg); border: 1px solid var(--callout-border); border-radius: 12px;
+  font-size: 15.5px;
+}
+blockquote p { margin: 0 0 8px; }
+blockquote p:last-child { margin-bottom: 0; }
+.callout::before {
+  content: ""; position: absolute; left: 20px; top: 19px; width: 22px; height: 22px;
+  background: var(--accent);
+  -webkit-mask: var(--callout-icon) center / contain no-repeat;
+  mask: var(--callout-icon) center / contain no-repeat;
+}
+.callout.note { --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E"); }
+.callout.warning {
+  background: var(--warning-bg); border-color: var(--warning-border);
+  --callout-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.1 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4M12 17h.01'/%3E%3C/svg%3E");
+}
+.callout.warning::before { background: var(--warning); }
+.callout-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+.on-this-page {
+  flex: 1 1 180px; max-width: 200px; padding: 44px 0; font-size: 13.5px;
+  align-self: flex-start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto;
+}
+.on-this-page > p { margin: 0 0 10px; font-weight: 600; color: var(--text); }
+.on-this-page ul { list-style: none; margin: 0; padding: 0; }
+.on-this-page > ul { border-left: 1px solid var(--line); padding-left: 14px; }
+.on-this-page li { margin: 0 0 7px; line-height: 1.45; }
+.on-this-page li ul { padding: 7px 0 0 12px; }
+.on-this-page a { color: var(--faded); text-decoration: none; }
+.on-this-page a:hover { color: var(--link); }
+
+@media (max-width: 1100px) {
+  .on-this-page { display: none; }
+}
+@media (max-width: 760px) {
+  .top-bar { padding: 14px 20px; }
+  .project-links { gap: 18px; }
+  .menu-link { display: inline; }
+  .layout { flex-direction: column; flex-wrap: nowrap; padding: 0 20px; }
+  .content { order: 1; padding-top: 16px; }
+  .sidebar { order: 2; max-width: none; padding: 24px 0 48px; border-top: 1px solid var(--line); }
+  .content h1 { font-size: 34px; }
+  .content h2 { font-size: 24px; }
+}

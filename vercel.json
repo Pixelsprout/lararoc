@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "bash site/install-roc.sh",
+  "buildCommand": "bash site/build.sh",
+  "outputDirectory": "_site",
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/", "destination": "/docs/installation", "permanent": false },
+    { "source": "/docs", "destination": "/docs/installation", "permanent": false },
+    { "source": "/docs/", "destination": "/docs/installation", "permanent": false }
+  ]
+}

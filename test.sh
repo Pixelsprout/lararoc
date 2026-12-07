@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs every test suite of the platform and the example apps. Run ./build.sh first.
+# Runs every test suite of the platform, the docs site and the example apps. Run ./build.sh first.
 set -u
 cd "$(dirname "$0")"
 ROOT=$(pwd)
@@ -14,6 +14,9 @@ expect() {
 
 step "host tests"
 (set -o pipefail; cd "$ROOT/host" && cargo test --release --lib --locked 2>&1 | grep -E '^test |panicked|^error') || fail "host tests"
+
+step "docs site: page tests"
+roc test "$ROOT/site/Page.roc" || fail "docs site page tests"
 
 for app in examples/*/; do
 	cd "$ROOT/$app"

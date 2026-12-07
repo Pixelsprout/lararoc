@@ -7,7 +7,7 @@
 node_modules/
 /examples/*/app
 /.claude/
-/guide/assets/logo
-/guide/_site
+/_site/
+/.roc/
 /.agents/
 /.scratch/

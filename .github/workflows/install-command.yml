@@ -1,11 +1,11 @@
 name: Install command
 
 # Points the roc install command in guide/installation.md at the installer bundle
-# of the latest release, sets the Roc version that the guide names to the version
-# that the installer checks for, then deploys the guide.
+# of the latest release, and sets the Roc version that the guide names to the version
+# that the installer checks for. Vercel deploys the site from the commit on main.
 #
 # A release that a workflow publishes with GITHUB_TOKEN starts no `release` event,
-# so the release workflow calls this one with `uses:` and the tag.
+# so a workflow that publishes releases must call this one with `uses:` and the tag.
 
 on:
   release:
@@ -24,7 +24,6 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: install-command
@@ -65,7 +64,6 @@ jobs:
           echo "roc=$roc" >>"$GITHUB_OUTPUT"
 
       - name: Point the guide at the bundle
-        id: update
         if: steps.find.outputs.url != ''
         env:
           URL: ${{ steps.find.outputs.url }}
@@ -85,9 +83,3 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -am "docs: install the installer and Roc version of $TAG"
           git push origin HEAD:main
-          echo "pushed=true" >>"$GITHUB_OUTPUT"
-
-      # A push with GITHUB_TOKEN does not start the Docs workflow, but a dispatch does.
-      - name: Deploy the guide
-        if: steps.update.outputs.pushed == 'true'
-        run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main

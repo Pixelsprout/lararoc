@@ -72,7 +72,10 @@ endorsed by Laravel Holdings Inc.
 ### Contributing
 
 To build the host from source, run `./build.sh`. Then run `./test.sh` to run
-the test suites of the host, the platform and the example apps.
+the test suites of the host, the platform, the docs site and the example apps.
+
+To build the docs site from the markdown in `guide/`, run `site/build.sh`.
+The script writes the pages to `_site/docs`.
 
 ## Getting started
 
