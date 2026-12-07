@@ -6,6 +6,7 @@
 *.sqlite-journal
 node_modules/
 /examples/*/app
-/.claude/worktrees
+/.claude/
 /guide/assets/logo
 /guide/_site
+/.agents/
