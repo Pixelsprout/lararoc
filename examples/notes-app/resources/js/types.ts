@@ -29,9 +29,3 @@ export interface Paginator<T> {
     to: number | null;
     links: { url: string | null; label: string; page: number | null; active: boolean }[];
 }
-
-/** The page flash `toast` that the note handlers send. */
-export interface Toast {
-    type: 'success' | 'info' | 'warning' | 'error';
-    message: string;
-}

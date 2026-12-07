@@ -1,7 +1,10 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
 import Field from '@/components/Field';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import AuthLayout from '@/layouts/AuthLayout';
 
 export default function Login() {
     const form = useForm({ email: '', password: '' });
@@ -12,19 +15,18 @@ export default function Login() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-neutral-50 px-6 text-neutral-900">
-            <Head title="Log in" />
-            <form onSubmit={submit} className="grid w-full max-w-sm gap-4 rounded-lg border border-neutral-200 bg-white p-6">
-                <h1 className="text-xl font-semibold">Log in to your account</h1>
+        <AuthLayout title="Log in to your account" description="Enter your email and password to log in.">
+            <form onSubmit={submit} className="grid gap-6">
                 <Field
                     label="Email"
                     name="email"
                     type="email"
                     autoComplete="email"
+                    placeholder="email@example.com"
                     required
                     autoFocus
                     value={form.data.email}
-                    onChange={(event) => form.setData('email', event.target.value)}
+                    onValueChange={(value) => form.setData('email', value)}
                     error={form.errors.email}
                 />
                 <Field
@@ -34,23 +36,20 @@ export default function Login() {
                     autoComplete="current-password"
                     required
                     value={form.data.password}
-                    onChange={(event) => form.setData('password', event.target.value)}
+                    onValueChange={(value) => form.setData('password', value)}
                     error={form.errors.password}
                 />
-                <button
-                    type="submit"
-                    disabled={form.processing}
-                    className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                >
+                <Button type="submit" className="w-full" disabled={form.processing}>
+                    {form.processing && <Spinner />}
                     Log in
-                </button>
-                <p className="text-center text-sm text-neutral-500">
+                </Button>
+                <p className="text-center text-sm text-muted-foreground">
                     No account?{' '}
-                    <Link href="/register" className="text-neutral-900 underline underline-offset-4">
+                    <Link href="/register" className="text-foreground underline underline-offset-4">
                         Register
                     </Link>
                 </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 }

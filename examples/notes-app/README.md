@@ -52,4 +52,6 @@ A user registers, logs in, and logs out. A logged-in user lists their notes, new
 
 Every page also gets `errors` (from Inertia) and `auth.user` (from the share). `auth.user` is `null` for a guest.
 
-A note write sends the page flash `toast: { type, message }`. The `use-flash-toast` hook in `resources/js/hooks` reads it, and `AppLayout` shows it. The page flash is not in the browser history, so a reload shows no toast.
+A note write sends the page flash `toast: { type, message }`. `AppLayout` mounts the kit `Toaster` (`components/ui/sonner.tsx`). Its `use-flash-toast` hook reads the flash and shows the toast. The page flash is not in the browser history, so a reload shows no toast.
+
+The pages use the shadcn `rust-react` kit components in `resources/js/components/ui`. Do not edit those files by hand. Run `npx shadcn add` to update them.

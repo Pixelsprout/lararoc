@@ -1,24 +1,55 @@
 import { Link, usePage } from '@inertiajs/react';
+import { LogOut, NotebookPen } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { useFlashToast } from '@/hooks/use-flash-toast';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { buttonVariants } from '@/components/ui/button';
+import { Toaster } from '@/components/ui/sonner';
 import type { SharedProps } from '@/types';
 
-export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+function initials(name: string): string {
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('');
+}
+
+export default function AppLayout({
+    title,
+    actions,
+    children,
+}: {
+    title: string;
+    actions?: ReactNode;
+    children: ReactNode;
+}) {
     const { auth } = usePage<SharedProps>().props;
-    const [toast, dismiss] = useFlashToast();
 
     return (
-        <div className="min-h-screen bg-neutral-50 text-neutral-900">
-            <header className="border-b border-neutral-200 bg-white">
-                <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-                    <Link href="/notes" className="font-semibold">
+        <div className="min-h-svh bg-background text-foreground">
+            <header className="border-b">
+                <nav className="mx-auto flex h-16 max-w-3xl items-center justify-between px-6">
+                    <Link href="/notes" className="flex items-center gap-2 font-medium">
+                        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                            <NotebookPen className="size-4" />
+                        </span>
                         Notes
                     </Link>
                     {auth.user && (
-                        <div className="flex items-center gap-4 text-sm">
-                            <span className="text-neutral-500">{auth.user.name}</span>
-                            <Link href="/logout" method="post" as="button" className="underline underline-offset-4">
+                        <div className="flex items-center gap-3 text-sm">
+                            <Avatar className="size-7">
+                                <AvatarFallback className="text-xs">{initials(auth.user.name)}</AvatarFallback>
+                            </Avatar>
+                            <span className="text-muted-foreground max-sm:hidden">{auth.user.name}</span>
+                            <Link
+                                href="/logout"
+                                method="post"
+                                as="button"
+                                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                            >
+                                <LogOut />
                                 Log out
                             </Link>
                         </div>
@@ -26,21 +57,13 @@ export default function AppLayout({ title, children }: { title: string; children
                 </nav>
             </header>
             <main className="mx-auto max-w-3xl px-6 py-8">
-                <h1 className="mb-6 text-2xl font-semibold">{title}</h1>
+                <div className="mb-6 flex items-center justify-between gap-4">
+                    <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
+                    {actions}
+                </div>
                 {children}
             </main>
-            {toast && (
-                <div
-                    role="status"
-                    className="fixed right-6 bottom-6 flex items-center gap-4 rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm shadow-lg data-[type=error]:border-red-600"
-                    data-type={toast.type}
-                >
-                    <span>{toast.message}</span>
-                    <button type="button" onClick={dismiss} className="text-neutral-500" aria-label="Dismiss">
-                        ×
-                    </button>
-                </div>
-            )}
+            <Toaster />
         </div>
     );
 }
