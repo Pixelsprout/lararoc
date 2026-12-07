@@ -4,6 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
+use laravel::axum::http::request::Parts;
 use laravel::http::header::HeaderName;
 use laravel::http::{HeaderValue, Middleware, MiddlewareConfig, MiddlewareGroup, Next, Request, Response};
 use laravel::inertia::{self, Props};
@@ -41,6 +42,7 @@ pub fn register(config: &mut MiddlewareConfig, groups: GroupsDescription) {
 fn append(target: &mut MiddlewareGroup, group: Group, index: u64, description: MiddlewareDescription) {
     if description.kind == "inertia" {
         let error_page = Some(description.error_page).filter(|page| !page.is_empty());
+        target.append(KeepParts);
         target.append(inertia::middleware(RocInertia { group, index, error_page }));
     } else {
         target.append(RocMiddleware { group, index });
@@ -58,7 +60,8 @@ impl Middleware for RocMiddleware {
         let snapshot = snapshot(&request);
         let input = validation_input(&request);
         let session = request.session().ok().cloned();
-        let context = Context::capture().with_session(&request).with_input(input).with_next(request, next);
+        let (request, parts) = copy_parts(request);
+        let context = Context::capture().with_session(&request).with_input(input).with_parts(parts).with_next(request, next);
         let (reply, held) = context::enter_with(context, move || bridge::middleware::handle(group, index, snapshot)).await?;
         if let bridge::Reply::Downstream { status, headers } = reply {
             let response = held.ok_or_else(|| laravel::abort_with(500, "a middleware returned a response that next.run! did not give"))?;
@@ -66,6 +69,29 @@ impl Middleware for RocMiddleware {
             return replace_headers(response, &headers);
         }
         crate::routing::respond(reply, session.as_ref())
+    }
+}
+
+/// `laravel-rust` keeps `Request::parts` private. The `Auth` effects need the parts, so the host
+/// takes a copy through `into_http`.
+fn copy_parts(request: Request) -> (Request, Parts) {
+    let (parts, body) = request.into_http().into_parts();
+    let copy = parts.clone();
+    (Request::from_http(laravel::axum::http::Request::from_parts(parts, body)), copy)
+}
+
+/// The parts for `share!`, which gets only `&Request`.
+#[derive(Clone)]
+struct SharedParts(Parts);
+
+/// Runs just before the Inertia middleware and gives its `share!` the request parts.
+struct KeepParts;
+
+impl Middleware for KeepParts {
+    async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
+        let (mut request, parts) = copy_parts(request);
+        request.extensions_mut().insert(SharedParts(parts));
+        Ok(next.run(request).await)
     }
 }
 
@@ -97,7 +123,10 @@ impl inertia::Middleware for RocInertia {
     fn share(&self, request: &Request) -> impl Future<Output = laravel::Result<Props>> + Send {
         let (group, index) = (self.group, self.index);
         let snapshot = snapshot(request);
-        let context = Context::capture().with_session(request);
+        let mut context = Context::capture().with_session(request);
+        if let Some(SharedParts(parts)) = request.extension::<SharedParts>() {
+            context = context.with_parts(parts.clone());
+        }
         async move {
             let (reply, _) = context::enter_with(context, move || bridge::middleware::share(group, index, snapshot)).await?;
             let bridge::Reply::Shared(shared) = reply else {

@@ -6,7 +6,6 @@ import pf.Middleware as PfMiddleware
 import pf.Redirect
 import pf.Route
 import pf.Test
-import http/Middleware
 
 ## Page checks that must fail. The command `test` must fail each test and print each failure.
 application : Application
@@ -19,7 +18,8 @@ application = Application.{
 		],
 	},
 	middleware: Application.Groups.{
-		web: [PfMiddleware.append(Middleware.inertia)],
+		# The proofs share reads `Auth.user!`, and this app has no session guard.
+		web: [PfMiddleware.append(Inertia.middleware({ share!: |_request| Ok({}), error_page: "Error" }))],
 	},
 	tests: [
 		# `flash` on a key that is only a prop fails, so it does not read the props.

@@ -934,8 +934,9 @@ Redirect.intended : Str, params -> Response where [params.Json.Encodable([])]
   annotated model, with no second query. A model whose `table()` is not the guard table is
   `Framework(failure)`.
 - A `Test.Call.acting_as` user is the logged-in user for `Auth.id!` and `Auth.user!`.
-- Each effect runs in a route handler. In a command, a seeder, a test body, an app middleware, or
-  the Inertia share, each effect is `Framework(failure)`.
+- Each effect runs in a route handler, an app middleware, or the Inertia `share!`. The share reads
+  the logged-in user with `Auth.user!`, as Breeze does. In a command, a seeder, or a test body, each
+  effect is `Framework(failure)`.
 - `Redirect.intended(name, params)` is pure. When the host builds the response, it pulls the
   session key `url.intended`, which `Authenticate` sets. If the key is missing, the host uses the
   URL of the named route. `params` are as `Redirect.route` takes them.
@@ -969,7 +970,7 @@ Auth.authorize! : (u, m -> Auth.Access), m => Try({}, Laravel.Error)
   JSON `{"message": "This action is unauthorized."}`, or the HTML error page.
 - A guest gets the same 403, and the ability does not run.
 - A user model whose `table()` is not the guard table is `Framework(failure)`, as with `Auth.user!`.
-- Outside a route handler, `Auth.authorize!` is `Framework(failure)`.
+- Outside a request, `Auth.authorize!` is `Framework(failure)`.
 - `authorize!` does not find the record. A missing record is a 404 from the lookup first.
 - `DenyWith(Str)`, `DenyAsNotFound`, `Auth.can!`, the `before` hook, abilities with no model or
   more arguments, a nullable user, and gates do not exist yet.
@@ -1789,6 +1790,7 @@ host/
   src/bridge/            the only module that touches Roc; one file per subsystem
 examples/example-app/    Part 2
 examples/proofs/         feature tests of spec behaviour that `example-app` does not use
+examples/notes-app/      the notes app: register, log in, log out (the "real CRUD app" milestone)
 tests/check/<case>/      an app that breaks rules, and the `roc check` message it must give
 tests/compile/           apps with a type error, and a line that the `roc check` output must contain
 tests/cors/  tests/inertia/  tests/postgres/   comparisons with the Rust example-app binary
