@@ -72,7 +72,7 @@ application = Application.{
 }
 ```
 
-If you leave out the `auth` field, the application has no guard. An auth effect in that application fails with a message that names `auth: Auth.session(User.auth)`.
+If you leave out the `auth` field, the application has no guard. An auth effect in that application fails. `Auth.user!` gives a message that names `auth: Auth.session(User.auth)`. The other effects give the framework message about a missing session guard.
 
 <a name="required-columns"></a>
 ### Required Columns
@@ -117,7 +117,7 @@ Route.group([Authenticate], [
 ]),
 ```
 
-`Authenticate` keeps the URL that the guest asked for in the session. After a login, `Redirect.intended` sends the user back to it.
+For a `GET` request, `Authenticate` keeps the URL that the guest asked for in the session. After a login, `Redirect.intended` sends the user back to it.
 
 `Authenticate` needs the session, so it works only on a route in the `web` group. The application check reports an `api` route with `Authenticate`. The [middleware documentation](middleware.md) describes the route middleware.
 
@@ -300,7 +300,7 @@ definition! = || Ok({
 <a name="the-passwordhash-type"></a>
 ### The PasswordHash Type
 
-`PasswordHash` is the column type of the `password` column. `Hash.make!` creates a `PasswordHash`, and a row read gives one. A `Str` in the `password` field of a create is a compile error, so a create cannot store a plain text password by mistake.
+`PasswordHash` is the column type of the `password` column. `Hash.make!` creates a `PasswordHash` from a plain text password, and a row read gives one. A `Str` in the `password` field of a create is a compile error, so a create cannot store a plain `Str` by mistake. Code can also build `PasswordHash.{ hash: ... }` directly, as a [policy test](authorization.md) does. Give it only a real hash.
 
 A `PasswordHash` writes to the database and has no JSON encoder. A record with a `PasswordHash` field cannot be a prop or a JSON response. The `remember_token` column has the type `Nullable(RememberToken)` for the same reason.
 

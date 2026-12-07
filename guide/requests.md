@@ -129,7 +129,7 @@ The same rules apply to the query string and to the body.
 <a name="body-limits"></a>
 ### Body Limits
 
-A body larger than 2 MB gives 413 before the handler runs. File uploads are not supported.
+A JSON or URL-encoded body larger than 2 MB gives 413 before the handler runs. A `multipart/form-data` body can be up to 16 MB, but its text fields count against the 2 MB limit. File uploads are not supported.
 
 <a name="validated-input"></a>
 ## Validated Input

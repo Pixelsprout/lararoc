@@ -32,18 +32,18 @@ Each Roc call runs on a thread of the tokio blocking pool. The pool has 512 thre
 <a name="the-benchmark-plan"></a>
 ### The benchmark plan
 
-Punyapal Shah [compared Laravel PHP, Laravel Go, and Laravel Rust](https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark) with one CRUD app for each. The Laravel Rust app is [basic-crud-rust](https://github.com/MrPunyapal/basic-crud-rust). It uses SQLite with WAL on, and a fixture of 10,000 posts. We will compare lararoc with that app:
+Punyapal Shah [compared Laravel PHP, Laravel Go, and Laravel Rust](https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark) with one CRUD app for each. The Laravel Rust app is [basic-crud-rust](https://github.com/MrPunyapal/basic-crud-rust). His runs used SQLite with WAL on, database sessions, and a fixture of 10,000 posts. The repository seeds 60 posts and does not include the fixture generator, so we will build the fixture from the description in the post. We will compare lararoc with that app:
 
-1. Port `basic-crud-rust` to lararoc. Keep the routes, the queries, the session driver, and the fixture.
+1. Port the routes of workloads A and B of `basic-crud-rust` to lararoc. Keep the queries, the session driver, and the fixture.
 2. Build `basic-crud-rust` against the Laravel Rust version that the lararoc release pins.
 3. Build `basic-crud-rust` with `cargo build --release`.
 4. Build the port with `roc build main.roc --output=app`. This command uses the LLVM backend, `--opt=speed`.
 5. Run one app at a time on one machine, over loopback.
 6. Run workload A, the HTML posts listing. Use 10 concurrent clients and two 60-second trials. Reverse the app order in the second trial.
-7. Run workload B, a JSON route that returns the 10 newest post IDs and titles. Use 10 concurrent clients and two 20-second trials.
-8. Record the p50, p95, and p99 latency and the requests per second of each app.
+7. Run workload B, a JSON route with no session that returns the IDs and titles of the 10 posts with the highest IDs. Add the same route to `basic-crud-rust`. Use 10 concurrent clients and two 20-second trials.
+8. Record the p50, p95, and p99 latency, the requests per second, the error rate, and the memory and CPU use of each app.
 
-The post does not name its load tool. Use one load tool for both apps, and name it with the results. Do not compare our numbers with the numbers in the post, because the post used a different machine.
+The post used its own Node.js load client, which it does not publish. Use one load tool for both apps, and name it with the results. Do not compare our numbers with the numbers in the post, because the post used a different machine.
 
 <a name="compile-times"></a>
 ## Compile times
@@ -63,7 +63,7 @@ A Laravel Rust app is a Rust crate, so each change is a Rust build. On the same 
 <a name="reloading"></a>
 ### Reloading
 
-lararoc has no hot reload for Roc code yet. After you change a `.roc` file, stop `roc main.roc serve` and start it again.
+lararoc has no hot reload for Roc code yet. `npm run dev` restarts `roc main.roc serve` each time a `.roc` file changes, and the restart builds the app again.
 
 `roc check --watch main.roc` checks the app again each time a source file changes. Vite updates the React pages without a restart, as in a Laravel application.
 
@@ -79,6 +79,6 @@ Most of a lararoc application is pure data and pure functions:
 
 The name of a function that does I/O ends in `!`, and its type uses `=>` in place of `->`. A handler returns a `Try` with the error type `Laravel.Error`, and `Laravel.Error` is a closed union. A reader can see from a type which functions do I/O and which errors they return. A coding agent can see the same thing.
 
-`roc check` rejects a wrong field name, a missing route name, or two routes with the same name. On the notes app the check takes 0.16 seconds, so an agent gets the error before it runs the app. We expect an agent to make fewer wrong edits in code of this shape. We have no measurement of this yet.
+`roc check` rejects a wrong field name, an empty route name, or two routes with the same name. On the notes app the check takes 0.16 seconds, so an agent gets the error before it runs the app. We expect an agent to make fewer wrong edits in code of this shape. We have no measurement of this yet.
 
 [Effect](https://effect.website) applies the same idea to TypeScript. The type `Effect<A, E, R>` states the success value, the error type, and the services that the effect needs. Roc marks effects and errors in the language, with no library. Roc does not track the services that a function needs.

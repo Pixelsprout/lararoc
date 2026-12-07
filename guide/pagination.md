@@ -13,7 +13,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A paginator is one page of rows plus the counts and links that describe the other pages. `paginate!` ends a [query chain](queries.md) and returns a paginator. The host builds the counts and links with the Laravel Rust `Paginator`, so the paginator gives the same JSON as Laravel's `paginate()`.
+A paginator is one page of rows plus the counts and links that describe the other pages. `paginate!` ends a [query chain](queries.md) and returns a paginator. The host builds the counts and links with the Laravel Rust `Paginator`, so the paginator JSON has the same keys as the JSON of Laravel's `paginate()`. The gap entry is the one difference, as the note under [Page Links](#page-links) shows.
 
 <a name="paginating-a-query-chain"></a>
 ## Paginating a Query Chain

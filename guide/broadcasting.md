@@ -50,13 +50,16 @@ Channels := [].{
 }
 ```
 
-The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It reads the subscription request with the same accessors as a route handler. The [requests documentation](requests.md) describes them. The result decides the subscription:
+The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It reads the subscription request with the pure accessors of a route handler, such as `header`, `input`, and `route`. The [requests documentation](requests.md) describes them. The result decides the subscription:
 
 | Result | Response |
 | --- | --- |
 | `Ok(Bool.True)` | 200, with the signed subscription |
 | `Ok(Bool.False)` | 403 |
 | `Err(error)` | The same response as an `Err` from a route handler |
+
+> [!WARNING]
+> The host does not yet give an authorize function the request context. `request.validate!` fails in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
 
 <a name="registering-channels"></a>
 ### Registering Channels

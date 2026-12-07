@@ -7,8 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/Pixelsprout/lararoc/releases/latest"><img src="https://img.shields.io/github/v/release/Pixelsprout/lararoc" alt="Latest release"></a>
-  <a href="https://github.com/Pixelsprout/lararoc/actions/workflows/ci.yml"><img src="https://github.com/Pixelsprout/lararoc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pixelsprout.github.io/lararoc/"><img src="https://img.shields.io/badge/docs-github.io-blue" alt="Docs"></a>
+  <a href="https://lararoc.com/docs"><img src="https://img.shields.io/badge/docs-lararoc.com-blue" alt="Docs"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-UPL--1.0-blue" alt="Licence: UPL-1.0"></a>
 </p>
 
@@ -39,22 +38,22 @@ endorsed by Laravel Holdings Inc.
   create record fails `roc check`, before the app runs.
 - **The app is data.** The app is one `Application` record. It lists the
   routes, the middleware, the migrations, the seeder and the tests.
-- **One handler type.** A handler takes a `Request` and returns a page, a
+- **One error type.** A handler takes a `Request` and returns a page, a
   redirect or a response. The platform converts each framework failure to
   one type, `Laravel.Error`.
-- **Only Roc to write an app.** Each release ships the host prebuilt, so an
-  app author needs Roc and nothing else.
+- **No Rust to write an app.** Each release ships the host prebuilt, so an
+  app author needs Roc, and Node for the React pages of the starter app.
 - **Easy to test.** A policy is a plain function, so `roc test` checks it
   with `expect`. Feature tests are app data, and `roc main.roc test` runs
   them against a fresh database.
 
 ## Docs
 
-- [Installation](https://pixelsprout.github.io/lararoc/installation).
+- [Installation](https://lararoc.com/docs/installation).
   Install Roc, then make and run a first app from a release. Start here.
-- [Why lararoc?](https://pixelsprout.github.io/lararoc/why). The
+- [Why lararoc?](https://lararoc.com/docs/why). The
   reasons to write a Laravel-style app in Roc, and what we measured.
-- [Documentation](https://pixelsprout.github.io/lararoc/). One page per
+- [Documentation](https://lararoc.com/docs). One page per
   topic, such as routing, models, validation, authorization and testing.
 - [Examples](examples/). Runnable apps. In the
   [notes app](examples/notes-app/), a user registers, logs in, and creates,
@@ -72,13 +71,13 @@ endorsed by Laravel Holdings Inc.
 
 ### Contributing
 
-To build the host from source, run the tests or learn how CI and releases
-work, read [CONTRIBUTING.md](CONTRIBUTING.md).
+To build the host from source, run `./build.sh`. Then run `./test.sh` to run
+the test suites of the host, the platform and the example apps.
 
 ## Getting started
 
-Follow [Installation](https://pixelsprout.github.io/lararoc/installation)
-to make an app with only Roc installed.
+Follow [Installation](https://lararoc.com/docs/installation)
+to install Roc and Node, then make a first app.
 
 A handler is a Roc function. This one, from the notes app, validates a form,
 creates a note for the logged-in user and redirects with a toast:

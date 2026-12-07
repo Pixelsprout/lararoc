@@ -30,7 +30,7 @@ Models live in the `models` directory. Each model is one file, such as `models/N
 <a name="defining-models"></a>
 ## Defining Models
 
-This is the `Note` model of the notes app:
+This is the `Note` model of the notes app, abridged. The full model also has a `to_prop` method, which [Models as Props](#models-as-props) describes, and the factory functions:
 
 ```roc
 import pf.Model
@@ -133,7 +133,7 @@ A write through a model fills `created_at` and `updated_at` by field name. `crea
 <a name="model-verbs"></a>
 ## Model Verbs
 
-A model verb is an effect that reads or writes rows of one model. Each verb returns `Try(_, Laravel.Error)`. Every database failure is `Framework(failure)`. A write runs no model event.
+A model verb is an effect that reads or writes rows of one model. Each verb returns `Try(_, Laravel.Error)`, except `query`, which starts a [query chain](queries.md) and runs nothing. Every database failure is `Framework(failure)`. A write runs no model event.
 
 <a name="forwarding-entries"></a>
 ### Forwarding Entries
@@ -165,7 +165,7 @@ A model adds only the verbs it uses:
 ```roc
 match Note.find!(id)? {
 	Ok(note) => Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
-	Err(NotFound) => Ok(Redirect.route("notes.index", {}))
+	Err(NotFound) => Ok(Inertia.render("Notes/Missing", { id }).status(404))
 }
 ```
 
@@ -289,7 +289,7 @@ To send a list or a [paginator](pagination.md), map each model with the method: 
 <a name="hidden-columns"></a>
 ### Hidden Columns
 
-A hidden column is a column that must never reach a page, such as `password`. Laravel lists hidden columns in `$hidden`. In lararoc, a model with a hidden column has no `encoder_for`, so the compiler refuses it as a prop. Its `to_prop` method leaves the hidden columns out:
+A hidden column is a column that must never reach a page, such as `password`. Laravel lists hidden columns with the `#[Hidden]` attribute. In lararoc, a model with a hidden column has no `encoder_for`, so the compiler refuses it as a prop. Its `to_prop` method leaves the hidden columns out:
 
 ```roc
 ## The user as a shared prop, without the hidden columns `password` and `remember_token`.

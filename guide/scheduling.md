@@ -31,7 +31,7 @@ application = Application.{
 }
 ```
 
-The schedule is pure data. It holds the command name, not the command value, so a schedule item can name a framework command too.
+The schedule is pure data. It holds the command name, not the command value, so a schedule item can name a framework command too. The scheduler commands, such as `schedule:run`, are the exception: the host refuses them at start.
 
 <a name="schedule-frequency-options"></a>
 ### Schedule Frequency Options
@@ -81,9 +81,11 @@ These methods take arguments:
 | `.monthly_on(4, "15:00")` | Run the command on the 4th of every month at 15:00. |
 | `.cron("* * * * *")` | Run the command on a cron expression with five fields. |
 
-An invalid cron expression stops the application at start.
+All times are UTC. The framework does not use an application timezone.
 
-The framework methods that take a weekday or a list, such as `weekly_on` and `days`, do not exist in lararoc.
+An invalid cron expression or an invalid `HH:MM` time stops the application at start.
+
+Some framework methods do not exist in lararoc: `weekly_on`, `days`, `quarterly_on`, `yearly_on`, `twice_monthly`, `last_day_of_month`, and `days_of_month`. Use `.cron` for these schedules.
 
 <a name="combining-frequencies"></a>
 ### Combining Frequencies

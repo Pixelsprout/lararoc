@@ -21,14 +21,14 @@ The seeder is a function with this type:
 run! : {} => Try({}, Laravel.Error)
 ```
 
-This is the seeder of the notes app, in `database/Seeder.roc`:
+A new application keeps its seeder in `database/seeders/DatabaseSeeder.roc`. This seeder is from the notes app, which also has a `Note` model:
 
 ```roc
 import pf.Laravel
-import ../models/Note as Note
-import ../models/User as User
+import ../../models/Note as Note
+import ../../models/User as User
 
-Seeder := [].{
+DatabaseSeeder := [].{
 	## One user, test@example.com with the password "password", who owns 30 notes.
 	run! : {} => Try({}, Laravel.Error)
 	run! = |{}| {
@@ -42,11 +42,11 @@ Seeder := [].{
 `main.roc` gives the function to the `seeder` field:
 
 ```roc
-import database/Seeder
+import database/seeders/DatabaseSeeder
 
 application : Application
 application = Application.{
-	seeder: Seeder.run!,
+	seeder: DatabaseSeeder.run!,
 	# ...
 }
 ```
@@ -75,7 +75,7 @@ run! = |{}| {
 }
 ```
 
-There is no `$this->call()` registry, and `db:seed <name>` does not exist.
+There is no `$this->call()` registry. `db:seed` knows one seeder, named `database`, so `db:seed database` runs the same seeder as `db:seed`. Any other name fails.
 
 <a name="running-seeders"></a>
 ## Running Seeders

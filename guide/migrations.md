@@ -267,11 +267,11 @@ Table.string("ip_address").length(45).nullable()
 | Modifier | Effect |
 | --- | --- |
 | `.nullable()` | The column can hold null. |
-| `.length(n)` | The length of a string column. `n` is a `U64`. |
+| `.length(n)` | The length of a `string`, `char`, or `binary` column. `n` is a `U64`. |
 | `.unsigned()` | The integer column is unsigned. |
-| `.use_current()` | The timestamp column defaults to the current time. |
+| `.use_current()` | The date, time, or timestamp column defaults to the current time. |
 
-The host applies the modifiers in list order. The type check does not know which modifier fits which item. The framework rejects a wrong modifier when `migrate` runs, with a message that names the migration and the table.
+The host applies the modifiers in list order. The type check does not know which modifier fits which item. When `migrate` runs, the host rejects an unknown modifier or a modifier in the wrong place, with a message that names the migration and the table. The framework rejects a modifier on the wrong column type, such as `.length(45)` on an `integer` column, with a message that names the migration and the column.
 
 <a name="indexes"></a>
 ## Indexes

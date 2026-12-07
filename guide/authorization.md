@@ -123,9 +123,12 @@ expect NotePolicy.update(user(2), note(1)) == Deny
 expect NotePolicy.delete(user(2), note(1)) == Deny
 ```
 
-The helpers build plain model values. A test value can build a `PasswordHash` directly, because no row is written:
+The helpers build plain model values. A test value can build a `PasswordHash` directly, because no row is written. The helpers need two more imports:
 
 ```roc
+import pf.PasswordHash
+import pf.Timestamp
+
 user : I64 -> User
 user = |id| User.{
 	id,

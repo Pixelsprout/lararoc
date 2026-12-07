@@ -73,7 +73,7 @@ Database := [].{
 | --- | --- |
 | `Config.Database.from_env(env)` | Starts from the framework section, as the Env sets it. |
 | `.add_connection(name, connection)` | Adds the connection `name`. `Config.Connection.new(url)` makes the connection from a URL. |
-| `.apply_env(env)` | Applies the Env again, so the `.env` values win over the added connection. |
+| `.apply_env(env)` | Applies the Env again to the default connection, the one that `DB_CONNECTION` names, so the `.env` values win over it. An added connection that is not the default keeps its URL. |
 
 Then name the section in `main.roc`:
 

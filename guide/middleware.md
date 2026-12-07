@@ -45,7 +45,7 @@ ExampleMiddleware := [].{
 
 `next.run!(request)` runs the rest of the pipeline and returns the `Response`. The `Request` has no setter, so the rest of the pipeline gets the original request.
 
-A middleware can call effects, such as `Auth.user!` or `Session.get!`. It reads only the query string as input. The request body is not loaded when a middleware runs.
+A middleware can call effects, such as `Auth.user!` or `Session.get!`. Read input from the query string in a middleware. The framework loads the body only for its own checks, such as the `_method` field of a form or the CSRF token, so `request.input` sees body fields for some requests and not for others.
 
 <a name="middleware-and-responses"></a>
 ### Middleware and Responses
@@ -168,7 +168,7 @@ You cannot add an app middleware to one route. Add it to a middleware group, and
 <a name="authenticate"></a>
 ### Authenticate
 
-`Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and keeps the page that the guest asked for as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
+`Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and, for a `GET` request, keeps the page that the guest asked for as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
 
 <a name="redirectifauthenticated"></a>
 ### RedirectIfAuthenticated

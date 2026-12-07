@@ -108,7 +108,7 @@ The Application check rejects a command when:
 - two commands have the same name,
 - the application has more than 256 commands.
 
-`roc check main.roc` reports each of these, and names the command.
+`roc check main.roc` reports each of these. A message about a space or a duplicate name names the command. A message about an empty name gives the position of the command, such as `command 3 has an empty name`.
 
 An app command must not use the name of a framework command, such as `serve`, `migrate`, `list`, or `route:list`. The name `test` is also taken, because the host runs the [feature tests](testing.md) with it. Only the host knows the full list of framework names, so this is a start check. The host stops at start and names each command that breaks it:
 
@@ -130,6 +130,7 @@ The result of the handle function sets the exit code:
 | `Ok({})` | None | 0 |
 | `Err(Framework(failure))` | The framework message, on one line | 1 |
 | `Err(Abort(n))` | `the command stopped with Abort(n)` | 1 |
+| `Err(MissingEnv(name))` | `missing env NAME` | 1 |
 
 An abort status is an HTTP status, not an exit code. `Err(Abort(3))` exits with code 1, not 3.
 

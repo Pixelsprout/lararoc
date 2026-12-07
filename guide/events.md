@@ -109,7 +109,7 @@ Queued listeners do not exist in lararoc.
 <a name="stopping-the-dispatch"></a>
 ### Stopping the Dispatch
 
-If a listener returns an `Err`, the later listeners of that event do not run. The `Err` is the result of `Event.dispatch!`, with its tag kept. In the list above, `refuse!` returns `Err(Abort(422))`, so `after_refusal!` does not run:
+If a listener returns an `Err`, the later listeners of that event do not run. The `Err` is the result of `Event.dispatch!`. An `Abort` or a `Framework` error keeps its tag. A `MissingEnv(name)` comes back as a `Framework` error with the message `missing env NAME`. In the list above, `refuse!` returns `Err(Abort(422))`, so `after_refusal!` does not run:
 
 ```roc
 refuse! : Refused => Try({}, Laravel.Error)

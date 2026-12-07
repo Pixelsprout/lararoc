@@ -23,7 +23,7 @@ An application is a Roc app. The platform is a prebuilt Rust host, so you do not
 <a name="why-lararoc"></a>
 ### Why lararoc?
 
-If you know Laravel, you already know the names. Routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. Roc adds a type check on all of it. A wrong field name in a create record, a missing route name, or two routes with the same name fail `roc check` before the application runs.
+If you know Laravel, you already know the names. Routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. Roc adds a type check on all of it. A wrong field name in a create record, an empty route name, or two routes with the same name fail `roc check` before the application runs.
 
 The application is plain data. The `main.roc` file holds one `Application` record that lists the routes, the middleware, the migrations, the seeder, and the tests. Nothing is discovered at run time.
 
@@ -49,7 +49,7 @@ The starter application renders its pages with [Inertia](inertia.md) and React, 
 Each [release](https://github.com/Pixelsprout/lararoc/releases) publishes the lararoc installer as a Roc bundle, the `installer-<hash>.tar.zst` asset. This command installs the installer of the latest release under the name `lararoc`:
 
 ```shell
-roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/<version>/<hash>.tar.zst
+roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/<version>/installer-<hash>.tar.zst
 ```
 
 `roc install` downloads the bundle, checks it against the hash in the URL, and builds the installer one time. The installation belongs to the Roc version that made it. If you change your Roc version, install the installer again.
@@ -82,17 +82,13 @@ Each installer creates applications for its own release. To create an applicatio
 <a name="serving-the-application"></a>
 ### Serving the Application
 
-Start the HTTP server:
+Start the HTTP server and the Vite development server:
 
 ```shell
-roc main.roc serve
+npm run dev
 ```
 
-In a second terminal, start the Vite development server:
-
-```shell
-npm run dev:vite
-```
+`npm run dev` restarts the HTTP server when a `.roc` file or `.env` changes. To run the two servers in separate terminals, use `roc main.roc serve` and `npm run dev:vite`.
 
 Open `http://localhost:8000` in your browser.
 
@@ -115,7 +111,7 @@ The application is the only entry point. You run each framework command and each
 | Run a command of the application | `roc main.roc inspire` |
 | Check the types and the `Application` record | `roc check main.roc` |
 | Run the pure tests | `roc test main.roc` |
-| Run the feature tests | `APP_ENV=testing roc main.roc test` |
+| Run the feature tests | `roc main.roc test` |
 | Format the code | `roc fmt` |
 | Build an executable | `roc build main.roc --output=app`, then `./app serve` |
 

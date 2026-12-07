@@ -80,7 +80,7 @@ User := {
 Factory.new : (() => Try(fields, Laravel.Error)), (fields => Try(model, Laravel.Error)) -> Factory(model, fields)
 ```
 
-`factory` is a zero-argument function, not a constant, because a constant whose type has a type variable is rejected in Roc 0.1.0.
+`factory` is a zero-argument function, not a constant.
 
 <a name="the-definition"></a>
 ### The Definition
@@ -88,7 +88,7 @@ Factory.new : (() => Try(fields, Laravel.Error)), (fields => Try(model, Laravel.
 The definition gives the default value of each fillable column. It returns the `Fillable` record of the model, so a wrong or missing field is a compile error, by the same check as `create!`. The definition is an effect, because each fake value is a hosted effect.
 
 > [!NOTE]
-> `Hash.make!` in a definition runs bcrypt for each row. Outside a test, that takes about 170 ms per row.
+> `Hash.make!` in a definition runs bcrypt for each row. bcrypt is slow by design, so outside a test a seeder that makes many users takes a while.
 
 <a name="fake-values"></a>
 ### Fake Values
@@ -103,7 +103,7 @@ The `Fake` module gives random but plausible values. The host draws each value:
 | `Fake.sentence!()` | 4 to 10 lorem words that end with a full stop. |
 | `Fake.paragraph!()` | 3 to 6 lorem sentences, one on each line. |
 
-Each function returns a `Str` and cannot fail. The ranges of `sentence!` and `paragraph!` are those of the framework `Faker`. `unique_email!` replaces Laravel's `fake()->unique()->email()`.
+Each function returns a `Str` and cannot fail. The ranges of `sentence!` and `paragraph!` are those of the framework `Faker`. `unique_email!` replaces Laravel's `fake()->unique()->safeEmail()`.
 
 <a name="factory-states"></a>
 ### Factory States
@@ -199,6 +199,6 @@ count_creates_a_list = Test.new("count creates a list of models", |{}| {
 ```
 
 > [!NOTE]
-> The test name is the seed of the fake values, so a test gets the same fake values on each run. The `unique_email!` history lasts for one process.
+> The test name is the seed of the fake values, so a test gets the same fake values on each run. The `unique_email!` history lasts for one test.
 
 The [database testing documentation](database-testing.md) describes the test database.

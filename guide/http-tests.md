@@ -254,7 +254,7 @@ _ = Test.post("/notes")
 <a name="session-and-validation-assertions"></a>
 ## Session and Validation Assertions
 
-These assertions read the session that the request left. Each one fails on a route with no session, such as an `api` route.
+These assertions read the session that the request left. The old input and authentication assertions fail on a route with no session, such as an `api` route. `assert_invalid!` also reads the JSON `errors` of a 422, so it works on an `api` route too.
 
 <a name="validation-errors"></a>
 ### Validation Errors

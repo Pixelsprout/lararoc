@@ -153,4 +153,10 @@ A test body can call `DB.transaction!`, for example to check that a rollback dis
 <a name="testing-on-postgresql"></a>
 ## Testing on PostgreSQL
 
-`.env.testing` selects the test database. If `DB_CONNECTION=postgres` is in the process environment, the tests run on PostgreSQL. The framework makes numbered copies of the database for the tests, such as `laravel_1` for the database `laravel`.
+`.env.testing` selects the test database. To run the tests on PostgreSQL, set `DB_CONNECTION=postgres` and a PostgreSQL `DATABASE_URL` in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name:
+
+```shell
+DB_CONNECTION=postgres DATABASE_URL=postgres://postgres@127.0.0.1/laravel roc main.roc test
+```
+
+The framework makes numbered copies of the database for the tests, such as `laravel_1` for the database `laravel`.

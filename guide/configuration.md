@@ -41,7 +41,7 @@ Do not commit `.env`. Commit `.env.example` with the keys and safe defaults.
 | `env.get_or(key, default)` | `Str` | The value, or the default. |
 | `env.require(key)` | `Try(Str, [MissingEnv(Str)])` | The value, or `MissingEnv` with the key. |
 
-If a key occurs two times, the last value wins. A blank value reads as missing, as Laravel reads it. The values `null`, `empty`, `(null)`, and `(empty)` also read as missing, in any letter case.
+If a key occurs two times, the last value wins. A blank value reads as missing, as Laravel Rust reads it. The values `null`, `empty`, `(null)`, and `(empty)` also read as missing, in any letter case. PHP Laravel is different: there, `empty` and `(empty)` give an empty string.
 
 <a name="typed-values"></a>
 ### Typed Values
@@ -99,6 +99,8 @@ Call `Config.get!` with the section function. The function is the key, so the re
 
 ```roc
 import pf.Config
+import pf.Response
+import pf.Route
 import ../config/Services as Services
 
 Route.get("/sentry", |_request| Ok(Response.json(Config.get!(Services.sentry))))
@@ -196,7 +198,7 @@ Every other framework section, such as the session, the cache, and the mailer, r
 `Config.app!()` returns `Config.App`, a record with the application's `name`, `env`, `debug`, and `url`:
 
 ```roc
-share = |_request| Ok({ name: Config.app!().name })
+share! = |_request| Ok({ name: Config.app!().name })
 ```
 
 <a name="testing-a-section"></a>

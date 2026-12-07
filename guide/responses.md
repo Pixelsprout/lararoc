@@ -156,7 +156,7 @@ The host builds the URL from the name, as [`Url.route!`](routing.md#generating-u
 <a name="redirecting-to-the-intended-page"></a>
 ### Redirecting to the Intended Page
 
-When `Authenticate` sends a guest to the login page, it keeps the page that the guest asked for. `Redirect.intended` sends the user to that page, else to the named route:
+When `Authenticate` sends a guest to the login page from a `GET` request, it keeps the page that the guest asked for. `Redirect.intended` sends the user to that page, else to the named route:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -206,7 +206,7 @@ Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
 | `MissingEnv(name)` | A required variable of an app-owned config section is missing. The request gets 500. See [configuration](configuration.md). |
 | `Framework(failure)` | A framework error inside an effect, such as a failed query or a failed validation. The framework renders it as Laravel does. |
 
-`Laravel.Failure` is opaque. You can pass a `Framework(failure)` up with `?`, and you cannot read it or build one.
+`Laravel.Failure` is opaque. You can pass a `Framework(failure)` up with `?`. You cannot read it, and an application should not build one.
 
 Because the union is closed, `?` passes the error of each effect up with no conversion. A failed validation renders as a redirect back or a 422, and a failed `find_or_fail!` renders as a 404.
 

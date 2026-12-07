@@ -77,14 +77,10 @@ The client entry `resources/js/app.tsx` starts Inertia. The page component for t
 <a name="vite"></a>
 ### Vite
 
-Vite builds the React side. `vite.config.ts` uses the Laravel Vite plugin with the entry `resources/js/app.tsx`, the Inertia plugin, React, and Tailwind CSS. During development, run the Vite development server next to the HTTP server:
+Vite builds the React side. `vite.config.ts` uses the Laravel Vite plugin with the entry `resources/js/app.tsx`, the Inertia plugin, React, and Tailwind CSS. During development, `npm run dev` runs the Vite development server next to the HTTP server:
 
 ```shell
-roc main.roc serve
-```
-
-```shell
-npm run dev:vite
+npm run dev
 ```
 
 To build the assets for production, run:
@@ -172,7 +168,7 @@ no_user = Null
 <a name="models-as-props"></a>
 ### Models as Props
 
-A model with no hidden column adds `encoder_for : _` and is a prop as it is. A model with a hidden column, such as `password`, has no `encoder_for`, so a page cannot receive it by mistake. Give the model a method that returns the visible fields:
+A model with no hidden column and no `Timestamp` column adds `encoder_for : _` and is a prop as it is. A model with a hidden column, such as `password`, has no `encoder_for`, so a page cannot receive it by mistake. Most models have `created_at` and `updated_at`, and a `Timestamp` does not encode to JSON. Give such a model a method that returns the fields the page needs:
 
 ```roc
 ## The user as a shared prop, without the hidden columns `password` and `remember_token`.
@@ -271,7 +267,7 @@ A feature test checks a page flash with the `flash` page check:
 <a name="validation-errors"></a>
 ## Validation Errors
 
-Inertia adds the `errors` prop to every page. When a request fails its rule set, the framework redirects back and the next page gets each message under `errors`, keyed by field name. A form built with `useForm` reads them:
+Inertia adds the `errors` prop to every page. When a request fails its rule set, the framework redirects back and the next page gets the first message of each field under `errors`, keyed by field name. A form built with `useForm` reads them:
 
 ```tsx
 const form = useForm({ email: '', password: '' });
@@ -322,7 +318,7 @@ A denied policy renders this page with the message "This action is unauthorized.
 <a name="the-starter-kit-components"></a>
 ## The Starter Kit Components
 
-The starter application has no component kit. The pages of the [notes app](https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app) use the components of the shadcn `rust-react` kit, in `resources/js/components/ui`. They include the button, card, dialog, input, sidebar, and the `Toaster`. `components.json` holds the shadcn configuration.
+The starter application has no component kit. The pages of the [notes app](https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app) use shadcn-style components built on `@ui-sdk/react`, in `resources/js/components/ui`. They include the button, card, dialog, input, sidebar, and the `Toaster`. `components.json` holds the shadcn configuration.
 
-> [!WARNING]
-> Do not edit the files in `resources/js/components/ui` by hand. Run `npx shadcn add` to add or update a component.
+> [!NOTE]
+> These components import `@ui-sdk/react`, not Radix. `npx shadcn add` installs a component from the default shadcn registry, which uses Radix, so check that a new component matches the others.

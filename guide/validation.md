@@ -109,7 +109,7 @@ A request that expects JSON gets status 422 and the errors as JSON:
 }
 ```
 
-The rule set is checked in the order of its field names, which Roc sorts. The first failed field in that order gives `message`.
+The rule set is checked in the order of its field names, which Roc sorts. The first failed field in that order gives `message`. If there are more errors, the message ends with a count of them, as in Laravel: `The title field is required. (and 1 more error)`.
 
 <a name="working-with-validated-input"></a>
 ## Working With Validated Input
