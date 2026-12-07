@@ -1,0 +1,8 @@
+28.2 mds_stores
+7.6 mdworker_shared
+5.1 lazygit
+4.2 Herdr
+3.9 git
+3.4 Browser
+2.7 Activity
+2.5 WindowServer

@@ -1,0 +1,8 @@
+10.3 lazygit
+7.1 1Password
+5.3 Herdr
+3.1 Browser
+3.0 WindowServer
+2.4 claude
+2.4 zed
+1.5 Cloudflare

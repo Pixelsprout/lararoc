@@ -1,0 +1,296 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@
+ name = "app"
+ 
+ [dependencies]
+-laravel-rust = { version = "=0.1.2", default-features = false, features = ["database-sqlite", "minijinja"] }
++laravel-rust = { version = "=0.1.6", default-features = false, features = ["database-sqlite", "minijinja"] }
+ ammonia = "4.1"
+ image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+ mimalloc = "0.1"
+@@ -26,3 +26,6 @@
+ 
+ [profile.dev.package."*"]
+ debug = false
++
++[patch.crates-io]
++laravel-rust = { git = "https://github.com/Pixelsprout/rust-framework", rev = "f21280a3351cbb4b8870f378124a495ddd6f784b" }
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1789,9 +1789,8 @@
+ 
+ [[package]]
+ name = "laravel-rust"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b74c6a261e8d5547ecb791f5e058fd5f38df242e6a76bfd22a55c08e74a86afa"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -1861,9 +1860,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-cache"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "eb0a9cb7dcd6300c138ff1a05ecc821a61cf60a1abef13b0dc9b450bb426b78a"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "futures-util",
+  "getrandom 0.4.3",
+@@ -1882,9 +1880,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-client"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "38b8da2b693fa801b8e4fe9c2b337a35cbeaa441e1b018965511f36aa43d6619"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "base64 0.23.1",
+  "bytes",
+@@ -1908,9 +1905,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-console"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3e539fd765f9dec4c30e6250a0b08b920e63db43f5256563c96b1d0b62c0eb56"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "clap",
+  "cliclack",
+@@ -1932,9 +1928,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-core"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4ffdddc8395355762d99223f372a195be4f088b9bbe1f81148f2e9bc8d9d3c34"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "aes",
+  "aes-gcm",
+@@ -1981,9 +1976,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-database"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "75603c2344751397c554531869d4e6bd2b44d0ca09ad9612d41c42744a88f7d0"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "async-stream",
+@@ -2016,9 +2010,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-database-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7e7b7d785f7d7fff4c07c3bd02c1303531c8e0f9153275c94c36be24383b286e"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "laravel-rust-macro-support",
+  "proc-macro2",
+@@ -2028,9 +2021,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-events"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1f9cb381b82a694fb8d3c18c66acb04bf8c3b6065d74d189b6276fb41b7ee8d8"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "futures-util",
+@@ -2050,9 +2042,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-feature"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8ab919593db010c19021982edcadf620e0af6625481e4552d8ea9e070f161bbc"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -2070,9 +2061,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-http"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ae523999772277aba0a40518ab51e6c1abce225d96f375e2a978ed496471632c"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "async-stream",
+@@ -2132,9 +2122,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-http-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "87a37237b1fc9a9367639e6b5c933e35b8ebf51c88c92a034629da9cd8faa8c1"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "laravel-rust-macro-support",
+  "proc-macro2",
+@@ -2144,9 +2133,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-macro-support"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ff2ab65c7c74a5c472c50e2db31241d58b42b30140706fe1a3fec2122eb9ae56"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "proc-macro2",
+  "quote",
+@@ -2155,9 +2143,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ae75fcdb2f672f28ba4c71d227444b7d0a1433b0021fed133be55c12abf3839b"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "laravel-rust-macro-support",
+  "proc-macro2",
+@@ -2167,9 +2154,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-model-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9565acce6aa5c974b7073f7d1dfbdacb8622831b806b03b8f26cbccd0fc62e51"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "laravel-rust-macro-support",
+  "pluralizer",
+@@ -2180,9 +2166,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-notifications"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "49a56fa31486aaa5be59e0cc0e629db2219bbb2776ee1d713b04affb8b48929a"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "anyhow",
+  "axum",
+@@ -2208,9 +2193,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-queue"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d247c9faa5e39528353cca5f5c5d7929ed09cef3dccd87073af110cac11c1ecb"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "clap",
+  "comfy-table",
+@@ -2236,9 +2220,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-queue-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5d98068b1ed3aad16bb95d0055fcefb2afd3bb1bd84f434bfefd2dee9a048961"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "laravel-rust-macro-support",
+  "proc-macro2",
+@@ -2248,9 +2231,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-redis"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bbfdea73465d32b428928e283cca96f33c056aa4a99147e442a41e135b46f557"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "futures-util",
+  "inventory",
+@@ -2263,9 +2245,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-schedule"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b9660e37e9828e19daccaa34d59c31d381f7a59c0e8a1ad10d13e60b208f0369"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "bytes",
+  "clap",
+@@ -2292,9 +2273,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-search"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e77755c3fdb7d137c0e2cb8cdf767bc1ca4d3917ddf832a0409e1d7a918a7b0e"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "futures-util",
+  "hex",
+@@ -2317,9 +2297,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-validation-macros"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "44e340d7bd4651e55485cba7ef4ee40df7039c839fc3b5e228b5eb400f41ef3e"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "jiff 1.0.3",
+  "laravel-rust-macro-support",
+@@ -2331,9 +2310,8 @@
+ 
+ [[package]]
+ name = "laravel-rust-workflow"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "297f9d9858008c119c40f93471e520f993f8f835d76c92a300045951ecfd6ebc"
++version = "0.1.6"
++source = "git+https://github.com/Pixelsprout/rust-framework?rev=f21280a3351cbb4b8870f378124a495ddd6f784b#f21280a3351cbb4b8870f378124a495ddd6f784b"
+ dependencies = [
+  "axum",
+  "clap",
+@@ -2601,9 +2579,9 @@
+ 
+ [[package]]
+ name = "multer"
+-version = "3.1.0"
++version = "4.0.0-rc.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "83e87776546dc87511aa5ee218730c92b666d7264ab6ed41f9d215af9cd5224b"
++checksum = "070cf84b7d8269407e0a30cc0b283cbc4c1f1ff9b151689640b75bb983ebaaaa"
+ dependencies = [
+  "bytes",
+  "encoding_rs",
