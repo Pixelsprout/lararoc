@@ -46,29 +46,38 @@ The starter application renders its pages with [Inertia](inertia.md) and React, 
 <a name="creating-the-application"></a>
 ### Creating the Application
 
-Each [release](https://github.com/Pixelsprout/laravel-roc/releases) attaches `starter.tar.gz`. It is a copy of the [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app), and its `main.roc` header names the platform bundle of that release. Download it and unpack it into a new directory:
+Each [release](https://github.com/Pixelsprout/laravel-roc/releases) publishes the laravel-roc installer as a Roc bundle. The release notes give the bundle URL. Install the installer under the name `laravel_roc`:
 
 ```shell
-mkdir my-app && cd my-app
-curl -fsSL https://github.com/Pixelsprout/laravel-roc/releases/latest/download/starter.tar.gz | tar xz
+roc install laravel_roc https://github.com/Pixelsprout/laravel-roc/releases/download/<version>/<hash>.tar.zst
 ```
 
-The first line of `main.roc` names the platform by its release URL. Roc downloads and caches the platform bundle the first time you run a command:
+`roc install` downloads the bundle, checks it against the hash in the URL, and builds the installer one time. The installation belongs to the Roc version that made it. If you change your Roc version, install the installer again.
+
+Next, create the application:
+
+```shell
+roc run laravel_roc new my-app
+```
+
+The `new` command writes the starter application into the `my-app` directory. The directory must not exist. The starter is a copy of the [example app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/example-app). Then the command does these steps in `my-app`:
+
+1. It copies `.env.example` to `.env`.
+2. It generates the application key with `roc main.roc key:generate`.
+3. It runs the migrations and the seeder with `roc main.roc migrate --seed`.
+4. It installs the npm packages with `npm install`.
+
+The seeder adds the user `test@example.com` with the password `password`.
+
+If a step fails, `new` stops and lists the commands that it did not finish. Fix the problem, then run those commands in the application directory. If npm is not installed, `new` skips `npm install`. Install Node, then run `npm install` yourself.
+
+The first line of `main.roc` names the platform bundle of the same release. Roc downloads and caches the platform bundle the first time you run a command:
 
 ```roc
 app [application] { pf: platform "https://github.com/Pixelsprout/laravel-roc/releases/download/..." }
 ```
 
-Next, create the `.env` file, generate the application key, run the migrations and the seeder, and install the npm packages:
-
-```shell
-cp .env.example .env
-roc main.roc key:generate
-roc main.roc migrate --seed
-npm install
-```
-
-The seeder adds the user `test@example.com` with the password `password`.
+Each installer creates applications for its own release. To create an application for a newer release, install the installer of that release.
 
 <a name="serving-the-application"></a>
 ### Serving the Application

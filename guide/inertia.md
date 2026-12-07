@@ -22,7 +22,7 @@
 
 [Inertia](https://inertiajs.com) renders the pages of a laravel-roc application with React. A handler returns a page: the name of a React component and a record of props. The browser gets the component with those props, and Inertia keeps the visit inside one page load.
 
-The starter application is an Inertia and React application in the shape of Laravel Breeze. The Roc side and the React side meet at the props. The props record in Roc and the `Props` interface in TypeScript describe the same JSON object, and you keep the two in step by hand.
+The starter application is an Inertia and React application. The [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app) is a larger example in the shape of Laravel Breeze. The Roc side and the React side meet at the props. The props record in Roc and the `Props` interface in TypeScript describe the same JSON object, and you keep the two in step by hand.
 
 <a name="configuration"></a>
 ## Configuration
@@ -322,7 +322,7 @@ A denied policy renders this page with the message "This action is unauthorized.
 <a name="the-starter-kit-components"></a>
 ## The Starter Kit Components
 
-The starter pages use the components of the shadcn `rust-react` kit, in `resources/js/components/ui`. They include the button, card, dialog, input, sidebar, and the `Toaster`. `components.json` holds the shadcn configuration.
+The starter application has no component kit. The pages of the [notes app](https://github.com/Pixelsprout/laravel-roc/tree/main/examples/notes-app) use the components of the shadcn `rust-react` kit, in `resources/js/components/ui`. They include the button, card, dialog, input, sidebar, and the `Toaster`. `components.json` holds the shadcn configuration.
 
 > [!WARNING]
 > Do not edit the files in `resources/js/components/ui` by hand. Run `npx shadcn add` to add or update a component.
