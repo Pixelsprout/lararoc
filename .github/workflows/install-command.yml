@@ -1,0 +1,93 @@
+name: Install command
+
+# Points the roc install command in guide/installation.md at the installer bundle
+# of the latest release, sets the Roc version that the guide names to the version
+# that the installer checks for, then deploys the guide.
+#
+# A release that a workflow publishes with GITHUB_TOKEN starts no `release` event,
+# so the release workflow calls this one with `uses:` and the tag.
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: install-command
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # Only the latest release moves the guide, so a prerelease or a patch to an
+      # older line cannot replace a newer command.
+      - name: Find the installer bundle
+        id: find
+        run: |
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          if [ "$latest" != "$TAG" ]; then
+            echo "$TAG is not the latest release ($latest), so the guide keeps its command."
+            exit 0
+          fi
+          asset=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '
+            [.assets[].name | select(test("^installer-.+\\.tar\\.zst$"))]
+            | if length == 1 then .[0] else error("expected one installer-*.tar.zst asset, found \(length)") end')
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP"
+          roc=$(zstd -dc "$RUNNER_TEMP/$asset" | tar -xOf - Starter.roc | sed -n 's/^[[:space:]]*roc_version = "\(.*\)"$/\1/p')
+          if ! printf '%s' "$roc" | grep -qxE '[0-9A-Za-z.+-]+'; then
+            echo "Starter.roc in $asset gives no Roc version." >&2
+            exit 1
+          fi
+          echo "url=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$asset" >>"$GITHUB_OUTPUT"
+          echo "roc=$roc" >>"$GITHUB_OUTPUT"
+
+      - name: Point the guide at the bundle
+        id: update
+        if: steps.find.outputs.url != ''
+        env:
+          URL: ${{ steps.find.outputs.url }}
+          ROC: ${{ steps.find.outputs.roc }}
+        run: |
+          sed -i \
+            -e "s|^roc install laravel_roc .*|roc install laravel_roc $URL|" \
+            -e "s|This release uses Roc [^ ]*\.|This release uses Roc $ROC.|" \
+            guide/installation.md
+          grep -qxF "roc install laravel_roc $URL" guide/installation.md
+          grep -qF "This release uses Roc $ROC." guide/installation.md
+          if git diff --quiet; then
+            echo "The guide already names $URL and Roc $ROC."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "docs: install the installer and Roc version of $TAG"
+          git push origin HEAD:main
+          echo "pushed=true" >>"$GITHUB_OUTPUT"
+
+      # A push with GITHUB_TOKEN does not start the Docs workflow, but a dispatch does.
+      - name: Deploy the guide
+        if: steps.update.outputs.pushed == 'true'
+        run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main

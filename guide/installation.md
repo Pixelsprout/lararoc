@@ -46,7 +46,7 @@ The starter application renders its pages with [Inertia](inertia.md) and React, 
 <a name="creating-the-application"></a>
 ### Creating the Application
 
-Each [release](https://github.com/Pixelsprout/laravel-roc/releases) publishes the laravel-roc installer as a Roc bundle. The release notes give the bundle URL. Install the installer under the name `laravel_roc`:
+Each [release](https://github.com/Pixelsprout/laravel-roc/releases) publishes the laravel-roc installer as a Roc bundle, the `installer-<hash>.tar.zst` asset. This command installs the installer of the latest release under the name `laravel_roc`:
 
 ```shell
 roc install laravel_roc https://github.com/Pixelsprout/laravel-roc/releases/download/<version>/<hash>.tar.zst
