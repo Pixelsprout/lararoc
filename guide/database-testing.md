@@ -10,7 +10,7 @@
     - [Matching Column Values](#matching-column-values)
 - [Time Travel](#time-travel)
 - [Transactions in Tests](#transactions-in-tests)
-- [Testing on PostgreSQL](#testing-on-postgresql)
+- [Testing on PostgreSQL or MySQL](#testing-on-postgresql-or-mysql)
 
 <a name="introduction"></a>
 ## Introduction
@@ -150,13 +150,14 @@ A test body can call `DB.transaction!`, for example to check that a rollback dis
 > [!WARNING]
 > Do not send a request from inside `DB.transaction!` in a test body. The test database has one connection, so the request waits and then fails.
 
-<a name="testing-on-postgresql"></a>
-## Testing on PostgreSQL
+<a name="testing-on-postgresql-or-mysql"></a>
+## Testing on PostgreSQL or MySQL
 
-`.env.testing` selects the test database. To run the tests on PostgreSQL, set `DB_CONNECTION=postgres` and a PostgreSQL `DATABASE_URL` in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name:
+`.env.testing` selects the test database. To run the tests on PostgreSQL or MySQL, set `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name:
 
 ```shell
 DB_CONNECTION=postgres DATABASE_URL=postgres://postgres@127.0.0.1/laravel roc main.roc test
+DB_CONNECTION=mysql DATABASE_URL=mysql://root@127.0.0.1:3306/laravel roc main.roc test
 ```
 
 The framework makes numbered copies of the database for the tests, such as `laravel_1` for the database `laravel`.

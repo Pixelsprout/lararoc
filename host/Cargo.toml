@@ -9,7 +9,7 @@ name = "host"
 crate-type = ["staticlib"]
 
 [dependencies]
-laravel-rust = { version = "=0.1.6", features = ["database-sqlite", "database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "=0.1.6", features = ["database-sqlite", "database-postgres", "database-mysql", "redis", "sqs"] }
 fake = "5.1"
 form_urlencoded = "1"
 rand = "0.10"

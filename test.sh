@@ -212,6 +212,13 @@ else
 	echo "skipped: set POSTGRES_CONTAINER, POSTGRES_PORT, RUST_PG_EXAMPLE_APP, and RUST_EXAMPLE_APP_ENV"
 fi
 
+step "example-app on MySQL equals the Rust example-app"
+if [ -n "${MYSQL_CONTAINER:-}" ]; then
+	"$ROOT/tests/mysql/parity.sh" || fail "the MySQL parity"
+else
+	echo "skipped: set MYSQL_CONTAINER, MYSQL_PORT, RUST_MYSQL_EXAMPLE_APP, and RUST_EXAMPLE_APP_ENV"
+fi
+
 step "migrations: each file name is M and the migration name"
 for file in "$ROOT"/examples/*/database/migrations/M[0-9]*.roc; do
 	name=$(basename "$file" .roc)

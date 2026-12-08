@@ -40,7 +40,7 @@ DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
 ```
 
-`.env.testing` also selects the test database. To run the tests on PostgreSQL, set `DB_CONNECTION=postgres` and a PostgreSQL `DATABASE_URL` in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name.
+`.env.testing` also selects the test database. To run the tests on PostgreSQL or MySQL, set `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name.
 
 To set an environment variable for one test only, call `.with_env` on the test. The value replaces the value from `.env.testing` for the application of that test:
 
