@@ -97,7 +97,7 @@ Open `http://localhost:8000` in your browser.
 
 The host reads the `.env` file from the directory in which you run a command. Run every command from the application root.
 
-The `.env.example` file of the starter uses SQLite. To use PostgreSQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. The [configuration documentation](configuration.md) describes the environment and the config sections.
+The `.env.example` file of the starter uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. The [configuration documentation](configuration.md) describes the environment and the config sections.
 
 <a name="commands"></a>
 ## Commands

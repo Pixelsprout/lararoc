@@ -4,6 +4,7 @@
 - [Configuration](#configuration)
     - [SQLite Configuration](#sqlite-configuration)
     - [PostgreSQL Configuration](#postgresql-configuration)
+    - [MySQL Configuration](#mysql-configuration)
     - [Adding a Connection](#adding-a-connection)
 - [Running Commands on a Connection](#running-commands-on-a-connection)
 - [Database Transactions](#database-transactions)
@@ -14,7 +15,7 @@
 
 lararoc uses the database layer of Laravel Rust. The host opens the connections, builds the SQL, and runs the framework migration commands. An application reads and writes rows through its [models](models.md) and [query chains](queries.md).
 
-The platform supports SQLite and PostgreSQL. The `DB` module has one function, `DB.transaction!`. There is no raw SQL API, so every query goes through a model.
+The platform supports SQLite, PostgreSQL, and MySQL. The `DB` module has one function, `DB.transaction!`. There is no raw SQL API, so every query goes through a model.
 
 <a name="configuration"></a>
 ## Configuration
@@ -23,7 +24,7 @@ Two variables in `.env` select the default connection:
 
 | Variable | Value |
 | --- | --- |
-| `DB_CONNECTION` | The name of the default connection, such as `sqlite` or `postgres`. |
+| `DB_CONNECTION` | The name of the default connection, such as `sqlite`, `postgres`, or `mysql`. |
 | `DATABASE_URL` | The URL of the database for that connection. |
 
 The framework default connection is `postgres`. The `.env.example` file of the starter sets `sqlite`, so a new application runs with no database server. The [configuration documentation](configuration.md#environment-configuration) describes how the host reads `.env`.
@@ -51,6 +52,18 @@ DATABASE_URL=postgres://postgres@127.0.0.1/laravel
 ```
 
 If the database does not exist, `migrate` asks if it must create it. Pass `--force` to create it without the question.
+
+<a name="mysql-configuration"></a>
+### MySQL Configuration
+
+A MySQL URL names the user, the server, the port, and the database. Put the password after the user name, such as `root:secret@`:
+
+```shell
+DB_CONNECTION=mysql
+DATABASE_URL=mysql://root@127.0.0.1:3306/laravel
+```
+
+lararoc is tested on MySQL 8.4. As with PostgreSQL, `migrate` asks if it must create a missing database, and `--force` creates it without the question.
 
 <a name="adding-a-connection"></a>
 ### Adding a Connection
