@@ -1,0 +1,2996 @@
+[Hchirper-app,0.01%,109.3MiB / 4GiB[K
+chirper-mysql,0.02%,444MiB / 4GiB[K
+chirper-edge,0.00%,16.61MiB / 1GiB[K
+chirper-k6,0.00%,43.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,0.01%,109.3MiB / 4GiB[K
+chirper-mysql,0.02%,444MiB / 4GiB[K
+chirper-edge,0.00%,16.61MiB / 1GiB[K
+chirper-k6,0.00%,43.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.66%,109.8MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,16.83MiB / 1GiB[K
+chirper-k6,5.67%,56.95MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.66%,109.8MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,16.83MiB / 1GiB[K
+chirper-k6,5.67%,56.95MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.71%,109.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.04MiB / 1GiB[K
+chirper-k6,3.69%,61.81MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.71%,109.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.04MiB / 1GiB[K
+chirper-k6,3.69%,61.81MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.12%,110.2MiB / 4GiB[K
+chirper-mysql,1.62%,444.8MiB / 4GiB[K
+chirper-edge,0.51%,17.26MiB / 1GiB[K
+chirper-k6,5.95%,66.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.12%,110.2MiB / 4GiB[K
+chirper-mysql,1.62%,444.8MiB / 4GiB[K
+chirper-edge,0.51%,17.26MiB / 1GiB[K
+chirper-k6,5.95%,66.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.80%,109.9MiB / 4GiB[K
+chirper-mysql,1.67%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.64MiB / 1GiB[K
+chirper-k6,3.41%,72.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.80%,109.9MiB / 4GiB[K
+chirper-mysql,1.67%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.64MiB / 1GiB[K
+chirper-k6,3.41%,72.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.09%,111.9MiB / 4GiB[K
+chirper-mysql,1.72%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,5.53%,80.81MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.09%,111.9MiB / 4GiB[K
+chirper-mysql,1.72%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,5.53%,80.81MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.77%,111.7MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,2.59%,80.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.77%,111.7MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,2.59%,80.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.22%,111.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.95%,82.93MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.22%,111.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.95%,82.93MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.01%,111.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,5.57%,89.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.01%,111.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,5.57%,89.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.74%,111.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.35MiB / 1GiB[K
+chirper-k6,2.66%,89.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.74%,111.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.35MiB / 1GiB[K
+chirper-k6,2.66%,89.11MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.65%,111.9MiB / 4GiB[K
+chirper-mysql,1.55%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.39MiB / 1GiB[K
+chirper-k6,2.57%,88.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.65%,111.9MiB / 4GiB[K
+chirper-mysql,1.55%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.39MiB / 1GiB[K
+chirper-k6,2.57%,88.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.26%,111.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.88MiB / 1GiB[K
+chirper-k6,5.23%,88.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.26%,111.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.88MiB / 1GiB[K
+chirper-k6,5.23%,88.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.10%,111.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.6MiB / 1GiB[K
+chirper-k6,2.60%,88.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.10%,111.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.6MiB / 1GiB[K
+chirper-k6,2.60%,88.96MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.45%,111.7MiB / 4GiB[K
+chirper-mysql,1.51%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.54%,88.98MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.45%,111.7MiB / 4GiB[K
+chirper-mysql,1.51%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.54%,88.98MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.37%,111.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,18.11MiB / 1GiB[K
+chirper-k6,2.80%,97.16MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.37%,111.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,18.11MiB / 1GiB[K
+chirper-k6,2.80%,97.16MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.61%,108.1MiB / 4GiB[K
+chirper-mysql,1.76%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,5.09%,99.26MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.61%,108.1MiB / 4GiB[K
+chirper-mysql,1.76%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,5.09%,99.26MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.33%,107.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.5MiB / 4GiB[K
+chirper-edge,0.46%,18.13MiB / 1GiB[K
+chirper-k6,2.62%,99.29MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.33%,107.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.5MiB / 4GiB[K
+chirper-edge,0.46%,18.13MiB / 1GiB[K
+chirper-k6,2.62%,99.29MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,108.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.89MiB / 1GiB[K
+chirper-k6,2.69%,99.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,108.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.89MiB / 1GiB[K
+chirper-k6,2.69%,99.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.09%,108.1MiB / 4GiB[K
+chirper-mysql,1.82%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.38MiB / 1GiB[K
+chirper-k6,6.04%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.09%,108.1MiB / 4GiB[K
+chirper-mysql,1.82%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.38MiB / 1GiB[K
+chirper-k6,6.04%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.26%,108.1MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.37MiB / 1GiB[K
+chirper-k6,2.78%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.26%,108.1MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.37MiB / 1GiB[K
+chirper-k6,2.78%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,107.9MiB / 4GiB[K
+chirper-mysql,1.69%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.36MiB / 1GiB[K
+chirper-k6,2.84%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,107.9MiB / 4GiB[K
+chirper-mysql,1.69%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.36MiB / 1GiB[K
+chirper-k6,2.84%,99.36MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.04%,108.1MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.85MiB / 1GiB[K
+chirper-k6,2.62%,99.38MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.04%,108.1MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.85MiB / 1GiB[K
+chirper-k6,2.62%,99.38MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.20%,108.4MiB / 4GiB[K
+chirper-mysql,1.55%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,5.32%,99.45MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.20%,108.4MiB / 4GiB[K
+chirper-mysql,1.55%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,5.32%,99.45MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,107.9MiB / 4GiB[K
+chirper-mysql,1.63%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.71%,99.47MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,107.9MiB / 4GiB[K
+chirper-mysql,1.63%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.71%,99.47MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.24%,108.2MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.56%,99.45MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.24%,108.2MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.56%,99.45MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,108MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.6MiB / 1GiB[K
+chirper-k6,2.56%,99.46MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,108MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.6MiB / 1GiB[K
+chirper-k6,2.56%,99.46MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.46%,108.3MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,5.05%,99.52MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.46%,108.3MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,5.05%,99.52MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.48%,108.1MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.86MiB / 1GiB[K
+chirper-k6,2.67%,99.54MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.48%,108.1MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.86MiB / 1GiB[K
+chirper-k6,2.67%,99.54MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,107.9MiB / 4GiB[K
+chirper-mysql,1.70%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.59MiB / 1GiB[K
+chirper-k6,2.79%,99.55MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,107.9MiB / 4GiB[K
+chirper-mysql,1.70%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.59MiB / 1GiB[K
+chirper-k6,2.79%,99.55MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.94%,107.9MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.44%,99.54MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.94%,107.9MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.44%,99.54MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.37%,105.9MiB / 4GiB[K
+chirper-mysql,1.74%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.87MiB / 1GiB[K
+chirper-k6,5.04%,99.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.37%,105.9MiB / 4GiB[K
+chirper-mysql,1.74%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.87MiB / 1GiB[K
+chirper-k6,5.04%,99.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.98%,106.1MiB / 4GiB[K
+chirper-mysql,1.69%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.39MiB / 1GiB[K
+chirper-k6,2.75%,99.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.98%,106.1MiB / 4GiB[K
+chirper-mysql,1.69%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.39MiB / 1GiB[K
+chirper-k6,2.75%,99.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.20%,106MiB / 4GiB[K
+chirper-mysql,1.78%,444.3MiB / 4GiB[K
+chirper-edge,0.52%,17.37MiB / 1GiB[K
+chirper-k6,3.07%,99.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.20%,106MiB / 4GiB[K
+chirper-mysql,1.78%,444.3MiB / 4GiB[K
+chirper-edge,0.52%,17.37MiB / 1GiB[K
+chirper-k6,3.07%,99.61MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.95%,106.1MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.63MiB / 1GiB[K
+chirper-k6,2.62%,99.63MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.95%,106.1MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.63MiB / 1GiB[K
+chirper-k6,2.62%,99.63MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.83%,106MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,5.40%,99.64MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.83%,106MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,5.40%,99.64MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.82%,106MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.61MiB / 1GiB[K
+chirper-k6,3.55%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.82%,106MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.61MiB / 1GiB[K
+chirper-k6,3.55%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,106.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.61MiB / 1GiB[K
+chirper-k6,2.92%,99.62MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,106.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.61MiB / 1GiB[K
+chirper-k6,2.92%,99.62MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.07%,106.1MiB / 4GiB[K
+chirper-mysql,1.83%,444.3MiB / 4GiB[K
+chirper-edge,0.53%,17.39MiB / 1GiB[K
+chirper-k6,5.72%,99.65MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.07%,106.1MiB / 4GiB[K
+chirper-mysql,1.83%,444.3MiB / 4GiB[K
+chirper-edge,0.53%,17.39MiB / 1GiB[K
+chirper-k6,5.72%,99.65MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.82%,108.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.84MiB / 1GiB[K
+chirper-k6,2.79%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.82%,108.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.84MiB / 1GiB[K
+chirper-k6,2.79%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.30%,108.2MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.57MiB / 1GiB[K
+chirper-k6,2.78%,99.65MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.30%,108.2MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.57MiB / 1GiB[K
+chirper-k6,2.78%,99.65MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.45%,108.2MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.84%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.45%,108.2MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.84%,99.66MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,108MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.58MiB / 1GiB[K
+chirper-k6,5.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,108MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.44%,17.58MiB / 1GiB[K
+chirper-k6,5.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.34%,108MiB / 4GiB[K
+chirper-mysql,1.56%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.67MiB / 1GiB[K
+chirper-k6,2.83%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.34%,108MiB / 4GiB[K
+chirper-mysql,1.56%,444.3MiB / 4GiB[K
+chirper-edge,0.47%,17.67MiB / 1GiB[K
+chirper-k6,2.83%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,108MiB / 4GiB[K
+chirper-mysql,1.55%,444.5MiB / 4GiB[K
+chirper-edge,1.18%,17.64MiB / 1GiB[K
+chirper-k6,2.60%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,108MiB / 4GiB[K
+chirper-mysql,1.55%,444.5MiB / 4GiB[K
+chirper-edge,1.18%,17.64MiB / 1GiB[K
+chirper-k6,2.60%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.87%,108.3MiB / 4GiB[K
+chirper-mysql,1.73%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.91MiB / 1GiB[K
+chirper-k6,2.51%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.87%,108.3MiB / 4GiB[K
+chirper-mysql,1.73%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.91MiB / 1GiB[K
+chirper-k6,2.51%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.25%,108.3MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.35MiB / 1GiB[K
+chirper-k6,4.99%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.25%,108.3MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.35MiB / 1GiB[K
+chirper-k6,4.99%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.49%,108.3MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,2.49%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.49%,108.3MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,2.49%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.98%,108.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.8MiB / 1GiB[K
+chirper-k6,2.64%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.98%,108.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.8MiB / 1GiB[K
+chirper-k6,2.64%,100.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.41%,108MiB / 4GiB[K
+chirper-mysql,1.47%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,2.52%,100.5MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.41%,108MiB / 4GiB[K
+chirper-mysql,1.47%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,2.52%,100.5MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,108.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.61MiB / 1GiB[K
+chirper-k6,5.24%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,108.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.61MiB / 1GiB[K
+chirper-k6,5.24%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.98%,108MiB / 4GiB[K
+chirper-mysql,1.78%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.6MiB / 1GiB[K
+chirper-k6,3.01%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.98%,108MiB / 4GiB[K
+chirper-mysql,1.78%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.6MiB / 1GiB[K
+chirper-k6,3.01%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.10%,108.5MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,2.74%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.10%,108.5MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,2.74%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.97%,106.1MiB / 4GiB[K
+chirper-mysql,1.73%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.72%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.97%,106.1MiB / 4GiB[K
+chirper-mysql,1.73%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.72%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,106.4MiB / 4GiB[K
+chirper-mysql,1.43%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.36MiB / 1GiB[K
+chirper-k6,5.27%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,106.4MiB / 4GiB[K
+chirper-mysql,1.43%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.36MiB / 1GiB[K
+chirper-k6,5.27%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.36%,106.1MiB / 4GiB[K
+chirper-mysql,1.91%,444.3MiB / 4GiB[K
+chirper-edge,0.54%,17.61MiB / 1GiB[K
+chirper-k6,2.99%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.36%,106.1MiB / 4GiB[K
+chirper-mysql,1.91%,444.3MiB / 4GiB[K
+chirper-edge,0.54%,17.61MiB / 1GiB[K
+chirper-k6,2.99%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.48%,106.4MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.62MiB / 1GiB[K
+chirper-k6,2.73%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.48%,106.4MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.62MiB / 1GiB[K
+chirper-k6,2.73%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.17%,106.4MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.61MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.17%,106.4MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.61MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,106.1MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,18.09MiB / 1GiB[K
+chirper-k6,5.27%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,106.1MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,18.09MiB / 1GiB[K
+chirper-k6,5.27%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.71%,106.4MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.84MiB / 1GiB[K
+chirper-k6,2.60%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.71%,106.4MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.38%,17.84MiB / 1GiB[K
+chirper-k6,2.60%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.46%,106.4MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.57%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.46%,106.4MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.57%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.53%,106.2MiB / 4GiB[K
+chirper-mysql,1.63%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.86MiB / 1GiB[K
+chirper-k6,5.18%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.53%,106.2MiB / 4GiB[K
+chirper-mysql,1.63%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.86MiB / 1GiB[K
+chirper-k6,5.18%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.43%,106.4MiB / 4GiB[K
+chirper-mysql,1.48%,444.3MiB / 4GiB[K
+chirper-edge,0.51%,17.85MiB / 1GiB[K
+chirper-k6,2.73%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.43%,106.4MiB / 4GiB[K
+chirper-mysql,1.48%,444.3MiB / 4GiB[K
+chirper-edge,0.51%,17.85MiB / 1GiB[K
+chirper-k6,2.73%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,106.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.8MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,106.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.8MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.86%,106.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.86%,106.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.28%,106.4MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.6MiB / 1GiB[K
+chirper-k6,5.59%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.28%,106.4MiB / 4GiB[K
+chirper-mysql,1.49%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.6MiB / 1GiB[K
+chirper-k6,5.59%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.13%,106.6MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.41MiB / 1GiB[K
+chirper-k6,2.78%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.13%,106.6MiB / 4GiB[K
+chirper-mysql,1.58%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.41MiB / 1GiB[K
+chirper-k6,2.78%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.18%,106.4MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.46MiB / 1GiB[K
+chirper-k6,2.82%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.18%,106.4MiB / 4GiB[K
+chirper-mysql,1.54%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.46MiB / 1GiB[K
+chirper-k6,2.82%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,106.7MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.82%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,106.7MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.82%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.36%,106.5MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.84MiB / 1GiB[K
+chirper-k6,5.29%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.36%,106.5MiB / 4GiB[K
+chirper-mysql,1.45%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.84MiB / 1GiB[K
+chirper-k6,5.29%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.14%,106.4MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.68MiB / 1GiB[K
+chirper-k6,2.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.14%,106.4MiB / 4GiB[K
+chirper-mysql,1.59%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.68MiB / 1GiB[K
+chirper-k6,2.66%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,106.2MiB / 4GiB[K
+chirper-mysql,1.68%,444.3MiB / 4GiB[K
+chirper-edge,0.46%,17.4MiB / 1GiB[K
+chirper-k6,3.16%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,106.2MiB / 4GiB[K
+chirper-mysql,1.68%,444.3MiB / 4GiB[K
+chirper-edge,0.46%,17.4MiB / 1GiB[K
+chirper-k6,3.16%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.05%,106.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.05%,106.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.37MiB / 1GiB[K
+chirper-k6,2.69%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.57%,106.2MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,5.25%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.57%,106.2MiB / 4GiB[K
+chirper-mysql,1.50%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,5.25%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.48%,106.7MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.43MiB / 1GiB[K
+chirper-k6,2.72%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.48%,106.7MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.41%,17.43MiB / 1GiB[K
+chirper-k6,2.72%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,106.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.76%,17.61MiB / 1GiB[K
+chirper-k6,2.63%,100.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,106.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.3MiB / 4GiB[K
+chirper-edge,0.76%,17.61MiB / 1GiB[K
+chirper-k6,2.63%,100.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.03%,106.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.62%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.03%,106.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.62%,100.6MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.23%,106.2MiB / 4GiB[K
+chirper-mysql,1.50%,444.8MiB / 4GiB[K
+chirper-edge,0.40%,17.85MiB / 1GiB[K
+chirper-k6,5.54%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.23%,106.2MiB / 4GiB[K
+chirper-mysql,1.50%,444.8MiB / 4GiB[K
+chirper-edge,0.40%,17.85MiB / 1GiB[K
+chirper-k6,5.54%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,106.7MiB / 4GiB[K
+chirper-mysql,1.64%,444.3MiB / 4GiB[K
+chirper-edge,0.46%,17.36MiB / 1GiB[K
+chirper-k6,2.89%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,106.7MiB / 4GiB[K
+chirper-mysql,1.64%,444.3MiB / 4GiB[K
+chirper-edge,0.46%,17.36MiB / 1GiB[K
+chirper-k6,2.89%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,106.4MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.35MiB / 1GiB[K
+chirper-k6,3.01%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,106.4MiB / 4GiB[K
+chirper-mysql,1.53%,444.3MiB / 4GiB[K
+chirper-edge,0.48%,17.35MiB / 1GiB[K
+chirper-k6,3.01%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.72%,106.4MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.58MiB / 1GiB[K
+chirper-k6,6.12%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.72%,106.4MiB / 4GiB[K
+chirper-mysql,1.57%,444.3MiB / 4GiB[K
+chirper-edge,0.49%,17.58MiB / 1GiB[K
+chirper-k6,6.12%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.36%,106.4MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.36MiB / 1GiB[K
+chirper-k6,2.78%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.36%,106.4MiB / 4GiB[K
+chirper-mysql,1.61%,444.3MiB / 4GiB[K
+chirper-edge,0.45%,17.36MiB / 1GiB[K
+chirper-k6,2.78%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.27%,106.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,2.71%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.27%,106.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.3MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,2.71%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,106.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.42MiB / 1GiB[K
+chirper-k6,2.83%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,106.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.42MiB / 1GiB[K
+chirper-k6,2.83%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.72%,106.7MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.42MiB / 1GiB[K
+chirper-k6,2.83%,100.7MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.72%,106.7MiB / 4GiB[K
+chirper-mysql,1.95%,444.3MiB / 4GiB[K
+chirper-edge,0.50%,17.42MiB / 1GiB[K
+chirper-k6,5.40%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.72%,106.7MiB / 4GiB[K
+chirper-mysql,1.95%,444.3MiB / 4GiB[K
+chirper-edge,0.50%,17.42MiB / 1GiB[K
+chirper-k6,5.40%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.12%,106.2MiB / 4GiB[K
+chirper-mysql,1.80%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.61MiB / 1GiB[K
+chirper-k6,3.34%,100.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.12%,106.2MiB / 4GiB[K
+chirper-mysql,1.80%,444.3MiB / 4GiB[K
+chirper-edge,0.43%,17.61MiB / 1GiB[K
+chirper-k6,3.34%,100.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.96%,106.5MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.90%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.96%,106.5MiB / 4GiB[K
+chirper-mysql,1.52%,444.3MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.90%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.09%,104.3MiB / 4GiB[K
+chirper-mysql,1.73%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.97%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.09%,104.3MiB / 4GiB[K
+chirper-mysql,1.73%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.97%,100.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.40%,104.3MiB / 4GiB[K
+chirper-mysql,1.66%,444.4MiB / 4GiB[K
+chirper-edge,0.50%,17.35MiB / 1GiB[K
+chirper-k6,6.51%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.40%,104.3MiB / 4GiB[K
+chirper-mysql,1.66%,444.4MiB / 4GiB[K
+chirper-edge,0.50%,17.35MiB / 1GiB[K
+chirper-k6,6.51%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.48%,104.3MiB / 4GiB[K
+chirper-mysql,1.54%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.63MiB / 1GiB[K
+chirper-k6,2.81%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.48%,104.3MiB / 4GiB[K
+chirper-mysql,1.54%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.63MiB / 1GiB[K
+chirper-k6,2.81%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.94%,104.3MiB / 4GiB[K
+chirper-mysql,1.63%,444.4MiB / 4GiB[K
+chirper-edge,0.44%,17.6MiB / 1GiB[K
+chirper-k6,2.85%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.94%,104.3MiB / 4GiB[K
+chirper-mysql,1.63%,444.4MiB / 4GiB[K
+chirper-edge,0.44%,17.6MiB / 1GiB[K
+chirper-k6,2.85%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.83%,104.7MiB / 4GiB[K
+chirper-mysql,1.54%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.78%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.83%,104.7MiB / 4GiB[K
+chirper-mysql,1.54%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.78%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.48%,105MiB / 4GiB[K
+chirper-mysql,1.72%,444.4MiB / 4GiB[K
+chirper-edge,0.48%,17.62MiB / 1GiB[K
+chirper-k6,5.94%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.48%,105MiB / 4GiB[K
+chirper-mysql,1.72%,444.4MiB / 4GiB[K
+chirper-edge,0.48%,17.62MiB / 1GiB[K
+chirper-k6,5.94%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.66%,105.3MiB / 4GiB[K
+chirper-mysql,1.51%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.79%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.66%,105.3MiB / 4GiB[K
+chirper-mysql,1.51%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.79%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.54%,105.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.4MiB / 4GiB[K
+chirper-edge,0.41%,17.63MiB / 1GiB[K
+chirper-k6,2.78%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.54%,105.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.4MiB / 4GiB[K
+chirper-edge,0.41%,17.63MiB / 1GiB[K
+chirper-k6,2.78%,101MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,105.2MiB / 4GiB[K
+chirper-mysql,1.62%,444.4MiB / 4GiB[K
+chirper-edge,0.45%,17.64MiB / 1GiB[K
+chirper-k6,2.88%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,105.2MiB / 4GiB[K
+chirper-mysql,1.62%,444.4MiB / 4GiB[K
+chirper-edge,0.45%,17.64MiB / 1GiB[K
+chirper-k6,2.88%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.99%,105.3MiB / 4GiB[K
+chirper-mysql,1.58%,444.4MiB / 4GiB[K
+chirper-edge,0.45%,17.89MiB / 1GiB[K
+chirper-k6,5.42%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.99%,105.3MiB / 4GiB[K
+chirper-mysql,1.58%,444.4MiB / 4GiB[K
+chirper-edge,0.45%,17.89MiB / 1GiB[K
+chirper-k6,5.42%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.00%,105.3MiB / 4GiB[K
+chirper-mysql,1.46%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.39MiB / 1GiB[K
+chirper-k6,2.78%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.00%,105.3MiB / 4GiB[K
+chirper-mysql,1.46%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.39MiB / 1GiB[K
+chirper-k6,2.78%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.94%,105.2MiB / 4GiB[K
+chirper-mysql,2.03%,444.4MiB / 4GiB[K
+chirper-edge,0.56%,17.64MiB / 1GiB[K
+chirper-k6,3.21%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.94%,105.2MiB / 4GiB[K
+chirper-mysql,2.03%,444.4MiB / 4GiB[K
+chirper-edge,0.56%,17.64MiB / 1GiB[K
+chirper-k6,3.21%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.68%,105.5MiB / 4GiB[K
+chirper-mysql,1.60%,444.4MiB / 4GiB[K
+chirper-edge,0.43%,17.37MiB / 1GiB[K
+chirper-k6,2.87%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.68%,105.5MiB / 4GiB[K
+chirper-mysql,1.60%,444.4MiB / 4GiB[K
+chirper-edge,0.43%,17.37MiB / 1GiB[K
+chirper-k6,2.87%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.63%,105.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.4MiB / 4GiB[K
+chirper-edge,0.50%,17.35MiB / 1GiB[K
+chirper-k6,5.66%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.63%,105.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.4MiB / 4GiB[K
+chirper-edge,0.50%,17.35MiB / 1GiB[K
+chirper-k6,5.66%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.20%,105.5MiB / 4GiB[K
+chirper-mysql,1.60%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.80%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.20%,105.5MiB / 4GiB[K
+chirper-mysql,1.60%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.80%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.26%,104MiB / 4GiB[K
+chirper-mysql,1.52%,444.4MiB / 4GiB[K
+chirper-edge,0.37%,17.64MiB / 1GiB[K
+chirper-k6,2.82%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.26%,104MiB / 4GiB[K
+chirper-mysql,1.52%,444.4MiB / 4GiB[K
+chirper-edge,0.37%,17.64MiB / 1GiB[K
+chirper-k6,2.82%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.71%,103.3MiB / 4GiB[K
+chirper-mysql,1.69%,444.4MiB / 4GiB[K
+chirper-edge,0.61%,17.35MiB / 1GiB[K
+chirper-k6,2.88%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.71%,103.3MiB / 4GiB[K
+chirper-mysql,1.69%,444.4MiB / 4GiB[K
+chirper-edge,0.61%,17.35MiB / 1GiB[K
+chirper-k6,2.88%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.54%,103.3MiB / 4GiB[K
+chirper-mysql,1.43%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,5.37%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.54%,103.3MiB / 4GiB[K
+chirper-mysql,1.43%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,5.37%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.80%,103.3MiB / 4GiB[K
+chirper-mysql,1.53%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.39MiB / 1GiB[K
+chirper-k6,2.65%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.80%,103.3MiB / 4GiB[K
+chirper-mysql,1.53%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.39MiB / 1GiB[K
+chirper-k6,2.65%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.33%,103.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.76MiB / 1GiB[K
+chirper-k6,2.64%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.33%,103.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.76MiB / 1GiB[K
+chirper-k6,2.64%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.53%,103.6MiB / 4GiB[K
+chirper-mysql,1.63%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.78%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.53%,103.6MiB / 4GiB[K
+chirper-mysql,1.63%,444.4MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.78%,101.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.26%,103.5MiB / 4GiB[K
+chirper-mysql,1.57%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.59MiB / 1GiB[K
+chirper-k6,5.38%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.26%,103.5MiB / 4GiB[K
+chirper-mysql,1.57%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.59MiB / 1GiB[K
+chirper-k6,5.38%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,103.3MiB / 4GiB[K
+chirper-mysql,1.49%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.73%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,103.3MiB / 4GiB[K
+chirper-mysql,1.49%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.73%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.70%,103.5MiB / 4GiB[K
+chirper-mysql,1.45%,444.4MiB / 4GiB[K
+chirper-edge,1.29%,17.82MiB / 1GiB[K
+chirper-k6,2.56%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.70%,103.5MiB / 4GiB[K
+chirper-mysql,1.45%,444.4MiB / 4GiB[K
+chirper-edge,1.29%,17.82MiB / 1GiB[K
+chirper-k6,2.56%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.50%,103.8MiB / 4GiB[K
+chirper-mysql,1.71%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.58MiB / 1GiB[K
+chirper-k6,2.99%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.50%,103.8MiB / 4GiB[K
+chirper-mysql,1.71%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.58MiB / 1GiB[K
+chirper-k6,2.99%,103.8MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.64%,104MiB / 4GiB[K
+chirper-mysql,1.50%,444.4MiB / 4GiB[K
+chirper-edge,0.66%,17.39MiB / 1GiB[K
+chirper-k6,5.21%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.64%,104MiB / 4GiB[K
+chirper-mysql,1.50%,444.4MiB / 4GiB[K
+chirper-edge,0.66%,17.39MiB / 1GiB[K
+chirper-k6,5.21%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.79%,103.8MiB / 4GiB[K
+chirper-mysql,1.45%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.85MiB / 1GiB[K
+chirper-k6,2.58%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.79%,103.8MiB / 4GiB[K
+chirper-mysql,1.45%,444.4MiB / 4GiB[K
+chirper-edge,0.39%,17.85MiB / 1GiB[K
+chirper-k6,2.58%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.39%,103.6MiB / 4GiB[K
+chirper-mysql,1.74%,444.4MiB / 4GiB[K
+chirper-edge,0.54%,17.62MiB / 1GiB[K
+chirper-k6,3.01%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.39%,103.6MiB / 4GiB[K
+chirper-mysql,1.74%,444.4MiB / 4GiB[K
+chirper-edge,0.54%,17.62MiB / 1GiB[K
+chirper-k6,3.01%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,103.8MiB / 4GiB[K
+chirper-mysql,1.81%,444.4MiB / 4GiB[K
+chirper-edge,0.51%,17.42MiB / 1GiB[K
+chirper-k6,2.96%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,103.8MiB / 4GiB[K
+chirper-mysql,1.81%,444.4MiB / 4GiB[K
+chirper-edge,0.51%,17.42MiB / 1GiB[K
+chirper-k6,2.96%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.52%,103.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,5.38%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.52%,103.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.4MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,5.38%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.57%,103.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.59%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.57%,103.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.4MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.59%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.01%,103.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.91MiB / 1GiB[K
+chirper-k6,2.81%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.01%,103.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.4MiB / 4GiB[K
+chirper-edge,0.46%,17.91MiB / 1GiB[K
+chirper-k6,2.81%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.12%,103.8MiB / 4GiB[K
+chirper-mysql,1.77%,444.5MiB / 4GiB[K
+chirper-edge,0.81%,17.42MiB / 1GiB[K
+chirper-k6,2.61%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.12%,103.8MiB / 4GiB[K
+chirper-mysql,1.77%,444.5MiB / 4GiB[K
+chirper-edge,0.81%,17.42MiB / 1GiB[K
+chirper-k6,2.61%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.46%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.45%,17.4MiB / 1GiB[K
+chirper-k6,5.28%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.46%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.45%,17.4MiB / 1GiB[K
+chirper-k6,5.28%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.48%,105.6MiB / 4GiB[K
+chirper-mysql,1.53%,444.5MiB / 4GiB[K
+chirper-edge,0.43%,17.36MiB / 1GiB[K
+chirper-k6,2.88%,104.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.48%,105.6MiB / 4GiB[K
+chirper-mysql,1.53%,444.5MiB / 4GiB[K
+chirper-edge,0.43%,17.36MiB / 1GiB[K
+chirper-k6,2.88%,104.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.16%,105.6MiB / 4GiB[K
+chirper-mysql,1.61%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,2.62%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.16%,105.6MiB / 4GiB[K
+chirper-mysql,1.61%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,2.62%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,105.9MiB / 4GiB[K
+chirper-mysql,1.56%,444.5MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,5.43%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,105.9MiB / 4GiB[K
+chirper-mysql,1.56%,444.5MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,5.43%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.37%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.62MiB / 1GiB[K
+chirper-k6,2.71%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.37%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.62MiB / 1GiB[K
+chirper-k6,2.71%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.56%,105.9MiB / 4GiB[K
+chirper-mysql,1.75%,444.5MiB / 4GiB[K
+chirper-edge,0.46%,17.6MiB / 1GiB[K
+chirper-k6,2.90%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.56%,105.9MiB / 4GiB[K
+chirper-mysql,1.75%,444.5MiB / 4GiB[K
+chirper-edge,0.46%,17.6MiB / 1GiB[K
+chirper-k6,2.90%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.6MiB / 4GiB[K
+chirper-mysql,1.48%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.6MiB / 4GiB[K
+chirper-mysql,1.48%,444.5MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.29%,105.9MiB / 4GiB[K
+chirper-mysql,1.62%,444.5MiB / 4GiB[K
+chirper-edge,0.44%,17.62MiB / 1GiB[K
+chirper-k6,6.55%,104.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.29%,105.9MiB / 4GiB[K
+chirper-mysql,1.62%,444.5MiB / 4GiB[K
+chirper-edge,0.44%,17.62MiB / 1GiB[K
+chirper-k6,6.55%,104.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.6MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.38%,18.11MiB / 1GiB[K
+chirper-k6,2.88%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.6MiB / 4GiB[K
+chirper-mysql,1.52%,444.5MiB / 4GiB[K
+chirper-edge,0.38%,18.11MiB / 1GiB[K
+chirper-k6,2.88%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.09%,105.6MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.09%,105.6MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.67%,105.6MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.99%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.67%,105.6MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.99%,103.9MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.7MiB / 4GiB[K
+chirper-mysql,1.62%,444.8MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,5.88%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.7MiB / 4GiB[K
+chirper-mysql,1.62%,444.8MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,5.88%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.76%,105.6MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.84MiB / 1GiB[K
+chirper-k6,2.90%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.76%,105.6MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.84MiB / 1GiB[K
+chirper-k6,2.90%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.35%,105.6MiB / 4GiB[K
+chirper-mysql,1.58%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,2.99%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.35%,105.6MiB / 4GiB[K
+chirper-mysql,1.58%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,2.99%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.74%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.74%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.73%,105.9MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,5.66%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.73%,105.9MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,5.66%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.44%,105.7MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.62%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.44%,105.7MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.62%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.03%,105.7MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.82%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.03%,105.7MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.82%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.77%,105.6MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,18.05MiB / 1GiB[K
+chirper-k6,2.64%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.77%,105.6MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,18.05MiB / 1GiB[K
+chirper-k6,2.64%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.93%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,5.11%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.93%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,5.11%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.35%,105.9MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.39MiB / 1GiB[K
+chirper-k6,3.14%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.35%,105.9MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.39MiB / 1GiB[K
+chirper-k6,3.14%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,105.9MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.43MiB / 1GiB[K
+chirper-k6,3.01%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.96%,105.9MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.43MiB / 1GiB[K
+chirper-k6,3.01%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.88%,105.7MiB / 4GiB[K
+chirper-mysql,1.66%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.82MiB / 1GiB[K
+chirper-k6,3.11%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.88%,105.7MiB / 4GiB[K
+chirper-mysql,1.66%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.82MiB / 1GiB[K
+chirper-k6,3.11%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.83%,105.7MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.57MiB / 1GiB[K
+chirper-k6,5.52%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.83%,105.7MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.57MiB / 1GiB[K
+chirper-k6,5.52%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.88%,105.6MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.34MiB / 1GiB[K
+chirper-k6,2.82%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.88%,105.6MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.34MiB / 1GiB[K
+chirper-k6,2.82%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.96%,105.9MiB / 4GiB[K
+chirper-mysql,1.57%,444.8MiB / 4GiB[K
+chirper-edge,0.42%,17.64MiB / 1GiB[K
+chirper-k6,2.75%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.96%,105.9MiB / 4GiB[K
+chirper-mysql,1.57%,444.8MiB / 4GiB[K
+chirper-edge,0.42%,17.64MiB / 1GiB[K
+chirper-k6,2.75%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.35%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.58MiB / 1GiB[K
+chirper-k6,2.63%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.35%,105.6MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.58MiB / 1GiB[K
+chirper-k6,2.63%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,105.6MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.36MiB / 1GiB[K
+chirper-k6,5.28%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,105.6MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.36MiB / 1GiB[K
+chirper-k6,5.28%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.01%,105.8MiB / 4GiB[K
+chirper-mysql,1.69%,444.6MiB / 4GiB[K
+chirper-edge,0.55%,17.35MiB / 1GiB[K
+chirper-k6,3.10%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.01%,105.8MiB / 4GiB[K
+chirper-mysql,1.69%,444.6MiB / 4GiB[K
+chirper-edge,0.55%,17.35MiB / 1GiB[K
+chirper-k6,3.10%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.30%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.35MiB / 1GiB[K
+chirper-k6,2.77%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.30%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.35MiB / 1GiB[K
+chirper-k6,2.77%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.59%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.35MiB / 1GiB[K
+chirper-k6,3.35%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.59%,105.8MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.35MiB / 1GiB[K
+chirper-k6,3.35%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.80%,106.3MiB / 4GiB[K
+chirper-mysql,1.53%,444.8MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,5.14%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.80%,106.3MiB / 4GiB[K
+chirper-mysql,1.53%,444.8MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,5.14%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.52%,106MiB / 4GiB[K
+chirper-mysql,1.97%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.39MiB / 1GiB[K
+chirper-k6,3.10%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.52%,106MiB / 4GiB[K
+chirper-mysql,1.97%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.39MiB / 1GiB[K
+chirper-k6,3.10%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.60%,105.8MiB / 4GiB[K
+chirper-mysql,1.63%,444.6MiB / 4GiB[K
+chirper-edge,0.51%,17.64MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.60%,105.8MiB / 4GiB[K
+chirper-mysql,1.63%,444.6MiB / 4GiB[K
+chirper-edge,0.51%,17.64MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.60%,105.8MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.85%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.60%,105.8MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,2.85%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.02%,106.5MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,5.29%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.02%,106.5MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,5.29%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.66%,106.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.86%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.66%,106.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.59MiB / 1GiB[K
+chirper-k6,2.86%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.63%,106.2MiB / 4GiB[K
+chirper-mysql,1.95%,444.6MiB / 4GiB[K
+chirper-edge,0.50%,17.59MiB / 1GiB[K
+chirper-k6,3.11%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.63%,106.2MiB / 4GiB[K
+chirper-mysql,1.95%,444.6MiB / 4GiB[K
+chirper-edge,0.50%,17.59MiB / 1GiB[K
+chirper-k6,3.11%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.80%,106.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.53%,17.39MiB / 1GiB[K
+chirper-k6,3.46%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.80%,106.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.53%,17.39MiB / 1GiB[K
+chirper-k6,3.46%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.63%,106.5MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.39MiB / 1GiB[K
+chirper-k6,5.41%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.63%,106.5MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.39MiB / 1GiB[K
+chirper-k6,5.41%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.55%,106.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.84MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.55%,106.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.84MiB / 1GiB[K
+chirper-k6,2.91%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.12%,106.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.59MiB / 1GiB[K
+chirper-k6,2.75%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.12%,106.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.59MiB / 1GiB[K
+chirper-k6,2.75%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.97%,106.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.62%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.97%,106.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.62%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.63%,106.8MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.84MiB / 1GiB[K
+chirper-k6,5.30%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.63%,106.8MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.84MiB / 1GiB[K
+chirper-k6,5.30%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.58%,107MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.59MiB / 1GiB[K
+chirper-k6,2.60%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.58%,107MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.59MiB / 1GiB[K
+chirper-k6,2.60%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.05%,107.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.8MiB / 4GiB[K
+chirper-edge,0.39%,17.83MiB / 1GiB[K
+chirper-k6,2.73%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.05%,107.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.8MiB / 4GiB[K
+chirper-edge,0.39%,17.83MiB / 1GiB[K
+chirper-k6,2.73%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.51%,107MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.79%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.51%,107MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.79%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,107.2MiB / 4GiB[K
+chirper-mysql,1.68%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,5.08%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,107.2MiB / 4GiB[K
+chirper-mysql,1.68%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,5.08%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,107MiB / 4GiB[K
+chirper-mysql,1.50%,444.9MiB / 4GiB[K
+chirper-edge,0.39%,17.62MiB / 1GiB[K
+chirper-k6,2.76%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,107MiB / 4GiB[K
+chirper-mysql,1.50%,444.9MiB / 4GiB[K
+chirper-edge,0.39%,17.62MiB / 1GiB[K
+chirper-k6,2.76%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.34%,107MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.76%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.34%,107MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.72%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.34%,107MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.35MiB / 1GiB[K
+chirper-k6,2.72%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.78%,107MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.79%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.78%,107MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.59MiB / 1GiB[K
+chirper-k6,2.79%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.86%,107MiB / 4GiB[K
+chirper-mysql,1.61%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.6MiB / 1GiB[K
+chirper-k6,5.96%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.86%,107MiB / 4GiB[K
+chirper-mysql,1.61%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.6MiB / 1GiB[K
+chirper-k6,5.96%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.59%,107.4MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.84MiB / 1GiB[K
+chirper-k6,2.95%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.59%,107.4MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.84MiB / 1GiB[K
+chirper-k6,2.95%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.70%,105MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,2.81%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.70%,105MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,2.81%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.28%,105.2MiB / 4GiB[K
+chirper-mysql,1.83%,444.9MiB / 4GiB[K
+chirper-edge,0.57%,17.63MiB / 1GiB[K
+chirper-k6,3.42%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.28%,105.2MiB / 4GiB[K
+chirper-mysql,1.83%,444.9MiB / 4GiB[K
+chirper-edge,0.57%,17.63MiB / 1GiB[K
+chirper-k6,3.42%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.99%,105.2MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,5.55%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.99%,105.2MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.64MiB / 1GiB[K
+chirper-k6,5.55%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,105MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.73%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,105MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.73%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.94%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.94%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.58%,104.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.67%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.58%,104.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.67%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.60%,104.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,5.66%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.60%,104.2MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,5.66%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.31%,104.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,2.80%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.31%,104.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,2.80%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.27%,104.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.82MiB / 1GiB[K
+chirper-k6,2.80%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.27%,104.2MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.82MiB / 1GiB[K
+chirper-k6,2.80%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.72%,104.4MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.78%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.72%,104.4MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.78%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,104.4MiB / 4GiB[K
+chirper-mysql,1.43%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,5.35%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,104.4MiB / 4GiB[K
+chirper-mysql,1.43%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.84MiB / 1GiB[K
+chirper-k6,5.35%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.75%,104.4MiB / 4GiB[K
+chirper-mysql,1.48%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,2.78%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.75%,104.4MiB / 4GiB[K
+chirper-mysql,1.48%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,2.78%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,104.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,2.67%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,104.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.61MiB / 1GiB[K
+chirper-k6,2.67%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.67%,104.7MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.4MiB / 1GiB[K
+chirper-k6,2.55%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.67%,104.7MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.4MiB / 1GiB[K
+chirper-k6,2.55%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.67%,104.2MiB / 4GiB[K
+chirper-mysql,1.65%,445.1MiB / 4GiB[K
+chirper-edge,0.45%,17.4MiB / 1GiB[K
+chirper-k6,5.51%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.67%,104.2MiB / 4GiB[K
+chirper-mysql,1.65%,445.1MiB / 4GiB[K
+chirper-edge,0.45%,17.4MiB / 1GiB[K
+chirper-k6,5.51%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.76%,104.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.62MiB / 1GiB[K
+chirper-k6,2.91%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.76%,104.2MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.62MiB / 1GiB[K
+chirper-k6,2.91%,104.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.18%,104.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.38MiB / 1GiB[K
+chirper-k6,2.65%,104.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.18%,104.7MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.38MiB / 1GiB[K
+chirper-k6,2.65%,104.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,104.5MiB / 4GiB[K
+chirper-mysql,1.70%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.83MiB / 1GiB[K
+chirper-k6,2.83%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,104.5MiB / 4GiB[K
+chirper-mysql,1.70%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.83MiB / 1GiB[K
+chirper-k6,2.83%,104MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.04%,104.6MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.88MiB / 1GiB[K
+chirper-k6,5.22%,106MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.04%,104.6MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.88MiB / 1GiB[K
+chirper-k6,5.22%,106MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.20%,104.5MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.36MiB / 1GiB[K
+chirper-k6,2.75%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.20%,104.5MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.36MiB / 1GiB[K
+chirper-k6,2.75%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,104.5MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.71%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.31%,104.5MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.71%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.78%,104.6MiB / 4GiB[K
+chirper-mysql,1.50%,444.9MiB / 4GiB[K
+chirper-edge,0.38%,17.64MiB / 1GiB[K
+chirper-k6,2.67%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.78%,104.6MiB / 4GiB[K
+chirper-mysql,1.50%,444.9MiB / 4GiB[K
+chirper-edge,0.38%,17.64MiB / 1GiB[K
+chirper-k6,2.67%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,104.8MiB / 4GiB[K
+chirper-mysql,1.45%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.4MiB / 1GiB[K
+chirper-k6,5.04%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,104.8MiB / 4GiB[K
+chirper-mysql,1.45%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.4MiB / 1GiB[K
+chirper-k6,5.04%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.81%,104.5MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.59MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.81%,104.5MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.59MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,104.5MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,18.09MiB / 1GiB[K
+chirper-k6,2.79%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,104.5MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,18.09MiB / 1GiB[K
+chirper-k6,2.79%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,104MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.65MiB / 1GiB[K
+chirper-k6,2.72%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,104MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.65MiB / 1GiB[K
+chirper-k6,2.72%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.72%,103.9MiB / 4GiB[K
+chirper-mysql,1.45%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,5.43%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.72%,103.9MiB / 4GiB[K
+chirper-mysql,1.45%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.84MiB / 1GiB[K
+chirper-k6,5.43%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.30%,104.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.35MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.30%,104.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.35MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.49%,104.1MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,2.78%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.49%,104.1MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,2.78%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.21%,103.9MiB / 4GiB[K
+chirper-mysql,1.66%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.83MiB / 1GiB[K
+chirper-k6,3.04%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.21%,103.9MiB / 4GiB[K
+chirper-mysql,1.66%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.83MiB / 1GiB[K
+chirper-k6,3.04%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,103.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.6MiB / 4GiB[K
+chirper-edge,0.52%,17.8MiB / 1GiB[K
+chirper-k6,5.82%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.55%,103.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.6MiB / 4GiB[K
+chirper-edge,0.52%,17.8MiB / 1GiB[K
+chirper-k6,5.82%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.95%,103.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.61MiB / 1GiB[K
+chirper-k6,2.76%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.95%,103.9MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.61MiB / 1GiB[K
+chirper-k6,2.76%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.83%,104MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.37MiB / 1GiB[K
+chirper-k6,2.74%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.83%,104MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.37MiB / 1GiB[K
+chirper-k6,2.74%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.42%,104.1MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.36MiB / 1GiB[K
+chirper-k6,2.75%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.42%,104.1MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.36MiB / 1GiB[K
+chirper-k6,2.75%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,104.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.64MiB / 1GiB[K
+chirper-k6,5.56%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,104.2MiB / 4GiB[K
+chirper-mysql,1.53%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.64MiB / 1GiB[K
+chirper-k6,5.56%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.15%,104.1MiB / 4GiB[K
+chirper-mysql,1.75%,444.6MiB / 4GiB[K
+chirper-edge,0.50%,17.63MiB / 1GiB[K
+chirper-k6,3.15%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.15%,104.1MiB / 4GiB[K
+chirper-mysql,1.75%,444.6MiB / 4GiB[K
+chirper-edge,0.50%,17.63MiB / 1GiB[K
+chirper-k6,3.15%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.19%,104.1MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.71%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.19%,104.1MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,2.71%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.77%,103.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.57MiB / 1GiB[K
+chirper-k6,2.92%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.77%,103.9MiB / 4GiB[K
+chirper-mysql,1.73%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.57MiB / 1GiB[K
+chirper-k6,2.92%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.19%,104.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,18.08MiB / 1GiB[K
+chirper-k6,5.48%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.19%,104.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,18.08MiB / 1GiB[K
+chirper-k6,5.48%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.99%,105MiB / 4GiB[K
+chirper-mysql,1.70%,444.6MiB / 4GiB[K
+chirper-edge,0.46%,17.35MiB / 1GiB[K
+chirper-k6,2.88%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.99%,105MiB / 4GiB[K
+chirper-mysql,1.70%,444.6MiB / 4GiB[K
+chirper-edge,0.46%,17.35MiB / 1GiB[K
+chirper-k6,2.88%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.21%,105.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,106.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.21%,105.2MiB / 4GiB[K
+chirper-mysql,1.57%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,106.3MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.1MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.73%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.1MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.73%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,105.1MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.62MiB / 1GiB[K
+chirper-k6,5.42%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,105.1MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.62MiB / 1GiB[K
+chirper-k6,5.42%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.27%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.84MiB / 1GiB[K
+chirper-k6,3.00%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.27%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.84MiB / 1GiB[K
+chirper-k6,3.00%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.22%,105.4MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.58%,17.56MiB / 1GiB[K
+chirper-k6,3.33%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.22%,105.4MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.58%,17.56MiB / 1GiB[K
+chirper-k6,3.33%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.30%,105.1MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.63MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.30%,105.1MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.63MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.40%,105.1MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.9MiB / 1GiB[K
+chirper-k6,5.49%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.40%,105.1MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.9MiB / 1GiB[K
+chirper-k6,5.49%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.32%,105.1MiB / 4GiB[K
+chirper-mysql,1.66%,444.9MiB / 4GiB[K
+chirper-edge,0.44%,17.9MiB / 1GiB[K
+chirper-k6,2.94%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.32%,105.1MiB / 4GiB[K
+chirper-mysql,1.66%,444.9MiB / 4GiB[K
+chirper-edge,0.44%,17.9MiB / 1GiB[K
+chirper-k6,2.94%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,105.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.9MiB / 4GiB[K
+chirper-edge,0.43%,17.4MiB / 1GiB[K
+chirper-k6,2.91%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.58%,105.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.9MiB / 4GiB[K
+chirper-edge,0.43%,17.4MiB / 1GiB[K
+chirper-k6,2.91%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.46%,105.4MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.97%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.46%,105.4MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.59MiB / 1GiB[K
+chirper-k6,2.97%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,105.4MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.62MiB / 1GiB[K
+chirper-k6,5.40%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.25%,105.4MiB / 4GiB[K
+chirper-mysql,1.44%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.62MiB / 1GiB[K
+chirper-k6,5.40%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,18.07MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.94%,105.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,18.07MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,105.1MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,2.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.87%,105.1MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.6MiB / 1GiB[K
+chirper-k6,2.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.33%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.33%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.06%,104.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.88MiB / 1GiB[K
+chirper-k6,4.95%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.06%,104.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.88MiB / 1GiB[K
+chirper-k6,4.95%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.62%,104.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.9MiB / 4GiB[K
+chirper-edge,0.47%,17.85MiB / 1GiB[K
+chirper-k6,3.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.62%,104.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.9MiB / 4GiB[K
+chirper-edge,0.47%,17.85MiB / 1GiB[K
+chirper-k6,3.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,104.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.59MiB / 1GiB[K
+chirper-k6,3.03%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,104.4MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.59MiB / 1GiB[K
+chirper-k6,3.03%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.04%,104.4MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.46%,17.6MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.04%,104.4MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.46%,17.6MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.01%,104.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,5.56%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.01%,104.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.36MiB / 1GiB[K
+chirper-k6,5.56%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,104.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.6MiB / 1GiB[K
+chirper-k6,3.01%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,104.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.6MiB / 1GiB[K
+chirper-k6,3.01%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,104.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.84MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,104.2MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.84MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.28%,104.2MiB / 4GiB[K
+chirper-mysql,1.95%,444.9MiB / 4GiB[K
+chirper-edge,0.56%,17.83MiB / 1GiB[K
+chirper-k6,3.50%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.28%,104.2MiB / 4GiB[K
+chirper-mysql,1.95%,444.9MiB / 4GiB[K
+chirper-edge,0.56%,17.83MiB / 1GiB[K
+chirper-k6,3.50%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.64%,104.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,5.44%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.64%,104.2MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.61MiB / 1GiB[K
+chirper-k6,5.44%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,104.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.84%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.81%,104.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.36MiB / 1GiB[K
+chirper-k6,2.84%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.02%,104.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.02%,104.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.98%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.82%,103.9MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.61MiB / 1GiB[K
+chirper-k6,2.88%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.82%,103.9MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.37%,17.61MiB / 1GiB[K
+chirper-k6,2.88%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.21%,104.1MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.34MiB / 1GiB[K
+chirper-k6,5.38%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.21%,104.1MiB / 4GiB[K
+chirper-mysql,1.48%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.34MiB / 1GiB[K
+chirper-k6,5.38%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.08%,104.8MiB / 4GiB[K
+chirper-mysql,1.61%,444.9MiB / 4GiB[K
+chirper-edge,0.44%,17.84MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.08%,104.8MiB / 4GiB[K
+chirper-mysql,1.61%,444.9MiB / 4GiB[K
+chirper-edge,0.44%,17.84MiB / 1GiB[K
+chirper-k6,2.89%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.30%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.30%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.63%,105.2MiB / 4GiB[K
+chirper-mysql,1.82%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,18.11MiB / 1GiB[K
+chirper-k6,2.90%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.63%,105.2MiB / 4GiB[K
+chirper-mysql,1.82%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,18.11MiB / 1GiB[K
+chirper-k6,2.90%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,105.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.87MiB / 1GiB[K
+chirper-k6,5.72%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,105.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.87MiB / 1GiB[K
+chirper-k6,5.72%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.09%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.09%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.81%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.54%,105.4MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.66MiB / 1GiB[K
+chirper-k6,2.85%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.54%,105.4MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.66MiB / 1GiB[K
+chirper-k6,2.85%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.42MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.89%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.42MiB / 1GiB[K
+chirper-k6,2.80%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.41%,105.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.63MiB / 1GiB[K
+chirper-k6,5.65%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.41%,105.2MiB / 4GiB[K
+chirper-mysql,1.51%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.63MiB / 1GiB[K
+chirper-k6,5.65%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.65%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,18.1MiB / 1GiB[K
+chirper-k6,2.88%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.65%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,18.1MiB / 1GiB[K
+chirper-k6,2.88%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.97%,105.4MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,3.12%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.97%,105.4MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,3.12%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.3MiB / 4GiB[K
+chirper-mysql,1.63%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.37MiB / 1GiB[K
+chirper-k6,3.05%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.3MiB / 4GiB[K
+chirper-mysql,1.63%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.37MiB / 1GiB[K
+chirper-k6,3.05%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.85%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.6MiB / 1GiB[K
+chirper-k6,5.50%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.85%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.6MiB / 4GiB[K
+chirper-edge,0.40%,17.6MiB / 1GiB[K
+chirper-k6,5.50%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,105.2MiB / 4GiB[K
+chirper-mysql,1.41%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.47%,105.2MiB / 4GiB[K
+chirper-mysql,1.41%,444.6MiB / 4GiB[K
+chirper-edge,0.38%,17.59MiB / 1GiB[K
+chirper-k6,2.83%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.92MiB / 1GiB[K
+chirper-k6,2.84%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.92MiB / 1GiB[K
+chirper-k6,2.84%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.29%,105.2MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.92MiB / 1GiB[K
+chirper-k6,2.84%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.29%,105.2MiB / 4GiB[K
+chirper-mysql,1.62%,445.1MiB / 4GiB[K
+chirper-edge,0.42%,17.47MiB / 1GiB[K
+chirper-k6,2.87%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.29%,105.2MiB / 4GiB[K
+chirper-mysql,1.62%,445.1MiB / 4GiB[K
+chirper-edge,0.42%,17.47MiB / 1GiB[K
+chirper-k6,2.87%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.91%,105.7MiB / 4GiB[K
+chirper-mysql,1.72%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.66MiB / 1GiB[K
+chirper-k6,3.30%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.91%,105.7MiB / 4GiB[K
+chirper-mysql,1.72%,444.6MiB / 4GiB[K
+chirper-edge,0.48%,17.66MiB / 1GiB[K
+chirper-k6,3.30%,106.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.14%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.9MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,5.34%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.14%,105.2MiB / 4GiB[K
+chirper-mysql,1.46%,444.9MiB / 4GiB[K
+chirper-edge,0.42%,17.35MiB / 1GiB[K
+chirper-k6,5.34%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.67%,105.2MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.39MiB / 1GiB[K
+chirper-k6,2.79%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.67%,105.2MiB / 4GiB[K
+chirper-mysql,1.71%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.39MiB / 1GiB[K
+chirper-k6,2.79%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.77%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.4MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.86MiB / 1GiB[K
+chirper-k6,2.77%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.17%,105.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.76%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.17%,105.2MiB / 4GiB[K
+chirper-mysql,1.47%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.76%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.01%,105.2MiB / 4GiB[K
+chirper-mysql,1.75%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,4.74%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.01%,105.2MiB / 4GiB[K
+chirper-mysql,1.75%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.35MiB / 1GiB[K
+chirper-k6,4.74%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.94%,105.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.63MiB / 1GiB[K
+chirper-k6,2.99%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.94%,105.2MiB / 4GiB[K
+chirper-mysql,1.64%,444.6MiB / 4GiB[K
+chirper-edge,0.45%,17.63MiB / 1GiB[K
+chirper-k6,2.99%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.45%,103.6MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.57MiB / 1GiB[K
+chirper-k6,2.89%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.45%,103.6MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.57MiB / 1GiB[K
+chirper-k6,2.89%,106.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.48%,103.9MiB / 4GiB[K
+chirper-mysql,1.81%,444.6MiB / 4GiB[K
+chirper-edge,0.54%,17.59MiB / 1GiB[K
+chirper-k6,3.15%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.48%,103.9MiB / 4GiB[K
+chirper-mysql,1.81%,444.6MiB / 4GiB[K
+chirper-edge,0.54%,17.59MiB / 1GiB[K
+chirper-k6,3.15%,106.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,103.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,5.32%,108.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.03%,103.7MiB / 4GiB[K
+chirper-mysql,1.47%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,5.32%,108.1MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.21%,103.9MiB / 4GiB[K
+chirper-mysql,1.59%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.21%,103.9MiB / 4GiB[K
+chirper-mysql,1.59%,444.9MiB / 4GiB[K
+chirper-edge,0.40%,17.38MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,103.6MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,103.6MiB / 4GiB[K
+chirper-mysql,1.52%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.59MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.08%,103.6MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.08%,103.6MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.84%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,103.8MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.61MiB / 1GiB[K
+chirper-k6,5.59%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,103.8MiB / 4GiB[K
+chirper-mysql,1.60%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.61MiB / 1GiB[K
+chirper-k6,5.59%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.00%,103.9MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.65MiB / 1GiB[K
+chirper-k6,3.39%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,26.00%,103.9MiB / 4GiB[K
+chirper-mysql,1.49%,444.6MiB / 4GiB[K
+chirper-edge,0.43%,17.65MiB / 1GiB[K
+chirper-k6,3.39%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,35.03%,103.6MiB / 4GiB[K
+chirper-mysql,2.18%,444.6MiB / 4GiB[K
+chirper-edge,0.51%,17.41MiB / 1GiB[K
+chirper-k6,4.11%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,35.03%,103.6MiB / 4GiB[K
+chirper-mysql,2.18%,444.6MiB / 4GiB[K
+chirper-edge,0.51%,17.41MiB / 1GiB[K
+chirper-k6,4.11%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,103.7MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.59MiB / 1GiB[K
+chirper-k6,3.18%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.03%,103.7MiB / 4GiB[K
+chirper-mysql,1.65%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.59MiB / 1GiB[K
+chirper-k6,3.18%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.55%,104.4MiB / 4GiB[K
+chirper-mysql,1.69%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.86MiB / 1GiB[K
+chirper-k6,6.22%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.55%,104.4MiB / 4GiB[K
+chirper-mysql,1.69%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.86MiB / 1GiB[K
+chirper-k6,6.22%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,103.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.8MiB / 1GiB[K
+chirper-k6,2.94%,108.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.39%,103.9MiB / 4GiB[K
+chirper-mysql,1.50%,444.6MiB / 4GiB[K
+chirper-edge,0.39%,17.8MiB / 1GiB[K
+chirper-k6,2.94%,108.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,104.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,3.04%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.25%,104.2MiB / 4GiB[K
+chirper-mysql,1.55%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.36MiB / 1GiB[K
+chirper-k6,3.04%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,104.1MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,3.02%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,104.1MiB / 4GiB[K
+chirper-mysql,1.56%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.6MiB / 1GiB[K
+chirper-k6,3.02%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.85%,104.2MiB / 4GiB[K
+chirper-mysql,1.78%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.36MiB / 1GiB[K
+chirper-k6,6.30%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.85%,104.2MiB / 4GiB[K
+chirper-mysql,1.78%,444.6MiB / 4GiB[K
+chirper-edge,0.49%,17.36MiB / 1GiB[K
+chirper-k6,6.30%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.62%,104.2MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.35MiB / 1GiB[K
+chirper-k6,3.23%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.62%,104.2MiB / 4GiB[K
+chirper-mysql,1.74%,444.6MiB / 4GiB[K
+chirper-edge,0.47%,17.35MiB / 1GiB[K
+chirper-k6,3.23%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.93%,104MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.91%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.93%,104MiB / 4GiB[K
+chirper-mysql,1.54%,444.6MiB / 4GiB[K
+chirper-edge,0.42%,17.61MiB / 1GiB[K
+chirper-k6,2.91%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.58%,104MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.36MiB / 1GiB[K
+chirper-k6,2.85%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,25.58%,104MiB / 4GiB[K
+chirper-mysql,1.59%,444.6MiB / 4GiB[K
+chirper-edge,0.44%,17.36MiB / 1GiB[K
+chirper-k6,2.85%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.44%,103.9MiB / 4GiB[K
+chirper-mysql,1.72%,444.6MiB / 4GiB[K
+chirper-edge,0.55%,17.38MiB / 1GiB[K
+chirper-k6,5.79%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.44%,103.9MiB / 4GiB[K
+chirper-mysql,1.72%,444.6MiB / 4GiB[K
+chirper-edge,0.55%,17.38MiB / 1GiB[K
+chirper-k6,5.79%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.14%,104.5MiB / 4GiB[K
+chirper-mysql,1.62%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.62MiB / 1GiB[K
+chirper-k6,3.03%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.14%,104.5MiB / 4GiB[K
+chirper-mysql,1.62%,444.6MiB / 4GiB[K
+chirper-edge,0.41%,17.62MiB / 1GiB[K
+chirper-k6,3.03%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.74%,105.3MiB / 4GiB[K
+chirper-mysql,1.47%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,2.90%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,27.74%,105.3MiB / 4GiB[K
+chirper-mysql,1.47%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.85MiB / 1GiB[K
+chirper-k6,2.90%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.5MiB / 4GiB[K
+chirper-mysql,1.51%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.87MiB / 1GiB[K
+chirper-k6,2.93%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.07%,105.5MiB / 4GiB[K
+chirper-mysql,1.51%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.87MiB / 1GiB[K
+chirper-k6,2.93%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.66%,105.7MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.45%,17.88MiB / 1GiB[K
+chirper-k6,5.55%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.66%,105.7MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.45%,17.88MiB / 1GiB[K
+chirper-k6,5.55%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.01%,107.7MiB / 4GiB[K
+chirper-mysql,1.62%,448.4MiB / 4GiB[K
+chirper-edge,0.44%,17.6MiB / 1GiB[K
+chirper-k6,2.97%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,31.01%,107.7MiB / 4GiB[K
+chirper-mysql,1.62%,448.4MiB / 4GiB[K
+chirper-edge,0.44%,17.6MiB / 1GiB[K
+chirper-k6,2.97%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,105.5MiB / 4GiB[K
+chirper-mysql,1.48%,448.4MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.88%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.32%,105.5MiB / 4GiB[K
+chirper-mysql,1.48%,448.4MiB / 4GiB[K
+chirper-edge,0.43%,17.6MiB / 1GiB[K
+chirper-k6,2.88%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.85%,105.4MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.38%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.85%,105.4MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.38%,17.35MiB / 1GiB[K
+chirper-k6,2.86%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.84%,105.4MiB / 4GiB[K
+chirper-mysql,1.53%,448.4MiB / 4GiB[K
+chirper-edge,0.38%,17.35MiB / 1GiB[K
+chirper-k6,4.74%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.84%,105.4MiB / 4GiB[K
+chirper-mysql,1.53%,448.4MiB / 4GiB[K
+chirper-edge,0.38%,17.35MiB / 1GiB[K
+chirper-k6,4.74%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.96%,105.5MiB / 4GiB[K
+chirper-mysql,1.49%,448.4MiB / 4GiB[K
+chirper-edge,0.43%,17.58MiB / 1GiB[K
+chirper-k6,3.57%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,24.96%,105.5MiB / 4GiB[K
+chirper-mysql,1.49%,448.4MiB / 4GiB[K
+chirper-edge,0.43%,17.58MiB / 1GiB[K
+chirper-k6,3.57%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.4MiB / 4GiB[K
+chirper-mysql,1.58%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.38MiB / 1GiB[K
+chirper-k6,2.87%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.70%,105.4MiB / 4GiB[K
+chirper-mysql,1.58%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.38MiB / 1GiB[K
+chirper-k6,2.87%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.38%,105.4MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.38MiB / 1GiB[K
+chirper-k6,2.89%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.38%,105.4MiB / 4GiB[K
+chirper-mysql,1.54%,448.4MiB / 4GiB[K
+chirper-edge,0.41%,17.38MiB / 1GiB[K
+chirper-k6,2.89%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,104.3MiB / 4GiB[K
+chirper-mysql,1.58%,453.8MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.81%,108.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.84%,104.3MiB / 4GiB[K
+chirper-mysql,1.58%,453.8MiB / 4GiB[K
+chirper-edge,0.42%,17.39MiB / 1GiB[K
+chirper-k6,2.81%,108.4MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.18%,103.5MiB / 4GiB[K
+chirper-mysql,1.63%,453.6MiB / 4GiB[K
+chirper-edge,0.46%,17.59MiB / 1GiB[K
+chirper-k6,5.56%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.18%,103.5MiB / 4GiB[K
+chirper-mysql,1.63%,453.6MiB / 4GiB[K
+chirper-edge,0.46%,17.59MiB / 1GiB[K
+chirper-k6,5.56%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.16%,103.5MiB / 4GiB[K
+chirper-mysql,1.91%,453.8MiB / 4GiB[K
+chirper-edge,0.58%,17.6MiB / 1GiB[K
+chirper-k6,3.47%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,30.16%,103.5MiB / 4GiB[K
+chirper-mysql,1.91%,453.8MiB / 4GiB[K
+chirper-edge,0.58%,17.6MiB / 1GiB[K
+chirper-k6,3.47%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,103.5MiB / 4GiB[K
+chirper-mysql,1.56%,453.6MiB / 4GiB[K
+chirper-edge,0.46%,17.63MiB / 1GiB[K
+chirper-k6,2.95%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.19%,103.5MiB / 4GiB[K
+chirper-mysql,1.56%,453.6MiB / 4GiB[K
+chirper-edge,0.46%,17.63MiB / 1GiB[K
+chirper-k6,2.95%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,103.5MiB / 4GiB[K
+chirper-mysql,1.50%,453.5MiB / 4GiB[K
+chirper-edge,0.41%,17.41MiB / 1GiB[K
+chirper-k6,2.96%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,29.41%,103.5MiB / 4GiB[K
+chirper-mysql,1.50%,453.5MiB / 4GiB[K
+chirper-edge,0.41%,17.41MiB / 1GiB[K
+chirper-k6,2.96%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.02%,103.6MiB / 4GiB[K
+chirper-mysql,1.44%,453.6MiB / 4GiB[K
+chirper-edge,0.40%,17.67MiB / 1GiB[K
+chirper-k6,5.36%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.02%,103.6MiB / 4GiB[K
+chirper-mysql,1.44%,453.6MiB / 4GiB[K
+chirper-edge,0.40%,17.67MiB / 1GiB[K
+chirper-k6,5.36%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,103.7MiB / 4GiB[K
+chirper-mysql,1.44%,453.8MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.79%,108.2MiB / 8GiB[K
+[K
+[J[Hchirper-app,28.61%,103.7MiB / 4GiB[K
+chirper-mysql,1.44%,453.8MiB / 4GiB[K
+chirper-edge,0.39%,17.64MiB / 1GiB[K
+chirper-k6,2.79%,108.2MiB / 8GiB[K
+[K
+[J

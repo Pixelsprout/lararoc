@@ -1,0 +1,5 @@
+/vendor/
+/build/
+/results/*/*/samples.json.gz
+/results/*/*/benchmark.js
+.DS_Store

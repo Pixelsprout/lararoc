@@ -4,6 +4,8 @@ This benchmark follows the method of Punyapal Shah ([@MrPunyapal](https://github
 
 This directory runs workload B of the post only: a JSON route that returns the 10 newest posts. Workload A, the HTML posts listing, is not here yet. The [performance section of the guide](../guide/why.md#not-measured) lists what we have not measured yet.
 
+The [`chirper`](chirper) directory runs a second benchmark: the chirps API and k6 workloads of Laravel's own framework benchmark.
+
 ## The apps
 
 | App | Source | Change for the benchmark | Port |

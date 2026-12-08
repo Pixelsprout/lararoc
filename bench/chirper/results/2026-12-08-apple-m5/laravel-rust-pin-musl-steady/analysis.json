@@ -1,0 +1,226 @@
+{
+  "run": "laravel-rust-pin-musl-steady",
+  "profile": "steady",
+  "k6_exit": "0",
+  "seconds": 301.0,
+  "totals": {
+    "requests": 14998,
+    "failed": 0,
+    "status_5xx": 0,
+    "timeouts": 0,
+    "checks": 29996,
+    "checks_failed": 0,
+    "dropped": 0
+  },
+  "peaks": {
+    "app": {
+      "cpu_percent": 6.54,
+      "memory_mib": 6.852
+    },
+    "mysql": {
+      "cpu_percent": 4.36,
+      "memory_mib": 444.2
+    },
+    "edge": {
+      "cpu_percent": 3.32,
+      "memory_mib": 18.33
+    },
+    "k6": {
+      "cpu_percent": 15.41,
+      "memory_mib": 108.7
+    }
+  },
+  "windows": [
+    {
+      "window": 0,
+      "ok": 445,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 1,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 2,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 3,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 4,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 5,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 6,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 7,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 8,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 9,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 10,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 11,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 12,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 13,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 14,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 15,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 16,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 17,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 18,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 19,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 20,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 21,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 22,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 23,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 24,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 25,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 26,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 27,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 28,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 29,
+      "ok": 500,
+      "failed": 0,
+      "dropped": 0
+    }
+  ],
+  "best": {
+    "window": 1,
+    "seconds_into_run": 10.0,
+    "rps": 50.0,
+    "failed": 0,
+    "checks_failed": 0,
+    "dropped": 0,
+    "p50": 2.6974795,
+    "p95": 4.3526333500000005,
+    "p99": 4.81849482
+  }
+}

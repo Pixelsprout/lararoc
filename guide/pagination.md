@@ -4,6 +4,7 @@
 - [Paginating a Query Chain](#paginating-a-query-chain)
     - [The Current Page](#the-current-page)
 - [The Paginator](#the-paginator)
+    - [Reading the Items](#reading-the-items)
     - [Mapping the Items](#mapping-the-items)
 - [The Paginator JSON](#the-paginator-json)
     - [Page Links](#page-links)
@@ -52,7 +53,26 @@ paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
 <a name="the-paginator"></a>
 ## The Paginator
 
-`Paginator(a)` holds the items of the page and the values that describe the other pages. Its fields are not public. Its one function is `map`.
+`Paginator(a)` holds the items of the page and the values that describe the other pages. Its fields are not public, so you read it through two functions: `items` and `map`.
+
+<a name="reading-the-items"></a>
+### Reading the Items
+
+`items` returns the rows of the page, as Laravel's `items()` does:
+
+```roc
+items : Paginator(a) -> List(a)
+```
+
+Because the query chain has no eager loading, a handler that needs a related model reads the page's foreign keys with `items` and loads the related rows with a second query. This handler from the [chirps benchmark app](https://github.com/Pixelsprout/lararoc/tree/main/bench/apps/lararoc-chirper) does what Laravel's `Chirp::with('author')` does:
+
+```roc
+page = Chirp.query().order_by_desc("id").paginate!(50)?
+authors = authors_of!(page.items())?
+Ok(Response.json(page.map(|chirp| with_author(chirp, authors))))
+```
+
+`authors_of!` collects the unique `author_id` values and runs `Author.query().filter_by("id", In(ids)).get!()`.
 
 <a name="mapping-the-items"></a>
 ### Mapping the Items
@@ -128,4 +148,4 @@ Render a link for each entry of `links` that has a `url`. The [Inertia documenta
 <a name="limitations"></a>
 ## Limitations
 
-Simple pagination, cursor pagination, a page parameter with another name, `with_query_string`, `appends`, a `Note.paginate!` model verb, and accessors such as `total` are not supported.
+Simple pagination, cursor pagination, a page parameter with another name, `with_query_string`, `appends`, a `Note.paginate!` model verb, and accessors other than `items`, such as `total`, are not supported.

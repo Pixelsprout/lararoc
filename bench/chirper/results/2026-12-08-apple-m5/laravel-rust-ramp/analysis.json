@@ -1,0 +1,766 @@
+{
+  "run": "laravel-rust-ramp",
+  "profile": "ramp",
+  "k6_exit": "0",
+  "seconds": 1202.0,
+  "totals": {
+    "requests": 1200559,
+    "failed": 0,
+    "status_5xx": 0,
+    "timeouts": 0,
+    "checks": 2401118,
+    "checks_failed": 0,
+    "dropped": 38
+  },
+  "peaks": {
+    "app": {
+      "cpu_percent": 70.55,
+      "memory_mib": 28.62
+    },
+    "mysql": {
+      "cpu_percent": 39.27,
+      "memory_mib": 519.2
+    },
+    "edge": {
+      "cpu_percent": 30.97,
+      "memory_mib": 19.61
+    },
+    "k6": {
+      "cpu_percent": 113.14,
+      "memory_mib": 715.1
+    }
+  },
+  "windows": [
+    {
+      "window": 0,
+      "ok": 71,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 1,
+      "ok": 241,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 2,
+      "ok": 408,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 3,
+      "ok": 574,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 4,
+      "ok": 740,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 5,
+      "ok": 907,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 6,
+      "ok": 1073,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 7,
+      "ok": 1240,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 8,
+      "ok": 1406,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 9,
+      "ok": 1574,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 10,
+      "ok": 1738,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 11,
+      "ok": 1908,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 12,
+      "ok": 2072,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 13,
+      "ok": 2239,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 14,
+      "ok": 2406,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 15,
+      "ok": 2574,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 16,
+      "ok": 2739,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 17,
+      "ok": 2905,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 18,
+      "ok": 3075,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 19,
+      "ok": 3236,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 20,
+      "ok": 3400,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 21,
+      "ok": 3579,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 22,
+      "ok": 3739,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 23,
+      "ok": 3906,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 24,
+      "ok": 4071,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 25,
+      "ok": 4240,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 26,
+      "ok": 4404,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 27,
+      "ok": 4570,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 28,
+      "ok": 4740,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 29,
+      "ok": 4905,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 30,
+      "ok": 5071,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 31,
+      "ok": 5239,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 32,
+      "ok": 5404,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 33,
+      "ok": 5571,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 34,
+      "ok": 5738,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 35,
+      "ok": 5903,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 36,
+      "ok": 6074,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 37,
+      "ok": 6235,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 38,
+      "ok": 6405,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 39,
+      "ok": 6571,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 40,
+      "ok": 6737,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 41,
+      "ok": 6903,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 42,
+      "ok": 7071,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 43,
+      "ok": 7238,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 44,
+      "ok": 7401,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 45,
+      "ok": 7572,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 46,
+      "ok": 7737,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 47,
+      "ok": 7903,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 48,
+      "ok": 8069,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 49,
+      "ok": 8238,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 50,
+      "ok": 8401,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 51,
+      "ok": 8570,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 52,
+      "ok": 8737,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 53,
+      "ok": 8903,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 54,
+      "ok": 9069,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 55,
+      "ok": 9235,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 56,
+      "ok": 9404,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 57,
+      "ok": 9569,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 58,
+      "ok": 9736,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 59,
+      "ok": 9901,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 60,
+      "ok": 10069,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 61,
+      "ok": 10237,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 62,
+      "ok": 10401,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 63,
+      "ok": 10568,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 64,
+      "ok": 10735,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 65,
+      "ok": 10904,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 66,
+      "ok": 11067,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 67,
+      "ok": 11235,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 68,
+      "ok": 11401,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 69,
+      "ok": 11569,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 70,
+      "ok": 11734,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 71,
+      "ok": 11901,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 72,
+      "ok": 12069,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 73,
+      "ok": 12235,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 74,
+      "ok": 12401,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 75,
+      "ok": 12569,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 76,
+      "ok": 12734,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 77,
+      "ok": 12898,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 78,
+      "ok": 13069,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 79,
+      "ok": 13234,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 80,
+      "ok": 13400,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 81,
+      "ok": 13569,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 82,
+      "ok": 13731,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 83,
+      "ok": 13903,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 84,
+      "ok": 14064,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 85,
+      "ok": 14234,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 86,
+      "ok": 14399,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 87,
+      "ok": 14570,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 88,
+      "ok": 14733,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 89,
+      "ok": 14900,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 90,
+      "ok": 15064,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 91,
+      "ok": 15235,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 92,
+      "ok": 15399,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 93,
+      "ok": 15568,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 94,
+      "ok": 15731,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 95,
+      "ok": 15899,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 96,
+      "ok": 16066,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 97,
+      "ok": 16234,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 98,
+      "ok": 16399,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 99,
+      "ok": 16566,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 100,
+      "ok": 16693,
+      "failed": 0,
+      "dropped": 38
+    },
+    {
+      "window": 101,
+      "ok": 16900,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 102,
+      "ok": 17064,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 103,
+      "ok": 17232,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 104,
+      "ok": 17399,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 105,
+      "ok": 17565,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 106,
+      "ok": 17731,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 107,
+      "ok": 17900,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 108,
+      "ok": 18063,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 109,
+      "ok": 18231,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 110,
+      "ok": 18399,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 111,
+      "ok": 18566,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 112,
+      "ok": 18730,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 113,
+      "ok": 18897,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 114,
+      "ok": 19064,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 115,
+      "ok": 19233,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 116,
+      "ok": 19396,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 117,
+      "ok": 19564,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 118,
+      "ok": 19732,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 119,
+      "ok": 19898,
+      "failed": 0,
+      "dropped": 0
+    }
+  ],
+  "best": {
+    "window": 119,
+    "seconds_into_run": 1190.0,
+    "rps": 1989.8,
+    "failed": 0,
+    "checks_failed": 0,
+    "dropped": 0,
+    "p50": 0.572542,
+    "p95": 1.8943642500000064,
+    "p99": 13.12117602
+  }
+}

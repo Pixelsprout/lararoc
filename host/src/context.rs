@@ -2,13 +2,14 @@
 //! the runtime handle, the open transaction of `DB.transaction!`, and the failure handles of the dispatch function.
 
 use std::cell::RefCell;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use laravel::db::AnyTransaction;
 use laravel::axum::http::request::Parts;
 use laravel::http::{Next, Request, Response};
 use laravel::session::Session;
 use tokio::runtime::Handle;
+use tokio::sync::Semaphore;
 
 use crate::middleware::Threads;
 
@@ -136,8 +137,24 @@ pub async fn enter_with<T: Send + 'static>(
     if on_roc_thread() {
         return Ok(tokio::task::block_in_place(|| with_held(context, call)));
     }
-    tokio::task::spawn_blocking(move || with_held(context, call)).await.map_err(|_| laravel::abort(500))
+    // After a short database stall, an unbounded pool fills to 512 threads: on one core, a 3-second
+    // stall then failed requests and took 1.5 GiB, where 8 threads failed none. A waiting request
+    // stays a future, and a dropped one never runs. The thread holds the permit, because a dropped
+    // request does not stop its thread.
+    let permit = Arc::clone(&ROC_THREADS).acquire_owned().await.map_err(|_| laravel::abort(500))?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        with_held(context, call)
+    })
+    .await
+    .map_err(|_| laravel::abort(500))
 }
+
+static ROC_THREADS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| {
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    let limit = std::env::var("ROC_MAX_THREADS").ok().and_then(|value| value.parse().ok()).unwrap_or(8 * cores);
+    Arc::new(Semaphore::new(limit))
+});
 
 pub fn session() -> Option<Session> {
     CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.session.clone()))

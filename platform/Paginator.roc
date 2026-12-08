@@ -23,6 +23,10 @@ Paginator(a) :: {
 
 	encoder_for : _
 
+	## The items of the page, as Laravel's `items()` gives them.
+	items : Paginator(a) -> List(a)
+	items = |paginator| paginator.data
+
 	## Changes each item and keeps the other values.
 	map : Paginator(a), (a -> b) -> Paginator(b)
 	map = |paginator, change| Paginator.{
@@ -42,9 +46,9 @@ Paginator(a) :: {
 	}
 
 	from_host : HostDb.Page, List(a) -> Paginator(a)
-	from_host = |page, items| Paginator.{
+	from_host = |page, rows| Paginator.{
 		current_page: page.current_page,
-		data: items,
+		data: rows,
 		first_page_url: page.first_page_url,
 		from: number(page.from),
 		last_page: page.last_page,

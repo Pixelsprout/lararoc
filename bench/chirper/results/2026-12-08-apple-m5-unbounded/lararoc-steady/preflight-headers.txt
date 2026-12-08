@@ -1,0 +1,14 @@
+  HTTP/1.1 200 OK
+  Server: nginx/1.29.8
+  Date: Tue, 08 Dec 2026 04:43:18 GMT
+  Content-Type: application/json
+  Transfer-Encoding: chunked
+  Connection: close
+  Vary: Accept-Encoding
+  vary: access-control-request-method, access-control-request-headers
+  access-control-allow-origin: *
+  x-frame-options: SAMEORIGIN
+  x-content-type-options: nosniff
+  x-request-id: 77ec10e1032f799c5d915f7566e415a0
+  Content-Encoding: gzip
+  

@@ -2,6 +2,11 @@
 // A host test has no C `main`, so most of the bridge is unreachable there.
 #![cfg_attr(test, allow(dead_code))]
 
+// Roc allocates through the Rust global allocator. musl's malloc has one lock, and Roc threads on
+// a CPU-limited container contend for it until throughput falls below the arrival rate.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 mod args;
 mod auth;
 mod bridge;
