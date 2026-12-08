@@ -20,14 +20,14 @@ lararoc has two kinds of test, and two commands to run them:
 - A pure test is a top-level `expect`. It needs no host, and `roc test main.roc` runs it.
 - A feature test sends a request through the host to the app and asserts on the response. `roc main.roc test` runs it.
 
-A pure test checks a pure value, such as a config section, a policy ability, or the props of a model. A feature test checks the app as a browser or an API client sees it.
+A pure test checks a pure value, such as a config section, a policy ability, or a model's props. A feature test, on the other hand, checks the app the way a browser or an API client sees it.
 
-A feature test is app data, like a route. The test code is in the app executable, and the `test` command runs only in the testing environment.
+Like a route, a feature test is app data. Its code is compiled into the app executable, but the `test` command runs only in the testing environment.
 
 <a name="environment"></a>
 ## Environment
 
-`roc main.roc test` starts only when `APP_ENV` is `testing`. The host reads `APP_ENV` from the process environment first, then from `.env.testing`, then from `.env`. Keep a `.env.testing` file in the app root with `APP_ENV=testing` and the values for the tests:
+`roc main.roc test` starts only when `APP_ENV` is `testing`. The host looks for `APP_ENV` in the process environment first, then in `.env.testing`, then in `.env`, so keep a `.env.testing` file in the app root with `APP_ENV=testing` and the values for the tests:
 
 ```ini
 APP_ENV=testing
@@ -40,9 +40,9 @@ DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
 ```
 
-`.env.testing` also selects the test database. To run the tests on PostgreSQL or MySQL, set `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name.
+`.env.testing` also selects the test database, and it sets a SQLite `DATABASE_URL`. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name.
 
-To set an environment variable for one test only, call `.with_env` on the test. The value replaces the value from `.env.testing` for the application of that test:
+To set an environment variable for a single test, call `.with_env` on it. The value overrides `.env.testing` for that test's application only:
 
 ```roc
 without_debug_a_failure_is_the_plain_500 : Test
@@ -74,10 +74,10 @@ Run every pure test of the app:
 roc test main.roc
 ```
 
-A pure test cannot call a hosted effect, because `roc test` runs with no host. To test a config section, build an Env with `Config.Env.from_pairs`. The [configuration documentation](configuration.md#testing-a-section) shows an example.
+A pure test cannot call a hosted effect, because `roc test` runs with no host. To test a config section, build an Env with `Config.Env.from_pairs` instead. There is an example in the [configuration documentation](configuration.md#testing-a-section).
 
 > [!WARNING]
-> Do not put `expect` inside an effectful function. A `speed` build drops it. Use a feature test assertion instead.
+> Do not put `expect` inside an effectful function, because a `speed` build drops it. Use a feature test assertion instead.
 
 <a name="feature-tests"></a>
 ## Feature Tests
@@ -85,7 +85,7 @@ A pure test cannot call a hosted effect, because `roc test` runs with no host. T
 <a name="writing-a-feature-test"></a>
 ### Writing a Feature Test
 
-Put the feature tests in `tests/`, one file for each resource. A feature test is a `Test` value. `Test.new` takes the name and the body. The body has the type `{} => Try({}, Laravel.Error)`:
+Put the feature tests in `tests/`, one file per resource. Each feature test is a `Test` value. `Test.new` takes a name and a body, and the body has the type `{} => Try({}, Laravel.Error)`:
 
 ```roc
 import pf.Test
@@ -111,12 +111,12 @@ Authentication := [].{
 }
 ```
 
-Each assertion returns the response, so the chain continues. Bind the last response to `_`, then return `Ok({})`. The [HTTP tests documentation](http-tests.md) describes the requests and the assertions. The [database testing documentation](database-testing.md) describes the factories and the database assertions.
+Each assertion returns the response, so you can keep chaining. Bind the last response to `_`, then return `Ok({})`. For the requests and assertions, see the [HTTP tests documentation](http-tests.md). Factories and the database assertions are in the [database testing documentation](database-testing.md).
 
 <a name="registering-feature-tests"></a>
 ### Registering Feature Tests
 
-`tests/Tests.roc` holds the list `all`:
+`tests/Tests.roc` collects every feature test in a list named `all`:
 
 ```roc
 import pf.Test
@@ -133,7 +133,7 @@ Tests := [].{
 }
 ```
 
-The bootstrap file gives the list to the `tests` field of the Application:
+The bootstrap file then passes that list to the Application's `tests` field:
 
 ```roc
 import tests/Tests
@@ -145,12 +145,12 @@ application = Application.{
 }
 ```
 
-The Application check rejects a test with an empty name and two tests with the same name.
+The Application check rejects a test with an empty name, as well as two tests that share a name.
 
 <a name="how-a-test-fails"></a>
 ### How a Test Fails
 
-A failed assertion records a failure, and the test continues to its end. The host reports every failure of the test when the test ends.
+A failed assertion records the failure and lets the test run to its end. The host then reports all of the test's failures together.
 
 A test also fails when:
 
@@ -158,7 +158,7 @@ A test also fails when:
 - a response has a server error status (5xx) and no assertion read that response,
 - the host still keeps a failure handle after the test.
 
-To expect a 500, assert it with `.assert_status!(500)`. The test then passes.
+If you expect a 500, assert it with `.assert_status!(500)` and the test passes.
 
 <a name="running-tests"></a>
 ## Running Tests
@@ -176,9 +176,7 @@ If `APP_ENV` is not `testing`, the command stops with a message and exit code 1.
 APP_ENV=testing roc main.roc test
 ```
 
-The host does not run the pure tests. `roc main.roc test` runs only the feature tests.
-
-The feature tests run one at a time, in the order of the `all` list.
+`roc main.roc test` runs only the feature tests, never the pure ones. The feature tests run one at a time, in the order of the `all` list.
 
 <a name="the-test-report"></a>
 ### The Test Report
@@ -198,7 +196,7 @@ The exit code is 1 if a test failed, and 0 if every test passed.
 <a name="the-test-database"></a>
 ## The Test Database
 
-Each feature test gets a new application and a migrated test database. Each test starts with an empty database, and the host discards the changes of the test when it ends. A row that one test creates is not in the next test. The [database testing documentation](database-testing.md) has the details.
+Each feature test gets a new application and a migrated, empty test database, and the host discards the test's changes when it ends. So a row that one test creates is gone by the next test. The [database testing documentation](database-testing.md) has the details.
 
 > [!WARNING]
 > Do not send a request from inside `DB.transaction!` in a test body. The test database has one connection, so the request waits and then fails.
@@ -206,6 +204,6 @@ Each feature test gets a new application and a migrated test database. Each test
 <a name="fake-values-in-tests"></a>
 ## Fake Values in Tests
 
-The `Fake` functions give fake values for a factory, such as `Fake.name!` and `Fake.sentence!`. In a feature test, the host seeds the generator from the test name. Each run of a test therefore gets the same fake values. A new test name gives other values.
+The `Fake` functions, such as `Fake.name!` and `Fake.sentence!`, give fake values for a factory. In a feature test, the host seeds the generator from the test name, so every run of a test gets the same fake values, and renaming the test changes them.
 
-`Fake.unique_email!` does not give the same address two times in one test. The [factories documentation](factories.md) describes the `Fake` functions.
+`Fake.unique_email!` never repeats an address within one test. The [factories documentation](factories.md) covers the rest of the `Fake` functions.
