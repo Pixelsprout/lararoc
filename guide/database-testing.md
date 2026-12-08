@@ -15,14 +15,14 @@
 <a name="introduction"></a>
 ## Introduction
 
-A feature test runs against a real test database. The test can create rows with a [factory](factories.md), send requests, and then check the rows with the database assertions. The [testing documentation](testing.md) describes how to write and run a feature test.
+Feature tests run against a real test database. A test can create rows with a [factory](factories.md), send requests, and then check the rows with the database assertions. To write and run your first feature test, start with the [testing documentation](testing.md).
 
 <a name="resetting-the-database-after-each-test"></a>
 ### Resetting the Database After Each Test
 
-Each feature test gets a new application and a migrated test database. The test starts with empty tables, and the host discards the changes of the test when it ends. You do not add a trait or a reset step, as the `RefreshDatabase` trait does in Laravel.
+Each feature test gets a new application and a migrated test database, so it starts with empty tables. When the test ends, the host discards its changes. Unlike Laravel, you do not need a `RefreshDatabase` trait or any other reset step.
 
-A row that one test creates is not in the next test:
+So a row that one test creates is gone by the next test:
 
 ```roc
 count_creates_a_list : Test
@@ -39,7 +39,7 @@ the_next_test_sees_no_row = Test.new("the next test sees no row", |{}| {
 })
 ```
 
-If you change a migration, the host builds the test database again on the next run.
+If you change a migration, the host rebuilds the test database on the next run.
 
 <a name="model-factories"></a>
 ## Model Factories
@@ -52,23 +52,23 @@ _ = Note.factory_for(user).count(20).create!()?
 _ = Note.factory().count(3).create!()?
 ```
 
-`.state` changes the fields of the definition before the create:
+`.state` changes the definition's fields before the model is created:
 
 ```roc
 _ = User.factory().state(|fields| { ..fields, email: "ada@example.com" }).create!()?
 ```
 
-Pass the created model to `.acting_as` to send a request as that user. The [HTTP tests documentation](http-tests.md#authentication) describes it. The [factories documentation](factories.md) describes how a model states its factory.
+To send a request as that user, pass the created model to `.acting_as`, which the [HTTP tests documentation](http-tests.md#authentication) covers. For how a model defines its factory, see the [factories documentation](factories.md).
 
 <a name="available-assertions"></a>
 ## Available Assertions
 
-Each database assertion checks one table of the test database. A failed assertion records a failure and returns `{}`, so the test continues. Call it as a statement in the test body.
+Each database assertion checks one table in the test database. A failed assertion records the failure and returns `{}` instead of stopping the test, so call it as a statement in the test body.
 
 <a name="assert-database-has"></a>
 ### assert_database_has!
 
-`Test.assert_database_has!(table, columns)` fails when no row of the table has the column values:
+`Test.assert_database_has!(table, columns)` fails when no row in the table has those column values:
 
 ```roc
 Test.assert_database_has!("notes", { user_id: user.id, title: "Groceries", body: "Milk" })
@@ -77,7 +77,7 @@ Test.assert_database_has!("notes", { user_id: user.id, title: "Groceries", body:
 <a name="assert-database-missing"></a>
 ### assert_database_missing!
 
-`Test.assert_database_missing!(table, columns)` fails when a row of the table has the column values:
+`Test.assert_database_missing!(table, columns)` fails when any row in the table has those column values:
 
 ```roc
 Test.assert_database_missing!("notes", { id: note.id })
@@ -86,7 +86,7 @@ Test.assert_database_missing!("notes", { id: note.id })
 <a name="assert-database-count"></a>
 ### assert_database_count!
 
-`Test.assert_database_count!(table, count)` fails when the table has another number of rows:
+`Test.assert_database_count!(table, count)` fails when the table has a different number of rows:
 
 ```roc
 Test.assert_database_count!("notes", 0)
@@ -112,15 +112,15 @@ A bare `Null` with no annotation has no type, and the compiler rejects it.
 <a name="time-travel"></a>
 ## Time Travel
 
-`Test.travel!` moves the clock of the application forward and stops it there until the test ends. The amount is `Seconds(n)`, `Minutes(n)`, `Hours(n)`, or `Days(n)`, with a `U64`:
+`Test.travel!` moves the application's clock forward and freezes it there until the test ends. The amount is `Seconds(n)`, `Minutes(n)`, `Hours(n)`, or `Days(n)`, with a `U64`:
 
 ```roc
 Test.travel!(Days(1))
 ```
 
-`Timestamp.now!` and the timestamps of a create read this clock.
+`Timestamp.now!` reads this clock, and so do the timestamps that a create sets.
 
-The first travel stops the clock. To give two rows timestamps exactly one second apart, travel before each create:
+Since the first travel freezes the clock, travel again before each create to give two rows timestamps exactly one second apart:
 
 ```roc
 Test.travel!(Seconds(1))
@@ -129,7 +129,7 @@ Test.travel!(Seconds(1))
 newer = Note.factory_for(user).create!()?
 ```
 
-A test can use this to check an order by date. Here the newest note is the first item of the index:
+That is how a test checks an order by date. Here, the newest note is the first item in the index:
 
 ```roc
 user = User.factory().create!()?
@@ -145,7 +145,7 @@ _ = Test.request("/notes")
 <a name="transactions-in-tests"></a>
 ## Transactions in Tests
 
-A test body can call `DB.transaction!`, for example to check that a rollback discards the writes of a [listener](events.md#listeners-and-database-transactions).
+A test body can call `DB.transaction!`, for example to check that a rollback discards the writes a [listener](events.md#listeners-and-database-transactions) made.
 
 > [!WARNING]
 > Do not send a request from inside `DB.transaction!` in a test body. The test database has one connection, so the request waits and then fails.
@@ -153,7 +153,7 @@ A test body can call `DB.transaction!`, for example to check that a rollback dis
 <a name="testing-on-postgresql-or-mysql"></a>
 ## Testing on PostgreSQL or MySQL
 
-`.env.testing` selects the test database. To run the tests on PostgreSQL or MySQL, set `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. `.env.testing` sets a SQLite `DATABASE_URL`, and `DATABASE_URL` sets the default connection whatever its name:
+`.env.testing` selects the test database, and it sets a SQLite `DATABASE_URL`. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name:
 
 ```shell
 DB_CONNECTION=postgres DATABASE_URL=postgres://postgres@127.0.0.1/laravel roc main.roc test
