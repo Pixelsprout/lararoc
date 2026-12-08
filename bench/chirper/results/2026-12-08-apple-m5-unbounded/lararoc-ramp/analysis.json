@@ -1,0 +1,766 @@
+{
+  "run": "lararoc-ramp",
+  "profile": "ramp",
+  "k6_exit": "0",
+  "seconds": 1206.0,
+  "totals": {
+    "requests": 338183,
+    "failed": 278766,
+    "status_5xx": 0,
+    "timeouts": 278766,
+    "checks": 676366,
+    "checks_failed": 557532,
+    "dropped": 862413
+  },
+  "peaks": {
+    "app": {
+      "cpu_percent": 167.34,
+      "memory_mib": 2944.0
+    },
+    "mysql": {
+      "cpu_percent": 49.29,
+      "memory_mib": 513.8
+    },
+    "edge": {
+      "cpu_percent": 76.95,
+      "memory_mib": 50.41
+    },
+    "k6": {
+      "cpu_percent": 258.39,
+      "memory_mib": 732.8
+    }
+  },
+  "windows": [
+    {
+      "window": 0,
+      "ok": 76,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 1,
+      "ok": 245,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 2,
+      "ok": 413,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 3,
+      "ok": 578,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 4,
+      "ok": 744,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 5,
+      "ok": 914,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 6,
+      "ok": 1076,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 7,
+      "ok": 1246,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 8,
+      "ok": 1413,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 9,
+      "ok": 1576,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 10,
+      "ok": 1745,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 11,
+      "ok": 1910,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 12,
+      "ok": 2079,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 13,
+      "ok": 2246,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 14,
+      "ok": 2410,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 15,
+      "ok": 2578,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 16,
+      "ok": 2745,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 17,
+      "ok": 2910,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 18,
+      "ok": 3077,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 19,
+      "ok": 3244,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 20,
+      "ok": 3410,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 21,
+      "ok": 3577,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 22,
+      "ok": 3744,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 23,
+      "ok": 3910,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 24,
+      "ok": 4077,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 25,
+      "ok": 4243,
+      "failed": 0,
+      "dropped": 0
+    },
+    {
+      "window": 26,
+      "ok": 2772,
+      "failed": 0,
+      "dropped": 1198
+    },
+    {
+      "window": 27,
+      "ok": 425,
+      "failed": 1281,
+      "dropped": 1813
+    },
+    {
+      "window": 28,
+      "ok": 34,
+      "failed": 2963,
+      "dropped": 1747
+    },
+    {
+      "window": 29,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 1911
+    },
+    {
+      "window": 30,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 2080
+    },
+    {
+      "window": 31,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 2246
+    },
+    {
+      "window": 32,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 2413
+    },
+    {
+      "window": 33,
+      "ok": 0,
+      "failed": 2994,
+      "dropped": 2579
+    },
+    {
+      "window": 34,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 2746
+    },
+    {
+      "window": 35,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 2913
+    },
+    {
+      "window": 36,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 3079
+    },
+    {
+      "window": 37,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 3246
+    },
+    {
+      "window": 38,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 3413
+    },
+    {
+      "window": 39,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 3576
+    },
+    {
+      "window": 40,
+      "ok": 0,
+      "failed": 2996,
+      "dropped": 3744
+    },
+    {
+      "window": 41,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 3912
+    },
+    {
+      "window": 42,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 4075
+    },
+    {
+      "window": 43,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 4248
+    },
+    {
+      "window": 44,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 4410
+    },
+    {
+      "window": 45,
+      "ok": 0,
+      "failed": 2994,
+      "dropped": 4579
+    },
+    {
+      "window": 46,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 4745
+    },
+    {
+      "window": 47,
+      "ok": 0,
+      "failed": 2996,
+      "dropped": 4912
+    },
+    {
+      "window": 48,
+      "ok": 0,
+      "failed": 2994,
+      "dropped": 5080
+    },
+    {
+      "window": 49,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 5244
+    },
+    {
+      "window": 50,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 5408
+    },
+    {
+      "window": 51,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 5578
+    },
+    {
+      "window": 52,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 5741
+    },
+    {
+      "window": 53,
+      "ok": 0,
+      "failed": 2996,
+      "dropped": 5913
+    },
+    {
+      "window": 54,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 6077
+    },
+    {
+      "window": 55,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 6243
+    },
+    {
+      "window": 56,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 6409
+    },
+    {
+      "window": 57,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 6579
+    },
+    {
+      "window": 58,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 6746
+    },
+    {
+      "window": 59,
+      "ok": 0,
+      "failed": 2993,
+      "dropped": 6912
+    },
+    {
+      "window": 60,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 7073
+    },
+    {
+      "window": 61,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 7244
+    },
+    {
+      "window": 62,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 7411
+    },
+    {
+      "window": 63,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 7576
+    },
+    {
+      "window": 64,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 7743
+    },
+    {
+      "window": 65,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 7909
+    },
+    {
+      "window": 66,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 8072
+    },
+    {
+      "window": 67,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 8245
+    },
+    {
+      "window": 68,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 8405
+    },
+    {
+      "window": 69,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 8574
+    },
+    {
+      "window": 70,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 8739
+    },
+    {
+      "window": 71,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 8911
+    },
+    {
+      "window": 72,
+      "ok": 0,
+      "failed": 2996,
+      "dropped": 9067
+    },
+    {
+      "window": 73,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 9248
+    },
+    {
+      "window": 74,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 9412
+    },
+    {
+      "window": 75,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 9574
+    },
+    {
+      "window": 76,
+      "ok": 0,
+      "failed": 2992,
+      "dropped": 9746
+    },
+    {
+      "window": 77,
+      "ok": 0,
+      "failed": 2994,
+      "dropped": 9915
+    },
+    {
+      "window": 78,
+      "ok": 0,
+      "failed": 2990,
+      "dropped": 10077
+    },
+    {
+      "window": 79,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 10239
+    },
+    {
+      "window": 80,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 10409
+    },
+    {
+      "window": 81,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 10573
+    },
+    {
+      "window": 82,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 10740
+    },
+    {
+      "window": 83,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 10905
+    },
+    {
+      "window": 84,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 11077
+    },
+    {
+      "window": 85,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 11237
+    },
+    {
+      "window": 86,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 11410
+    },
+    {
+      "window": 87,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 11571
+    },
+    {
+      "window": 88,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 11739
+    },
+    {
+      "window": 89,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 11905
+    },
+    {
+      "window": 90,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 12074
+    },
+    {
+      "window": 91,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 12242
+    },
+    {
+      "window": 92,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 12406
+    },
+    {
+      "window": 93,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 12571
+    },
+    {
+      "window": 94,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 12741
+    },
+    {
+      "window": 95,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 12905
+    },
+    {
+      "window": 96,
+      "ok": 0,
+      "failed": 2996,
+      "dropped": 13075
+    },
+    {
+      "window": 97,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 13241
+    },
+    {
+      "window": 98,
+      "ok": 0,
+      "failed": 2994,
+      "dropped": 13414
+    },
+    {
+      "window": 99,
+      "ok": 0,
+      "failed": 2995,
+      "dropped": 13571
+    },
+    {
+      "window": 100,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 13741
+    },
+    {
+      "window": 101,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 13905
+    },
+    {
+      "window": 102,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 14073
+    },
+    {
+      "window": 103,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 14239
+    },
+    {
+      "window": 104,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 14402
+    },
+    {
+      "window": 105,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 14568
+    },
+    {
+      "window": 106,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 14741
+    },
+    {
+      "window": 107,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 14906
+    },
+    {
+      "window": 108,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 15070
+    },
+    {
+      "window": 109,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 15238
+    },
+    {
+      "window": 110,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 15410
+    },
+    {
+      "window": 111,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 15568
+    },
+    {
+      "window": 112,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 15733
+    },
+    {
+      "window": 113,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 15904
+    },
+    {
+      "window": 114,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 16072
+    },
+    {
+      "window": 115,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 16228
+    },
+    {
+      "window": 116,
+      "ok": 0,
+      "failed": 2998,
+      "dropped": 16411
+    },
+    {
+      "window": 117,
+      "ok": 0,
+      "failed": 3000,
+      "dropped": 16572
+    },
+    {
+      "window": 118,
+      "ok": 0,
+      "failed": 2997,
+      "dropped": 16737
+    },
+    {
+      "window": 119,
+      "ok": 0,
+      "failed": 2999,
+      "dropped": 16907
+    }
+  ],
+  "best": {
+    "window": 25,
+    "seconds_into_run": 250.0,
+    "rps": 424.3,
+    "failed": 0,
+    "checks_failed": 0,
+    "dropped": 0,
+    "p50": 1.033667,
+    "p95": 2.7061289000000004,
+    "p99": 4.766693279999995
+  }
+}

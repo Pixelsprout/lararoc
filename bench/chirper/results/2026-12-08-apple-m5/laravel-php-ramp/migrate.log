@@ -1,0 +1,10 @@
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 5.69ms DONE
+
+   INFO  Running migrations.  
+
+  2026_11_17_000000_create_chirper_tables ....................... 21.13ms DONE
+  2026_11_17_000001_seed_chirper_data ........................... 29.91ms DONE
+
