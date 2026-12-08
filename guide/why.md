@@ -55,7 +55,7 @@ Read the numbers with these limits:
 
 The [bench directory](https://github.com/Pixelsprout/lararoc/tree/main/bench) has the scripts, the fixture generator, the lararoc port, and the raw results of each trial.
 
-The query hides the cost of the move of each request onto a Roc thread. Each Roc call runs on a thread of the tokio blocking pool. The pool has 512 threads by default. When all threads are busy, a request waits in a queue. On a route with no database call, the prototype load test in [decision record 0005](https://github.com/Pixelsprout/lararoc/blob/main/docs/adr/0005-effects-re-enter-the-laravel-context.md) found that this move cost 13% to 16% of Laravel Rust throughput.
+The query hides the cost of the move of each request onto a Roc thread. Each Roc call runs on a thread of the tokio blocking pool. The pool has 512 threads by default. When all threads are busy, a request waits in a queue. On a route with no database call, an early prototype load test found that this move cost 13% to 16% of Laravel Rust throughput.
 
 <a name="not-measured"></a>
 ### What we have not measured
