@@ -47,7 +47,7 @@ The first lararoc ramp served about 425 requests per second, then a 3-second MyS
 - **No bound on Roc threads.** The host ran each request on its own thread from tokio's blocking pool, which grows to 512 threads. The stall filled it. The host now runs at most 8 Roc threads per core, and `ROC_MAX_THREADS` sets another bound. A request that waits holds no thread, and it never runs if its client has left.
 - **musl's malloc.** Roc allocates through the Rust global allocator, which on musl is musl's malloc, with one lock. On one core, 8 Roc threads that contend for that lock served 364 requests per second at full CPU, at a constant 900 requests per second. Laravel Rust does not show this, because on one core tokio runs all of its work on one thread. The host now uses mimalloc, and the same test served all 900 at 35% CPU.
 
-To test the stall alone, we ran 400 requests per second against each app and paused MySQL for 3 seconds with `docker pause`:
+To test the stall alone, [`scripts/pause.sh`](scripts/pause.sh) runs 400 requests per second against one app and pauses MySQL for 3 seconds with `docker pause`. `ROC_MAX_THREADS` sets lararoc's bound for the run:
 
 | App | Failed requests | Threads after the pause |
 | --- | ---: | ---: |
@@ -103,7 +103,13 @@ The request mix is 50% the first feed page, 20% the next page, 10% the previous 
 
 You need Docker, Roc 0.1.0, Rust with the `aarch64-unknown-linux-musl` target, zig, and Python 3.
 
-1. Build the host for Linux and copy it to `platform/targets/arm64musl/libhost.a`. Use `zig cc -target aarch64-linux-musl` as the C compiler.
+1. Build the host for Linux. The script copies it to `platform/targets/arm64musl/libhost.a`:
+
+   ```shell
+   ./build.sh
+   ./build-musl.sh
+   ```
+
 2. Clone the upstream repository:
 
    ```shell
@@ -136,5 +142,6 @@ You need Docker, Roc 0.1.0, Rust with the `aarch64-unknown-linux-musl` target, z
 | `docker/` | The Dockerfiles and the edge configuration. |
 | `scripts/build.sh` | Builds the five images. |
 | `scripts/run.sh` | Runs each app with each profile. |
+| `scripts/pause.sh` | Pauses MySQL under load, with the k6 script in `k6/pause.js`. |
 | `scripts/analyze.py` | Writes `analysis.json` for each run and `summary.md` for the results directory. |
 | `results/` | One directory for each session. Each run directory has the k6 summary, the dashboard report, the stats and the analysis. The raw k6 samples and the copy of the upstream k6 script are not committed. |

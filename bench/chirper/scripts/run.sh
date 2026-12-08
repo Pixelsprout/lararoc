@@ -16,7 +16,7 @@ mkdir -p "$results"
 results=$(cd "$results" && pwd)
 
 net=chirper-bench
-# BENCHMARK_JS replaces the upstream script, for a short dry run only.
+# BENCHMARK_JS replaces the upstream script, for a dry run or scripts/pause.sh.
 benchmark=${BENCHMARK_JS:-$here/vendor/upstream/k6/benchmark.js}
 app_key=base64:YmVuY2htYXJrLWZpeHR1cmUta2V5LW5vdC1zZWNyZXQ=
 
@@ -69,6 +69,7 @@ LOG_CHANNEL=stderr
 LOG_LEVEL=warning
 SERVER_HOST=0.0.0.0
 EOF
+	[ -z "${ROC_MAX_THREADS:-}" ] || echo "ROC_MAX_THREADS=$ROC_MAX_THREADS" >> "$out/app.env"
 	# The upstream settings for Laravel PHP. Laravel reads DB_URL, not DATABASE_URL.
 	if [ "$app" = laravel-php ]; then
 		cat >> "$out/app.env" <<EOF
