@@ -39,7 +39,7 @@ roc_app() { DATABASE_URL="$BASE/lararoc" roc main.roc "$@"; }
 psql -c 'DROP DATABASE IF EXISTS laravel_rust' -c 'DROP DATABASE IF EXISTS lararoc' >/dev/null 2>&1
 
 # The time of each step and the database name differ.
-strip_times() { sed -E -e 's/[0-9.]+(ms|s)$/TIME/' -e 's/laravel_r(ust|oc)/DATABASE/g'; }
+strip_times() { sed -E -e 's/[0-9.]+(ms|s)$/TIME/' -e 's/laravel_rust|lararoc/DATABASE/g'; }
 same "migrate:fresh --seed" "$(rust migrate:fresh --seed 2>&1 | strip_times)" "$(roc_app migrate:fresh --seed 2>&1 | strip_times)"
 
 schema() { docker exec "$CONTAINER" pg_dump -U postgres -s --no-owner "$1" | grep -v -E '^(--|\\(un)?restrict )'; }
