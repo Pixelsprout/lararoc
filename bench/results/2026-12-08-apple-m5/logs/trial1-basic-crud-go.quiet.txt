@@ -1,0 +1,8 @@
+10.5 sysmond
+5.3 Activity
+3.3 Browser
+2.2 Herdr
+2.2 Browser
+2.1 WindowServer
+1.7 airportd
+1.5 Dia

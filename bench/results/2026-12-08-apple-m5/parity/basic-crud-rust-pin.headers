@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+content-type: application/json
+content-length: 442
+vary: access-control-request-method, access-control-request-headers
+access-control-allow-origin: *
+x-frame-options: SAMEORIGIN
+x-content-type-options: nosniff
+x-request-id: 691906665362251eeeaa478501b9a2ed
+date: Mon, 07 Dec 2026 21:53:24 GMT
+

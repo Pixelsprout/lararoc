@@ -1,0 +1,45 @@
+diff --git a/src/posts/bench.rs b/src/posts/bench.rs
+new file mode 100644
+index 0000000..75d0dab
+--- /dev/null
++++ b/src/posts/bench.rs
+@@ -0,0 +1,16 @@
++use laravel::db;
++use laravel::prelude::*;
++use serde::Serialize;
++
++#[derive(db::FromRow, Serialize)]
++pub struct BenchPost {
++    id: i64,
++    title: String,
++}
++
++pub async fn index() -> laravel::Result<Json<Vec<BenchPost>>> {
++    let posts = db::query!("SELECT id, title FROM posts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 10")
++        .select_as::<BenchPost>()
++        .await?;
++    Ok(Json(posts))
++}
+diff --git a/src/posts/mod.rs b/src/posts/mod.rs
+index 51f549d..787d847 100644
+--- a/src/posts/mod.rs
++++ b/src/posts/mod.rs
+@@ -1,5 +1,6 @@
+ mod actions;
+ pub mod api;
++pub mod bench;
+ mod query;
+ pub mod web;
+ 
+diff --git a/src/routes.rs b/src/routes.rs
+index 665749c..e3e9220 100644
+--- a/src/routes.rs
++++ b/src/routes.rs
+@@ -23,6 +23,7 @@ pub fn web(route: &mut Router) {
+ }
+ 
+ pub fn api(route: &mut Router) {
++    route.get("/bench/posts", posts::bench::index);
+     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
+         route.resource(
+             "posts",

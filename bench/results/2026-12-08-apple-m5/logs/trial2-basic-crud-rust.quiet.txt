@@ -1,0 +1,8 @@
+29.6 claude
+3.5 Browser
+3.0 Herdr
+2.7 WindowServer
+2.0 Dia
+1.6 Cloudflare
+1.3 coreaudiod
+0.9 zed

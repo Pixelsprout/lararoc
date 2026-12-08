@@ -3,7 +3,8 @@
 - [Introduction](#introduction)
 - [Memory](#memory)
 - [Performance](#performance)
-    - [The benchmark plan](#the-benchmark-plan)
+    - [Workload B: a JSON query](#workload-b)
+    - [What we have not measured](#not-measured)
 - [Compile times](#compile-times)
     - [Reloading](#reloading)
 - [Pure functions and coding agents](#pure-functions-and-coding-agents)
@@ -23,27 +24,45 @@ An application has no `free` calls, no lifetimes, and no borrow checker. A Larav
 <a name="performance"></a>
 ## Performance
 
-We expect lararoc to serve requests at a rate near Laravel Rust. We have not tested this with a standard benchmark yet.
+lararoc serves requests at about the rate of Laravel Rust. On the one standard workload that we ran, the difference between them was smaller than the difference between two runs of the same app.
 
-The evidence so far is one prototype load test, in [decision record 0005](https://github.com/Pixelsprout/lararoc/blob/main/docs/adr/0005-effects-re-enter-the-laravel-context.md). In that test, the Roc code and the value conversion added no cost that the load test could see. The move of each request onto a Roc thread cost 13% to 16% of Laravel Rust throughput on a route with no database call. A route with one database write hid that cost.
+<a name="workload-b"></a>
+### Workload B: a JSON query
 
-Each Roc call runs on a thread of the tokio blocking pool. The pool has 512 threads by default. When all threads are busy, a request waits in a queue.
+This benchmark follows the method of Punyapal Shah ([@MrPunyapal](https://github.com/MrPunyapal)) in [Laravel PHP vs Laravel Go vs Laravel Rust](https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark). The Laravel Rust and Laravel Go apps are his [basic-crud-rust](https://github.com/MrPunyapal/basic-crud-rust) and [basic-crud-go](https://github.com/MrPunyapal/basic-crud-go). We added his workload B route to each app, ported it to lararoc, and wrote a 10,000-post fixture from the description in his post.
 
-<a name="the-benchmark-plan"></a>
-### The benchmark plan
+Workload B is one JSON route with no session. It returns the IDs and titles of the 10 posts with the highest IDs from a SQLite database with WAL on:
 
-Punyapal Shah [compared Laravel PHP, Laravel Go, and Laravel Rust](https://mrpunyapal.dev/blog/laravel-php-go-rust-benchmark) with one CRUD app for each. The Laravel Rust app is [basic-crud-rust](https://github.com/MrPunyapal/basic-crud-rust). His runs used SQLite with WAL on, database sessions, and a fixture of 10,000 posts. The repository seeds 60 posts and does not include the fixture generator, so we will build the fixture from the description in the post. We will compare lararoc with that app:
+```sql
+SELECT id, title FROM posts WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 10;
+```
 
-1. Port the routes of workloads A and B of `basic-crud-rust` to lararoc. Keep the queries, the session driver, and the fixture.
-2. Build `basic-crud-rust` against the Laravel Rust version that the lararoc release pins.
-3. Build `basic-crud-rust` with `cargo build --release`.
-4. Build the port with `roc build main.roc --output=app`. This command uses the LLVM backend, `--opt=speed`.
-5. Run one app at a time on one machine, over loopback.
-6. Run workload A, the HTML posts listing. Use 10 concurrent clients and two 60-second trials. Reverse the app order in the second trial.
-7. Run workload B, a JSON route with no session that returns the IDs and titles of the 10 posts with the highest IDs. Add the same route to `basic-crud-rust`. Use 10 concurrent clients and two 20-second trials.
-8. Record the p50, p95, and p99 latency, the requests per second, the error rate, and the memory and CPU use of each app.
+Each app returned the same 442 bytes. The machine was an Apple M5 Mac with 10 CPUs and 16 GB of memory. The load tool was [oha](https://github.com/hatoo/oha) 1.17.0, with 10 concurrent clients and two 20-second trials over loopback. The second trial ran the apps in the reverse order. Each latency is the median of the two trials:
 
-The post used its own Node.js load client, which it does not publish. Use one load tool for both apps, and name it with the results. Do not compare our numbers with the numbers in the post, because the post used a different machine.
+| App | p50 | p95 | p99 | Requests/s | Peak memory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| lararoc | 1.36 ms | 2.19 ms | 2.58 ms | 6,687–6,780 | 41.1 MiB |
+| Laravel Rust 0.1.6, the version that lararoc pins | 1.37 ms | 2.15 ms | 2.47 ms | 6,639–6,884 | 43.0 MiB |
+| Laravel Rust 0.1.2, as basic-crud-rust pins it | 1.36 ms | 2.16 ms | 2.53 ms | 6,674–6,868 | 47.7 MiB |
+| Laravel Go 0.1.0 | 3.44 ms | 5.18 ms | 5.87 ms | 2,530–2,679 | 49.8 MiB |
+
+Read the numbers with these limits:
+
+- Most of the time of each request is the SQLite query. All 10,000 rows match `deleted_at IS NULL`, so SQLite reads and sorts 10,000 index entries for each request. The Rust apps and lararoc use the SQLite C library. Laravel Go uses a translation of SQLite to Go. This workload compares the SQLite drivers more than the frameworks.
+- Each server used about 9 of the 10 CPUs, and oha ran on the same machine.
+- In its first trial, one Laravel Go request waited 30 seconds and got a 503. Its requests/s for that trial leaves out the 30-second wait. We did not find the cause.
+- Do not compare these numbers with the numbers in the post, because the post used a different machine and load tool.
+
+The [bench directory](https://github.com/Pixelsprout/lararoc/tree/main/bench) has the scripts, the fixture generator, the lararoc port, and the raw results of each trial.
+
+The query hides the cost of the move of each request onto a Roc thread. Each Roc call runs on a thread of the tokio blocking pool. The pool has 512 threads by default. When all threads are busy, a request waits in a queue. On a route with no database call, an early prototype load test found that this move cost 13% to 16% of Laravel Rust throughput.
+
+<a name="not-measured"></a>
+### What we have not measured
+
+- Workload A, the HTML posts listing with a database session. lararoc has no server-side template engine, so the port must build its HTML in Roc or the host must add one.
+- A route with no database call on the release host.
+- Writes, and the other concurrency levels of the post.
 
 <a name="compile-times"></a>
 ## Compile times

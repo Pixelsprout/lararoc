@@ -1,0 +1,8 @@
+11.7 lazygit
+8.7 git
+6.1 WindowServer
+5.1 btop
+4.8 Herdr
+4.1 Browser
+3.1 Cloudflare
+3.0 com.apple.DriverKit-AppleBCMWLAN

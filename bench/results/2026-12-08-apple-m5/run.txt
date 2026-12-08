@@ -1,0 +1,1 @@
+duration=20s warmup=5s clients=10

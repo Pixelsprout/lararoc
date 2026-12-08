@@ -1,0 +1,8 @@
+4.1 Herdr
+3.6 Browser
+3.0 Activity
+2.3 claude
+2.3 WindowServer
+1.2 fff-mcp
+1.1 tools.roc
+1.1 tools.roc
