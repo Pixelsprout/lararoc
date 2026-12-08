@@ -12,6 +12,7 @@ crate-type = ["staticlib"]
 laravel-rust = { version = "=0.1.6", features = ["database-sqlite", "database-postgres", "database-mysql", "redis", "sqs"] }
 fake = "5.1"
 form_urlencoded = "1"
+mimalloc = "0.1"
 rand = "0.10"
 inventory = "0.3"
 serde = { version = "1", features = ["derive"] }
