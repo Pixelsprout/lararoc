@@ -88,7 +88,7 @@ The annotation is how `validate!` finds the rules, so leave it in. The handler r
 
 If the input fails the rules, `validate!` fails with a [`Framework` error](responses.md#the-error-union), and the `?` passes it up and stops the handler there. The framework then sends the response for it.
 
-For a browser form, the framework redirects back to the previous page. It puts the errors and the old input in the session. The next Inertia page receives the `errors` prop, with the first message of each field:
+For a browser form, the framework redirects back to the previous page and puts the errors and the old input in the session. The next Inertia page receives the `errors` prop, with the first message of each field:
 
 ```json
 { "errors": { "title": "The title field is required." } }
@@ -110,7 +110,7 @@ StoreNote := { title : Str, body : Nullable(Str) }.{
 
 With the form body `title=Hi&body=`, `form.body` is `Null`. With `title=Hi&body=Text`, it is `Value("Text")`.
 
-The input is trimmed, and an empty value becomes `null`, before the rules run. The [requests documentation](requests.md#input-trimming-and-normalization) describes these steps.
+Before the rules run, the `global` middleware group trims the input and turns an empty value into `null`. For the details, see the [requests documentation](requests.md#input-trimming-and-normalization).
 
 <a name="validation-error-response-format"></a>
 ### Validation Error Response Format
@@ -126,7 +126,7 @@ A request that expects JSON gets status 422 and the errors as JSON:
 }
 ```
 
-The rule set is checked in the order of its field names, which Roc sorts. The first failed field in that order gives `message`. If there are more errors, the message ends with a count of them: `The title field is required. (and 1 more error)`.
+`validate!` checks the fields in the order of their names, which Roc sorts. The first field that fails gives `message`, and if there are more errors, the message ends with a count of them: `The title field is required. (and 1 more error)`.
 
 <a name="input-types"></a>
 ## Input Types
@@ -197,7 +197,7 @@ update! = |request| {
 }
 ```
 
-A note that does not exist gives 404 from the `model!` call in `authorize!`, before the policy runs.
+If the note does not exist, the `model!` call in `authorize!` fails with 404 before the policy runs.
 
 <a name="sharing-rules-between-input-types"></a>
 ### Sharing Rules Between Input Types
@@ -226,7 +226,7 @@ store! = |request| {
 <a name="working-with-validated-input"></a>
 ## Working With Validated Input
 
-Both calls read each field of the rule set into the record, as Laravel `validated()` does. The input is the query string, with the form body or the JSON body over it.
+Both calls read each field of the rule set into the record. The input is the query string, with the form body or the JSON body over it.
 
 Each field of the record must have a rule. If one has no rule, the request fails with a 500, and the error message says which field. A field that isn't `Nullable` must have a value, so give it `Required`.
 

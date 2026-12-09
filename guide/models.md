@@ -20,12 +20,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-A model is a type in the application that describes one row of one database table, such as `Note` for the `notes` table. Laravel calls this an Eloquent model. In lararoc, a model is a nominal record that states its table. It reads and writes rows through model verbs, such as `create!` and `find_or_fail!`.
+A model is a type that describes one row of one database table, such as `Note` for the `notes` table. It's a nominal record that states its table, and you read and write rows through its model verbs, such as `create!` and `find_or_fail!`.
 
-Models live in the `models` directory. Each model is one file, such as `models/Note.roc`. To read many rows, start a [query chain](queries.md) on the model.
+Each model is one file in the `models` directory, such as `models/Note.roc`. To read many rows, start a [query chain](queries.md) on the model.
 
 > [!NOTE]
-> Relationships, model events, accessors, mutators, and soft delete scopes aren't supported yet. A model holds the foreign key column, such as `user_id`, and the application queries the other model with it.
+> Relationships, model events, accessors, mutators, and soft delete scopes aren't supported yet, so a model holds the foreign key column, such as `user_id`, and you query the other model with it.
 
 <a name="defining-models"></a>
 ## Defining Models
@@ -69,7 +69,7 @@ Note := {
 }
 ```
 
-The record lists the columns. The method block after `.{` holds two fixed entries and then the model verbs:
+The record lists the columns, and the method block after `.{` holds two fixed entries followed by the model verbs:
 
 - `parser_for : _` asks the compiler for the function that reads a `Note` from a row. Roc doesn't write this function for a nominal type unless you ask, as the [Roc language reference](https://github.com/roc-lang/roc/blob/0.1.0/docs/langref/parsers.md#nominal-types) explains.
 - `table = || "notes"` states the table.
@@ -79,18 +79,18 @@ You don't register models anywhere. Because each model states its own table, any
 <a name="table-names"></a>
 ### Table Names
 
-Laravel gets the table name from the class name. Roc cannot read a module name, so each model states its table with `table`:
+Roc code cannot read a module name, so lararoc can't derive the table from the model. Instead, each model states its table with `table`:
 
 ```roc
 table = || "notes"
 ```
 
-`table` is a zero-argument function, not a constant, because a `where` clause can require only a function. A type with no `table` entry is a compile error at the first model verb that names it.
+`table` is a zero-argument function, not a constant, because a `where` clause can require only a function. If a type has no `table` entry, the compiler reports an error at the first model verb that uses it.
 
 <a name="primary-keys"></a>
 ### Primary Keys
 
-The primary key is the column `id`, of type `I64`. A model cannot declare a different key. Create the column with `Table.id()` in the [migration](migrations.md#creating-tables).
+The primary key is the `id` column, of type `I64`, which you create with `Table.id()` in the [migration](migrations.md#creating-tables). Other primary keys aren't supported yet.
 
 <a name="column-types"></a>
 ### Column Types
@@ -107,7 +107,7 @@ A model field can have one of these types:
 | `RememberToken` | The remember token of the [session guard](authentication.md). |
 | `Nullable(a)` | A column that can hold null. |
 
-The record must name each column that it reads. It can leave out a column of the table. A field with no column, or a column with a value of the wrong type, fails the verb with `Framework(failure)` when it runs.
+Each field reads the column of the same name, and the record can leave out columns it doesn't need. If a field has no column, or the column holds a value of the wrong type, the verb fails with `Framework(failure)` when it runs.
 
 <a name="nullable-columns"></a>
 ### Nullable Columns
@@ -126,26 +126,26 @@ Write `Value("text")` for a value and `Null` for no value. To make a `Nullable` 
 <a name="timestamps"></a>
 ### Timestamps
 
-A write through a model fills `created_at` and `updated_at` by field name. `create!` sets both columns. `update!` sets `updated_at`, unless the fields set it. A model with no `updated_at` field gets no `updated_at` value. Create the two columns with `Table.timestamps()`.
+Model writes fill `created_at` and `updated_at`, but only if the model has a field with that name. `create!` sets both, and `update!` sets `updated_at` unless the fields set it. Create the two columns with `Table.timestamps()`.
 
-`Timestamp.now!()` returns the current time and cannot fail. `Timestamp` has no JSON form. To send a timestamp to a page, call `timestamp.to_rfc3339()`, which gives text such as `2026-12-05T02:16:02.123456Z`.
+`Timestamp.now!()` returns the current time and cannot fail. `Timestamp` has no JSON form, so to send a timestamp to a page, call `timestamp.to_rfc3339()`, which gives text such as `2026-12-05T02:16:02.123456Z`.
 
 <a name="model-verbs"></a>
 ## Model Verbs
 
-A model verb is an effect that reads or writes rows of one model. Each verb returns `Try(_, Laravel.Error)`, except `query`, which starts a [query chain](queries.md) and runs nothing. Every database failure is `Framework(failure)`. A write runs no model event.
+A model verb is an effect that reads or writes rows of one model. Each verb returns `Try(_, Laravel.Error)`, and every database failure comes back as `Framework(failure)`. `query` is the exception: it only starts a [query chain](queries.md), so it runs nothing and returns the chain itself.
 
 <a name="forwarding-entries"></a>
 ### Forwarding Entries
 
-A model gets each verb with a forwarding entry of two lines. The first line is the annotation, and it is required. The second line names the generic verb in the `Model` module:
+You give a model each verb with a two-line forwarding entry: a required annotation, then a line that points to the generic verb in the `Model` module:
 
 ```roc
 find_or_fail! : Model.FindOrFail(Note)
 find_or_fail! = Model.find_or_fail!
 ```
 
-A model adds only the verbs it uses:
+Add only the verbs the model uses:
 
 | Entry | Forwarding type | Call | Result |
 | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ match Note.find!(id)? {
 }
 ```
 
-`find_or_fail!` returns `Err(Abort(404))` for a missing row, as Laravel's `findOrFail` does:
+If the row is missing, `find_or_fail!` returns `Err(Abort(404))`, so the `?` stops the request with a 404:
 
 ```roc
 note = Note.find_or_fail!(id)?
@@ -185,14 +185,14 @@ taken = match User.first_where!({ email: email })? {
 ```
 
 > [!WARNING]
-> Write `{ email: email }`, not `{ email }`. In Roc, `{ email }` is a block that returns `email`, not a record. A filter that is not a record fails the verb with `Framework(failure)`.
+> Write `{ email: email }`, not `{ email }`. In Roc, `{ email }` is a block that returns `email`, not a record. If the filter isn't a record, the verb fails with `Framework(failure)`.
 
-For a route parameter, such as the note in `/notes/{note}`, use route model binding with `request.model!`. The [routing documentation](routing.md) describes it.
+For a route parameter, such as the note in `/notes/{note}`, use route model binding with `request.model!`, which the [routing documentation](routing.md) covers.
 
 <a name="inserting-models"></a>
 ### Inserting Models
 
-`create!` inserts a row and returns the model as the database holds it. The model states the fillable columns one time, as the type `Fillable`, and the `create!` annotation names it:
+`create!` inserts a row and returns the model as the database holds it. The model states the fillable columns once, as the type `Fillable`, and the `create!` annotation uses it:
 
 ```roc
 Fillable : { user_id : I64, title : Str, body : Nullable(Str) }
@@ -207,9 +207,9 @@ A handler then passes a record with every fillable column:
 note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
 ```
 
-A wrong or missing field is a compile error. Leave `id`, `created_at`, and `updated_at` out of `Fillable`. The database and the model fill them.
+If a field is wrong or missing, the code doesn't compile. Leave `id`, `created_at`, and `updated_at` out of `Fillable`, because the database and the model fill them.
 
-A password is never hashed for you. Call `Hash.make!` in the record:
+To store a password, hash it with `Hash.make!` in the record, which gives the `PasswordHash` that the field needs:
 
 ```roc
 user = User.create!({
@@ -223,7 +223,7 @@ user = User.create!({
 <a name="updating-models"></a>
 ### Updating Models
 
-`update!` writes fields to one row and returns the row as the database holds it. The record type of `Model.Update` states the columns that an update accepts:
+`update!` writes fields to one row and returns the row as the database holds it. The record type in the `Model.Update` annotation lists the columns that `update!` accepts:
 
 ```roc
 update! : Model.Update(Note, { title : Str, body : Nullable(Str) })
@@ -236,7 +236,7 @@ Call it on a model value:
 updated = note.update!({ title: form.title, body: form.body })?
 ```
 
-`update!` reads the row id from the `id` field. An update of a row that is gone returns `Framework(failure)`. To update many rows at once, end a query chain with `update!`. See [chain updates and deletes](queries.md#chain-updates-and-deletes).
+`update!` finds the row by its `id` field, and if the row is gone, it returns `Framework(failure)`. To update many rows at once, end a query chain with `update!` instead, as [chain updates and deletes](queries.md#chain-updates-and-deletes) shows.
 
 <a name="deleting-models"></a>
 ### Deleting Models
@@ -256,7 +256,7 @@ Call it on a model value:
 note.delete!()?
 ```
 
-A delete of a row that is gone returns `Ok({})`. A model with no `id` entry gets a "missing method" error at its `delete!` entry.
+If the row is already gone, `delete!` still returns `Ok({})`. If the model has no `id` entry, the compiler reports a "missing method" error at its `delete!` entry.
 
 <a name="models-as-props"></a>
 ## Models as Props
@@ -271,7 +271,7 @@ Tag := { id : I64, name : Str }.{
 }
 ```
 
-A model with a `Timestamp` field has no JSON form, because `Timestamp` has none. Give such a model a method that returns a plain record. The notes app names it `to_prop`:
+A model with a `Timestamp` field has no JSON form, because `Timestamp` has none, so give it a method that returns a plain record instead. The notes app calls it `to_prop`:
 
 ```roc
 to_prop : Note -> { id : I64, title : Str, body : Nullable(Str), updated_at : Str }
@@ -289,7 +289,7 @@ To send a list or a [paginator](pagination.md), map each model with the method: 
 <a name="hidden-columns"></a>
 ### Hidden Columns
 
-A hidden column is a column that must never reach a page, such as `password`. Laravel lists hidden columns with the `#[Hidden]` attribute. In lararoc, a model with a hidden column has no `encoder_for`, so the compiler refuses it as a prop. Its `to_prop` method leaves the hidden columns out:
+A hidden column is a column that must never reach a page, such as `password`. Leave `encoder_for` off a model with a hidden column, so the compiler refuses it as a prop, and leave the hidden columns out of its `to_prop` method:
 
 ```roc
 ## The user as a shared prop, without the hidden columns `password` and `remember_token`.
@@ -297,7 +297,7 @@ to_prop : User -> { id : I64, name : Str, email : Str }
 to_prop = |user| { id: user.id, name: user.name, email: user.email }
 ```
 
-`PasswordHash` and `RememberToken` have no JSON form. If `User` gets `encoder_for : _` by mistake, the compile error says which method is missing.
+`PasswordHash` and `RememberToken` have no JSON form, so if you add `encoder_for : _` to `User` by mistake, the code doesn't compile, and the error says which method is missing.
 
 <a name="the-derive-lines"></a>
 ### The Derive Lines

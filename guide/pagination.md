@@ -14,12 +14,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-A paginator is one page of rows plus the counts and links that describe the other pages. `paginate!` ends a [query chain](queries.md) and returns a paginator. The [host](installation.md#meet-lararoc) builds the counts and links with the Laravel Rust `Paginator`, so the paginator JSON has the same keys as the JSON of Laravel's `paginate()`. The gap entry is the one difference, as the note under [Page Links](#page-links) shows.
+A paginator is one page of rows plus the counts and links that describe the other pages. `paginate!` ends a [query chain](queries.md) and returns a paginator. The [host](installation.md#meet-lararoc) builds the counts and links with the Laravel Rust `Paginator`, so the paginator JSON has the same keys as Laravel's `paginate()`, except for the gap entry in the [page links](#page-links).
 
 <a name="paginating-a-query-chain"></a>
 ## Paginating a Query Chain
 
-Call `paginate!` with the number of rows on each page. This is the index handler of the notes app:
+Call `paginate!` with the number of rows on each page, as the index handler of the notes app does:
 
 ```roc
 index! : Request => Try(Inertia.Page, Laravel.Error)
@@ -39,7 +39,7 @@ The signature is:
 paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
 ```
 
-`paginate!` sends at most two queries. First it runs `count!` on the chain without its limit and offset. If the page starts before the total, it then fetches the rows of the page with a limit and an offset. If the page starts at or past the total, it fetches no rows.
+`paginate!` sends at most two queries. First it runs `count!` on the chain without its limit and offset. Then it fetches the rows of the page with a limit and an offset, unless the page starts at or past the total.
 
 <a name="the-current-page"></a>
 ### The Current Page
@@ -53,18 +53,18 @@ paginate! : Query(a), U64 => Try(Paginator(a), Laravel.Error)
 <a name="the-paginator"></a>
 ## The Paginator
 
-`Paginator(a)` holds the items of the page and the values that describe the other pages. Its fields are not public, so you read it through two functions: `items` and `map`.
+`Paginator(a)` holds the items of the page and the values that describe the other pages. Its fields aren't public, so you read it through two functions: `items` and `map`.
 
 <a name="reading-the-items"></a>
 ### Reading the Items
 
-`items` returns the rows of the page, as Laravel's `items()` does:
+`items` returns the rows of the page:
 
 ```roc
 items : Paginator(a) -> List(a)
 ```
 
-Because the query chain has no eager loading, a handler that needs a related model reads the page's foreign keys with `items` and loads the related rows with a second query. This handler from the [chirps benchmark app](https://github.com/Pixelsprout/lararoc/tree/main/bench/apps/lararoc-chirper) does what Laravel's `Chirp::with('author')` does:
+Eager loading isn't supported yet, so to load a related model, read the foreign keys from `items` and load the related rows with a second query. This handler from the [chirps benchmark app](https://github.com/Pixelsprout/lararoc/tree/main/bench/apps/lararoc-chirper) loads the author of each chirp:
 
 ```roc
 page = Chirp.query().order_by_desc("id").paginate!(50)?
@@ -83,18 +83,18 @@ Ok(Response.json(page.map(|chirp| with_author(chirp, authors))))
 map : Paginator(a), (a -> b) -> Paginator(b)
 ```
 
-A model with a `Timestamp` or a hidden column has no JSON form, so a handler maps each row to a prop record before it renders the page. Give `map` the [to-prop method](models.md#models-as-props) of the model:
+A model with a `Timestamp` or a hidden column has no JSON form, so map each row to a prop record before you render the page, by giving `map` the [to-prop method](models.md#models-as-props) of the model:
 
 ```roc
 Ok(Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) }))
 ```
 
-`Paginator(a)` has a JSON form when `a` has one. After `map`, the paginator is a prop.
+`Paginator(a)` has a JSON form when `a` has one, so after `map` you can pass the paginator as a prop.
 
 <a name="the-paginator-json"></a>
 ## The Paginator JSON
 
-The paginator encodes as the flat Laravel Rust paginator JSON:
+The paginator encodes as one flat JSON object:
 
 | Key | Value |
 | --- | --- |
@@ -123,7 +123,7 @@ With more than 13 pages, the window shows the pages around the current page, plu
 ```
 
 > [!NOTE]
-> The Laravel Rust gap entry has no `page` key. The lararoc gap entry has `"page": null`.
+> Laravel Rust leaves the `page` key out of the gap entry, but lararoc writes `"page": null`, because every entry has the same Roc record type.
 
 <a name="rendering-page-links"></a>
 ## Rendering Page Links
@@ -143,7 +143,7 @@ export interface Paginator<T> {
 }
 ```
 
-Render a link for each entry of `links` that has a `url`. The [Inertia documentation](inertia.md) describes pages and props.
+Render a link for each entry of `links` that has a `url`. For how a page receives its props, see the [Inertia documentation](inertia.md).
 
 <a name="limitations"></a>
 ## Limitations

@@ -51,7 +51,7 @@ application = Application.{
 }
 ```
 
-If the `Application` has no `seeder` field, the seeder writes no row and returns `Ok({})`.
+If you leave out the `seeder` field, the default seeder writes no rows and returns `Ok({})`.
 
 <a name="using-model-factories"></a>
 ### Using Model Factories
@@ -65,7 +65,7 @@ _ = Note.create!({ user_id: user.id, title: "Welcome", body: Null })?
 <a name="calling-additional-seeders"></a>
 ### Calling Additional Seeders
 
-A second seeder is a plain Roc function that `run!` calls:
+To split the seeder up, write more functions and call them from `run!`:
 
 ```roc
 run! = |{}| {
@@ -75,7 +75,7 @@ run! = |{}| {
 }
 ```
 
-There is no `$this->call()` registry. `db:seed` knows one seeder, named `database`, so `db:seed database` runs the same seeder as `db:seed`. Any other name fails.
+`db:seed` runs only the one seeder, which is named `database`, so `db:seed database` does the same as `db:seed`, and any other name fails.
 
 <a name="running-seeders"></a>
 ## Running Seeders
@@ -93,7 +93,7 @@ roc main.roc migrate:fresh --seed
 <a name="the-seeding-transaction"></a>
 ## The Seeding Transaction
 
-The seeder runs inside one transaction. Each write of the seeder joins it.
+The seeder runs inside one transaction, and every write it makes joins that transaction.
 
 If `run!` returns `Ok({})`, the framework commits the rows. If `run!` returns an `Err`, the framework rolls back every row that the seeder wrote, and the command exits with code 1:
 

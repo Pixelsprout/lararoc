@@ -69,7 +69,7 @@ The seeder adds the user `test@example.com` with the password `password`.
 
 If a step fails, `new` stops and lists the commands it did not finish, so you can fix the problem and then run those commands yourself in the application directory. npm is the exception: if it isn't installed, `new` skips `npm install` instead of stopping, so install Node and run `npm install` afterwards.
 
-The first line of `main.roc` names the platform bundle from the same release. Roc downloads and caches it the first time you run a command:
+The first line of `main.roc` points to the platform bundle from the same release, which Roc downloads and caches the first time you run a command:
 
 ```roc
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
@@ -95,7 +95,7 @@ Open `http://localhost:8000` in your browser.
 
 The host reads `.env` from the directory you run a command in, so run every command from the application root.
 
-The starter's `.env.example` uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. The environment and the config sections are covered in the [configuration documentation](configuration.md).
+The starter's `.env.example` uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. For how the host reads `.env` and how to define config sections, see the [configuration documentation](configuration.md).
 
 <a name="commands"></a>
 ## Commands

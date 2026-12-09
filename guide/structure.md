@@ -11,7 +11,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A lararoc application has a similar directory layout to a Laravel application, but the `app/` folders move to the root and Roc files replace the PHP classes. The bootstrap file, `main.roc`, names each route list, middleware, command, migration, listener, and test that the application uses.
+A lararoc application has a similar directory layout to a Laravel application, but the `app/` folders move to the root and Roc files replace the PHP classes. The bootstrap file, `main.roc`, lists the routes, middleware, commands, migrations, listeners, and tests that the application uses.
 
 <a name="the-root-directory"></a>
 ## The Root Directory
@@ -24,7 +24,7 @@ routes/                   Web.roc, Api.roc, Channels.roc
 http/handlers/            one file for each group of handlers
 http/middleware/          one file for each middleware
 http/requests/            one file for each input type
-config/                   one file for each config section
+config/                   one file for each group of config sections
 console/                  one file for each command
 models/                   one file for each model
 policies/                 one file for each policy
@@ -71,7 +71,7 @@ import ../http/handlers/Welcome as WelcomeHandler
 <a name="the-bootstrap-file"></a>
 ## The Bootstrap File
 
-`main.roc` exports one value, `application`, of the type `Application`. This value is the whole application. The host reads it before it runs any command:
+`main.roc` exports one value, `application`, of the type `Application`. This value is the whole application, and the host reads it before it runs any command:
 
 ```roc
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
@@ -130,7 +130,7 @@ Building the `Application` value runs no effect. A value that depends on `.env`,
 <a name="the-application-check"></a>
 ## The Application Check
 
-The platform checks the `application` value when you run `roc check main.roc`. You write nothing for this check. If it finds a problem, `roc check` fails with `compile time crash`, and the message lists every problem:
+The platform checks the `application` value when you run `roc check main.roc`. If it finds a problem, `roc check` fails with `compile time crash`, and the message lists every problem:
 
 ```
 The Application has 2 problems.
@@ -167,4 +167,4 @@ The host makes more checks each time you run a command, because they need Larave
 - A route has the path of the [health route](routing.md#health-route).
 - The model of the session guard has no `id`, `email`, `password`, or `remember_token` column.
 
-A wrong route name in `Url.route!` or `Redirect.route` is not a check. It fails when the handler runs.
+No check catches a wrong route name in `Url.route!` or `Redirect.route`, so it fails only when the handler runs.

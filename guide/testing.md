@@ -20,7 +20,7 @@ lararoc has two kinds of test, and two commands to run them:
 - A pure test is a top-level `expect`. It needs no [host](installation.md#meet-lararoc), and `roc test main.roc` runs it.
 - A feature test sends a request through the host to the app and asserts on the response. `roc main.roc test` runs it.
 
-A pure test checks a pure value, such as a config section, a policy ability, or a model's props. A feature test, on the other hand, checks the app the way a browser or an API client sees it.
+Use a pure test to check a pure value, such as a config section, a policy ability, or a model's props, and a feature test to check the app the way a browser or an API client sees it.
 
 Like a route, a feature test is app data. Its code is compiled into the app executable, but the `test` command runs only in the testing environment.
 
@@ -40,7 +40,7 @@ DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
 ```
 
-`.env.testing` also selects the test database, and it sets a SQLite `DATABASE_URL`. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name.
+`.env.testing` also selects the test database, which is SQLite in a new application. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name.
 
 To set an environment variable for a single test, call `.with_env` on it. The value overrides `.env.testing` for that test's application only:
 
@@ -58,9 +58,14 @@ without_debug_a_failure_is_the_plain_500 = Test.new("without debug a failure is 
 <a name="pure-tests"></a>
 ## Pure Tests
 
-A pure test is a top-level `expect` in any module of the app. Put it next to the code that it checks:
+Write a pure test in any module of the app, next to the code that it checks. The notes app tests its note policy in `policies/NotePolicy.roc`:
 
 ```roc
+NotePolicy := [].{
+	view : User, Note -> Auth.Access
+	view = owns
+}
+
 owns : User, Note -> Auth.Access
 owns = |user, note| if user.id == note.user_id Allow else Deny
 
@@ -74,7 +79,7 @@ Run every pure test of the app:
 roc test main.roc
 ```
 
-A pure test cannot call a hosted effect, because `roc test` runs with no host. To test a config section, build an Env with `Config.Env.from_pairs` instead. There is an example in the [configuration documentation](configuration.md#testing-a-section).
+A pure test cannot call a hosted effect, because `roc test` runs with no host. To test a config section, build an Env with `Config.Env.from_pairs` instead, as the [configuration documentation](configuration.md#testing-a-section) shows.
 
 > [!WARNING]
 > Do not put `expect` inside an effectful function, because a `speed` build drops it. Use a feature test assertion instead.
@@ -85,7 +90,7 @@ A pure test cannot call a hosted effect, because `roc test` runs with no host. T
 <a name="writing-a-feature-test"></a>
 ### Writing a Feature Test
 
-Put the feature tests in `tests/`, one file per resource. Each feature test is a `Test` value. `Test.new` accepts a name and a body, and the body has the type `{} => Try({}, Laravel.Error)`:
+Put the feature tests in `tests/`, one file per resource. Each one is a `Test` value that you build with `Test.new`, which accepts a name and a body of type `{} => Try({}, Laravel.Error)`:
 
 ```roc
 import pf.Test
@@ -145,12 +150,12 @@ application = Application.{
 }
 ```
 
-The Application check rejects a test with an empty name, as well as two tests that share a name.
+If a test has an empty name, or two tests share a name, the [application check](structure.md#the-application-check) fails, so `roc check` catches the mistake before the tests run.
 
 <a name="how-a-test-fails"></a>
 ### How a Test Fails
 
-A failed assertion records the failure and lets the test run to its end. The host then reports all of the test's failures together.
+If an assertion fails, it records the failure and the test keeps running, so the host reports all of the test's failures together at the end.
 
 A test also fails when:
 
@@ -170,13 +175,13 @@ roc test main.roc
 roc main.roc test
 ```
 
-If `APP_ENV` is not `testing`, the command stops with a message and exit code 1. You can set it on the command line:
+If `APP_ENV` isn't `testing`, the command stops with a message and exit code 1. To set it for one run, put it on the command line:
 
 ```shell
 APP_ENV=testing roc main.roc test
 ```
 
-`roc main.roc test` runs only the feature tests, never the pure ones. The feature tests run one at a time, in the order of the `all` list.
+The feature tests run one at a time, in the order of the `all` list.
 
 <a name="the-test-report"></a>
 ### The Test Report
@@ -196,7 +201,7 @@ The exit code is 1 if a test failed, and 0 if every test passed.
 <a name="the-test-database"></a>
 ## The Test Database
 
-Each feature test gets a new application and a migrated, empty test database, and the host discards the test's changes when it ends. So a row that one test creates is gone by the next test. The [database testing documentation](database-testing.md) has the details.
+Each feature test gets a new application and a migrated, empty test database, and the host discards the test's changes when the test ends, so a row that one test creates is gone by the next test. To create rows and check them in a test, see the [database testing documentation](database-testing.md).
 
 > [!WARNING]
 > Do not send a request from inside `DB.transaction!` in a test body. The test database has one connection, so the request waits and then fails.

@@ -71,7 +71,7 @@ echo! = |request| {
 }
 ```
 
-To find a model from a parameter, use `request.model!`. The [routing documentation](routing.md#route-model-binding) describes it.
+To find a model from a parameter, use [`request.model!`](routing.md#route-model-binding).
 
 <a name="request-path-and-method"></a>
 ### Request Path and Method
@@ -115,7 +115,7 @@ A request with a JSON object body gives each top-level field as input. A string,
 | `{"name":true}` | `Ok("true")` |
 | `{"name":{"nested":1}}` | the query string value, else `Err(NotFound)` |
 
-Nested fields and arrays are not input values. A JSON body that does not parse gives 400 before the handler runs.
+Nested fields and arrays are not input values. If the JSON body does not parse, the request gets 400 before the handler runs.
 
 <a name="input-trimming-and-normalization"></a>
 ### Input Trimming and Normalization
@@ -150,15 +150,15 @@ form : { title : Str, body : Nullable(Str) }
 form = request.validate_with!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
 ```
 
-Either way, a request that fails the rules does not reach the next line. The [validation documentation](validation.md) describes the rules and the error flow.
+Either way, if the input fails the rules, the `?` stops the handler there. For the rules and the error flow, see the [validation documentation](validation.md).
 
 <a name="the-logged-in-user-and-the-session"></a>
 ## The Logged-In User and the Session
 
-The request has no `user()` and no `session()`. Read the logged-in user with the `Auth` subsystem, and the session with the `Session` subsystem:
+Read the logged-in user with the `Auth` subsystem, and the session with the `Session` subsystem:
 
 ```roc
 user_id = Auth.id!()?
 ```
 
-The [authentication documentation](authentication.md) describes `Auth`, and the [session documentation](session.md) describes `Session`.
+For more on each, see the [authentication documentation](authentication.md) and the [session documentation](session.md).

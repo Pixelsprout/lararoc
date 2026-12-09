@@ -11,9 +11,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-The schedule is the list in `main.roc` that says which commands run automatically, and how often. Each item names one [command](console.md), either an app command or a framework command, and one or more frequencies. The [host](installation.md#meet-lararoc) gives each item to the framework scheduler, so the frequency methods have the names and the rules of the framework.
+The schedule is the list in `main.roc` that says which commands run automatically, and how often. Each item names one [command](console.md), either an app command or a framework command, and one or more frequencies. The [host](installation.md#meet-lararoc) gives each item to the framework scheduler, so the frequency methods follow the framework's names and rules.
 
-You run one entry on the server every minute. That entry runs each command that is due.
+On the server, one cron entry [runs the scheduler](#running-the-scheduler) every minute, and the scheduler runs each command that is due.
 
 <a name="defining-schedules"></a>
 ## Defining Schedules
@@ -31,12 +31,12 @@ application = Application.{
 }
 ```
 
-The schedule is pure data. It holds the command name, not the command value, so a schedule item can name a framework command too. The scheduler commands, such as `schedule:run`, are the exception: if a schedule item names one, the host refuses to run any command.
+The schedule is pure data: it holds the command name, not the command value, so a schedule item can name a framework command too. The scheduler commands, such as `schedule:run`, are the exception: if a schedule item names one, the host refuses to run any command.
 
 <a name="schedule-frequency-options"></a>
 ### Schedule Frequency Options
 
-These methods accept no argument:
+These methods accept no arguments:
 
 | Method | Description |
 | --- | --- |
@@ -81,16 +81,16 @@ These methods accept arguments:
 | `.monthly_on(4, "15:00")` | Run the command on the 4th of every month at 15:00. |
 | `.cron("* * * * *")` | Run the command on a cron expression with five fields. |
 
-All times are UTC. The framework does not use an application timezone.
+All times are UTC, because the framework doesn't use an application timezone.
 
-An invalid cron expression or an invalid `HH:MM` time stops the application as soon as you run a command.
+If a cron expression or an `HH:MM` time is invalid, the application stops as soon as you run a command.
 
-Some framework methods do not exist in lararoc: `weekly_on`, `days`, `quarterly_on`, `yearly_on`, `twice_monthly`, `last_day_of_month`, and `days_of_month`. Use `.cron` for these schedules.
+`weekly_on`, `days`, `quarterly_on`, `yearly_on`, `twice_monthly`, `last_day_of_month`, and `days_of_month` aren't supported yet, so use `.cron` for those schedules.
 
 <a name="combining-frequencies"></a>
 ### Combining Frequencies
 
-Chain methods to combine them. The host applies each method in the order of the chain, as the framework does:
+Chain methods to combine them. The host applies them in the order of the chain:
 
 ```roc
 schedule: [
@@ -99,7 +99,7 @@ schedule: [
 ]
 ```
 
-`.at` changes only the hour and the minute that an earlier method set.
+`.at` changes only the hour and the minute, so `reports:prune` still runs only on Mondays, at 02:30.
 
 <a name="unknown-commands"></a>
 ### Unknown Commands
@@ -109,7 +109,7 @@ The host checks the schedule before it runs any command. If a schedule item name
 <a name="running-the-scheduler"></a>
 ## Running the Scheduler
 
-`schedule:run` runs each command that is due now. For each due command it starts the application executable again, with the command name. The new process reads the same Application, so it finds the same commands.
+`schedule:run` runs each command that is due now, and it runs each one in a new process: it starts the application executable again with the command name. That process reads the same `Application`, so it finds the same commands.
 
 On a server, build the executable and add one cron entry that runs `schedule:run` every minute:
 

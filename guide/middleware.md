@@ -67,7 +67,7 @@ stamp = Middleware.new(|request, next| {
 
 `headers` is a `List({ name : Str, value : Str })`. `find_header` matches names in any case and returns the first value. `.header` replaces each header with the same name, in any case.
 
-A middleware cannot read or change the body of the response from `next.run!`. The [host](installation.md#meet-lararoc) holds the body. The headers that the middleware returns replace the headers of that response, so a repeated header such as `set-cookie` stays repeated.
+A middleware cannot read or change the body of the response from `next.run!`, because the [host](installation.md#meet-lararoc) holds the body. The headers that the middleware returns replace the headers of that response, so a repeated header such as `set-cookie` stays repeated.
 
 `next.run!` returns a plain `Response`, not a `Try`. If the handler fails, the middleware gets a response with the error status, such as 404 or 500.
 
@@ -86,7 +86,7 @@ token = Middleware.new(|request, next| {
 })
 ```
 
-The handler does not run. The [responses documentation](responses.md#errors-and-aborts) describes `Abort` and the other error tags.
+Either way, the handler does not run. For `Abort` and the other error tags, see the [responses documentation](responses.md#errors-and-aborts).
 
 <a name="registering-middleware"></a>
 ## Registering Middleware
@@ -94,7 +94,7 @@ The handler does not run. The [responses documentation](responses.md#errors-and-
 <a name="middleware-groups"></a>
 ### Middleware Groups
 
-The bootstrap file adds each app middleware to one middleware group with `Middleware.append`:
+In the bootstrap file, add each app middleware to one middleware group with `Middleware.append`:
 
 ```roc
 application : Application
@@ -121,9 +121,9 @@ There are three middleware groups:
 
 The app middleware of a group runs after the framework middleware of that group, in list order. Route middleware runs after the group middleware.
 
-`Middleware.append` is the only operation on a group. You cannot remove or reorder a framework middleware in a group.
+`Middleware.append` is the only operation on a group, so removing or reordering a framework middleware in a group isn't supported yet.
 
-The [Inertia](inertia.md) middleware is also an item of the `web` group. `Inertia.middleware` makes it.
+The [Inertia](inertia.md) middleware goes in the `web` group the same way. `Inertia.middleware` makes it, and the example above appends it as `HandleInertiaRequests.middleware`.
 
 <a name="excluding-middleware"></a>
 ### Excluding Middleware
@@ -155,7 +155,7 @@ routes = [
 ].join()
 ```
 
-The [routing documentation](routing.md#route-groups) describes the order of the tags.
+For the order the tags run in, see the [routing documentation](routing.md#route-groups).
 
 `Authenticate` and `RedirectIfAuthenticated` need the session. `roc check main.roc` fails for an `api` route with one of them, and for a `web` route that excludes `StartSession`:
 
@@ -164,7 +164,7 @@ The Application has 1 problem.
 - api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group
 ```
 
-You cannot add an app middleware to one route. Add it to a middleware group, and read `request.path()` in it if it must act on some routes only.
+Adding an app middleware to one route isn't supported yet. If it must act on some routes only, add it to a middleware group and read `request.path()` in it.
 
 <a name="authenticate"></a>
 ### Authenticate
@@ -174,11 +174,11 @@ You cannot add an app middleware to one route. Add it to a middleware group, and
 <a name="authenticatetoken"></a>
 ### AuthenticateToken
 
-`AuthenticateToken` lets a request through when your token guard finds a user for it, such as from a bearer token. It needs no session, so it works on an `api` route, where a guest always gets 401 because every request there counts as one that expects JSON. On a `web` route, it treats a guest as `Authenticate` does. `roc check main.roc` fails for a route with `AuthenticateToken` when the application has no token guard. The [authentication documentation](authentication.md#authenticating-api-requests) shows how to write one.
+`AuthenticateToken` lets a request through when your token guard finds a user for it, such as from a bearer token. It needs no session, so it works on an `api` route, where a guest always gets 401 because every request there counts as one that expects JSON. On a `web` route, it treats a guest as `Authenticate` does. `roc check main.roc` fails for a route with `AuthenticateToken` when the application has no token guard. To write one, see the [authentication documentation](authentication.md#authenticating-api-requests).
 
 <a name="redirectifauthenticated"></a>
 ### RedirectIfAuthenticated
 
 `RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes. Don't put it on an `api` route: an API client doesn't follow a redirect to a home page, and `roc check` rejects it there because it needs the session.
 
-The [authentication documentation](authentication.md) describes the session guard and the intended page.
+For the session guard and the intended page, see the [authentication documentation](authentication.md).

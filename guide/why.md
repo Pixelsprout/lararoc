@@ -39,7 +39,7 @@ Laravel ran each app on Laravel Cloud with 1 vCPU and 4 GiB of memory. We gave e
 
 - **Laravel PHP**, Laravel's app on Octane with FrankenPHP and 4 workers.
 - **Laravel Rust 0.1.0**, Laravel's app as published.
-- **Laravel Rust 0.1.6 on musl**, the same app on the Laravel Rust that lararoc pins. lararoc builds only static musl binaries for Linux, so this app separates the cost of musl from the cost of lararoc.
+- **Laravel Rust 0.1.6 on musl**, the same app on the Laravel Rust that lararoc pins. lararoc builds only static musl binaries for Linux, so this app shows how much of the difference comes from musl and how much from lararoc.
 - **lararoc**, the port.
 
 The ramp result is the best 10-second window with no failed request, as Laravel's README defines it:
@@ -131,7 +131,7 @@ A Laravel Rust app is a Rust crate, so every change means a Rust build. For scal
 
 lararoc has no hot reload for Roc code yet. Instead, `npm run dev` restarts `roc main.roc serve` whenever a `.roc` file changes, and the restart rebuilds the app.
 
-While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite still updates the React pages without a restart, just as it does in a Laravel application.
+While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite still updates the React pages without a restart.
 
 <a name="application-check"></a>
 ## Mistakes caught before the app runs

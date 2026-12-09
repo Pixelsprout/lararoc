@@ -17,13 +17,13 @@
 <a name="introduction"></a>
 ## Introduction
 
-A query chain describes which rows of one model to read or change. Laravel calls this the query builder. In lararoc, each step of the chain is a pure function that returns a new chain. Nothing reaches the database until one verb ends the chain and runs it as one effect:
+A query chain describes which rows of one model to read or change. Each step of the chain is a pure function that returns a new chain, so nothing reaches the database until a verb ends the chain and runs it as one effect:
 
 ```roc
 notes = Note.query().filter({ user_id: user_id }).latest().limit(15).get!()?
 ```
 
-Each row comes back as the model, so the result of this chain is a `List(Note)`. The call needs no annotation.
+Each row comes back as the model, so this chain returns a `List(Note)` without an annotation.
 
 <a name="starting-a-query-chain"></a>
 ## Starting a Query Chain
@@ -35,7 +35,7 @@ query : Model.Query(Note)
 query = Model.query
 ```
 
-`Note.query()` returns a `Query(Note)` value on the `notes` table, with no condition, no order, and no limit. A long chain reads well with one step on each line:
+`Note.query()` returns a `Query(Note)` value on the `notes` table, with no condition, no order, and no limit. When a chain gets long, put one step on each line:
 
 ```roc
 notes = Note.query()
@@ -72,7 +72,7 @@ titles = notes.map(|note| note.title)
 <a name="retrieving-the-first-row"></a>
 ### Retrieving the First Row
 
-`first!` returns the first row of the chain. The result has the same shape as `first_where!`. The first `?` passes a failure up and leaves `Try(Note, [NotFound])`:
+`first!` returns the first row of the chain, with the same result type as `first_where!`, so the first `?` passes a failure up and leaves `Try(Note, [NotFound])`:
 
 ```roc
 match Note.query().filter({ title: title }).first!()? {
@@ -91,7 +91,7 @@ total = Note.query().filter({ user_id: user_id }).count!()?
 has_drafts = Note.query().filter({ user_id: user_id, title: "Draft" }).exists!()?
 ```
 
-On a chain with a limit or an offset, `count!` counts the rows that the chain returns, as Laravel Rust does.
+On a chain with a limit or an offset, `count!` counts only the rows that the chain returns.
 
 <a name="filters"></a>
 ## Filters
@@ -99,21 +99,19 @@ On a chain with a limit or an offset, `count!` counts the rows that the chain re
 <a name="equality-filters"></a>
 ### Equality Filters
 
-`filter` accepts a record. Each field adds one equality condition on the column of the same name. The conditions join with AND, and each `filter` step adds to the conditions of the earlier steps:
+`filter` accepts a record, and each field adds one equality condition on the column of the same name. The conditions join with AND, and each `filter` step adds to the conditions of the earlier steps:
 
 ```roc
 Note.query().filter({ user_id: user_id, title: "Draft" })
 ```
 
-This is Laravel's `where(['user_id' => $userId, 'title' => 'Draft'])`.
-
 > [!WARNING]
-> Write `{ user_id: user_id }`, not `{ user_id }`. In Roc, `{ user_id }` is a block, not a record. A filter that is not a record, such as `filter("ann")`, compiles. The verb then returns `Framework(failure)` and sends no query.
+> Write `{ user_id: user_id }`, not `{ user_id }`. In Roc, `{ user_id }` is a block, not a record. If the filter isn't a record, such as `filter("ann")`, the chain still compiles, but the verb returns `Framework(failure)` and sends no query.
 
 <a name="operator-filters"></a>
 ### Operator Filters
 
-`filter_by` accepts a column name and an operator tag. It adds one condition, as Laravel's `where($column, $operator, $value)` does:
+`filter_by` accepts a column name and an operator tag, and adds one condition:
 
 ```roc
 recent = Note.query().filter_by("id", Gt(100)).get!()?
@@ -121,7 +119,7 @@ drafts = Note.query().filter_by("title", In(["Draft", "Todo"])).get!()?
 untitled = Note.query().filter_by("body", IsNull).count!()?
 ```
 
-The operator tags copy the Laravel Rust condition names:
+`filter_by` accepts these operator tags:
 
 | Tag | Condition |
 | --- | --- |
@@ -137,21 +135,21 @@ The operator tags copy the Laravel Rust condition names:
 A value is an `I64`, a `Str`, a `Bool`, a `Timestamp`, a `Nullable`, or a number literal. A whole number literal compares as an integer.
 
 > [!WARNING]
-> The operator is any tag, because a closed tag union cannot type `IsNull` in Roc 0.1.0. A wrong tag, such as `Gte(5)`, compiles. The verb then returns `Framework(failure)` and sends no query.
+> `filter_by` accepts any tag as the operator, because a closed tag union cannot type `IsNull` in Roc 0.1.0. So a wrong tag, such as `Gte(5)`, compiles, but the verb returns `Framework(failure)` and sends no query.
 
-A column name is a `Str`, so a wrong column compiles. The verb fails with `Framework(failure)` at its first run.
+The column name is a `Str`, so a wrong column also compiles, and the verb fails with `Framework(failure)` when it runs.
 
 <a name="ordering-limit-and-offset"></a>
 ## Ordering, Limit, and Offset
 
-| Step | Laravel | Adds |
-| --- | --- | --- |
-| `latest()` | `latest()` | `order by created_at desc` |
-| `oldest()` | `oldest()` | `order by created_at asc` |
-| `order_by(column)` | `orderBy($column)` | An ascending order on the column. |
-| `order_by_desc(column)` | `orderByDesc($column)` | A descending order on the column. |
-| `limit(n)` | `limit($n)` | At most `n` rows. `n` is a `U64`. |
-| `offset(n)` | `offset($n)` | Skips `n` rows. `n` is a `U64`. |
+| Step | Adds |
+| --- | --- |
+| `latest()` | `order by created_at desc` |
+| `oldest()` | `order by created_at asc` |
+| `order_by(column)` | An ascending order on the column. |
+| `order_by_desc(column)` | A descending order on the column. |
+| `limit(n)` | At most `n` rows. `n` is a `U64`. |
+| `offset(n)` | Skips `n` rows. `n` is a `U64`. |
 
 Each order adds to the earlier orders:
 
@@ -160,26 +158,23 @@ notes = Note.query().order_by("title").order_by_desc("id").offset(1).limit(2).ge
 ```
 
 > [!NOTE]
-> `latest()` adds no `id` order. Rows with the same `created_at` come back in the order that the database gives. A feature test calls `Test.travel!` between two creates to give the rows different times.
+> `latest()` adds no `id` order, so rows with the same `created_at` come back in whatever order the database gives. To get a fixed order in a feature test, call `Test.travel!` between two creates, so the rows get different times.
 
 <a name="chain-updates-and-deletes"></a>
 ## Chain Updates and Deletes
 
-`update!` and `delete!` end a chain and change every row of it. Each returns the number of rows that it changed:
+`update!` and `delete!` end a chain and change every row of it. Each returns the number of rows that it changed, as a `Try(U64, Laravel.Error)`:
 
 ```roc
 updated = Note.query().filter({ user_id: user_id }).update!({ title: "Archived" })?
 deleted = Note.query().filter_by("id", In([1, 2])).delete!()?
 ```
 
-| Verb | Laravel | Result |
-| --- | --- | --- |
-| `Note.query().filter(..).update!(fields)` | `Note::where(..)->update($fields)` | `Try(U64, Laravel.Error)` |
-| `Note.query().filter(..).delete!()` | `Note::where(..)->delete()` | `Try(U64, Laravel.Error)` |
+Chain writes follow these rules:
 
-- The fields of `update!` are a record. The chain update does not check them against a type, so a wrong column fails at the run.
+- `update!` accepts any record of fields and doesn't check it against the model type, so a wrong column fails only when the chain runs.
 - A chain update sets `updated_at` to the framework clock, unless the fields set it or the model has no `updated_at` field.
-- A chain update or delete with an order, a limit, or an offset returns `Framework(failure)`, because the Laravel Rust builder refuses it.
+- If the chain has an order, a limit, or an offset, the update or delete returns `Framework(failure)`, because the Laravel Rust builder refuses it.
 - The writes run no model events.
 
 To update or delete one model value, use the [row verbs](models.md#updating-models) `note.update!(fields)` and `note.delete!()`.
@@ -198,9 +193,9 @@ expect Note.query().latest().order_by("title").chain.orders == [
 ]
 ```
 
-`roc test main.roc` runs these. The [testing documentation](testing.md) describes the pure tests and the feature tests.
+`roc test main.roc` runs these. For pure tests and feature tests in general, see the [testing documentation](testing.md).
 
 <a name="limitations"></a>
 ## Limitations
 
-Or-groups, `group_by`, `having`, joins, raw expressions, and eager loading are not in the chain.
+Or-groups, `group_by`, `having`, joins, raw expressions, and eager loading aren't supported yet.

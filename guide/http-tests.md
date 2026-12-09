@@ -22,7 +22,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A feature test sends requests through the application and asserts on each response. The [host](installation.md#meet-lararoc) sends each request to the application of the test with no socket. The [testing documentation](testing.md) describes how to write, register, and run a feature test.
+A feature test sends requests through the application and asserts on each response. The [host](installation.md#meet-lararoc) passes each request straight to the test's application, without a socket. To write, register, and run a feature test, start with the [testing documentation](testing.md).
 
 ```roc
 the_api_reports_laravels_version : Test
@@ -34,7 +34,7 @@ the_api_reports_laravels_version = Test.new("the api reports laravels version", 
 })
 ```
 
-Each assertion records a failure in the host and returns the response, so the chain continues after a failed assertion.
+If an assertion fails, it records the failure in the host and still returns the response, so the chain continues.
 
 <a name="making-requests"></a>
 ## Making Requests
@@ -48,7 +48,7 @@ Each assertion records a failure in the host and returns the response, so the ch
 _ = Test.get!("/login").assert_ok!()
 ```
 
-For any other request, build a `Test.Call` and send it with `.send!()`. `Test.request(path)` starts a GET request. `Test.post`, `Test.put`, and `Test.delete` start a request with that method:
+To add a user, a header, or a body, build a `Test.Call` instead and send it with `.send!()`. Start it with `Test.request(path)` for a GET, or with `Test.post`, `Test.put`, or `Test.delete` for that method:
 
 ```roc
 _ = Test.request("/notes").acting_as(user).send!()
@@ -57,13 +57,13 @@ _ = Test.put("/notes/${note.id.to_str()}").form({ title: "Renamed" }).send!()
 _ = Test.delete("/notes/${note.id.to_str()}").send!()
 ```
 
-There is no `Test.patch`. Set the method with `.method`:
+For `PATCH` or any other method, set it with `.method`:
 
 ```roc
 _ = Test.request("/notes/1").method("PATCH").form({ title: "Renamed" }).send!()
 ```
 
-The chain methods of a `Test.Call` are pure. Nothing reaches the application until `.send!()`.
+The methods that build a `Test.Call` are pure, so nothing reaches the application until `.send!()`.
 
 <a name="customizing-request-headers"></a>
 ### Customizing Request Headers
@@ -87,7 +87,7 @@ Three methods set the body:
 
 - `.form(record)` sends the record as `application/x-www-form-urlencoded`. Each field must be text, a number, or a `Bool`.
 - `.json(record)` sends the record as JSON, and sets `Accept: application/json`.
-- `.body(text)` sends the text as it is. Set its `content-type` with `.header`.
+- `.body(text)` sends the text as it is, so set its `content-type` with `.header`.
 
 ```roc
 _ = Test.post("/notes").form({ title: "Groceries", body: "Milk" }).send!()
@@ -105,7 +105,7 @@ If a `.form` record has a nested record or a list, the test fails and the host d
 <a name="redirects"></a>
 ### Redirects
 
-`.from(page)` sets the `Referer` header. A redirect back, such as the redirect of a failed rule set, then returns to that page:
+`.from(page)` sets the `Referer` header, so a redirect back returns to that page, as it does when the input fails validation:
 
 ```roc
 _ = Test.post("/notes")
@@ -116,7 +116,7 @@ _ = Test.post("/notes")
 	.assert_redirect_to!("/notes/create")
 ```
 
-`.follow_redirects()` follows each redirect within the application and returns the response of the last request. A `301`, `302`, or `303` redirect becomes a GET with no body. The cookies carry over to each request. Ten redirects in a row fail the test.
+`.follow_redirects()` follows each redirect within the application and returns the last response. The cookies carry over from one request to the next, and a `301`, `302`, or `303` redirect becomes a GET with no body. If the request redirects ten times in a row, the test fails.
 
 ```roc
 _ = Test.post("/notes")
@@ -130,7 +130,7 @@ _ = Test.post("/notes")
 <a name="session-and-cookies"></a>
 ### Session and Cookies
 
-Each request starts with no cookies. To continue the session of an earlier response, pass that response to `.with_cookies_from`:
+Each request starts with no cookies, so to continue the session from an earlier response, pass that response to `.with_cookies_from`:
 
 ```roc
 asked = Test.get!("/notes/create").assert_redirect_to!("/login")
@@ -151,9 +151,9 @@ user = User.factory().create!()?
 _ = Test.request("/notes").acting_as(user).send!().assert_ok!()
 ```
 
-The host sends only the id. It loads the user row with that id through the session guard, so the logged-in user has the same columns as a real login. If no row has the id, the test fails before the host sends the request, and the error message shows the id.
+Only the id reaches the host, which loads the user row through the session guard, so the logged-in user has the same columns as after a real login. If no row has the id, the test fails before the host sends the request, and the error message shows the id.
 
-`.acting_as` writes nothing to the session. A request sent `acting_as` a user therefore fails `assert_authenticated!`. A redirect that the request follows keeps the user, even after a logout. To test a logout, log in for real and send the logout with `.with_cookies_from`:
+Because `.acting_as` writes nothing to the session, a request sent with it fails `assert_authenticated!`. It also keeps the user through every redirect that the request follows, even after a logout. So to test a logout, log in for real and send the logout with `.with_cookies_from`:
 
 ```roc
 user = User.factory().create!()?
@@ -193,7 +193,7 @@ If the host did not send a request, for example because `.acting_as` found no ro
 <a name="testing-json-apis"></a>
 ### Testing JSON APIs
 
-`assert_json!` passes when the JSON body contains the record. The body can have other fields:
+`assert_json!` passes when the JSON body contains the record, even if the body has other fields:
 
 ```roc
 _ = Test.post("/notes")
@@ -210,7 +210,7 @@ _ = Test.post("/notes")
 <a name="testing-inertia-pages"></a>
 ## Testing Inertia Pages
 
-`assert_inertia!` accepts a pure chain of page checks. The host runs each check on the Inertia page of the response, and each failed check records its own failure:
+`assert_inertia!` accepts a pure chain of page checks. The host runs each check on the response's Inertia page and records a separate failure for each check that fails:
 
 ```roc
 _ = Test.request("/notes")
@@ -235,7 +235,7 @@ With no check, `assert_inertia!(|page| page)` passes when the response holds an 
 | `.equals(path, value)` | The prop at `path` equals `value`. Records match in any field order. |
 | `.flash(path, value)` | The [page flash](inertia.md#page-flash) field at `path` equals `value`. This check does not read the props. |
 
-A path is dotted, and a number selects a list item, such as `notes.data.0.id`. A missing prop fails `has_count` and `equals`. There is no check for a missing prop.
+A path is dotted, and a number selects a list item, such as `notes.data.0.id`. If the prop is missing, `has_count` and `equals` fail. A check that a prop is missing isn't supported yet.
 
 To check a null prop, annotate the value:
 
@@ -260,12 +260,12 @@ _ = Test.post("/notes")
 <a name="session-and-validation-assertions"></a>
 ## Session and Validation Assertions
 
-These assertions read the session that the request left. The old input and authentication assertions fail on a route with no session, such as an `api` route. `assert_invalid!` also reads the JSON `errors` of a 422, so it works on an `api` route too.
+These assertions read the session that the request left. The old input and authentication assertions fail on a route with no session, such as an `api` route, but `assert_invalid!` also reads the JSON `errors` of a 422, so it works on an `api` route too.
 
 <a name="validation-errors"></a>
 ### Validation Errors
 
-`assert_invalid!(fields)` passes when each field in the list has a validation error. It reads the session `errors`, or the JSON `errors` of a 422. An empty list passes when any field has an error:
+`assert_invalid!(fields)` passes when each field in the list has a validation error. With an empty list, it passes when any field has an error:
 
 ```roc
 _ = Test.post("/login")
@@ -277,7 +277,7 @@ _ = Test.post("/login")
 ```
 
 > [!NOTE]
-> With `.follow_redirects()`, the final GET takes the flashed errors into the page, and `assert_invalid!` fails on that response. Check the `errors` prop with `.equals("errors.title", "The title field is required.")` instead.
+> If you call `.follow_redirects()`, the final GET takes the flashed errors into the page, so `assert_invalid!` fails on that response. Check the `errors` prop with `.equals("errors.title", "The title field is required.")` instead.
 
 <a name="old-input"></a>
 ### Old Input
@@ -325,4 +325,4 @@ _ = Test.post("/login")
 | `assert_authenticated!()` | The session holds a logged-in user. |
 | `assert_guest!()` | The session holds no logged-in user. |
 
-The [database testing documentation](database-testing.md) describes the database assertions.
+For the database assertions, see the [database testing documentation](database-testing.md).

@@ -54,7 +54,7 @@ Web := [].{
 }
 ```
 
-The bootstrap file `main.roc` names each list:
+The bootstrap file `main.roc` puts each list in the `routing` field:
 
 ```roc
 application : Application
@@ -111,7 +111,7 @@ Welcome := [].{
 }
 ```
 
-A handler that does not read the request still accepts it, as `|_request|`. A short handler can be an inline lambda in the route. It needs no annotation:
+A handler that does not read the request still accepts it, as `|_request|`. A short handler can be an inline lambda in the route, which needs no annotation:
 
 ```roc
 Route.get("/", |_request| Ok(Redirect.route("notes.index", {})))
@@ -145,7 +145,7 @@ A parameter value is always a `Str`. To find a model from a parameter, use [rout
 Route.get("/notes/{note}", Notes.show!).name("notes.show")
 ```
 
-A second `.name` on the same route replaces the first. A name is optional.
+A name is optional, and a second `.name` on the same route replaces the first.
 
 `roc check main.roc` fails if two routes have the same name, across `web` and `api`, or if a name is empty:
 
@@ -154,12 +154,12 @@ The Application has 1 problem.
 - web: GET /users and api: GET /api/users both have the name "users.index"
 ```
 
-Three names have a meaning to the framework. The route named `login` is the login page, and the route named `dashboard`, else `home`, is the home page. A route with one of these names must be a `GET` or `ANY` route. The [authentication documentation](authentication.md) describes how the framework uses them.
+Three names have a meaning to the framework. The route named `login` is the login page, and the route named `dashboard`, else `home`, is the home page. A route with one of these names must be a `GET` or `ANY` route. For how the framework uses them, see the [authentication documentation](authentication.md).
 
 <a name="generating-urls-to-named-routes"></a>
 ### Generating URLs to Named Routes
 
-`Url.route!` builds the absolute URL of a named route. The parameters are a record. Each field fills the placeholder with the same name in the URI, such as `{id}`, and a field with no placeholder goes in the query string:
+`Url.route!` builds the absolute URL of a named route. It accepts the parameters as a record, where each field fills the placeholder with the same name in the URI, such as `{id}`, and a field with no placeholder goes in the query string:
 
 ```roc
 import pf.Url
@@ -174,9 +174,9 @@ user = Url.route!("users.show", { id: "5", page: "2" })?
 about = Url.to!("/about")
 ```
 
-The origin of each URL comes from the request, or from `APP_URL` outside a request. An unknown name or a missing parameter makes `Url.route!` return `Err(Framework(failure))`. The type check does not see a wrong name inside `Url.route!`, so a typing error fails at run time.
+The origin of each URL comes from the request, or from `APP_URL` outside a request. If the name is unknown or a parameter is missing, `Url.route!` returns `Err(Framework(failure))`. The type check does not see a wrong name inside `Url.route!`, so a typo in the name fails at run time.
 
-To redirect to a named route, use `Redirect.route`. The [responses documentation](responses.md#redirecting-to-named-routes) describes it.
+To redirect to a named route, use [`Redirect.route`](responses.md#redirecting-to-named-routes).
 
 <a name="route-groups"></a>
 ## Route Groups
@@ -201,7 +201,7 @@ Web := [].{
 
 `Route.group` returns a `List(Route)`, so the file builds a list of lists and calls `.join()`. Put a route that is in no group in its own list.
 
-`Route.group` adds only middleware. It has no URI prefix and no name prefix.
+`Route.group` adds only middleware. URI prefixes and name prefixes for a group aren't supported yet.
 
 <a name="middleware"></a>
 ### Middleware
@@ -212,14 +212,14 @@ Web := [].{
 Route.get("/profile", Profile.show!).name("profile").middleware(Authenticate)
 ```
 
-A group puts its tags before the tags that a route already has, so an outer group runs first. `.middleware` adds its tag at the end. A duplicate tag is removed, and the first one stays.
+A group puts its tags before the tags that a route already has, so an outer group runs first. `.middleware` adds its tag at the end. If a route gets the same tag twice, it keeps the first one.
 
-`Authenticate` and `RedirectIfAuthenticated` need the session, so the [application check](structure.md#the-application-check) fails for an `api` route with either of them. Put the pages that need a signed-in visitor in `web`. For an `api` route, use `AuthenticateToken`, which reads a token instead of the session. The [middleware documentation](middleware.md#route-middleware) describes each route middleware.
+`Authenticate` and `RedirectIfAuthenticated` need the session, so the [application check](structure.md#the-application-check) fails for an `api` route with either of them. Put the pages that need a signed-in visitor in `web`. For an `api` route, use `AuthenticateToken`, which reads a token instead of the session. For what each route middleware does, see the [middleware documentation](middleware.md#route-middleware).
 
 <a name="route-model-binding"></a>
 ## Route Model Binding
 
-`request.model!` finds the model that a route parameter names. Annotate the line before it with the model type:
+`request.model!` finds the model for a route parameter. Annotate the line before it with the model type:
 
 ```roc
 Route.get("/notes/{note}", Notes.show!).name("notes.show")
@@ -241,7 +241,7 @@ show! = |request| {
 - If no row has that `id`, the request gets 404.
 - If the route has no parameter with that name, the request gets a 500, and the error message says which parameter.
 
-The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings aren't supported yet. A second `model!` call for the same parameter queries the database again. The [models documentation](models.md) describes how a model states its table.
+The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings aren't supported yet. A second `model!` call for the same parameter queries the database again. For how a model states its table, see the [models documentation](models.md).
 
 <a name="fallback-routes"></a>
 ## Fallback Routes
@@ -274,7 +274,7 @@ The prefix is fixed. An `api` route has no session, so it cannot read or write t
 <a name="health-route"></a>
 ## Health Route
 
-Set `routing.health` to a path to answer health checks, such as the probe of a load balancer:
+Set `routing.health` to a path to answer health checks, such as a load balancer's probe:
 
 ```roc
 routing: Application.Routing.{
@@ -283,7 +283,7 @@ routing: Application.Routing.{
 },
 ```
 
-The health route answers `200 OK` when the application boots, and `503 Service Unavailable` when it cannot boot. It runs before any middleware. An empty string, the default, means no health route. The application does not start if the path hides a route of the application.
+The health route runs before any middleware. It answers `200 OK` when the application boots, and `503 Service Unavailable` when it cannot. The default is an empty string, which means no health route. If one of your `GET` routes uses the same path, the application doesn't start, because the health route would answer that path first.
 
 <a name="listing-your-routes"></a>
 ## Listing Your Routes

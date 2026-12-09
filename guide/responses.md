@@ -52,7 +52,7 @@ Use the narrowest outcome type:
 | `Redirect` | a handler that redirects | `Redirect.to`, `Redirect.route`, `Redirect.intended` |
 | `Response` | a JSON or text body, or a handler with two outcomes | `Response.json`, `Response.text` |
 
-Each of the three types has a `to_response` method. The route constructor calls it on the success value. A success value with no `to_response` is a compile error.
+Each of the three types has a `to_response` method, which the route constructor calls on the success value. So a success value with no `to_response` is a compile error.
 
 <a name="handlers-with-two-outcomes"></a>
 ### Handlers With Two Outcomes
@@ -107,7 +107,7 @@ show! : Request => Try(Inertia.Page, Laravel.Error)
 show! = |_request| Ok(Inertia.render("Welcome", { laravelVersion: Laravel.version!() }))
 ```
 
-The [Inertia documentation](inertia.md) describes pages, props, and shared props.
+For props and shared props, see the [Inertia documentation](inertia.md).
 
 <a name="status-codes-and-headers"></a>
 ### Status Codes and Headers
@@ -126,7 +126,7 @@ Ok(Inertia.render("Notes/Index", {}).status(201))
 Ok(Redirect.to("/notes").status(303))
 ```
 
-`response.find_header(name)` returns the first value of a header, as `Try(Str, [NotFound])`. A [middleware](middleware.md#middleware-and-responses) uses it to read the response of the handler.
+`response.find_header(name)` returns the first value of a header, as `Try(Str, [NotFound])`. A [middleware](middleware.md#middleware-and-responses) uses it to read the handler's response.
 
 <a name="redirects"></a>
 ## Redirects
@@ -141,7 +141,7 @@ destroy! = |_request| {
 }
 ```
 
-There is no `Redirect.back`. A request that fails [validation](validation.md) redirects back by itself.
+`Redirect.back` isn't supported yet, but a request that fails [validation](validation.md) redirects back by itself.
 
 <a name="redirecting-to-named-routes"></a>
 ### Redirecting to Named Routes
@@ -153,7 +153,7 @@ Ok(Redirect.route("notes.show", { note: updated.id }))
 Ok(Redirect.route("notes.index", {}))
 ```
 
-The [host](installation.md#meet-lararoc) builds the URL from the name, as [`Url.route!`](routing.md#generating-urls-to-named-routes) does: each field fills the placeholder with the same name in the route's URI, and a field with no placeholder goes in the query string. An unknown name or a missing parameter fails the request with a 500.
+The [host](installation.md#meet-lararoc) builds the URL from the name, as [`Url.route!`](routing.md#generating-urls-to-named-routes) does: each field fills the placeholder with the same name in the route's URI, and a field with no placeholder goes in the query string. If the name is unknown or a parameter is missing, the request fails with a 500.
 
 <a name="redirecting-to-the-intended-page"></a>
 ### Redirecting to the Intended Page
@@ -187,12 +187,12 @@ An `Inertia.Page` has `.flash` too, and then the data comes with that page itsel
 
 The data arrives in the page's `flash` field, not in its props, and the browser doesn't save it in the history. So if the visitor goes back to the page, the toast doesn't show again. The notes app shows toasts this way, with a `use-flash-toast` hook that reads `page.flash.toast` as `{ type, message }`.
 
-A second `.flash` with the same key replaces the value. The value can be any value that encodes as JSON.
+The value can be anything that encodes as JSON, and a second `.flash` with the same key replaces it.
 
 > [!WARNING]
-> A page flash needs the Inertia middleware. A response with a page flash on a route without it, such as an `api` route, fails with a 500.
+> A page flash needs the Inertia middleware. If a route without it, such as an `api` route, returns a page flash, the request fails with a 500.
 
-The page flash is not the session flash. `Session.flash!` writes a session key for the next request. The [session documentation](session.md#flash-data) describes it.
+The page flash is not the session flash, which `Session.flash!` writes to a session key for the next request. For the session flash, see the [session documentation](session.md#flash-data).
 
 <a name="errors-and-aborts"></a>
 ## Errors and Aborts
@@ -210,13 +210,13 @@ Error : [Abort(U16), MissingEnv(Str), Framework(Failure)]
 | --- | --- |
 | `Abort(status)` | Stop the request with an HTTP error status. Laravel renders the error. |
 | `MissingEnv(name)` | A required variable of an app-owned config section is missing. The request gets 500. See [configuration](configuration.md). |
-| `Framework(failure)` | A framework error inside an effect, such as a failed query or a failed validation. The framework renders it as Laravel does. |
+| `Framework(failure)` | A framework error inside an effect, such as a failed query or a failed validation. The framework sends the response for it. |
 
 `Laravel.Failure` is opaque. You can pass a `Framework(failure)` up with `?`. You cannot read it, and an application should not build one.
 
 Because the union is closed, `?` passes the error of each effect up with no conversion. A failed validation renders as a redirect back or a 422, and a failed `find_or_fail!` renders as a 404.
 
-In the `web` group, the Inertia middleware can render an HTTP error inside the app's own layout. The [Inertia documentation](inertia.md) describes the error page.
+In the `web` group, the Inertia middleware can render an HTTP error inside the app's own layout. For how to set up the error page, see the [Inertia documentation](inertia.md).
 
 <a name="aborting-a-request"></a>
 ### Aborting a Request
@@ -249,7 +249,7 @@ redirect! = |request| match request.route("id") {
 }
 ```
 
-To refuse a request with 403 from a policy, use `Auth.authorize!`. The [authorization documentation](authorization.md#authorizing-actions) describes it.
+To refuse a request with 403 from a policy, use [`Auth.authorize!`](authorization.md#authorizing-actions).
 
 <a name="converting-your-own-errors"></a>
 ### Converting Your Own Errors
@@ -260,4 +260,4 @@ An error tag of your own cannot leave a handler. Convert it where it occurs, wit
 reserve!(id) ? |OutOfStock| Abort(409)
 ```
 
-A Roc `crash` is not an error. The host reports the message and stops the process. `Try` is the only way to recover.
+A Roc `crash` is not an error: the host reports the message and stops the process, so `Try` is the only way to recover.

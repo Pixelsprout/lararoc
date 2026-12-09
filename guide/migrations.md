@@ -22,9 +22,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A migration is a named list of schema operations that changes the database one time. In Laravel, a migration has an `up` method that runs code. In lararoc, a migration is pure schema data. The [host](installation.md#meet-lararoc) replays the schema operations inside a transaction, and Roc does not run during `migrate`.
-
-A migration cannot insert or change rows. Use the [seeder](seeding.md) or a [command](console.md) for that work.
+A migration is a named list of schema operations that changes the database once. It holds data, not code: the [host](installation.md#meet-lararoc) replays the schema operations inside a transaction, and Roc doesn't run during `migrate`. That means a migration can't insert or change rows, so use the [seeder](seeding.md) or a [command](console.md) for that.
 
 <a name="generating-migrations"></a>
 ## Generating Migrations
@@ -37,7 +35,7 @@ roc main.roc make:migration create_posts_table
 
 The command writes a file in `database/migrations` named `M`, the current UTC time, and the migration name, so your migrations run in the order you create them. It also adds the migration to `Migrations.roc`, so it runs the next time you migrate.
 
-`make:migration` works out the table from the migration name. `create_posts_table` or `create_posts` starts a new `posts` table with an `id` and timestamps, while `add_slug_to_posts_table` starts a `Schema.table("posts", [])` block that changes the table, taking its name from after the last `_to_`, `_from_`, or `_in_`. If the name gives no table, the migration starts empty. You can also name the table yourself with `--create=posts` or `--table=posts`.
+`make:migration` reads the table from the migration name. `create_posts_table` or `create_posts` starts a new `posts` table with an `id` and timestamps. `add_slug_to_posts_table` starts a `Schema.table("posts", [])` block that changes the table, because the word after the last `_to_`, `_from_`, or `_in_` is the table. If the name has no table in it, the migration starts empty, but you can always name the table yourself with `--create=posts` or `--table=posts`.
 
 For `create_posts_table`, the command writes:
 
@@ -87,9 +85,12 @@ migrations: Migrations.all,
 ```
 
 > [!WARNING]
-> A migration that is not in `all` does not run, and no check finds it. If you write or rename a migration by hand, update the list yourself. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration` entries, `make:migration` writes the file but doesn't change the list. It prints the `import` line and the entry for you to add instead.
+> If a migration isn't in `all`, it doesn't run, and no check warns you. So if you write or rename a migration by hand, update the list yourself. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration` entries, `make:migration` writes the file but leaves the list alone, and prints the `import` line and the entry for you to add.
 
-The Application check reports a migration with an empty name and two migrations with the same name. It names each one by its position, such as `migration 1` and `migration 3`. An application can have at most 1,024 migrations.
+The [Application check](structure.md#the-application-check) fails if a migration has an empty name or two migrations share a name, and the error message gives each one's position in `all`, such as `migration 1` and `migration 3`. An application can have at most 1,024 migrations.
+
+> [!NOTE]
+> The framework needs a separate Rust function for each migration, so the host compiles a fixed pool of 1,024 of them. Raising the limit means building the host with a larger pool.
 
 <a name="migration-structure"></a>
 ## Migration Structure
@@ -100,7 +101,7 @@ The Application check reports a migration with an empty name and two migrations 
 Migration.new : Str, List(Schema) -> Migration
 ```
 
-A schema operation is one change to the database structure, such as the creation of a table. A migration can hold more than one. The users migration of the notes app creates two tables:
+A schema operation is one change to the database structure, such as creating a table. A migration can hold more than one, and in the notes app the users migration creates two tables:
 
 ```roc
 migration = Migration.new("0001_01_01_000000_create_users_table", [
@@ -124,23 +125,23 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
 ])
 ```
 
-Each migration runs in its own transaction. A failed migration rolls back and writes no row to the `migrations` table.
+Each migration runs in its own transaction, so if it fails, its changes roll back and no row reaches the `migrations` table.
 
 <a name="running-migrations"></a>
 ## Running Migrations
 
-The framework owns the migration commands, the `migrations` table, and the batches:
+The migration commands come with the framework, which records each migration it runs, and its batch, in the `migrations` table:
 
 ```shell
 roc main.roc migrate
 roc main.roc migrate:status
 ```
 
-The host runs the migrations in name order, not in list order. A second `migrate` runs only the pending migrations. Migrations are forward-only, so there is no `migrate:rollback`.
+The host runs the migrations in name order, not in list order, and a second `migrate` runs only the ones that haven't run yet. Migrations are forward-only, so there is no `migrate:rollback`.
 
 To run a command on a connection other than the default, pass `--database`. See [running commands on a connection](database.md#running-commands-on-a-connection).
 
-`schema:dump` writes the schema of the database to a file. `schema:dump --prune` exits with an error.
+`schema:dump` writes the database schema to a file. Its `--prune` option deletes Rust migration files, which a lararoc application doesn't have, so `schema:dump --prune` exits with an error instead.
 
 <a name="dropping-all-tables-and-migrating"></a>
 ### Dropping All Tables and Migrating
@@ -160,7 +161,7 @@ roc main.roc migrate:fresh --seed
 <a name="forcing-migrations-to-run-in-production"></a>
 ### Forcing Migrations to Run in Production
 
-If `APP_ENV` is `production`, `migrate` and `migrate:fresh` ask for a confirmation. Pass `--force` to run them without the question:
+If `APP_ENV` is `production`, `migrate` and `migrate:fresh` ask you to confirm. Pass `--force` to run them without asking:
 
 ```shell
 roc main.roc migrate --force
@@ -182,12 +183,12 @@ Schema.create("notes", [
 ])
 ```
 
-Every item of the list has the type `Table`. A zero-argument item has parentheses: `Table.id()`, `Table.timestamps()`, `Table.remember_token()`, and `Table.soft_deletes()`.
+Every item in the list has the type `Table`, so an item with no arguments still needs its parentheses: `Table.id()`, `Table.timestamps()`, `Table.remember_token()`, and `Table.soft_deletes()`.
 
 <a name="updating-tables"></a>
 ### Updating Tables
 
-`Schema.table` changes a table that exists. Its list holds the new items:
+`Schema.table` changes a table that already exists, and its list holds the new items:
 
 ```roc
 Schema.table("notes", [
@@ -206,7 +207,7 @@ Schema.drop_if_exists("notes")
 <a name="framework-tables"></a>
 ### Framework Tables
 
-`Cache.tables` and `Queue.tables` are the framework's own table lists for the database cache store and the database queue. Each has the type `List(Schema)`, so a migration can use it as its whole list:
+The database cache store and the database queue need their own tables, and `Cache.tables` and `Queue.tables` list them. Each has the type `List(Schema)`, so a migration can use one as its whole list:
 
 ```roc
 import pf.Cache
@@ -258,7 +259,7 @@ Each item calls the Laravel blueprint method of the same name, in Roc casing:
 <a name="column-modifiers"></a>
 ### Column Modifiers
 
-A modifier is a function `Table -> Table`. Chain it on the item:
+A modifier is a function `Table -> Table`, so you chain it on the item:
 
 ```roc
 Table.string("ip_address").length(45).nullable()
@@ -271,7 +272,7 @@ Table.string("ip_address").length(45).nullable()
 | `.unsigned()` | The integer column is unsigned. |
 | `.use_current()` | The date, time, or timestamp column defaults to the current time. |
 
-The host applies the modifiers in list order. The type check does not know which modifier fits which item. When `migrate` runs, the host rejects an unknown modifier or a modifier in the wrong place, and the error message tells you the migration and the table. The framework rejects a modifier on the wrong column type, such as `.length(45)` on an `integer` column, and tells you the migration and the column.
+The host applies the modifiers in the order you chain them. The type check can't tell which modifier fits which item, so `migrate` checks that when it runs. If a modifier is unknown or in the wrong place, the host rejects it, and the error message says which migration and table it's in. If a modifier doesn't fit the column type, such as `.length(45)` on an `integer` column, the framework rejects it, and the error message says which migration and column it's on.
 
 <a name="indexes"></a>
 ## Indexes
@@ -293,15 +294,15 @@ Table.timestamp("last_activity").index(),
 <a name="foreign-key-constraints"></a>
 ## Foreign Key Constraints
 
-`constrained` adds a foreign key from a `foreign_id` column to the `id` of another table. It gets the table name from the column name: it removes `_id` and makes the plural. `cascade_on_delete` deletes the row when the row that it references is deleted:
+`constrained` adds a foreign key from a `foreign_id` column to the `id` of another table. It reads the table from the column name by dropping `_id` and making the rest plural, so `user_id` points at `users`. With `cascade_on_delete`, the database also deletes the row whenever the row it points at is deleted:
 
 ```roc
 Table.foreign_id("user_id").constrained().cascade_on_delete(),
 ```
 
-This column references `users.id`, and the database deletes a note when its user is deleted.
+In the notes app, this column is on `notes`, so when a user is deleted, the database deletes their notes too.
 
-The order of the modifiers is important. Column modifiers, such as `nullable`, come before `constrained`. Key modifiers, such as `cascade_on_delete`, come after it:
+The order of the modifiers matters: column modifiers, such as `nullable`, come before `constrained`, and key modifiers, such as `cascade_on_delete`, come after it:
 
 ```roc
 Table.foreign_id("user_id").nullable().constrained(),

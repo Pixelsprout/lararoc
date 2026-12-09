@@ -14,12 +14,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-A command is a named task that you run from the command line, such as `inspire`. Laravel provides the framework commands, such as `serve`, `migrate`, and `route:list`. You write app commands in Roc, and the [host](installation.md#meet-lararoc) adds each one to the framework's command list. An app command then works like a framework command: `list` shows it, `help` describes it, and the [schedule](scheduling.md) can run it.
+A command is a named task that you run from the command line, such as `inspire`. The framework provides commands such as `serve`, `migrate`, and `route:list`, and you write your own app commands in Roc. The [host](installation.md#meet-lararoc) adds each app command to the framework's command list, so it works like a framework command: `list` shows it, `help` describes it, and the [schedule](scheduling.md) can run it.
 
 <a name="running-commands"></a>
 ## Running Commands
 
-Run every command through `roc main.roc`, from the app root. Give the command name as the first argument:
+Run every command through `roc main.roc` from the app root, with the command name as the first argument:
 
 ```shell
 roc main.roc inspire
@@ -27,7 +27,7 @@ roc main.roc list
 roc main.roc help inspire
 ```
 
-`list` shows the framework commands and the app commands, with the description of each one. `help <name>` shows the description of one command.
+`list` shows every framework command and app command with its description, and `help <name>` shows the description of one command.
 
 A built executable accepts the same arguments:
 
@@ -42,7 +42,7 @@ roc build main.roc --output=app
 <a name="defining-a-command"></a>
 ### Defining a Command
 
-Put each command in a file in `console/`. A command is a `Command` value. `Command.new` accepts the name and the handle function, and `.description` sets the text that `list` and `help` show:
+Put each command in a file in `console/`. A command is a `Command` value: `Command.new` accepts the name and the handle function, and `.description` sets the text that `list` and `help` show:
 
 ```roc
 import pf.Command
@@ -63,9 +63,7 @@ Inspire := [].{
 }
 ```
 
-The handle function has the type `Command.Input => Try({}, Laravel.Error)`. It returns the same error type as a route handler, so `?` passes a framework failure up.
-
-A second `.description` call replaces the first.
+The handle function has the type `Command.Input => Try({}, Laravel.Error)`. It returns the same error type as a route handler, so `?` passes a failure up, and the command ends with the matching [exit code](#exit-codes).
 
 <a name="registering-commands"></a>
 ### Registering Commands
@@ -82,7 +80,7 @@ application = Application.{
 }
 ```
 
-An application with several commands can keep the list in one module and register it with `commands: Commands.all`:
+If you have several commands, you can keep the list in one module and register it with `commands: Commands.all`:
 
 ```roc
 Commands := [].{
@@ -94,21 +92,21 @@ Commands := [].{
 }
 ```
 
-Each app command takes one slot of a fixed pool in the host. An application can have at most 256 commands.
+An application can have at most 256 commands, because the host has a fixed pool of 256 command slots, and only a change to the platform can make it bigger.
 
 <a name="command-names"></a>
 ### Command Names
 
-The Application check rejects a command when:
+The [application check](structure.md#the-application-check) rejects a command when:
 
 - the name is empty,
 - the name has a space,
 - two commands have the same name,
 - the application has more than 256 commands.
 
-`roc check main.roc` reports each of these. A message about a space or a duplicate name says which command. A message about an empty name gives the command's position instead, such as `command 3 has an empty name`.
+`roc check main.roc` reports each of these. For a space or a duplicate name, the message says which command has the mistake. For an empty name, it gives the command's position instead, such as `command 3 has an empty name`.
 
-An app command must not use the name of a framework command, such as `serve`, `migrate`, `list`, or `route:list`. The name `test` is also taken, because the host runs the [feature tests](testing.md) with it. Only the host has the full list of framework names, so `roc check` can't catch this. Instead, the host refuses to run any command and names each command that breaks the rule:
+Framework commands already use names such as `serve`, `migrate`, `list`, and `route:list`, so give each app command a name that is still free. The name `test` is taken too, because the host runs the [feature tests](testing.md) with it. `roc check` can't catch a taken name, because only the host has the full list of framework names. Instead, the host refuses to run any command, and its message lists each app command with a taken name:
 
 ```shell
 The Application has 2 problems.
@@ -116,7 +114,7 @@ The Application has 2 problems.
 - the command "list" has the name of a framework command
 ```
 
-Run `roc main.roc list` to see every name that is taken. Use a prefix with a colon, such as `reports:send`, to keep your names apart from the framework names.
+To see every name that is taken, run `roc main.roc list`. A prefix with a colon, such as `reports:send`, keeps your names apart from the framework names.
 
 <a name="exit-codes"></a>
 ### Exit Codes
@@ -130,12 +128,12 @@ The result of the handle function sets the exit code:
 | `Err(Abort(n))` | `the command stopped with Abort(n)` | 1 |
 | `Err(MissingEnv(name))` | `missing env NAME` | 1 |
 
-An abort status is an HTTP status, not an exit code. `Err(Abort(3))` exits with code 1, not 3.
+An `Abort` status is an HTTP status, not an exit code, so `Err(Abort(3))` still exits with code 1.
 
 <a name="command-input"></a>
 ## Command Input
 
-`Command.Input` is opaque, and it has no accessor yet. A command accepts no arguments and no options. Write `|_input|` for the parameter.
+Command arguments and options aren't supported yet. `Command.Input` is opaque and has no accessors, so write `|_input|` for the parameter.
 
 <a name="writing-output"></a>
 ## Writing Output
@@ -153,14 +151,14 @@ write! = |_input| {
 }
 ```
 
-`Console.line!` writes plain text to standard output. `Console.error!` writes to standard error.
+`Console.line!` writes plain text to standard output, and `Console.error!` writes to standard error.
 
 > [!WARNING]
-> Call the `Console` functions only inside a command. A call from a route handler or a test body is a `crash`, and the host ends the process.
+> Call the `Console` functions only inside a command. If a route handler or a test body calls one, the call crashes, and the host ends the process.
 
-To write to the application log instead, use the `Log` module. The [logging documentation](logging.md) describes it.
+To write to the application log instead, use the `Log` module, which the [logging documentation](logging.md) describes.
 
 <a name="inspiring-quotes"></a>
 ## Inspiring Quotes
 
-`Inspiring.quote!` returns one of the framework's inspiring quotes at random, as `"The quote. - Its author"`. It has the type `() => Try(Str, Laravel.Error)`. The `inspire` command above shows it in use.
+`Inspiring.quote!` has the type `() => Try(Str, Laravel.Error)`, and it returns one of the framework's inspiring quotes at random, as `"The quote. - Its author"`. The [`inspire` command](#defining-a-command) above uses it.

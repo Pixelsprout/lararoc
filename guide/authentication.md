@@ -28,12 +28,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-An application has one session guard. The session guard finds the logged-in user of a request from the session, as Laravel's `web` guard does. You declare the guard in `main.roc` and name the model that holds your users.
+An application has one session guard, which reads the session to find the logged-in user. You declare it in `main.roc`, along with the model that holds your users.
 
-The `Auth` module holds the guard effects: `Auth.attempt!`, `Auth.login!`, `Auth.logout!`, `Auth.id!`, and `Auth.user!`. The route middleware `Authenticate` and `RedirectIfAuthenticated` keep guests and logged-in users on the correct pages. An `api` route has no session, so it finds its user with a [token guard](#authenticating-api-requests) instead. The notes app follows the Laravel Breeze shape: a `Register` handler, an `AuthenticatedSession` handler, and an `Authenticate` route group.
+The `Auth` module holds the guard effects: `Auth.attempt!`, `Auth.login!`, `Auth.logout!`, `Auth.id!`, and `Auth.user!`. The route middleware `Authenticate` sends guests to log in, and `RedirectIfAuthenticated` sends logged-in users away from the login and register pages. An `api` route has no session, so a [token guard](#authenticating-api-requests) finds its user instead. The notes app shows the whole flow: a `Register` handler, an `AuthenticatedSession` handler for logging in and out, and a route group behind `Authenticate`.
 
 > [!NOTE]
-> `Auth.check!`, `Hash.check!`, remember me, a login throttle, password reset, and email verification are not supported yet.
+> `Auth.check!`, `Hash.check!`, remember me, a login throttle, password reset, and email verification aren't supported yet.
 
 <a name="configuration"></a>
 ## Configuration
@@ -41,7 +41,7 @@ The `Auth` module holds the guard effects: `Auth.attempt!`, `Auth.login!`, `Auth
 <a name="the-guard-provider"></a>
 ### The Guard Provider
 
-The user model states its guard provider with `Auth.provider()`. The provider reads the table and the columns of the model from its `parser_for` and its `table`:
+Give the user model a guard provider with `Auth.provider()`, which reads the table name and the columns from the model's `table` and `parser_for`:
 
 ```roc
 User := {
@@ -62,7 +62,7 @@ User := {
 }
 ```
 
-The `auth` field of the `Application` record accepts the session guard. Pass the provider to `Auth.session`:
+Pass the provider to `Auth.session`, and set the result as the `auth` field of the `Application` record:
 
 ```roc
 application : Application
@@ -75,12 +75,12 @@ application = Application.{
 }
 ```
 
-If you leave out the `auth` field, the application has no guard. An auth effect in that application fails. `Auth.user!` gives a message that names `auth: Auth.session(User.auth)`. The other effects give the framework message about a missing session guard.
+If you leave out the `auth` field, the application has no guard, and every auth effect fails. The error from `Auth.user!` tells you to set `auth: Auth.session(User.auth)`, and the other effects fail with the framework's error about a missing session guard.
 
 <a name="required-columns"></a>
 ### Required Columns
 
-The session guard reads the columns `id`, `email`, `password`, and `remember_token`. The login field is `email`. Every other column, such as `name`, belongs to your model.
+The session guard reads four columns: `id`, `email`, `password`, and `remember_token`, and users log in with their `email`. The guard needs no other column, so add whatever else your model needs, such as `name`.
 
 Before it runs a command, the [host](installation.md#meet-lararoc) checks that the model has all four columns. If one is missing, the application stops with a line such as:
 
@@ -88,7 +88,7 @@ Before it runs a command, the [host](installation.md#meet-lararoc) checks that t
 the session guard needs the columns id, email, password, remember_token on the model of table `users`; it has no remember_token
 ```
 
-The users migration of the starter makes the four columns. `Table.remember_token()` adds the `remember_token` column:
+The starter's users migration creates all four, with `Table.remember_token()` for the `remember_token` column:
 
 ```roc
 Schema.create("users", [
@@ -102,7 +102,7 @@ Schema.create("users", [
 ]),
 ```
 
-The guard loads every column of the model and keeps the whole row for the request. So `Auth.user!` returns the full model with no second query.
+The guard loads every column of the model and keeps the whole row for the rest of the request, so `Auth.user!` returns the full model without a second query.
 
 <a name="protecting-routes"></a>
 ## Protecting Routes
@@ -110,7 +110,7 @@ The guard loads every column of the model and keeps the whole row for the reques
 <a name="redirecting-guests"></a>
 ### Redirecting Guests
 
-Add the route middleware `Authenticate` to a route with `Route.group` or `.middleware`. A guest that requests the route goes to the route named `login`. A request that expects JSON gets 401:
+Add the route middleware `Authenticate` to a route with `Route.group` or `.middleware`. If a guest opens the route, `Authenticate` sends them to the route named `login`, but a request that expects JSON gets a 401 instead:
 
 ```roc
 Route.group([Authenticate], [
@@ -122,12 +122,12 @@ Route.group([Authenticate], [
 
 For a `GET` request, `Authenticate` also saves the page's URL in the session, so after the guest logs in, `Redirect.intended` can send them back to it.
 
-`Authenticate` needs the session, so it works only on a route in the `web` group. The application check reports an `api` route with `Authenticate`, and an `api` route uses [`AuthenticateToken`](#protecting-api-routes) instead. The [middleware documentation](middleware.md) describes the route middleware.
+`Authenticate` needs the session, so it works only on a route in the `web` group. On an `api` route, use [`AuthenticateToken`](#protecting-api-routes) instead, because the [application check](structure.md#the-application-check) reports an `api` route that has `Authenticate`. For how route middleware runs, see the [middleware documentation](middleware.md).
 
 <a name="redirecting-logged-in-users"></a>
 ### Redirecting Logged-In Users
 
-Add `RedirectIfAuthenticated` to the register and login routes. A logged-in user that requests one of them goes to the route named `dashboard`, else to the route named `home`, else to `/`:
+Add `RedirectIfAuthenticated` to the register and login routes. If a logged-in user opens one of them, `RedirectIfAuthenticated` sends them to the route named `dashboard`, or to `home` if there's no `dashboard`, or to `/` if there's neither:
 
 ```roc
 Route.group([RedirectIfAuthenticated], [
@@ -141,7 +141,7 @@ Route.group([RedirectIfAuthenticated], [
 <a name="the-login-and-home-pages"></a>
 ### The Login and Home Pages
 
-The host finds the login page and the home page by route name. You write no other mark:
+The host finds the login page and the home page by their route names:
 
 | Route name | Use |
 | --- | --- |
@@ -149,7 +149,7 @@ The host finds the login page and the home page by route name. You write no othe
 | `dashboard` | `RedirectIfAuthenticated` sends a logged-in user here. |
 | `home` | Used when no route has the name `dashboard`. |
 
-The application check reports a route named `login`, `dashboard`, or `home` that is not a `GET` or `ANY` route. If no route has the name `login`, a guest gets 401 and no redirect.
+Make each of these a `GET` or `ANY` route, because the application check reports one that isn't. If no route is named `login`, a guest gets a 401 instead of a redirect.
 
 <a name="authenticating-api-requests"></a>
 ## Authenticating API Requests
@@ -159,7 +159,7 @@ A mobile app, a CLI, or another service can't log in through a session, because 
 <a name="the-token-guard"></a>
 ### The Token Guard
 
-The token guard is a function that you write. It reads the request and returns the ID of the user, or `Err(Guest)` when the request names no user. The proofs app keeps its tokens in an `api_tokens` table, and puts the guard on the token model:
+You write the token guard as a function: it reads the request and returns the user's ID, or `Err(Guest)` if it finds no user. The proofs app keeps its tokens in an `api_tokens` table, and puts the guard on the token model:
 
 ```roc
 ApiToken := {
@@ -197,7 +197,7 @@ ApiToken := {
 auth: Auth.session(User.auth).token(ApiToken.user!),
 ```
 
-An ID with no row, such as the ID of a deleted user, counts as a guest. The token guard runs before the request has a user, so an auth effect inside it fails.
+If no user has that ID, for example because the user was deleted, the request counts as a guest. The token guard runs before the request has a user, so an auth effect inside it fails.
 
 > [!NOTE]
 > lararoc has no token table, token creation, or token hashing yet. The proofs app stores each token as plain text, so anyone who can read the table can use the tokens.
@@ -246,26 +246,26 @@ index! = |_request| {
 }
 ```
 
-For a guest, `Auth.id!` fails with the framework's unauthenticated error. A browser goes to the login page and a JSON client gets 401, as with `Authenticate`. So a route that forgets `Authenticate` still sends a guest to log in.
+If no one is logged in, `Auth.id!` fails with the framework's unauthenticated error, which sends a browser to the login page and gives a JSON client a 401, just as `Authenticate` does. So if you forget `Authenticate` on a route, a guest still ends up at the login page.
 
 <a name="the-user-model"></a>
 ### The User Model
 
-`Auth.user!` returns the logged-in user as your model. The annotation selects the model type. A guest is `Err(Guest)` inside the `Ok`, because a guest is a normal case on many pages:
+`Auth.user!` returns the logged-in user as your model, and the type annotation tells it which model to decode. For a guest it returns `Ok(Err(Guest))` instead of failing, because many pages serve guests too:
 
 ```roc
 user : Try(User, [Guest])
 user = Auth.user!()?
 ```
 
-`Auth.user!` decodes the row that the guard keeps. If the model's `table()` is not the guard table, the effect fails with a framework failure.
+`Auth.user!` decodes the row that the guard keeps, so if your model's `table()` isn't the guard table, it fails with a framework failure, and the error message gives both table names.
 
-Each auth effect runs in a handler, an app middleware, or the Inertia `share!` function. In a command, a seeder, or a feature test body, each auth effect fails with a framework failure.
+The auth effects need a request, so call them in a handler, an app middleware, or the Inertia `share!` function. In a command, a seeder, or the body of a feature test, they fail with a framework failure.
 
 <a name="sharing-the-user-with-every-page"></a>
 ### Sharing the User With Every Page
 
-The notes app shares the logged-in user with every Inertia page from its `HandleInertiaRequests` middleware, as Breeze does. A user model has hidden columns, so it cannot be a prop. `User.to_prop` returns the visible fields, and `Nullable.from_try` turns a guest into `null`:
+The notes app shares the logged-in user with every Inertia page from its `HandleInertiaRequests` middleware. A user record can't be a prop, because its [`PasswordHash`](#the-passwordhash-type) has no JSON encoder. Instead, `User.to_prop` returns the visible fields, and `Nullable.from_try` turns a guest into `null`:
 
 ```roc
 share! : Request => Try({ auth : { user : Nullable({ id : I64, name : Str, email : Str }) } }, Laravel.Error)
@@ -276,7 +276,7 @@ share! = |_request| {
 }
 ```
 
-The [Inertia documentation](inertia.md) describes shared props.
+For more on shared props, see the [Inertia documentation](inertia.md).
 
 <a name="logging-in"></a>
 ## Logging In
@@ -284,7 +284,7 @@ The [Inertia documentation](inertia.md) describes shared props.
 <a name="attempting-a-login"></a>
 ### Attempting a Login
 
-`Auth.attempt!` accepts the email and the password. It checks the password against the stored hash and logs the user in:
+`Auth.attempt!` accepts the email and the password, and logs the user in if the password matches the stored hash:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -296,12 +296,12 @@ store! = |request| {
 }
 ```
 
-The record has exactly the fields `email` and `password`. A mismatch fails as the framework's invalid input error with "These credentials do not match our records." on `email`. A browser goes back with the error and the old input. A JSON client gets 422. The handler has no branch for a mismatch. The `?` passes the failure up.
+The record has exactly the fields `email` and `password`. If they don't match a user, `Auth.attempt!` fails with the framework's invalid input error, with "These credentials do not match our records." on `email`. The `?` stops the handler there, and the framework sends a browser back to the form with the error and the old input, or gives a JSON client a 422.
 
 <a name="logging-in-a-user-directly"></a>
 ### Logging In a User Directly
 
-`Auth.login!` logs in the user row with an ID, as Laravel's `Auth::login($user)` does. It accepts any record with an `id : I64` field, so you can pass the model. The register handler logs in the new user:
+`Auth.login!` logs in a user without checking a password. It accepts any record with an `id : I64` field, so you can pass the model, as the register handler does with the new user:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -323,7 +323,7 @@ store! = |request| {
 }
 ```
 
-An ID with no row fails with a framework failure. A login gives the session a new ID.
+If no user has that ID, `Auth.login!` fails with a framework failure. Each login also gives the session a new ID.
 
 <a name="redirecting-to-the-intended-page"></a>
 ### Redirecting to the Intended Page
@@ -334,12 +334,12 @@ An ID with no row fails with a framework failure. A login gives the session a ne
 Ok(Redirect.intended("notes.index", {}))
 ```
 
-The second argument holds the route parameters, as `Redirect.route` accepts them. `Redirect.intended` is pure. The host reads the intended page from the session when it builds the response. The [responses documentation](responses.md) describes the other redirects.
+The second argument holds the route parameters, in the same form that `Redirect.route` accepts. `Redirect.intended` is pure, because the host reads the intended page from the session only when it builds the response. For the other redirects, see the [responses documentation](responses.md).
 
 <a name="logging-out"></a>
 ## Logging Out
 
-`Auth.logout!` logs the user out. It clears the session data and gives the session a new ID:
+`Auth.logout!` logs the user out, clears the session data, and gives the session a new ID:
 
 ```roc
 destroy! : Request => Try(Redirect, Laravel.Error)
@@ -355,13 +355,13 @@ destroy! = |_request| {
 <a name="hashing-passwords"></a>
 ### Hashing Passwords
 
-`Hash.make!` hashes a plain text password with the framework hasher. It returns a `PasswordHash`:
+`Hash.make!` hashes a plain text password and returns a `PasswordHash`:
 
 ```roc
 password: Hash.make!(form.password)?,
 ```
 
-The hasher uses bcrypt. The `BCRYPT_ROUNDS` variable in `.env` sets the cost. The starter sets `BCRYPT_ROUNDS=12`.
+The hasher uses bcrypt, and the `BCRYPT_ROUNDS` variable in `.env` sets its cost factor, which the starter sets to 12.
 
 A factory definition hashes a known password, so a test can log in with it:
 
@@ -378,14 +378,14 @@ definition! = || Ok({
 <a name="the-passwordhash-type"></a>
 ### The PasswordHash Type
 
-`PasswordHash` is the column type of the `password` column. `Hash.make!` creates a `PasswordHash` from a plain text password, and a row read gives one. A `Str` in the `password` field of a create is a compile error, so a create cannot store a plain `Str` by mistake. Code can also build `PasswordHash.{ hash: ... }` directly, as a [policy test](authorization.md) does. Give it only a real hash.
+The `password` column has the type `PasswordHash`. You get one from `Hash.make!` or by reading a row, and if you pass a `Str` as the `password` of a create, the code doesn't compile, so a plain text password can't reach the database by mistake. You can also build `PasswordHash.{ hash: ... }` directly, as a [policy test](authorization.md) does, but give it only a real hash.
 
-A `PasswordHash` writes to the database and has no JSON encoder. A record with a `PasswordHash` field cannot be a prop or a JSON response. The `remember_token` column has the type `Nullable(RememberToken)` for the same reason.
+A `PasswordHash` can be written to the database, but it has no JSON encoder, so a record with a `PasswordHash` field can't be a prop or a JSON response. The `remember_token` column has the type `Nullable(RememberToken)` for the same reason.
 
 <a name="testing-authentication"></a>
 ## Testing Authentication
 
-A feature test sends a request as a user with `acting_as`. That user is the logged-in user for `Auth.id!` and `Auth.user!`. `assert_authenticated!` and `assert_guest!` check the guard after the request:
+In a feature test, `acting_as` sends a request as a user, so `Auth.id!` and `Auth.user!` return that user. After the request, `assert_authenticated!` and `assert_guest!` check whether a user is logged in:
 
 ```roc
 a_user_logs_in : Test
@@ -400,7 +400,7 @@ a_user_logs_in = Test.new("a user logs in", |{}| {
 })
 ```
 
-An `acting_as` user is not in the session. To test a logout, log in with a real request and send the logout with `with_cookies_from`. The [HTTP tests documentation](http-tests.md) describes each assertion.
+An `acting_as` user isn't stored in the session, so to test a logout, log in with a real request and then send the logout with `with_cookies_from`. For every assertion, see the [HTTP tests documentation](http-tests.md).
 
 To test a token guard, create a token row and send it with `with_token`, which sets the `Authorization: Bearer` header:
 
