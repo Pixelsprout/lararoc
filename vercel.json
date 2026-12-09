@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "bash site/install-roc.sh",
+  "installCommand": "bash site/install-roc.sh && npm ci --prefix site",
   "buildCommand": "bash site/build.sh",
   "outputDirectory": "_site",
   "cleanUrls": true,

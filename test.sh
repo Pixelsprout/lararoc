@@ -18,6 +18,9 @@ step "host tests"
 step "docs site: page tests"
 roc test "$ROOT/site/Page.roc" || fail "docs site page tests"
 
+step "docs site: Roc highlighting tests"
+(cd "$ROOT/site" && { [ -d node_modules ] || npm ci; } && node --test --test-reporter=dot test/*.test.mjs) || fail "docs site Roc highlighting tests"
+
 for app in examples/*/; do
 	cd "$ROOT/$app"
 	step "$app: roc check"
