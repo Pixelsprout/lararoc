@@ -497,18 +497,20 @@ pub fn assert_database(table: String, assertion: DatabaseAssertion) {
 
 /// `Test.expects_database_query_count!`. Each call counts on its own, as in Laravel.
 pub fn expect_query_count(expected: u64) {
-    let count = Arc::new(AtomicU64::new(0));
-    let counted = Arc::clone(&count);
-    let listened = context::block_on(async move {
-        laravel::db::manager().listen(move |_| {
-            counted.fetch_add(1, Relaxed);
-        });
-        Ok(())
-    });
-    match listened {
-        Ok(()) => running().as_mut().expect("no test is running").query_counts.push((expected, count)),
+    match context::block_on(async { Ok(count_queries()) }) {
+        Ok(count) => running().as_mut().expect("no test is running").query_counts.push((expected, count)),
         Err(error) => record(format!("Test.expects_database_query_count!: {error}")),
     }
+}
+
+/// The number of queries from this call to the end of the application. Must run in a Laravel context.
+pub fn count_queries() -> Arc<AtomicU64> {
+    let count = Arc::new(AtomicU64::new(0));
+    let counted = Arc::clone(&count);
+    laravel::db::manager().listen(move |_| {
+        counted.fetch_add(1, Relaxed);
+    });
+    count
 }
 
 /// `Test.travel!`. The clock stays at the new time until the application of the test drops.

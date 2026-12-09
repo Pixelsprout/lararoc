@@ -1,4 +1,5 @@
 import HostDb
+import HostRequest
 import Laravel
 import Query as QueryChain
 import Row
@@ -105,17 +106,35 @@ Model := [].{
 		Ok({})
 	}
 
+	## Route model binding for `Request.model!`: the row with the id, which the host finds once
+	## per request for the parameter.
+	bound! : Str, I64 => Try(Try(a, [NotFound]), Laravel.Error)
+		where [
+			a.parser_for : Row.Format -> Row.Parser(a),
+			a.table : () -> Str,
+		]
+	bound! = |parameter, id| {
+		A : a
+		parse = A.parser_for(Row.Format.Cells)
+		columns = Row.probe(parse)
+		rows = HostRequest.model!(parameter, A.table(), id, columns).map_err(host_failure)?
+		read_first(parse, columns, rows)
+	}
+
 	first! : Str, List(Values.Pair), Row.Parser(a) => Try(Try(a, [NotFound]), Laravel.Error)
 	first! = |table, pairs, parse| {
 		columns = Row.probe(parse)
 		rows = HostDb.first!(table, pairs, columns).map_err(host_failure)?
-		match rows.first() {
-			Ok(cells) => match Row.read(parse, columns, cells) {
-				Ok(model) => Ok(Ok(model))
-				Err(error) => Err(failure(Row.describe(error)))
-			}
-			Err(_) => Ok(Err(NotFound))
+		read_first(parse, columns, rows)
+	}
+
+	read_first : Row.Parser(a), List(Row.Column), List(List(Row.Cell)) -> Try(Try(a, [NotFound]), Laravel.Error)
+	read_first = |parse, columns, rows| match rows.first() {
+		Ok(cells) => match Row.read(parse, columns, cells) {
+			Ok(model) => Ok(Ok(model))
+			Err(error) => Err(failure(Row.describe(error)))
 		}
+		Err(_) => Ok(Err(NotFound))
 	}
 
 	not_a_record : [NotARecord] -> Laravel.Error

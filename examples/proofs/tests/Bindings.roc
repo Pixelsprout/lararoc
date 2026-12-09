@@ -62,7 +62,7 @@ Bindings := [].{
 		"a model! call after a write finds the new row",
 		|{}| {
 			note = Note.create!({ title: "first", author: "ann" })?
-			_ = Test.request("/bound/write/${note.id.to_str()}").method("PUT").send!()
+			_ = Test.put("/bound/write/${note.id.to_str()}").send!()
 				.assert_ok!()
 				.assert_json!({ before: "first", after: "changed" })
 			Ok({})
@@ -74,7 +74,7 @@ Bindings := [].{
 		"a model! call after a rollback finds the old row",
 		|{}| {
 			note = Note.create!({ title: "first", author: "ann" })?
-			_ = Test.request("/bound/rollback/${note.id.to_str()}").method("PUT").send!()
+			_ = Test.put("/bound/rollback/${note.id.to_str()}").send!()
 				.assert_ok!()
 				.assert_json!({ after: "first" })
 			Ok({})

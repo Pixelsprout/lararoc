@@ -263,12 +263,10 @@ pub fn finish(commit: bool) -> laravel::Result<()> {
         return Err(laravel::Error::msg("no transaction is open"));
     };
     runtime.block_on(laravel.scope(async move {
-        if commit {
-            tx.commit().await
-        } else {
-            let rolled_back = tx.rollback().await;
+        let finished = if commit { tx.commit().await } else { tx.rollback().await };
+        if !commit || finished.is_err() {
             crate::bound::forget_all().await;
-            rolled_back
         }
+        finished
     }))
 }

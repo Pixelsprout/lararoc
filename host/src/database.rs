@@ -201,16 +201,12 @@ fn stamped(pairs: Vec<Pair>, columns: &[Column], stamps: &[&str]) -> laravel::Re
 pub async fn update(chain: Chain, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<u64> {
     let values = stamped(pairs, &columns, &["updated_at"])?;
     let table = chain.table.clone();
-    let updated = builder(chain)?.update(values).await;
-    crate::bound::forget(&table).await;
-    updated
+    crate::bound::write(&table, builder(chain)?.update(values)).await
 }
 
 pub async fn delete(chain: Chain) -> laravel::Result<u64> {
     let table = chain.table.clone();
-    let deleted = builder(chain)?.delete().await;
-    crate::bound::forget(&table).await;
-    deleted
+    crate::bound::write(&table, builder(chain)?.delete()).await
 }
 
 /// Updates the row with the id and reads it back. A row that is gone is an error.
@@ -235,9 +231,7 @@ pub async fn update_row(table: String, id: i64, pairs: Vec<Pair>, columns: Vec<C
 
 pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<Vec<Cell>> {
     let values = stamped(pairs, &columns, &["created_at", "updated_at"])?;
-    let id = db::table(table.clone()).insert_get_id(values, "id").await;
-    crate::bound::forget(&table).await;
-    let id = id?;
+    let id = crate::bound::write(&table, db::table(table.clone()).insert_get_id(values, "id")).await?;
     first(table, vec![("id".into(), Cell::BigInteger(id))], columns)
         .await?
         .ok_or_else(|| laravel::abort_with(500, "the new row is absent"))

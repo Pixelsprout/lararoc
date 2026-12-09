@@ -1,6 +1,7 @@
 import HostRequest
 import Input
 import Laravel
+import Model
 import Row
 import Rule
 
@@ -51,23 +52,15 @@ Request := {
 			a.parser_for : Row.Format -> Row.Parser(a),
 			a.table : () -> Str,
 		]
-	model! = |request, name| {
-		A : a
-		match request.route(name) {
-			Ok(text) => match I64.from_str(text) {
-				Ok(id) => {
-					parse = A.parser_for(Row.Format.Cells)
-					columns = Row.probe(parse)
-					rows = HostRequest.model!(name, A.table(), id, columns).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))?
-					match rows.first() {
-						Ok(cells) => Row.read(parse, columns, cells).map_err(|error| message(Row.describe(error)))
-						Err(_) => Err(Abort(404))
-					}
-				}
-				Err(_) => Err(Abort(404))
+	model! = |request, name| match request.route(name) {
+		Ok(text) => match I64.from_str(text) {
+			Ok(id) => match Model.bound!(name, id)? {
+				Ok(model) => Ok(model)
+				Err(NotFound) => Err(Abort(404))
 			}
-			Err(NotFound) => Err(message("can't find a model: the route has no `${name}` parameter"))
+			Err(_) => Err(Abort(404))
 		}
+		Err(NotFound) => Err(message("can't find a model: the route has no `${name}` parameter"))
 	}
 
 	## Validates the input with the rules of the annotated input type, and reads the validated

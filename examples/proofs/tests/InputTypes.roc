@@ -47,7 +47,6 @@ InputTypes := [].{
 		Ok({})
 	})
 
-	## The four queries: the guard's user, the note, and the update with its read back.
 	authorize_and_the_handler_find_the_note_once : Test
 	authorize_and_the_handler_find_the_note_once = Test.new("authorize! and the handler find the note with one query", |{}| {
 		ann = user!("ann@example.com")?

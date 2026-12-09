@@ -108,7 +108,7 @@ _ = Test.put("/notes/${note.id.to_str()}")
 	.send!()
 ```
 
-The count includes every query that the framework runs for a request. Here the guard loads the user, `request.model!` finds the note once for both the input type's `authorize!` and the handler, and `note.update!` writes the row and reads it back.
+The count includes every query that the framework runs for a request. Here the route validates an [input type](validation.md#authorizing-the-input) whose `authorize!` finds the note, and then the handler finds it again. So the four queries are the guard loading the user, `request.model!` finding the note once for both calls, and `note.update!` writing the row and reading it back.
 
 <a name="matching-column-values"></a>
 ### Matching Column Values
