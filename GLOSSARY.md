@@ -235,6 +235,10 @@ A check that a feature test makes on the Inertia page of a response, such as its
 **Rule set**
 The rules that a handler states for each input field, keyed by field name. A request passes when every field obeys its rules.
 
+**Input type**
+A named record type in an app that describes one form: its validated fields, its rule set, and who may submit it, such as `StoreNote`.
+_Avoid_: form request, request class
+
 **Validated input**
 The input fields that have rules, read after a request passes its rule set. Fields with no rule are not part of it.
 

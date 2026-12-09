@@ -3,10 +3,15 @@
 - [Introduction](#introduction)
 - [Validation Quickstart](#validation-quickstart)
     - [Defining the Routes](#defining-the-routes)
+    - [Creating the Input Type](#creating-the-input-type)
     - [Writing the Validation Logic](#writing-the-validation-logic)
     - [Displaying the Validation Errors](#displaying-the-validation-errors)
     - [Optional Fields](#optional-fields)
     - [Validation Error Response Format](#validation-error-response-format)
+- [Input Types](#input-types)
+    - [Authorizing the Input](#authorizing-the-input)
+    - [Sharing Rules Between Input Types](#sharing-rules-between-input-types)
+- [Inline Rule Sets](#inline-rule-sets)
 - [Working With Validated Input](#working-with-validated-input)
     - [Field Types](#field-types)
 - [Old Input](#old-input)
@@ -16,7 +21,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-`request.validate!` checks the input of a request against a rule set. The rule set is a record. Each field holds a list of `Rule` tags, as the Laravel rules array does. If the input passes, `validate!` reads the validated input into a typed record. If the input fails, the framework sends the errors back to the form, and the handler does not continue.
+`request.validate!` checks the input of a request against a rule set and reads it into a typed record. The rules usually live on an input type, a record type in `http/requests/` that also says who may submit it, as a Laravel form request does. The rule set is a record too: each field holds a list of `Rule` tags, as the Laravel rules array does. If the input fails, the framework sends the errors back to the form, and the handler does not continue.
+
+For a one-off form, `request.validate_with!(rules)` takes the rule set inline instead.
 
 <a name="validation-quickstart"></a>
 ## Validation Quickstart
@@ -33,40 +40,45 @@ Route.group([Authenticate], [
 ])
 ```
 
+<a name="creating-the-input-type"></a>
+### Creating the Input Type
+
+The note form gets its own file, `http/requests/StoreNote.roc`. The record type lists the validated fields and their types, and the method block holds the rules and who may submit the form:
+
+```roc
+import pf.Laravel
+import pf.Nullable
+import pf.Request
+
+StoreNote := { title : Str, body : Nullable(Str) }.{
+	parser_for : _
+
+	rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+	authorize! : Request => Try({}, Laravel.Error)
+	authorize! = |_request| Ok({})
+}
+```
+
+`parser_for : _` asks the compiler to derive the code that reads the input into the record, as a model's `parser_for` does for a row. The notes routes already require a logged-in user, so `authorize!` lets anyone through.
+
 <a name="writing-the-validation-logic"></a>
 ### Writing the Validation Logic
 
-Annotate the line before `validate!` with the record of the validated fields, then call `validate!` with the rule set and `?`:
+Annotate the line before `validate!` with the input type, then call `validate!` with no argument and `?`:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
-	form : { title : Str, body : Nullable(Str) }
-	form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+	form : StoreNote
+	form = request.validate!()?
 	user_id = Auth.id!()?
 	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
 	Ok(Redirect.route("notes.show", { note: note.id }))
 }
 ```
 
-The annotation selects the type of each field. The rule set says which fields to validate and how.
-
-When two handlers share a form, give the record a name and keep the rule set in one value:
-
-```roc
-Notes := [].{
-	Form : { title : Str, body : Nullable(Str) }
-
-	store! : Request => Try(Redirect, Laravel.Error)
-	store! = |request| {
-		form : Form
-		form = request.validate!(rules)?
-		# ...
-	}
-}
-
-rules = { title: [Required, String, Max(255)], body: [Nullable, String] }
-```
+The annotation is how `validate!` finds the rules, so leave it in. The handler reads `form.title` and `form.body` as plain fields and copies them into `create!`. There is no Laravel `fill` step, because `create!` takes its fillable columns as a record type, so a missing or misspelled field is already a compile error.
 
 <a name="displaying-the-validation-errors"></a>
 ### Displaying the Validation Errors
@@ -87,8 +99,10 @@ The Inertia middleware adds the `errors` prop to every page, so `share!` does no
 Give an optional field the `Nullable` rule and the type `Nullable(Str)`. A field that is absent, `null`, or empty reads as `Null`:
 
 ```roc
-form : { title : Str, body : Nullable(Str) }
-form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+StoreNote := { title : Str, body : Nullable(Str) }.{
+	# ...
+	rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+}
 ```
 
 With the form body `title=Hi&body=`, `form.body` is `Null`. With `title=Hi&body=Text`, it is `Value("Text")`.
@@ -111,10 +125,105 @@ A request that expects JSON gets status 422 and the errors as JSON:
 
 The rule set is checked in the order of its field names, which Roc sorts. The first failed field in that order gives `message`. If there are more errors, the message ends with a count of them, as in Laravel: `The title field is required. (and 1 more error)`.
 
+<a name="input-types"></a>
+## Input Types
+
+An input type is a nominal record with three entries in its method block, and `validate!` needs all three:
+
+| Entry | What it gives `validate!` |
+| --- | --- |
+| `parser_for : _` | the code that reads the validated input into the record |
+| `rules` | the rule set, from a function with no arguments |
+| `authorize!` | the check of who may submit the input, as `Request => Try({}, Laravel.Error)` |
+
+Leave one out and the `validate!` call fails to compile, with a message that names the missing method. Put each input type in its own file in `http/requests/`, named for the handler that uses it, such as `StoreNote` or `UpdateNote`.
+
+<a name="authorizing-the-input"></a>
+### Authorizing the Input
+
+`validate!` runs `authorize!` before the rules, so a request that may not submit the form gets 403, not a list of validation errors. Every input type must say who may submit it, because Roc has no optional methods. Under the annotation `authorize! : Request => Try({}, Laravel.Error)`, each common answer is one line:
+
+```roc
+# anyone
+authorize! = |_request| Ok({})
+
+# a logged-in user
+authorize! = |_request| Auth.id!().map_ok(|_| {})
+```
+
+For a guest, `Auth.id!` fails with the unauthenticated error, so a JSON client gets 401 and a browser goes to the login page.
+
+To check a [policy](authorization.md), find the model and authorize it. The notes app's `UpdateNote` lets only the owner of the note submit it:
+
+```roc
+import pf.Auth
+import pf.Laravel
+import pf.Nullable
+import pf.Request
+import ../../models/Note as Note
+import ../../policies/NotePolicy as NotePolicy
+import StoreNote
+
+UpdateNote := { title : Str, body : Nullable(Str) }.{
+	parser_for : _
+
+	rules = StoreNote.rules
+
+	authorize! : Request => Try({}, Laravel.Error)
+	authorize! = |request| {
+		note : Note
+		note = request.model!("note")?
+		Auth.authorize!(NotePolicy.update, note)
+	}
+}
+```
+
+Keep the annotation on `authorize!`. Without it, Roc infers a pure function from the body, and an `authorize!` that calls an effect such as `request.model!` fails to compile.
+
+The handler then finds the note a second time to update it. That is a second query, but the handler reads in order: validate, then find, then write:
+
+```roc
+update! : Request => Try(Redirect, Laravel.Error)
+update! = |request| {
+	form : UpdateNote
+	form = request.validate!()?
+	note : Note
+	note = request.model!("note")?
+	updated = note.update!({ title: form.title, body: form.body })?
+	Ok(Redirect.route("notes.show", { note: updated.id }))
+}
+```
+
+A note that does not exist gives 404 from the `model!` call in `authorize!`, before the policy runs.
+
+<a name="sharing-rules-between-input-types"></a>
+### Sharing Rules Between Input Types
+
+`StoreNote` and `UpdateNote` validate the same fields but authorize differently, so they are two types. `rules = StoreNote.rules` gives `UpdateNote` the same rule set without a copy.
+
+`Unique` takes the table as text, so take it from the model: `Unique(Note.table(), "title")`. The column is still text, so a wrong column compiles and fails at the first request.
+
+<a name="inline-rule-sets"></a>
+## Inline Rule Sets
+
+A form that one handler validates, and that needs no authorization of its own, can pass its rule set to `request.validate_with!`. The annotation is then a plain record:
+
+```roc
+store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+	credentials : { email : Str, password : Str }
+	credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
+	Auth.attempt!(credentials)?
+	Ok(Redirect.intended("notes.index", {}))
+}
+```
+
+`validate_with!` does not authorize, so it suits a login or a registration form, which a guest submits. Everything else on this page applies to both calls.
+
 <a name="working-with-validated-input"></a>
 ## Working With Validated Input
 
-`validate!` reads each field of the rule set into the record, as Laravel `validated()` does. The input is the query string, with the form body or the JSON body over it.
+Both calls read each field of the rule set into the record, as Laravel `validated()` does. The input is the query string, with the form body or the JSON body over it.
 
 Each field of the record must have a rule. A field of the record with no rule fails the request with a 500 that names the field. A field of the record that is not `Nullable` must have a value, so give it `Required`.
 
@@ -135,7 +244,7 @@ A form body sends every value as text, so an integer, a `Dec`, and a `Bool` also
 
 ```roc
 form : { count : I64, price : Dec, done : Bool }
-form = request.validate!({ count: [Required], price: [Required], done: [Required] })?
+form = request.validate_with!({ count: [Required], price: [Required], done: [Required] })?
 ```
 
 <a name="old-input"></a>
@@ -167,7 +276,7 @@ The registration handler of the notes app uses most of the rules:
 
 ```roc
 form : { name : Str, email : Str, password : Str }
-form = request.validate!({
+form = request.validate_with!({
 	name: [Required, String, Max(255)],
 	email: [Required, String, Email, Max(255), Unique("users", "email")],
 	password: [Required, String, Min(8), Confirmed],

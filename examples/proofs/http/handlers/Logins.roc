@@ -12,7 +12,7 @@ Logins := [].{
 	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		credentials : { email : Str, password : Str }
-		credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+		credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
 		Auth.attempt!(credentials)?
 		Ok(Redirect.intended("welcome", {}))
 	}
@@ -26,7 +26,7 @@ Logins := [].{
 	register! : Request => Try(Response, Laravel.Error)
 	register! = |request| {
 		form : { name : Str, email : Str, password : Str }
-		form = request.validate!({ name: [Required, String], email: [Required, String, Email], password: [Required, String] })?
+		form = request.validate_with!({ name: [Required, String], email: [Required, String, Email], password: [Required, String] })?
 		user = User.create!({ name: form.name, email: form.email, email_verified_at: Null, password: Hash.make!(form.password)? })?
 		Auth.login!(user)?
 		Ok(Response.json({ registered: Bool.True }))

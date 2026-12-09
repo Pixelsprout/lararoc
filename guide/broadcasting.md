@@ -59,7 +59,7 @@ The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It re
 | `Err(error)` | The same response as an `Err` from a route handler |
 
 > [!WARNING]
-> The host does not yet give an authorize function the request context. `request.validate!` fails in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
+> The host does not yet give an authorize function the request context. `request.validate!` and `request.validate_with!` fail in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
 
 <a name="registering-channels"></a>
 ### Registering Channels

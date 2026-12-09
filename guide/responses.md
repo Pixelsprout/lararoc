@@ -28,8 +28,8 @@ Each outcome is pure data. A constructor returns a bare value, so the handler wr
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
-	form : Form
-	form = request.validate!(rules)?
+	form : StoreNote
+	form = request.validate!()?
 	user_id = Auth.id!()?
 	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
 	Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
@@ -162,7 +162,7 @@ When `Authenticate` sends a guest to the login page from a `GET` request, it kee
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
 	credentials : { email : Str, password : Str }
-	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+	credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
 	Auth.attempt!(credentials)?
 	Ok(Redirect.intended("notes.index", {}))
 }

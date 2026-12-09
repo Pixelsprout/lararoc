@@ -49,15 +49,30 @@ Request := {
 		Err(NotFound) => Err(Framework(Laravel.Failure.from_message("can't find a model: the route has no `${name}` parameter")))
 	}
 
+	## Validates the input with the rules of the annotated input type, and reads the validated
+	## fields into it. The type's `authorize!` runs first, so a deny never shows validation errors.
+	validate! : Request => Try(form, Laravel.Error)
+		where [
+			form.rules : () -> rules,
+			form.authorize! : Request => Try({}, Laravel.Error),
+			rules.encoder_for : Rule.Format -> Rule.Encoder(rules),
+			form.parser_for : Input.Format -> Input.Parser(form),
+		]
+	validate! = |request| {
+		Form : form
+		Form.authorize!(request)?
+		request.validate_with!(Form.rules())
+	}
+
 	## Validates the input with a record of rule lists, such as `{ title: [Required, Max(255)] }`,
 	## and reads the validated fields into the annotated record. A failure is the framework's
 	## `InvalidInput`, which renders as a redirect back with errors and old input, or a 422 JSON.
-	validate! : Request, rules => Try(form, Laravel.Error)
+	validate_with! : Request, rules => Try(form, Laravel.Error)
 		where [
 			rules.encoder_for : Rule.Format -> Rule.Encoder(rules),
 			form.parser_for : Input.Format -> Input.Parser(form),
 		]
-	validate! = |_request, rules| {
+	validate_with! = |_request, rules| {
 		Form : form
 		rule_set = Rule.encode(rules).map_err(|text| message("can't validate: ${text}"))?
 		fields = HostRequest.validate!(rule_set.text).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))?

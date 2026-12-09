@@ -82,14 +82,15 @@ The script writes the pages to `_site/docs`.
 Follow [Installation](https://lararoc.com/docs/installation)
 to install Roc and Node, then make a first app.
 
-A handler is a Roc function. This one, from the notes app, validates a form,
-creates a note for the logged-in user and redirects with a toast:
+A handler is a Roc function. This one, from the notes app, validates a form
+against the rules of its `StoreNote` input type, creates a note for the
+logged-in user and redirects with a toast:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
-	form : Form
-	form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+	form : StoreNote
+	form = request.validate!()?
 	user_id = Auth.id!()?
 	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
 	Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))

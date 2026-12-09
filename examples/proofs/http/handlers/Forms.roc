@@ -12,14 +12,14 @@ Forms := [].{
 	store! : Request => Try(Response, Laravel.Error)
 	store! = |request| {
 		form : { title : Str, body : Nullable(Str) }
-		form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+		form = request.validate_with!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
 		Ok(Response.json(form))
 	}
 
 	register! : Request => Try(Response, Laravel.Error)
 	register! = |request| {
 		form : { name : Str, email : Str, password : Str }
-		form = request.validate!({
+		form = request.validate_with!({
 			name: [Required, String, Max(255)],
 			email: [Required, String, Email, Max(255), Unique("users", "email")],
 			password: [Required, String, Min(8), Confirmed],
@@ -31,14 +31,14 @@ Forms := [].{
 	unruled! : Request => Try(Response, Laravel.Error)
 	unruled! = |request| {
 		form : { title : Str, extra : Str }
-		form = request.validate!({ title: [Required] })?
+		form = request.validate_with!({ title: [Required] })?
 		Ok(Response.json(form))
 	}
 
 	numbers! : Request => Try(Response, Laravel.Error)
 	numbers! = |request| {
 		form : { count : I64, price : Dec, done : Bool }
-		form = request.validate!({ count: [Required], price: [Required], done: [Required] })?
+		form = request.validate_with!({ count: [Required], price: [Required], done: [Required] })?
 		Ok(Response.json(form))
 	}
 

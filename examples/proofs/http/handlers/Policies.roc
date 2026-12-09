@@ -20,7 +20,7 @@ Policies := [].{
 		note = request.model!("note")?
 		Auth.authorize!(NotePolicy.update, note)?
 		form : { title : Str }
-		form = request.validate!({ title: [Required, String] })?
+		form = request.validate_with!({ title: [Required, String] })?
 		updated = note.update!({ title: form.title })?
 		Ok(Response.json({ title: updated.title() }))
 	}

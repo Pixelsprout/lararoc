@@ -67,17 +67,17 @@ The first argument is the model of the session guard. The second argument is the
 Call `Auth.authorize!` in a handler with the ability and the model. It returns `Ok({})` when the ability allows:
 
 ```roc
-update! : Request => Try(Redirect, Laravel.Error)
-update! = |request| {
+destroy! : Request => Try(Redirect, Laravel.Error)
+destroy! = |request| {
 	note : Note
 	note = request.model!("note")?
-	Auth.authorize!(NotePolicy.update, note)?
-	form : Form
-	form = request.validate!(rules)?
-	updated = note.update!(form)?
-	Ok(Redirect.route("notes.show", { note: updated.id }).flash("toast", success("Note updated.")))
+	Auth.authorize!(NotePolicy.delete, note)?
+	note.delete!()?
+	Ok(Redirect.route("notes.index", {}).flash("toast", success("Note deleted.")))
 }
 ```
+
+A handler that validates a form can authorize in the form's input type instead, so the check runs before the rules. The notes app's `UpdateNote` does that, and the [validation documentation](validation.md#authorizing-the-input) shows it.
 
 `Auth.authorize!` decodes the logged-in user from the row that the session guard keeps, as `Auth.user!` does. The type of the ability's first argument selects the user model. Then it runs the ability with the user and the model.
 

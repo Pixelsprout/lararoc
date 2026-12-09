@@ -1,17 +1,15 @@
 import pf.Auth
 import pf.Inertia
 import pf.Laravel
-import pf.Nullable
 import pf.Redirect
 import pf.Request
 import ../../models/Note as Note
 import ../../policies/NotePolicy as NotePolicy
+import ../requests/StoreNote as StoreNote
+import ../requests/UpdateNote as UpdateNote
 
 ## Breeze-style resource handlers for one user's notes.
 Notes := [].{
-	## The validated input of `store!` and `update!`.
-	Form : { title : Str, body : Nullable(Str) }
-
 	index! : Request => Try(Inertia.Page, Laravel.Error)
 	index! = |_request| {
 		user_id = Auth.id!()?
@@ -27,8 +25,8 @@ Notes := [].{
 
 	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
-		form : Form
-		form = request.validate!(rules)?
+		form : StoreNote
+		form = request.validate!()?
 		user_id = Auth.id!()?
 		note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
 		Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
@@ -52,12 +50,11 @@ Notes := [].{
 
 	update! : Request => Try(Redirect, Laravel.Error)
 	update! = |request| {
+		form : UpdateNote
+		form = request.validate!()?
 		note : Note
 		note = request.model!("note")?
-		Auth.authorize!(NotePolicy.update, note)?
-		form : Form
-		form = request.validate!(rules)?
-		updated = note.update!(form)?
+		updated = note.update!({ title: form.title, body: form.body })?
 		Ok(Redirect.route("notes.show", { note: updated.id }).flash("toast", success("Note updated.")))
 	}
 
@@ -70,8 +67,6 @@ Notes := [].{
 		Ok(Redirect.route("notes.index", {}).flash("toast", success("Note deleted.")))
 	}
 }
-
-rules = { title: [Required, String, Max(255)], body: [Nullable, String] }
 
 ## The page flash `toast` that the `use-flash-toast` hook shows.
 success : Str -> { type : Str, message : Str }
