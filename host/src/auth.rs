@@ -124,8 +124,9 @@ impl RocUsers {
     }
 
     async fn set(&self, user: &RocUser, column: &str, value: String) -> laravel::Result<()> {
-        db::table(self.table.clone()).filter(col("id").eq(user.id)).update(Values::new().set(column, value)).await?;
-        Ok(())
+        let updated = db::table(self.table.clone()).filter(col("id").eq(user.id)).update(Values::new().set(column, value)).await;
+        crate::bound::forget(&self.table).await;
+        updated.map(|_| ())
     }
 }
 

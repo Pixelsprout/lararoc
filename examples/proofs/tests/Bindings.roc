@@ -43,4 +43,41 @@ Bindings := [].{
 			Ok({})
 		},
 	).with_env("APP_DEBUG", "true")
+
+	each_request_finds_its_model_once : Test
+	each_request_finds_its_model_once = Test.new(
+		"each request finds its model once",
+		|{}| {
+			note = Note.create!({ title: "first", author: "ann" })?
+			Test.expects_database_query_count!(2)
+			path = "/bound/twice/${note.id.to_str()}"
+			_ = Test.get!(path).assert_ok!().assert_json!({ first: "first", second: "first" })
+			_ = Test.get!(path).assert_ok!()
+			Ok({})
+		},
+	)
+
+	a_model_call_after_a_write_finds_the_new_row : Test
+	a_model_call_after_a_write_finds_the_new_row = Test.new(
+		"a model! call after a write finds the new row",
+		|{}| {
+			note = Note.create!({ title: "first", author: "ann" })?
+			_ = Test.request("/bound/write/${note.id.to_str()}").method("PUT").send!()
+				.assert_ok!()
+				.assert_json!({ before: "first", after: "changed" })
+			Ok({})
+		},
+	)
+
+	a_model_call_after_a_rollback_finds_the_old_row : Test
+	a_model_call_after_a_rollback_finds_the_old_row = Test.new(
+		"a model! call after a rollback finds the old row",
+		|{}| {
+			note = Note.create!({ title: "first", author: "ann" })?
+			_ = Test.request("/bound/rollback/${note.id.to_str()}").method("PUT").send!()
+				.assert_ok!()
+				.assert_json!({ after: "first" })
+			Ok({})
+		},
+	)
 }

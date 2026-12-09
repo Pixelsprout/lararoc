@@ -12,6 +12,9 @@ HostTest := [].{
 	## Checks a table of the test database. `Has` and `Missing` hold the columns as JSON text.
 	assert_database! : Str, DatabaseAssertion => {}
 
+	## Counts each query of the running test from now on. The host checks the count at the end of the test.
+	expects_database_query_count! : U64 => {}
+
 	## Moves the clock of the application of the running test forward, and stops it there.
 	travel! : U64 => {}
 

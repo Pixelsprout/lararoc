@@ -9,6 +9,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 mod args;
 mod auth;
+mod bound;
 mod bridge;
 mod channels;
 mod commands;

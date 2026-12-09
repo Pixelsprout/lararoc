@@ -1,7 +1,6 @@
 import HostRequest
 import Input
 import Laravel
-import Model
 import Row
 import Rule
 
@@ -44,18 +43,31 @@ Request := {
 	input : Request, Str -> Try(Str, [NotFound])
 	input = |request, name| find(request.input, name)
 
-	## Route model binding: the model whose `id` is the route parameter `name`.
+	## Route model binding: the model whose `id` is the route parameter `name`. The request finds
+	## each model once: a second call for the same parameter and model type runs no query, until a
+	## write to the model's table.
 	model! : Request, Str => Try(a, Laravel.Error)
 		where [
 			a.parser_for : Row.Format -> Row.Parser(a),
 			a.table : () -> Str,
 		]
-	model! = |request, name| match request.route(name) {
-		Ok(text) => match I64.from_str(text) {
-			Ok(id) => Model.find_or_fail!(id)
-			Err(_) => Err(Abort(404))
+	model! = |request, name| {
+		A : a
+		match request.route(name) {
+			Ok(text) => match I64.from_str(text) {
+				Ok(id) => {
+					parse = A.parser_for(Row.Format.Cells)
+					columns = Row.probe(parse)
+					rows = HostRequest.model!(name, A.table(), id, columns).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))?
+					match rows.first() {
+						Ok(cells) => Row.read(parse, columns, cells).map_err(|error| message(Row.describe(error)))
+						Err(_) => Err(Abort(404))
+					}
+				}
+				Err(_) => Err(Abort(404))
+			}
+			Err(NotFound) => Err(message("can't find a model: the route has no `${name}` parameter"))
 		}
-		Err(NotFound) => Err(Framework(Laravel.Failure.from_message("can't find a model: the route has no `${name}` parameter")))
 	}
 
 	## Validates the input with the rules of the annotated input type, and reads the validated

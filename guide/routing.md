@@ -241,7 +241,7 @@ show! = |request| {
 - If no row has that `id`, the request gets 404.
 - If the route has no parameter with that name, the request gets a 500 that names the parameter.
 
-The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings are not supported. A second `model!` call for the same parameter queries the database again. The [models documentation](models.md) describes how a model states its table.
+The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings are not supported. The request keeps the row it finds, so a second `model!` call for the same parameter runs no query. A write to the table, such as `note.update!`, drops the kept row, so a later call finds the new one. The [models documentation](models.md) describes how a model states its table.
 
 <a name="fallback-routes"></a>
 ## Fallback Routes
