@@ -5,6 +5,7 @@ import pf.Redirect
 import pf.Response
 import pf.Route
 import pf.Session
+import ../http/handlers/Bindings as Bindings
 import ../http/handlers/Forms as Forms
 import ../http/handlers/InputTypes as InputTypes
 import ../http/handlers/Items as Items
@@ -88,6 +89,9 @@ Web := [].{
 			Route.get("/notes/paged/{per_page}", Notes.paged!),
 			Route.get("/notes/{note}", Notes.show!),
 			Route.get("/things/{thing}", Notes.thing!),
+			Route.get("/bound/twice/{note}", Bindings.twice!),
+			Route.put("/bound/write/{note}", Bindings.write!),
+			Route.put("/bound/rollback/{note}", Bindings.rollback!),
 			Route.get("/note-or-404", |_request| {
 				note = Note.find_or_fail!(1)?
 				Ok(Response.json({ title: note.title() }))

@@ -83,6 +83,11 @@ pub extern "C" fn roc_test_assert_database(table: RocStr, assertion: HostTestDat
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn roc_test_expects_database_query_count(count: u64) {
+    crate::testing::expect_query_count(count);
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn roc_test_travel(seconds: u64) {
     crate::testing::travel(seconds);
 }

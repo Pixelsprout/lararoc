@@ -7,6 +7,7 @@
     - [assert_database_has!](#assert-database-has)
     - [assert_database_missing!](#assert-database-missing)
     - [assert_database_count!](#assert-database-count)
+    - [expects_database_query_count!](#expects-database-query-count)
     - [Matching Column Values](#matching-column-values)
 - [Time Travel](#time-travel)
 - [Transactions in Tests](#transactions-in-tests)
@@ -89,6 +90,23 @@ Test.assert_database_missing!("notes", { id: note.id })
 ```roc
 Test.assert_database_count!("notes", 0)
 ```
+
+<a name="expects-database-query-count"></a>
+### expects_database_query_count!
+
+`Test.expects_database_query_count!(count)` counts every database query from the call to the end of the test, and the test fails if the count differs. Call it after the factories, so it counts only what the requests do:
+
+```roc
+user = User.factory().create!()?
+note = Note.factory_for(user).create!()?
+Test.expects_database_query_count!(4)
+_ = Test.put("/notes/${note.id.to_str()}")
+	.acting_as(user)
+	.form({ title: "Renamed", body: "New body" })
+	.send!()
+```
+
+The count includes every query that the framework runs for a request. Here the route validates an [input type](validation.md#authorizing-the-input) whose `authorize!` finds the note, and then the handler finds it again. So the four queries are the guard loading the user, `request.model!` finding the note once for both calls, and `note.update!` writing the row and reading it back.
 
 <a name="matching-column-values"></a>
 ### Matching Column Values

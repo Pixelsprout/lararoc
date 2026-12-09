@@ -183,7 +183,7 @@ UpdateNote := { title : Str, body : Nullable(Str) }.{
 
 Keep the annotation on `authorize!`. Without it, Roc infers a pure function from the body, and an `authorize!` that calls an effect such as `request.model!` fails to compile.
 
-The handler then finds the note a second time to update it. That is a second query, but the handler reads in order: validate, then find, then write:
+The handler then calls `request.model!` again to update the note. The request kept the row that `authorize!` found, so this call runs no query, and the handler still reads in order: validate, then find, then write:
 
 ```roc
 update! : Request => Try(Redirect, Laravel.Error)

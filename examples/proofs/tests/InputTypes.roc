@@ -11,6 +11,7 @@ InputTypes := [].{
 		an_input_type_reads_its_validated_fields,
 		a_deny_from_authorize_comes_before_the_rules,
 		a_guest_gets_401_before_the_rules,
+		authorize_and_the_handler_find_the_note_once,
 	]
 
 	an_input_type_reads_its_validated_fields : Test
@@ -41,6 +42,17 @@ InputTypes := [].{
 			.assert_status!(422)
 			.assert_json!({ errors: { title: ["The title field is required."] } })
 		_ = put_json!(path, "{\"title\":\"Ann's list\"}", ann)
+			.assert_ok!()
+			.assert_json!({ title: "Ann's list" })
+		Ok({})
+	})
+
+	authorize_and_the_handler_find_the_note_once : Test
+	authorize_and_the_handler_find_the_note_once = Test.new("authorize! and the handler find the note with one query", |{}| {
+		ann = user!("ann@example.com")?
+		note = Note.create!({ title: "Ann's", author: "ann@example.com" })?
+		Test.expects_database_query_count!(4)
+		_ = put_json!("/input/notes/${note.id.to_str()}", "{\"title\":\"Ann's list\"}", ann)
 			.assert_ok!()
 			.assert_json!({ title: "Ann's list" })
 		Ok({})

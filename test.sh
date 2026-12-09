@@ -145,11 +145,12 @@ fi
 step "a failed database assertion records a failure and the test goes on"
 output=$(APP_ENV=testing roc BadDatabaseAssertion.roc test 2>&1); code=$?
 if [ "$code" = 1 ]; then echo "ok: exits 1"; else fail "BadDatabaseAssertion exit $code"; fi
-expect "three failed tests" -F "$output" 'Tests: 3 failed, 0 passed, 3 total'
+expect "four failed tests" -F "$output" 'Tests: 4 failed, 0 passed, 4 total'
 expect "has with another email" -F "$output" 'expected the `users` table to have a row matching {"email":"other@example.com"}, but its only row is:'
 expect "missing with a present row" -F "$output" 'expected the `users` table to have no row matching {"email":'
 expect "the first failed count" -F "$output" 'expected the `users` table to have 5 rows, but it has 0 rows'
 expect "the count after the failure" -F "$output" 'expected the `users` table to have 6 rows, but it has 1 row'
+expect "the query count" -F "$output" 'expected 1 database query, but 2 ran'
 if printf '%s\n' "$output" | grep -q 'src/testing.rs'; then fail "a failure names a host line"; printf '%s\n' "$output"; else echo "ok: no host line"; fi
 
 step "a failed response assertion records a failure and the chain goes on"
