@@ -1,7 +1,3 @@
----
-status: proposed
----
-
 # An app rule is a pure function in the rule set, and Roc runs it
 
 The notes app needs a rule that no `Rule` tag states, such as "a title must not be all capitals". An app rule is a pure function in the rule set, as a Laravel closure rule: `{ title: [Required, String, Max(255), Rule.custom(not_shouting)] }`. The function gets the value of its field as text and returns `Err` with the message, such as `Err("The :attribute must not be all capitals.")`. Roc runs each app rule in `validate!`, before it calls the host. The host gets only a failed app rule, in its place in the field's rules, and a `laravel-rust` custom rule rejects the field with the message. We chose the rule set because input types that share `rules` then share their app rules, and the handler calls nothing more. We chose to run the function in Roc because a Roc function cannot cross to the host. We chose to send the failure in its place because the framework then gives every message of a field in one response, in Laravel's order, and fills `:attribute`. We chose the name `custom` because `laravel-rust` names the same idea `Rule::custom`, and fidelity rule 3 keeps the framework's name.

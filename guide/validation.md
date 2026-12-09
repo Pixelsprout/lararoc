@@ -16,6 +16,7 @@
     - [Field Types](#field-types)
 - [Old Input](#old-input)
 - [Available Validation Rules](#available-validation-rules)
+- [App Rules](#app-rules)
 - [Rule Set Mistakes](#rule-set-mistakes)
 
 <a name="introduction"></a>
@@ -260,7 +261,7 @@ An Inertia form keeps what the visitor typed across the redirect, so the page do
 <a name="available-validation-rules"></a>
 ## Available Validation Rules
 
-`Rule` is a closed tag union. Each tag maps to one Laravel rule:
+`Rule` is a closed tag union. Each tag is a built-in rule and maps to one Laravel rule:
 
 | Tag | Laravel rule | Meaning |
 | --- | --- | --- |
@@ -287,6 +288,48 @@ form = request.validate_with!({
 ```
 
 Nested fields, wildcard paths such as `items.*`, custom messages, attribute names, named error bags, and the other Laravel rules aren't supported yet.
+
+<a name="app-rules"></a>
+## App Rules
+
+When no built-in rule checks what you need, write an app rule: a function of the field's value that you add to the rule set with `Rule.custom`. The notes app's `StoreNote` uses one to keep note titles from being all capitals:
+
+```roc
+import pf.Rule
+
+rules = || { title: [Required, String, Max(255), Rule.custom(not_shouting)], body: [Nullable, String] }
+
+not_shouting : Str -> Try({}, Str)
+not_shouting = |title|
+	if title == title.with_ascii_uppercased() and title != title.with_ascii_lowercased() {
+		Err("The :attribute must not be all capitals.")
+	} else {
+		Ok({})
+	}
+```
+
+The function accepts the field's value as text and returns `Err` with the message when the value fails. `:attribute` in the message becomes the field name, as it does in a built-in rule's message. Because the rule is part of the rule set, `validate!` runs it for you, so the handler doesn't change, and `UpdateNote` gets it through `rules = StoreNote.rules`.
+
+The message of an app rule takes its place among the field's other messages, in the order of the rule list. So a title of 256 capitals gets both messages in one response:
+
+```json
+{
+    "message": "The title field must not be greater than 255 characters. (and 1 more error)",
+    "errors": {
+        "title": [
+            "The title field must not be greater than 255 characters.",
+            "The title must not be all capitals."
+        ]
+    }
+}
+```
+
+An app rule has these limits:
+
+- It reads the same input as the built-in rules, after the [`global` middleware](requests.md#input-trimming-and-normalization) trims it and turns an empty value into `null`. So it doesn't run when the field is missing or empty, and `Required` decides whether that's an error.
+- It receives a number as text, such as `"7"`, so parse it before you compare it.
+- It sees only its own field, so a rule that compares two fields isn't supported yet.
+- It's a pure function, so it can't query the database. Use `Unique` to check a value against a table.
 
 <a name="rule-set-mistakes"></a>
 ## Rule Set Mistakes

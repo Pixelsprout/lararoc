@@ -86,9 +86,9 @@ Request := {
 			rules.encoder_for : Rule.Format -> Rule.Encoder(rules),
 			form.parser_for : Input.Format -> Input.Parser(form),
 		]
-	validate_with! = |_request, rules| {
+	validate_with! = |request, rules| {
 		Form : form
-		rule_set = Rule.encode(rules).map_err(|text| message("can't validate: ${text}"))?
+		rule_set = Rule.encode(rules, |name| request.input(name)).map_err(|text| message("can't validate: ${text}"))?
 		fields = HostRequest.validate!(rule_set.text).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))?
 		Input.read(Form.parser_for(Input.Format.Fields), rule_set.fields, fields).map_err(|error| message(Input.describe(error)))
 	}

@@ -1,7 +1,7 @@
 //! `Request.validate!`. The rule set of `Rule.encode` becomes a `laravel-rust` `Rules`, which runs
 //! on the transformed input of the request. Plain Rust values only; no Roc type.
 
-use laravel::validation::{DatabaseRules, Rule, Rules};
+use laravel::validation::{DatabaseRules, Field, Rule, RuleError, Rules, ValidationRule};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 
@@ -29,6 +29,7 @@ pub async fn validate(rule_set: &str, input: &Map<String, Value>) -> laravel::Re
                 "email" => list.push(Rule::email()),
                 "confirmed" => list.push(Rule::confirmed()),
                 "nullable" => rules = rules.nullable(field.clone()),
+                "fail" => list.push(Rule::custom(Failed(argument.to_owned()))),
                 // No numeric rule exists yet, so `max` and `min` measure a string.
                 "max" => list.push(Rule::max_length(length(text, argument)?)),
                 "min" => list.push(Rule::min_length(length(text, argument)?)),
@@ -58,6 +59,15 @@ pub async fn validate(rule_set: &str, input: &Map<String, Value>) -> laravel::Re
     Ok(validated)
 }
 
+/// An app rule that failed in Roc. `reject` fills `:attribute`, as in a built-in message.
+struct Failed(String);
+
+impl ValidationRule for Failed {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        Err(field.reject(self.0.as_str()))
+    }
+}
+
 fn length(text: &str, argument: &str) -> laravel::Result<usize> {
     argument.parse().map_err(|_| laravel::Error::msg(format!("the rule {text} has no whole number")))
 }
@@ -75,4 +85,30 @@ fn cell(field: &str, value: &Value) -> laravel::Result<Cell> {
             return Err(laravel::Error::msg(format!("validate! can't read the field {field}: it holds a list or an object")));
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use laravel::validation::InvalidInput;
+    use serde_json::{Value, json};
+
+    /// The messages of `title` when `validate` fails. Messages need an application scope.
+    fn title_errors(rule_set: &str, input: Value) -> Vec<String> {
+        let Value::Object(input) = input else { panic!("the input is not an object") };
+        let dir = crate::test_support::TempDir::new("validation");
+        let application = laravel::Application::configure().for_testing(dir.path()).create();
+        let failed = crate::test_support::runtime()
+            .block_on(application.scope(async || Ok::<_, laravel::Error>(super::validate(rule_set, &input).await.unwrap_err())))
+            .unwrap();
+        failed.downcast_ref::<InvalidInput>().expect("an InvalidInput").errors()["title"].clone()
+    }
+
+    #[test]
+    fn a_failed_app_rule_follows_a_failed_max_and_names_the_field() {
+        let rule_set = r#"[{"field":"title","rules":["required","max:3","fail:The :attribute must not be all capitals."]}]"#;
+        assert_eq!(
+            title_errors(rule_set, json!({ "title": "ABCD" })),
+            ["The title field must not be greater than 3 characters.", "The title must not be all capitals."],
+        );
+    }
 }
