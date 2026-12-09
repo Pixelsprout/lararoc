@@ -29,13 +29,24 @@ A migration cannot insert or change rows. Use the [seeder](seeding.md) or a [com
 <a name="generating-migrations"></a>
 ## Generating Migrations
 
-Create each migration by hand in `database/migrations`. The file name is `M`, then the migration name, then `.roc`. The migration name starts with a timestamp:
+Use the `make:migration` command to generate a migration. It writes the file to `database/migrations` and registers it in `Migrations.roc`, so the migration runs on the next `migrate`:
+
+```shell
+roc main.roc make:migration create_flights_table
+```
+
+The command guesses the table from the migration name. A name like `create_flights_table` or `create_flights` starts a `Schema.create("flights", ..)` with an `id` and timestamps. A name like `add_destination_to_flights_table` starts a `Schema.table("flights", [])`, taking the table after the last `_to_`, `_from_` or `_in_`. If it cannot guess a table, the migration starts empty. You can also name the table yourself:
+
+```shell
+roc main.roc make:migration create_flights_table --create=flights
+roc main.roc make:migration add_destination_to_flights_table --table=flights
+```
+
+The file name is `M`, then the migration name, then `.roc`, and the migration name starts with the current UTC time. The module name is the file name. Roc cannot read a module name, so the migration holds its name a second time, as a string, without the `M`. Once you fill in the columns, a migration looks like this:
 
 ```text
 database/migrations/M2026_12_06_000000_create_notes_table.roc
 ```
-
-The module name is the file name. Roc cannot read a module name, so the migration holds its name a second time, as a string, without the `M`:
 
 ```roc
 import pf.Migration
@@ -56,13 +67,10 @@ M2026_12_06_000000_create_notes_table := [].{
 }
 ```
 
-> [!NOTE]
-> `roc main.roc make:migration` does not write a Roc file. It prints how to add a Roc migration and exits with an error.
-
 <a name="registering-migrations"></a>
 ### Registering Migrations
 
-`database/migrations/Migrations.roc` lists every migration in `all`:
+`database/migrations/Migrations.roc` lists every migration in `all`. `make:migration` adds the `import` line and the entry at the end of `all` for you:
 
 ```roc
 import pf.Migration
@@ -87,7 +95,7 @@ migrations: Migrations.all,
 ```
 
 > [!WARNING]
-> A migration that is not in `all` does not run, and no check finds it. Add each new migration to the list.
+> A migration that is not in `all` does not run, and no check finds it. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration` entries, `make:migration` still writes the file but leaves the list alone. It prints the two lines for you to add instead.
 
 The Application check reports a migration with an empty name and two migrations with the same name. It names each one by its position, such as `migration 1` and `migration 3`. An application can have at most 1,024 migrations.
 

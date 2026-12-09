@@ -241,11 +241,30 @@ if [ "$(sqlite3 "$MIGRATE_DIR/database.sqlite" .schema)" = "$(cat "$ROOT/tests/m
 sqlite3 "$MIGRATE_DIR/database.sqlite" "insert into cache (key, value, expiration) values ('k', 'v', 0)"
 expect "migrate:fresh runs 3" -G "$(migrate migrate:fresh)" "3 migrations ran"
 if [ "$(sqlite3 "$MIGRATE_DIR/database.sqlite" "select count(*) from cache")" = 0 ]; then echo "ok: fresh tables"; else fail "fresh tables"; fi
-step "migrations: commands that a Roc app cannot use"
-if migrate make:migration create_posts_table >/dev/null; then fail "make:migration exit code"; else echo "ok: make:migration exits 1"; fi
+step "migrations: a command that a Roc app cannot use"
 if migrate schema:dump --prune --path "$MIGRATE_DIR/schema.sql" >/dev/null; then fail "schema:dump --prune exit code"; else echo "ok: schema:dump --prune exits 1"; fi
 expect "schema:dump works" -G "$(migrate schema:dump --path "$MIGRATE_DIR/schema.sql")" "dumped"
 rm -rf "$MIGRATE_DIR"
+
+# A copy of the example-app next to it, so `../../platform/main.roc` still resolves. The dot keeps
+# it out of `examples/*/`.
+step "migrations: make:migration writes and registers a migration that runs"
+MAKE_DIR=$(mktemp -d "$ROOT/examples/.make-migration.XXXXXX")
+cp -R "$ROOT/examples/example-app/." "$MAKE_DIR"
+cd "$MAKE_DIR"
+make_migration() {
+	APP_ENV=local DB_CONNECTION=sqlite DATABASE_URL="sqlite://$MAKE_DIR/database.sqlite?mode=rwc" roc main.roc "$@" 2>&1
+}
+expect "create_posts_table" -G "$(make_migration make:migration create_posts_table)" "Migration created at .database/migrations/M[0-9_]*_create_posts_table.roc"
+# The framework runs migrations in name order, so the second one needs a later timestamp.
+sleep 1
+expect "add_slug_to_posts_table" -G "$(make_migration make:migration add_slug_to_posts_table)" "Migration created at .database/migrations/M[0-9_]*_add_slug_to_posts_table.roc"
+expect "registered" -G "$(grep -c '_posts_table.migration,' database/migrations/Migrations.roc)" "^2$"
+roc check main.roc >/dev/null 2>&1 || fail "roc check after make:migration"
+expect "the new migrations run" -G "$(make_migration migrate)" "5 migrations ran"
+expect "posts table" -G "$(sqlite3 "$MAKE_DIR/database.sqlite" .schema)" 'CREATE TABLE .posts. (.id. integer primary key'
+cd "$ROOT"
+rm -rf "$MAKE_DIR"
 
 cd "$ROOT/examples/example-app"
 SEED_DIR=$(mktemp -d)
