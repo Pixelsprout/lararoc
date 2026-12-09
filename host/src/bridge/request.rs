@@ -1,12 +1,35 @@
 use std::mem::ManuallyDrop;
 
-use super::database::cell_to_roc;
-use super::{list_to_roc, roc_str, take_str, try_to_roc};
+use super::database::{cell_to_roc, columns_from_roc, row_to_roc};
+use super::{list_to_roc, roc_host, roc_str, take_str, try_to_roc};
 use crate::roc_platform_abi::{
-    AnonStruct5e2097072e24e0ff as RocField, HostRequestValidateResult, HostRequestValidateResultPayload,
-    HostRequestValidateResultTag, RocStr,
+    self as abi, AnonStruct5e2097072e24e0ff as RocField, HostDbFirstArg2, HostRequestModelResult,
+    HostRequestModelResultPayload, HostRequestModelResultTag, HostRequestValidateResult, HostRequestValidateResultPayload,
+    HostRequestValidateResultTag, RocList, RocStr,
 };
-use crate::{context, validation};
+use crate::{bound, context, validation};
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_request_model(
+    parameter: RocStr,
+    table: RocStr,
+    id: i64,
+    columns: RocList<HostDbFirstArg2>,
+) -> HostRequestModelResult {
+    let (parameter, table) = (take_str(parameter), take_str(table));
+    let rust_columns = columns_from_roc(&columns);
+    unsafe { abi::decref_list_of_anon_struct6ff20c899bbc9eab(columns, roc_host()) };
+    try_to_roc!(
+        context::block_on(bound::find(parameter, table, id, rust_columns)),
+        HostRequestModelResult,
+        HostRequestModelResultPayload,
+        HostRequestModelResultTag,
+        |row| {
+            let rows: Vec<_> = row.into_iter().map(row_to_roc).collect();
+            ManuallyDrop::new(list_to_roc(&rows))
+        }
+    )
+}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn roc_request_validate(rule_set: RocStr) -> HostRequestValidateResult {

@@ -28,5 +28,10 @@ application = Application.{
 			Test.assert_database_count!("users", 6)
 			Ok({})
 		}),
+		Test.new("a query count that differs", |{}| {
+			Test.expects_database_query_count!(1)
+			_ = User.factory().create!()?
+			Ok({})
+		}),
 	],
 }

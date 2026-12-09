@@ -44,7 +44,9 @@ Request := {
 	input : Request, Str -> Try(Str, [NotFound])
 	input = |request, name| find(request.input, name)
 
-	## Route model binding: the model whose `id` is the route parameter `name`.
+	## Route model binding: the model whose `id` is the route parameter `name`. The request finds
+	## each model once: a second call for the same parameter and model type runs no query, until a
+	## write to the model's table.
 	model! : Request, Str => Try(a, Laravel.Error)
 		where [
 			a.parser_for : Row.Format -> Row.Parser(a),
@@ -52,10 +54,13 @@ Request := {
 		]
 	model! = |request, name| match request.route(name) {
 		Ok(text) => match I64.from_str(text) {
-			Ok(id) => Model.find_or_fail!(id)
+			Ok(id) => match Model.bound!(name, id)? {
+				Ok(model) => Ok(model)
+				Err(NotFound) => Err(Abort(404))
+			}
 			Err(_) => Err(Abort(404))
 		}
-		Err(NotFound) => Err(Framework(Laravel.Failure.from_message("can't find a model: the route has no `${name}` parameter")))
+		Err(NotFound) => Err(message("can't find a model: the route has no `${name}` parameter"))
 	}
 
 	## Validates the input with the rules of the annotated input type, and reads the validated

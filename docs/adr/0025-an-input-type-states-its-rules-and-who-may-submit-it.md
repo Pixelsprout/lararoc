@@ -14,7 +14,7 @@ The notes app validates the same note form in `store!` and `update!`, and `updat
 
 - The input type's `authorize!` runs before the rules. A deny gives 403 and not validation errors, as in Laravel and Laravel Go. A guest that `Auth.id!` refuses gives the unauthenticated response.
 - Each of the three Laravel Rust settings is one body of the input type's `authorize!`: `Ok({})` for anyone, `Auth.id!().map_ok(|_| {})` for a logged-in user, and `request.model!` with `Auth.authorize!` for a policy.
-- An input type that authorizes with a policy finds its model in its `authorize!`. The handler then finds the model again. ADR 0023 accepts this second query.
+- An input type that authorizes with a policy finds its model in its `authorize!`. The handler then calls `request.model!` again and gets the same row with no query (ADR 0027).
 - The input type needs the `parser_for : _` line, as a model does. Without it, `validate!` fails to compile with a message that names `parser_for`.
 - An input type's `authorize!` that calls an effect, such as `request.model!`, needs its annotation. Without it, the compiler infers a pure function and rejects the effect. The docs teach the annotation on every `authorize!`.
 - A missing `rules` or `authorize!` method is a compile error at the `validate!` call.

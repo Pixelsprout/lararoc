@@ -123,6 +123,11 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 	assert_database_count! : Str, U64 => {}
 	assert_database_count! = |table, count| HostTest.assert_database!(table, Count(count))
 
+	## Counts each database query from this call to the end of the test, and records a failure
+	## when the count differs, as Laravel `expectsDatabaseQueryCount` does.
+	expects_database_query_count! : U64 => {}
+	expects_database_query_count! = |count| HostTest.expects_database_query_count!(count)
+
 	## Moves the clock of the application forward and stops it there until the test ends.
 	## `Timestamp.now!` and the timestamps of a create read this clock.
 	travel! : [Seconds(U64), Minutes(U64), Hours(U64), Days(U64)] => {}

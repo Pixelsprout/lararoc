@@ -3,7 +3,7 @@
 use laravel::db::{self, AnyRow, Expr, IntoExpr, Values, col};
 use laravel::time::Timestamp;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     BigInteger,
     Text,
@@ -200,11 +200,13 @@ fn stamped(pairs: Vec<Pair>, columns: &[Column], stamps: &[&str]) -> laravel::Re
 /// order, a limit, or an offset.
 pub async fn update(chain: Chain, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<u64> {
     let values = stamped(pairs, &columns, &["updated_at"])?;
-    builder(chain)?.update(values).await
+    let table = chain.table.clone();
+    crate::bound::write(&table, builder(chain)?.update(values)).await
 }
 
 pub async fn delete(chain: Chain) -> laravel::Result<u64> {
-    builder(chain)?.delete().await
+    let table = chain.table.clone();
+    crate::bound::write(&table, builder(chain)?.delete()).await
 }
 
 /// Updates the row with the id and reads it back. A row that is gone is an error.
@@ -229,7 +231,7 @@ pub async fn update_row(table: String, id: i64, pairs: Vec<Pair>, columns: Vec<C
 
 pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> laravel::Result<Vec<Cell>> {
     let values = stamped(pairs, &columns, &["created_at", "updated_at"])?;
-    let id = db::table(table.clone()).insert_get_id(values, "id").await?;
+    let id = crate::bound::write(&table, db::table(table.clone()).insert_get_id(values, "id")).await?;
     first(table, vec![("id".into(), Cell::BigInteger(id))], columns)
         .await?
         .ok_or_else(|| laravel::abort_with(500, "the new row is absent"))
@@ -238,32 +240,7 @@ pub async fn create(table: String, pairs: Vec<Pair>, columns: Vec<Column>) -> la
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// The time of the application clock in `with_notes`.
-    const NOW_SECONDS: i64 = 1_900_000_000;
-
-    /// Runs `body` in an application on a new sqlite file with four notes.
-    fn with_notes(name: &str, body: impl AsyncFnOnce() -> laravel::Result<()>) {
-        let dir = crate::test_support::TempDir::new(&format!("query-{name}"));
-        let url = format!("sqlite://{}?mode=rwc", dir.path().join("database.sqlite").display());
-        let application = laravel::Application::configure()
-            .for_testing(dir.path())
-            .with_envs([("DB_CONNECTION", "sqlite"), ("DATABASE_URL", url.as_str())])
-            .create();
-        application.travel_to(Timestamp::from_second(NOW_SECONDS).unwrap());
-        crate::test_support::runtime()
-            .block_on(application.scope(async || {
-                db::query!("CREATE TABLE notes (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, votes INTEGER NOT NULL, body TEXT, updated_at DATETIME)")
-                    .statement()
-                    .await?;
-                for (title, votes, body) in [("a", 1, Some("x")), ("b", 2, None), ("c", 3, Some("y")), ("d", 4, None)] {
-                    let values = Values::new().set("title", title).set("votes", votes as i64).set("body", body);
-                    db::table("notes").insert_get_id(values, "id").await?;
-                }
-                body().await
-            }))
-            .unwrap();
-    }
+    use crate::test_support::{NOW_SECONDS, with_notes};
 
     fn chain(conditions: Vec<(&str, Operator)>, orders: Vec<(&str, bool)>, limit: Option<u64>, offset: u64) -> Chain {
         Chain {

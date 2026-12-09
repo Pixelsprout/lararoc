@@ -15,5 +15,5 @@ The notes app finds the note that `/notes/{note}` names in four handlers. `larav
 - A key that is not an `I64`, such as `/notes/abc`, gives `Abort(404)`. A key that finds no row gives `Abort(404)`. Both match `laravel-rust`.
 - A route with no parameter of that name gives `Framework(failure)` that names the parameter, so a typo is a 500 and not a silent 404, as in `laravel-rust`.
 - The key is the `id` column only (ADR 0010). `{post:slug}`, scoped child bindings, and a model that overrides how it is found do not exist.
-- A second `model!` call for the same parameter queries again. `laravel-rust` finds each record once per request.
+- ADR 0027 replaces this consequence. The request keeps each bound row until a write to its table, so a second `model!` call for the same parameter runs no query.
 - If the compiler can infer the type from a later line, such as `Auth.authorize!(NotePolicy.view, note)`, the annotation line can go. The docs still teach it.

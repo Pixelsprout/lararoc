@@ -6,8 +6,8 @@ use std::cell::Cell;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::process::ExitCode;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use laravel::Application;
@@ -27,6 +27,8 @@ struct Running {
     application: Application,
     responses: Vec<Slot>,
     failures: Vec<String>,
+    /// Each expected count of `Test.expects_database_query_count!`, and the queries since its call.
+    query_counts: Vec<(u64, Arc<AtomicU64>)>,
 }
 
 static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
@@ -145,20 +147,31 @@ fn run_one(runtime: &Runtime, base: &Path, description: &AppDescription, index: 
     };
     laravel::testing::__seed_test(&application, name);
     crate::fake_values::seed(name);
-    *running() = Some(Running { application: application.clone(), responses: Vec::new(), failures: Vec::new() });
+    *running() = Some(Running {
+        application: application.clone(),
+        responses: Vec::new(),
+        failures: Vec::new(),
+        query_counts: Vec::new(),
+    });
 
     // `scope` boots the application, which borrows and migrates the test database, and may panic.
     let reply = quietly(|| {
         runtime.block_on(application.scope(async || context::enter(move || bridge::testing::run_test(index)).await))
     });
 
-    let Running { responses, mut failures, .. } = running().take().expect("the running test is gone");
+    let Running { responses, mut failures, query_counts, .. } = running().take().expect("the running test is gone");
     match reply {
         Ok(Ok(Reply::Done)) => {}
         Ok(Ok(Reply::Abort(status))) => failures.push(format!("the body returned Err(Abort({status}))")),
         Ok(Ok(reply)) => failures.push(format!("the body returned Err: {}", reply.into_error())),
         Ok(Err(error)) => failures.push(format!("the test did not run: {error}")),
         Err(message) => failures.push(format!("the test panicked: {message}")),
+    }
+    for (expected, count) in query_counts {
+        let ran = count.load(Relaxed);
+        if ran != expected {
+            failures.push(format!("expected {expected} database {}, but {ran} ran", if expected == 1 { "query" } else { "queries" }));
+        }
     }
     for slot in responses.iter().filter(|slot| !slot.read && slot.response.status().is_server_error()) {
         failures.push(format!(
@@ -480,6 +493,24 @@ pub fn assert_database(table: String, assertion: DatabaseAssertion) {
     if let Err(message) = checked {
         record(without_location(message));
     }
+}
+
+/// `Test.expects_database_query_count!`. Each call counts on its own, as in Laravel.
+pub fn expect_query_count(expected: u64) {
+    match context::block_on(async { Ok(count_queries()) }) {
+        Ok(count) => running().as_mut().expect("no test is running").query_counts.push((expected, count)),
+        Err(error) => record(format!("Test.expects_database_query_count!: {error}")),
+    }
+}
+
+/// The number of queries from this call to the end of the application. Must run in a Laravel context.
+pub fn count_queries() -> Arc<AtomicU64> {
+    let count = Arc::new(AtomicU64::new(0));
+    let counted = Arc::clone(&count);
+    laravel::db::manager().listen(move |_| {
+        counted.fetch_add(1, Relaxed);
+    });
+    count
 }
 
 /// `Test.travel!`. The clock stays at the new time until the application of the test drops.
