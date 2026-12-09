@@ -8,6 +8,9 @@
     - [Redirecting Guests](#redirecting-guests)
     - [Redirecting Logged-In Users](#redirecting-logged-in-users)
     - [The Login and Home Pages](#the-login-and-home-pages)
+- [Authenticating API Requests](#authenticating-api-requests)
+    - [The Token Guard](#the-token-guard)
+    - [Protecting API Routes](#protecting-api-routes)
 - [Retrieving the Logged-In User](#retrieving-the-logged-in-user)
     - [The User ID](#the-user-id)
     - [The User Model](#the-user-model)
@@ -27,7 +30,7 @@
 
 An application has one session guard. The session guard finds the logged-in user of a request from the session, as Laravel's `web` guard does. You declare the guard in `main.roc` and name the model that holds your users.
 
-The `Auth` module holds the guard effects: `Auth.attempt!`, `Auth.login!`, `Auth.logout!`, `Auth.id!`, and `Auth.user!`. The route middleware `Authenticate` and `RedirectIfAuthenticated` keep guests and logged-in users on the correct pages. The notes app follows the Laravel Breeze shape: a `Register` handler, an `AuthenticatedSession` handler, and an `Authenticate` route group.
+The `Auth` module holds the guard effects: `Auth.attempt!`, `Auth.login!`, `Auth.logout!`, `Auth.id!`, and `Auth.user!`. The route middleware `Authenticate` and `RedirectIfAuthenticated` keep guests and logged-in users on the correct pages. An `api` route has no session, so it finds its user with a [token guard](#authenticating-api-requests) instead. The notes app follows the Laravel Breeze shape: a `Register` handler, an `AuthenticatedSession` handler, and an `Authenticate` route group.
 
 > [!NOTE]
 > `Auth.check!`, `Hash.check!`, remember me, a login throttle, password reset, and email verification are not supported yet.
@@ -119,7 +122,7 @@ Route.group([Authenticate], [
 
 For a `GET` request, `Authenticate` keeps the URL that the guest asked for in the session. After a login, `Redirect.intended` sends the user back to it.
 
-`Authenticate` needs the session, so it works only on a route in the `web` group. The application check reports an `api` route with `Authenticate`. The [middleware documentation](middleware.md) describes the route middleware.
+`Authenticate` needs the session, so it works only on a route in the `web` group. The application check reports an `api` route with `Authenticate`, and an `api` route uses [`AuthenticateToken`](#protecting-api-routes) instead. The [middleware documentation](middleware.md) describes the route middleware.
 
 <a name="redirecting-logged-in-users"></a>
 ### Redirecting Logged-In Users
@@ -147,6 +150,81 @@ The host finds the login page and the home page by route name. You write no othe
 | `home` | Used when no route has the name `dashboard`. |
 
 The application check reports a route named `login`, `dashboard`, or `home` that is not a `GET` or `ANY` route. If no route has the name `login`, a guest gets 401 and no redirect.
+
+<a name="authenticating-api-requests"></a>
+## Authenticating API Requests
+
+A mobile app, a CLI, or another service can't log in through a session, because an `api` route has none. It sends a token with each request instead, and a token guard finds the user from that token.
+
+<a name="the-token-guard"></a>
+### The Token Guard
+
+The token guard is a function that you write, like the closure that Laravel's `Auth::viaRequest` takes. It reads the request and returns the ID of the user, or `Err(Guest)` when the request names no user. The proofs app keeps its tokens in an `api_tokens` table, and puts the guard on the token model:
+
+```roc
+ApiToken := {
+	id : I64,
+	user_id : I64,
+	token : Str,
+	created_at : Timestamp,
+	updated_at : Timestamp,
+}.{
+	parser_for : _
+	table = || "api_tokens"
+
+	Fillable : { user_id : I64, token : Str }
+
+	create! : Model.Create(ApiToken, Fillable)
+	create! = Model.create!
+
+	first_where! : Model.FirstWhere(ApiToken, _)
+	first_where! = Model.first_where!
+
+	user! : Auth.TokenUser
+	user! = |request| match request.bearer_token() {
+		Ok(token) => match first_where!({ token: token })? {
+			Ok(found) => Ok(Ok(found.user_id))
+			Err(NotFound) => Ok(Err(Guest))
+		}
+		Err(NotFound) => Ok(Err(Guest))
+	}
+}
+```
+
+`request.bearer_token()` reads the token of an `Authorization: Bearer <token>` header. The ID must be a row of the session guard's table, so you declare the token guard on the session guard in `main.roc`:
+
+```roc
+auth: Auth.session(User.auth).token(ApiToken.user!),
+```
+
+The host loads the user row by that ID. An ID with no row, such as the ID of a deleted user, counts as a guest. The token guard runs before the request has a user, so an auth effect inside it fails.
+
+> [!NOTE]
+> lararoc has no token table, token creation, or token hashing yet. The proofs app stores the plain token, as Laravel's `token` driver does by default.
+
+<a name="protecting-api-routes"></a>
+### Protecting API Routes
+
+Add the route middleware `AuthenticateToken` to the routes that need a user. It runs the token guard, and needs no session, so it works on an `api` route:
+
+```roc
+Api := [].{
+	routes : List(Route)
+	routes = Route.group([AuthenticateToken], [
+		Route.get("/me", Me.show!),
+		Route.get("/notes", Notes.index!),
+	])
+}
+```
+
+On these routes, `Auth.id!` and `Auth.user!` return the token's user, and `Auth.authorize!` runs a policy for that user. A request with no token, or with a token that finds no user, gets 401. Every request to an `api` route counts as one that expects JSON, so it never goes to the login page. `Auth.login!`, `Auth.logout!`, and `Auth.attempt!` need the session, so they fail on an `api` route.
+
+The application check reports a route with `AuthenticateToken` when the application has no token guard:
+
+```
+The Application has 1 problem.
+- api: GET /api/me has the route middleware AuthenticateToken, and the app has no token guard: add one with Auth.session(...).token(...)
+```
 
 <a name="retrieving-the-logged-in-user"></a>
 ## Retrieving the Logged-In User
@@ -323,3 +401,18 @@ a_user_logs_in = Test.new("a user logs in", |{}| {
 ```
 
 An `acting_as` user is not in the session. To test a logout, log in with a real request and send the logout with `with_cookies_from`. The [HTTP tests documentation](http-tests.md) describes each assertion.
+
+To test a token guard, create a token row and send it with `with_token`, which sets the `Authorization: Bearer` header as Laravel's `withToken` does:
+
+```roc
+a_token_finds_its_user : Test
+a_token_finds_its_user = Test.new("a token finds its user", |{}| {
+	user = User.factory().create!()?
+	_ = ApiToken.create!({ user_id: user.id, token: "secret" })?
+	_ = Test.request("/api/me")
+		.with_token("secret")
+		.send!()
+		.assert_ok!()
+	Ok({})
+})
+```

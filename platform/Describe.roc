@@ -13,7 +13,7 @@ Describe := [].{
 		api: application.routing.api.map(route),
 		guard: match application.auth {
 			NoGuard => { enabled: Bool.False, table: "", columns: [] }
-			Session({ table, columns }) => { enabled: Bool.True, table, columns }
+			Session({ table, columns, .. }) => { enabled: Bool.True, table, columns }
 		},
 		listeners: application.events.map(|listener| listener.name),
 		migrations: application.migrations.map(Migration.describe),

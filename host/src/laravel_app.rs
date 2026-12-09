@@ -44,6 +44,9 @@ pub fn configure(description: AppDescription) -> ApplicationBuilder {
             }
             crate::routing::mark_pages(auth);
         })
+        .with_services(|services| {
+            services.instance(crate::auth::RocTokens);
+        })
         .with_events(move |events, _| crate::events::register(events, listeners))
         .with_middleware(move |config, _| crate::middleware::register(config, middleware))
         .with_routing(move |routing, _| {

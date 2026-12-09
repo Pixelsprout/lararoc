@@ -185,8 +185,12 @@ The one function in an app that fills the database with rows. `db:seed` and `mig
 **Session guard**
 The part of Laravel that knows which user a visitor is, from the session. An app declares one session guard and names the model that holds its users.
 
+**Token guard**
+The function in an app that finds the user of a request from a token that the request carries, such as a bearer token. The route middleware `AuthenticateToken` runs it.
+_Avoid_: request guard (the laravel-rust name for the host part)
+
 **Logged-in user**
-The user that the session guard finds for one request.
+The user that the session guard or the token guard finds for one request.
 _Avoid_: current user, authenticated user
 
 **Guest**

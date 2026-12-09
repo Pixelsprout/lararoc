@@ -70,8 +70,8 @@ Route := {
 	}
 
 	## The route rules of the Application check, across both groups.
-	problems : List(Route), List(Route) -> List(Str)
-	problems = |web, api| {
+	problems : List(Route), List(Route), [TokenGuard, NoTokenGuard] -> List(Str)
+	problems = |web, api, token_guard| {
 		labelled = web.map(|route| { group: "web", prefix: "", route }).concat(api.map(|route| { group: "api", prefix: "/api", route }))
 		var $named = []
 		var $fallbacks = []
@@ -79,9 +79,12 @@ Route := {
 		for item in labelled {
 			label = label_of(item.group, item.prefix, item.route)
 			has_session = item.group == "web" and !item.route.without.contains(StartSession)
-			if !has_session {
-				for tag in item.route.with_middleware {
-					$auth = $auth.append("${label} has the route middleware ${Middleware.route_built_in_name(tag)}, which needs the session of the web group")
+			for tag in item.route.with_middleware {
+				tag_name = Middleware.route_built_in_name(tag)
+				if Middleware.needs_session(tag) and !has_session {
+					$auth = $auth.append("${label} has the route middleware ${tag_name}, which needs the session of the web group")
+				} else if !Middleware.needs_session(tag) and token_guard == NoTokenGuard {
+					$auth = $auth.append("${label} has the route middleware ${tag_name}, and the app has no token guard: add one with Auth.session(...).token(...)")
 				}
 			}
 			match item.route.name {
@@ -186,20 +189,20 @@ expect [
 	Route.fallback(|_request| Laravel.abort(404)),
 ].map(|route| route.method) == ["GET", "POST", "PUT", "PATCH", "DELETE", "ANY", "FALLBACK"]
 
-expect Route.problems([Route.get("/", ok!).name("home"), Route.get("/a", ok!)], [Route.get("/b", ok!).name("b")]) == []
+expect Route.problems([Route.get("/", ok!).name("home"), Route.get("/a", ok!)], [Route.get("/b", ok!).name("b")], NoTokenGuard) == []
 
-expect Route.problems([Route.get("/users", ok!).name("users.index")], [Route.get("/users", ok!).name("users.index")])
+expect Route.problems([Route.get("/users", ok!).name("users.index")], [Route.get("/users", ok!).name("users.index")], NoTokenGuard)
 	== ["web: GET /users and api: GET /api/users both have the name \"users.index\""]
 
-expect Route.problems([Route.fallback(ok!).name("missing")], [])
+expect Route.problems([Route.fallback(ok!).name("missing")], [], NoTokenGuard)
 	== ["web: fallback has the name \"missing\"; a fallback route cannot have a name"]
 
-expect Route.problems([], [Route.get("/", ok!).name("")]) == ["api: GET /api has an empty name"]
+expect Route.problems([], [Route.get("/", ok!).name("")], NoTokenGuard) == ["api: GET /api has an empty name"]
 
-expect Route.problems(List.repeat(Route.get("/", ok!), 1000), List.repeat(Route.get("/", ok!), 25))
+expect Route.problems(List.repeat(Route.get("/", ok!), 1000), List.repeat(Route.get("/", ok!), 25), NoTokenGuard)
 	== ["the app has 1025 routes; the limit is 1024"]
 
-expect Route.problems([Route.post("/a", ok!).name("a"), Route.any("/a", ok!).name("a")], [])
+expect Route.problems([Route.post("/a", ok!).name("a"), Route.any("/a", ok!).name("a")], [], NoTokenGuard)
 	== ["web: POST /a and web: ANY /a both have the name \"a\""]
 
 expect Route.fallback(ok!).without_middleware(PreventRequestForgery).without == [PreventRequestForgery]
@@ -216,16 +219,30 @@ expect Route.group([Authenticate], [Route.get("/", ok!).middleware(RedirectIfAut
 
 expect Route.group([Authenticate, Authenticate], [Route.get("/", ok!)]).map(|route| route.with_middleware) == [[Authenticate]]
 
-expect Route.problems(Route.group([Authenticate], [Route.get("/notes", ok!)]), Route.group([Authenticate], [Route.get("/notes", ok!)]))
+expect Route.problems(Route.group([Authenticate], [Route.get("/notes", ok!)]), Route.group([Authenticate], [Route.get("/notes", ok!)]), NoTokenGuard)
 	== ["api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group"]
 
-expect Route.problems([Route.get("/login", ok!).middleware(RedirectIfAuthenticated).without_middleware(StartSession)], [])
+expect Route.problems([Route.get("/login", ok!).middleware(RedirectIfAuthenticated).without_middleware(StartSession)], [], NoTokenGuard)
 	== ["web: GET /login has the route middleware RedirectIfAuthenticated, which needs the session of the web group"]
 
-expect Route.problems([Route.get("/a", ok!).without_middleware(StartSession), Route.get("/b", ok!).middleware(Authenticate).without_middleware(PreventRequestForgery)], []) == []
+expect Route.problems([Route.get("/a", ok!).without_middleware(StartSession), Route.get("/b", ok!).middleware(Authenticate).without_middleware(PreventRequestForgery)], [], NoTokenGuard) == []
 
-expect Route.problems([Route.post("/login", ok!).name("login"), Route.any("/home", ok!).name("home"), Route.put("/dashboard", ok!).name("dashboard")], [Route.post("/x", ok!).name("x")])
+expect Route.problems([Route.post("/login", ok!).name("login"), Route.any("/home", ok!).name("home"), Route.put("/dashboard", ok!).name("dashboard")], [Route.post("/x", ok!).name("x")], NoTokenGuard)
 	== [
 		"web: POST /login has the name \"login\", so it must be a GET or ANY route",
 		"web: PUT /dashboard has the name \"dashboard\", so it must be a GET or ANY route",
+	]
+
+expect Route.problems([], [Route.get("/notes", ok!).middleware(AuthenticateToken)], TokenGuard) == []
+
+expect Route.problems([Route.get("/a", ok!).middleware(AuthenticateToken)], [Route.get("/notes", ok!).middleware(AuthenticateToken)], NoTokenGuard)
+	== [
+		"web: GET /a has the route middleware AuthenticateToken, and the app has no token guard: add one with Auth.session(...).token(...)",
+		"api: GET /api/notes has the route middleware AuthenticateToken, and the app has no token guard: add one with Auth.session(...).token(...)",
+	]
+
+expect Route.problems([], [Route.get("/notes", ok!).middleware(AuthenticateToken).middleware(Authenticate).middleware(RedirectIfAuthenticated)], TokenGuard)
+	== [
+		"api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group",
+		"api: GET /api/notes has the route middleware RedirectIfAuthenticated, which needs the session of the web group",
 	]

@@ -1,0 +1,5 @@
+The Application has 2 problems.
+- api: GET /api/notes has the route middleware AuthenticateToken, and the
+app has no token guard: add one with Auth.session(...).token(...)
+- api: GET /api/me has the route middleware Authenticate, which needs the
+session of the web group

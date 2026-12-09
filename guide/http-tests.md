@@ -74,6 +74,12 @@ The chain methods of a `Test.Call` are pure. Nothing reaches the application unt
 _ = Test.request("/notes").header("X-Inertia", "true").acting_as(user).send!()
 ```
 
+`.with_token(token)` adds an `Authorization: Bearer` header, for a route that a [token guard](authentication.md#authenticating-api-requests) protects:
+
+```roc
+_ = Test.request("/api/me").with_token("secret").send!()
+```
+
 <a name="request-bodies"></a>
 ### Request Bodies
 

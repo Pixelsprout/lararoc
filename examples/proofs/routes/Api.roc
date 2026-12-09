@@ -1,3 +1,4 @@
+import pf.Auth
 import pf.Config
 import pf.Log
 import pf.Inertia
@@ -6,6 +7,7 @@ import pf.Response
 import pf.Route
 import pf.Session
 import ../config/Proofs as Proofs
+import ../models/User as User
 
 Api := [].{
 	routes : List(Route)
@@ -31,5 +33,13 @@ Api := [].{
 		Route.get("/page", |_request| Ok(Inertia.render("Page", {}))),
 		Route.get("/flash", |_request| Ok(Response.json({}).flash("toast", "never shown"))),
 		Route.get("/required", |_request| Ok(Response.json(Config.get!(Proofs.required)?))),
+		Route.get("/me", |_request| {
+			user : Try(User, [Guest])
+			user = Auth.user!()?
+			match user {
+				Ok(found) => Ok(Response.json({ id: Auth.id!()?, name: found.name }))
+				Err(Guest) => Err(Abort(401))
+			}
+		}).middleware(AuthenticateToken),
 	]
 }

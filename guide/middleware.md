@@ -9,6 +9,7 @@
     - [Excluding Middleware](#excluding-middleware)
 - [Route Middleware](#route-middleware)
     - [Authenticate](#authenticate)
+    - [AuthenticateToken](#authenticatetoken)
     - [RedirectIfAuthenticated](#redirectifauthenticated)
 
 <a name="introduction"></a>
@@ -140,7 +141,7 @@ A route cannot exclude an app middleware. An app middleware has no name, so the 
 <a name="route-middleware"></a>
 ## Route Middleware
 
-A route middleware is a `Middleware.RouteBuiltIn` tag: `Authenticate` or `RedirectIfAuthenticated`. `.middleware` adds a tag to one route, and `Route.group` adds tags to a list of routes:
+A route middleware is a `Middleware.RouteBuiltIn` tag: `Authenticate`, `AuthenticateToken`, or `RedirectIfAuthenticated`. `.middleware` adds a tag to one route, and `Route.group` adds tags to a list of routes:
 
 ```roc
 routes = [
@@ -156,7 +157,7 @@ routes = [
 
 The [routing documentation](routing.md#route-groups) describes the order of the tags.
 
-A route middleware needs the session. `roc check main.roc` fails for an `api` route with a route middleware, and for a `web` route that excludes `StartSession`:
+`Authenticate` and `RedirectIfAuthenticated` need the session. `roc check main.roc` fails for an `api` route with one of them, and for a `web` route that excludes `StartSession`:
 
 ```
 The Application has 1 problem.
@@ -170,9 +171,14 @@ You cannot add an app middleware to one route. Add it to a middleware group, and
 
 `Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and, for a `GET` request, keeps the page that the guest asked for as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
 
+<a name="authenticatetoken"></a>
+### AuthenticateToken
+
+`AuthenticateToken` lets a request through when the application's token guard finds a user for it, such as from a bearer token. It treats a guest as `Authenticate` does, but it needs no session, so an `api` route can use it. A guest on an `api` route always gets 401, because every request there counts as one that expects JSON. `roc check main.roc` fails for a route with `AuthenticateToken` when the application has no token guard. The [authentication documentation](authentication.md#authenticating-api-requests) shows how to write one.
+
 <a name="redirectifauthenticated"></a>
 ### RedirectIfAuthenticated
 
-`RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes.
+`RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes. It has no use on an `api` route, since an API client follows no redirect to a home page, so `roc check` rejects it there.
 
 The [authentication documentation](authentication.md) describes the session guard and the intended page.

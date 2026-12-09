@@ -4,14 +4,16 @@
 
 use std::sync::{Arc, OnceLock};
 
-use laravel::auth::{Access, Auth, Authenticatable, Authenticated, UserProvider};
+use laravel::auth::{Access, Auth, Authenticatable, Authenticated, RequestGuard, UserProvider};
 use laravel::axum::extract::FromRequestParts;
 use laravel::axum::http::request::Parts;
 use laravel::container::Container;
 use laravel::db::{self, AnyRow, Values, col};
 use laravel::hash::{Password, PasswordHash};
+use laravel::http::Request;
 
-use crate::context;
+use crate::bridge::{self, Reply};
+use crate::context::{self, Context};
 use crate::database::{self, Cell, Column, Kind};
 
 /// The columns that the guard itself reads. Every other column belongs to the app's model.
@@ -151,6 +153,27 @@ impl UserProvider for RocUsers {
     fn __resolve(_: Container) -> impl Future<Output = laravel::Result<Arc<Self>>> + Send {
         let table = GUARD.get().map(|guard| guard.table.clone()).unwrap_or_default();
         std::future::ready(Ok(Arc::new(Self { table })))
+    }
+}
+
+/// The request guard behind `AuthenticateToken`. The app's token guard gives the user id, and the
+/// host loads the guard row, so `Auth.id!` and `Auth.user!` read it as they read a session login.
+pub struct RocTokens;
+
+impl RequestGuard for RocTokens {
+    type User = RocUser;
+
+    async fn user(&self, request: &Request) -> laravel::Result<Option<RocUser>> {
+        let snapshot = crate::routing::snapshot(request);
+        // No request parts: an `Auth` effect inside the token guard would run this guard again.
+        let context = Context::capture().with_session(request);
+        let (reply, _) = context::enter_with(context, move || bridge::auth::guard(snapshot)).await?;
+        match reply {
+            // A token of a deleted user is a guest, as Laravel's token guard treats it.
+            Reply::UserId(id) => find(id).await,
+            Reply::Guest => Ok(None),
+            other => Err(other.into_error()),
+        }
     }
 }
 

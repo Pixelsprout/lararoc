@@ -47,6 +47,7 @@ The accessors that can find nothing return `Try(Str, [NotFound])`. Use `??` to g
 | `request.method()` | `Str` |
 | `request.path()` | `Str` |
 | `request.header(name)` | `Try(Str, [NotFound])` |
+| `request.bearer_token()` | `Try(Str, [NotFound])` |
 | `request.route(name)` | `Try(Str, [NotFound])` |
 | `request.input(name)` | `Try(Str, [NotFound])` |
 | `request.model!(name)` | `Try(a, Laravel.Error)` |

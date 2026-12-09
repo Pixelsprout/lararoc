@@ -14,6 +14,10 @@ Reply := [
 	Downstream({ status : U16, headers : Str }),
 	Shared(Str),
 	Decision(Bool),
+	## The token guard found the user with this id.
+	UserId(I64),
+	## The token guard found no user.
+	Guest,
 	Abort(U16),
 	## `handle` is the host handle, or 0 with a `message`.
 	Failure({ handle : U64, message : Str }),
@@ -64,6 +68,12 @@ Reply := [
 	## True accepts a channel subscription, False refuses it.
 	decision : Bool -> Reply
 	decision = |accepted| Decision(accepted)
+
+	user_id : I64 -> Reply
+	user_id = |id| UserId(id)
+
+	guest : Reply
+	guest = Guest
 
 	ok : Reply
 	ok = Done
