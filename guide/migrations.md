@@ -42,7 +42,7 @@ roc main.roc make:migration create_flights_table --create=flights
 roc main.roc make:migration add_destination_to_flights_table --table=flights
 ```
 
-The file name is `M`, then the migration name, then `.roc`, and the migration name starts with the current UTC time. Roc cannot read a module name, so the migration holds its name a second time, as a string, without the `M`. Once you fill in the columns, a migration looks like this:
+The file name is `M`, then the migration name, then `.roc`, and the migration name starts with the current UTC time. The module name is the file name. Roc cannot read a module name, so the migration holds its name a second time, as a string, without the `M`. Once you fill in the columns, a migration looks like this:
 
 ```text
 database/migrations/M2026_12_06_000000_create_notes_table.roc
@@ -95,7 +95,7 @@ migrations: Migrations.all,
 ```
 
 > [!WARNING]
-> A migration that is not in `all` does not run, and no check finds it. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration` entries, `make:migration` still writes the file but leaves the list alone. It prints the two lines to add instead, so add them yourself.
+> A migration that is not in `all` does not run, and no check finds it. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration` entries, `make:migration` still writes the file but leaves the list alone. It prints the two lines for you to add instead.
 
 The Application check reports a migration with an empty name and two migrations with the same name. It names each one by its position, such as `migration 1` and `migration 3`. An application can have at most 1,024 migrations.
 

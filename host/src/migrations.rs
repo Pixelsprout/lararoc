@@ -98,7 +98,7 @@ impl MakeMigration {
         let base = &laravel::config().app.base_path;
         let made = make::make(base, &stamp, &self.name, self.create.as_deref(), self.table.as_deref()).map_err(laravel::Error::msg)?;
         console.success(format!("Migration created at `{}`.", made.path));
-        if let Some((import, entry)) = made.by_hand {
+        if let Some(make::Registration { import, entry }) = made.by_hand {
             console.warn("database/migrations/Migrations.roc is missing, or this command cannot edit its `all` list. Add these two lines to it, or the migration never runs:");
             console.line(format!("    {import}"));
             console.line(format!("    {entry}"));

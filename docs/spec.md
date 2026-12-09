@@ -872,7 +872,8 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
 - The framework owns `migrate`, `migrate:fresh`, `migrate:status`, batches, and the test database
   refresh.
 - `make:migration` writes `database/migrations/M<UTC time>_<name>.roc` and adds it to `all` in
-  `Migrations.roc`. If it cannot edit `all` safely, it prints the two lines to add.
+  `Migrations.roc`. If `Migrations.roc` is missing, or `all` holds anything but `<Module>.migration`
+  entries, it prints the two lines to add.
 - `schema:dump` works. `schema:dump --prune` exits with an error. The framework command is private,
   so the host refuses `--prune` before the framework reads the arguments.
 - Check labels are `migration 1`, `migration 2`, in list order.

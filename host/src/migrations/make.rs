@@ -8,8 +8,15 @@ use laravel::str::Str as _;
 pub struct Made {
     /// The new file, relative to the base path.
     pub path: String,
-    /// The `import` line and the `all` entry, when `Migrations.roc` could not take them.
-    pub by_hand: Option<(String, String)>,
+    /// Set when `Migrations.roc` could not take the migration.
+    pub by_hand: Option<Registration>,
+}
+
+/// The two lines that add a migration to `Migrations.roc`.
+#[derive(Debug, PartialEq)]
+pub struct Registration {
+    pub import: String,
+    pub entry: String,
 }
 
 pub fn make(base: &Path, stamp: &str, name: &str, create: Option<&str>, table: Option<&str>) -> Result<Made, String> {
@@ -43,7 +50,7 @@ pub fn make(base: &Path, stamp: &str, name: &str, create: Option<&str>, table: O
         .ok()
         .and_then(|source| register(&source, &import, &entry))
         .is_some_and(|source| std::fs::write(&list, source).is_ok());
-    let by_hand = (!registered).then_some((import, entry));
+    let by_hand = (!registered).then_some(Registration { import, entry });
     Ok(Made { path, by_hand })
 }
 
@@ -134,7 +141,7 @@ fn is_name(name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{MIGRATIONS, make};
+    use super::{MIGRATIONS, Registration, make};
     use crate::test_support::TempDir;
 
     const STAMP: &str = "2026_12_09_101500";
@@ -163,6 +170,13 @@ Migrations := [].{
         dir
     }
 
+    fn by_hand() -> Option<Registration> {
+        Some(Registration {
+            import: "import M2026_12_09_101500_create_posts_table".to_owned(),
+            entry: "M2026_12_09_101500_create_posts_table.migration,".to_owned(),
+        })
+    }
+
     #[test]
     fn add_slug_to_posts_table_writes_a_migration_that_changes_posts() {
         let dir = TempDir::new("make-alter");
@@ -180,6 +194,20 @@ M2026_12_09_101500_add_slug_to_posts_table := [].{
 }
 "
         );
+    }
+
+    #[test]
+    fn the_table_is_guessed_from_the_name_as_laravel_rust_does() {
+        let dir = TempDir::new("make-guess");
+        let schema = |name: &str| {
+            let made = make(dir.path(), STAMP, name, None, None).unwrap();
+            let contents = read(&dir, &made.path);
+            contents.lines().find(|line| line.contains("Schema.")).unwrap_or_default().trim().to_owned()
+        };
+        assert_eq!(schema("create_posts"), "Schema.create(\"posts\", [");
+        assert_eq!(schema("remove_slug_from_posts_table"), "Schema.table(\"posts\", []),");
+        assert_eq!(schema("index_slug_in_posts"), "Schema.table(\"posts\", []),");
+        assert_eq!(schema("move_tags_in_posts_to_articles_table"), "Schema.table(\"articles\", []),");
     }
 
     #[test]
@@ -226,13 +254,6 @@ M2026_12_09_101500_backfill_slugs := [].{
         assert!(error.starts_with("failed to write `database/migrations/M2026_12_09_101500_create_posts_table.roc`"), "{error}");
         assert_eq!(read(&dir, &made.path), "kept");
         assert_eq!(read(&dir, MIGRATIONS).matches("create_posts_table.migration").count(), 1);
-    }
-
-    fn by_hand() -> Option<(String, String)> {
-        Some((
-            "import M2026_12_09_101500_create_posts_table".to_owned(),
-            "M2026_12_09_101500_create_posts_table.migration,".to_owned(),
-        ))
     }
 
     #[test]
