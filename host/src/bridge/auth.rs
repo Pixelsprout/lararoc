@@ -1,13 +1,19 @@
 use std::mem::ManuallyDrop;
 
 use super::database::{columns_from_roc, row_to_roc};
-use super::{list_to_roc, roc_host, take_str, try_to_roc};
+use super::{Reply, Snapshot, list_to_roc, reply, request, roc_host, take_str, try_to_roc};
 use crate::roc_platform_abi::{
     self as abi, AnonStruct6ff20c899bbc9eab as RocColumn, HostAuthCheckResult, HostAuthCheckResultPayload,
     HostAuthCheckResultTag, HostAuthIdResult, HostAuthIdResultPayload, HostAuthIdResultTag, HostAuthUserResult,
     HostAuthUserResultPayload, HostAuthUserResultTag, RocList, RocStr,
 };
 use crate::{auth, context, failure};
+
+/// Runs the app's token guard for the request.
+pub fn guard(snapshot: Snapshot) -> Reply {
+    let response = unsafe { abi::roc_guard_owned(request(&snapshot)) };
+    reply(&response)
+}
 
 /// 0, or the handle of the kept failure.
 fn failure_handle(result: laravel::Result<()>) -> u64 {

@@ -1,9 +1,11 @@
 import HostAuth
 import Laravel
+import Reply
+import Request
 import Row
 
-## The session guard declaration and the guard effects. The host writes the user type and the
-## provider, and keeps every column of the provider in the user row.
+## The session guard and token guard declarations, and the guard effects. The host writes the user
+## type and the provider, and keeps every column of the provider in the user row.
 Auth := [].{
 
 	## The table and the columns of a model, read from its `parser_for` and `table`.
@@ -12,7 +14,19 @@ Auth := [].{
 	## `kind` is the name of a `Row.Kind` tag.
 	GuardColumn : { name : Str, kind : Str }
 
-	Guard := [NoGuard, Session({ table : Str, columns : List(GuardColumn) })]
+	Guard := [NoGuard, Session({ table : Str, columns : List(GuardColumn), token : [NoToken, Token(TokenUser)] })].{
+		## Adds the token guard that `AuthenticateToken` runs. `Auth.none` has no guard table, so it
+		## keeps no token guard, and the Application check reports each `AuthenticateToken` route.
+		token : Guard, TokenUser -> Guard
+		token = |guard, find!| match guard {
+			NoGuard => NoGuard
+			Session(declared) => Session({ ..declared, token: Token(find!) })
+		}
+	}
+
+	## Finds the id of the logged-in user of a request from a token that the request carries, such
+	## as a bearer token. The id is a row of the session guard's table.
+	TokenUser : Request => Try(Try(I64, [Guest]), Laravel.Error)
 
 	## The decision of a policy ability.
 	Access : [Allow, Deny]
@@ -29,7 +43,23 @@ Auth := [].{
 	}
 
 	session : Provider(a) -> Guard
-	session = |p| Session({ table: p.table, columns: p.columns })
+	session = |p| Session({ table: p.table, columns: p.columns, token: NoToken })
+
+	token_guard : Guard -> [TokenGuard, NoTokenGuard]
+	token_guard = |guard| match guard {
+		Session({ token: Token(_), .. }) => TokenGuard
+		_ => NoTokenGuard
+	}
+
+	run_token_for_host! : Guard, Request => Reply
+	run_token_for_host! = |guard, request| match guard {
+		Session({ token: Token(find!), .. }) => match find!(request) {
+			Ok(Ok(id)) => Reply.user_id(id)
+			Ok(Err(Guest)) => Reply.guest
+			Err(error) => Reply.from_error(error)
+		}
+		_ => Reply.failure("the app has no token guard: set `auth: Auth.session(User.auth).token(...)`")
+	}
 
 	none : Guard
 	none = NoGuard

@@ -5226,13 +5226,15 @@ pub enum ReplyTag {
     Done = 2,
     Downstream = 3,
     Failure = 4,
-    Inertia = 5,
-    Json = 6,
-    RedirectIntended = 7,
-    RedirectPath = 8,
-    RedirectRoute = 9,
-    Shared = 10,
-    Text = 11,
+    Guest = 5,
+    Inertia = 6,
+    Json = 7,
+    RedirectIntended = 8,
+    RedirectPath = 9,
+    RedirectRoute = 10,
+    Shared = 11,
+    Text = 12,
+    UserId = 13,
 }
 
 #[repr(C)]
@@ -5243,6 +5245,7 @@ pub union ReplyPayload {
     pub done: [u8; 0],
     pub downstream: core::mem::ManuallyDrop<AnonStruct164fa19023978b2e>,
     pub failure: core::mem::ManuallyDrop<AnonStructA19a4f722ba25fbb>,
+    pub guest: [u8; 0],
     pub inertia: core::mem::ManuallyDrop<AnonStructCb805ba6576e1f0b>,
     pub json: core::mem::ManuallyDrop<AnonStructA695e7d7f01d8bf8>,
     pub redirect_intended: core::mem::ManuallyDrop<AnonStruct116df39445e75f04>,
@@ -5250,6 +5253,7 @@ pub union ReplyPayload {
     pub redirect_route: core::mem::ManuallyDrop<AnonStruct116df39445e75f04>,
     pub shared: core::mem::ManuallyDrop<RocStr>,
     pub text: core::mem::ManuallyDrop<AnonStructC094759910be2005>,
+    pub user_id: core::mem::ManuallyDrop<i64>,
 }
 
 #[cfg(target_pointer_width = "32")]
@@ -5671,6 +5675,42 @@ impl Reply {
     #[cfg(not(target_pointer_width = "32"))]
     pub unsafe fn take_payload_text_unchecked(&mut self) -> AnonStructC094759910be2005 {
         unsafe { core::mem::ManuallyDrop::take(&mut self.payload.text) }
+    }
+
+    /// Borrow the `UserId` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ReplyTag::UserId` and the payload must still be initialized.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn borrow_payload_user_id_unchecked(&self) -> &i64 {
+        unsafe { &*(self.payload.as_ptr() as *const i64) }
+    }
+
+    /// Borrow the `UserId` payload without creating another owner.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ReplyTag::UserId` and the payload must still be initialized.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn borrow_payload_user_id_unchecked(&self) -> &i64 {
+        unsafe { &*(&self.payload.user_id as *const core::mem::ManuallyDrop<i64> as *const i64) }
+    }
+
+    /// Move the `UserId` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ReplyTag::UserId`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(target_pointer_width = "32")]
+    pub unsafe fn take_payload_user_id_unchecked(&mut self) -> i64 {
+        unsafe { core::ptr::read(self.payload.as_ptr() as *const i64) }
+    }
+
+    /// Move the `UserId` payload out of one owned tag-union shell.
+    ///
+    /// # Safety
+    /// `self.tag` must be `ReplyTag::UserId`. After this call, `self` is logically uninitialized and must not be read or destroyed.
+    #[cfg(not(target_pointer_width = "32"))]
+    pub unsafe fn take_payload_user_id_unchecked(&mut self) -> i64 {
+        unsafe { core::mem::ManuallyDrop::take(&mut self.payload.user_id) }
     }
 
 }
@@ -7812,6 +7852,7 @@ impl Reply {
                 let payload = unsafe { value.take_payload_failure_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
+            ReplyTag::Guest => {},
             ReplyTag::Inertia => {
                 let payload = unsafe { value.take_payload_inertia_unchecked() };
                 unsafe { payload.decref(roc_host); }
@@ -7840,6 +7881,7 @@ impl Reply {
                 let payload = unsafe { value.take_payload_text_unchecked() };
                 unsafe { payload.decref(roc_host); }
             },
+            ReplyTag::UserId => {},
         }
     }
 
@@ -7863,6 +7905,7 @@ impl Reply {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_failure_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
+            ReplyTag::Guest => {},
             ReplyTag::Inertia => {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_inertia_unchecked()) };
                 unsafe { payload.incref(amount); }
@@ -7891,6 +7934,7 @@ impl Reply {
                 let payload = unsafe { core::ptr::read(value.borrow_payload_text_unchecked()) };
                 unsafe { payload.incref(amount); }
             },
+            ReplyTag::UserId => {},
         }
     }
 }
@@ -8811,6 +8855,9 @@ unsafe extern "C" {
     /// Entrypoint: describe_for_host
     pub fn roc_describe() -> RocStr;
 
+    /// Entrypoint: guard_for_host!
+    pub fn roc_guard(arg0: Request) -> Reply;
+
     /// Entrypoint: handle_for_host!
     pub fn roc_handle(arg0: Group, arg1: u64, arg2: Request) -> Reply;
 
@@ -8880,6 +8927,19 @@ const _: () = assert!(core::mem::align_of::<RocOwned<RocStr, RocStrRelease>>() =
 /// The raw entrypoint and its arguments must satisfy the generated host ABI.
 pub unsafe fn roc_describe_owned() -> RocOwned<RocStr, RocStrRelease> {
     let value = unsafe { roc_describe() };
+    unsafe { RocOwned::from_raw(value) }
+}
+
+const _: () = assert!(core::mem::size_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::size_of::<Reply>(), "roc_guard owned result size mismatch");
+const _: () = assert!(core::mem::align_of::<RocOwned<Reply, ReplyRelease>>() == core::mem::align_of::<Reply>(), "roc_guard owned result alignment mismatch");
+
+/// Owning wrapper for `roc_guard`. The returned value is recursively
+/// released on Drop with no runtime descriptor or extra storage.
+///
+/// # Safety
+/// The raw entrypoint and its arguments must satisfy the generated host ABI.
+pub unsafe fn roc_guard_owned(arg0: Request) -> RocOwned<Reply, ReplyRelease> {
+    let value = unsafe { roc_guard(arg0) };
     unsafe { RocOwned::from_raw(value) }
 }
 

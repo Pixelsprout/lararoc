@@ -17,12 +17,18 @@ Middleware := [
 
 	## The framework middleware that `Route.middleware` and `Route.group` add to a route.
 	## A separate union, because a route can add these and cannot exclude them.
-	RouteBuiltIn : [Authenticate, RedirectIfAuthenticated]
+	## `AuthenticateToken` runs the token guard and needs no session.
+	RouteBuiltIn : [Authenticate, AuthenticateToken, RedirectIfAuthenticated]
+
+	## Whether the tag reads the session guard, so the route needs the session of the web group.
+	needs_session : RouteBuiltIn -> Bool
+	needs_session = |built_in| built_in != AuthenticateToken
 
 	## The name that the host maps to the framework type.
 	route_built_in_name : RouteBuiltIn -> Str
 	route_built_in_name = |built_in| match built_in {
 		Authenticate => "Authenticate"
+		AuthenticateToken => "AuthenticateToken"
 		RedirectIfAuthenticated => "RedirectIfAuthenticated"
 	}
 

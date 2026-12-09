@@ -26,6 +26,15 @@ Request := {
 	header : Request, Str -> Try(Str, [NotFound])
 	header = |request, name| find(request.headers, name.with_ascii_lowercased())
 
+	## The token of an `Authorization: Bearer <token>` header, as Laravel `bearerToken` reads it.
+	## The scheme matches in any case.
+	bearer_token : Request -> Try(Str, [NotFound])
+	bearer_token = |request| {
+		parts = request.header("Authorization")?.split_first(" ")?
+		token = parts.after.trim_start()
+		if parts.before.caseless_ascii_equals("bearer") and !token.is_empty() Ok(token) else Err(NotFound)
+	}
+
 	## A parameter of the matched route.
 	route : Request, Str -> Try(Str, [NotFound])
 	route = |request, name| find(request.params, name)

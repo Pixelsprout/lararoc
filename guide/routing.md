@@ -214,7 +214,7 @@ Route.get("/profile", Profile.show!).name("profile").middleware(Authenticate)
 
 A group puts its tags before the tags that a route already has, so an outer group runs first. `.middleware` adds its tag at the end. A duplicate tag is removed, and the first one stays.
 
-A route middleware needs the session, so `roc check main.roc` fails for an `api` route with a route middleware. The [middleware documentation](middleware.md#route-middleware) describes `Authenticate` and `RedirectIfAuthenticated`.
+`Authenticate` and `RedirectIfAuthenticated` need the session, so `roc check main.roc` fails for an `api` route with either of them. `AuthenticateToken` needs no session. The [middleware documentation](middleware.md#route-middleware) describes each route middleware.
 
 <a name="route-model-binding"></a>
 ## Route Model Binding
@@ -269,7 +269,7 @@ Api := [].{
 }
 ```
 
-The prefix is fixed. An `api` route has no session, so it cannot read or write the [session](session.md), render an Inertia page, or use a route middleware.
+The prefix is fixed. An `api` route has no session, so it cannot read or write the [session](session.md), render an Inertia page, or use `Authenticate`. To know the caller, add `AuthenticateToken`. It runs your token guard, which finds the user from a token that the request carries, as the [authentication documentation](authentication.md#authenticating-api-requests) shows.
 
 <a name="health-route"></a>
 ## Health Route

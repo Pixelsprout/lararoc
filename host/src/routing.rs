@@ -75,6 +75,7 @@ pub fn register(group: Group, router: &mut Router) {
         for built_in in &route.middleware {
             match built_in.as_str() {
                 "Authenticate" => registered.middleware(Authenticate),
+                "AuthenticateToken" => registered.middleware(Authenticate::via::<crate::auth::RocTokens>()),
                 "RedirectIfAuthenticated" => registered.middleware(RedirectIfAuthenticated),
                 other => panic!("the platform sent an unknown route middleware {other}"),
             };

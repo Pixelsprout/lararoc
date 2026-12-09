@@ -52,6 +52,10 @@ pub enum Reply {
     Downstream { status: u16, headers: String },
     Shared(String),
     Decision(bool),
+    /// The token guard found the user with this id.
+    UserId(i64),
+    /// The token guard found no user.
+    Guest,
     Abort(u16),
     Failure(::laravel::Error),
 }
@@ -97,6 +101,8 @@ impl Reply {
             Self::Downstream { .. } => "Downstream",
             Self::Shared(_) => "Shared",
             Self::Decision(_) => "Decision",
+            Self::UserId(_) => "UserId",
+            Self::Guest => "Guest",
             Self::Abort(_) => "Abort",
             Self::Failure(_) => "Failure",
         }
@@ -221,6 +227,8 @@ fn reply(response: &abi::Reply) -> Reply {
             }
             Tag::Shared => Reply::Shared(text(response.borrow_payload_shared_unchecked())),
             Tag::Decision => Reply::Decision(*response.borrow_payload_decision_unchecked()),
+            Tag::UserId => Reply::UserId(*response.borrow_payload_user_id_unchecked()),
+            Tag::Guest => Reply::Guest,
             Tag::Abort => Reply::Abort(*response.borrow_payload_abort_unchecked()),
             Tag::Failure => {
                 let failure = response.borrow_payload_failure_unchecked();

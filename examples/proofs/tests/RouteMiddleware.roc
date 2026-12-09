@@ -1,4 +1,5 @@
 import pf.Test
+import ../models/ApiToken as ApiToken
 import ../models/User as User
 
 RouteMiddleware := [].{
@@ -38,6 +39,33 @@ RouteMiddleware := [].{
 	redirect_if_authenticated_lets_a_guest_through : Test
 	redirect_if_authenticated_lets_a_guest_through = Test.new("RedirectIfAuthenticated lets a guest through", |{}| {
 		_ = Test.get!("/login").assert_ok!().assert_json!({ page: "login" })
+		Ok({})
+	})
+
+	authenticate_token_gives_a_request_without_a_token_401 : Test
+	authenticate_token_gives_a_request_without_a_token_401 = Test.new("AuthenticateToken gives a request without a token 401", |{}| {
+		_ = Test.get!("/api/me").assert_status!(401)
+		Ok({})
+	})
+
+	authenticate_token_gives_an_unknown_token_401 : Test
+	authenticate_token_gives_an_unknown_token_401 = Test.new("AuthenticateToken gives an unknown token 401", |{}| {
+		_ = Test.request("/api/me").with_token("unknown").send!().assert_status!(401)
+		Ok({})
+	})
+
+	authenticate_token_gives_a_token_of_a_missing_user_401 : Test
+	authenticate_token_gives_a_token_of_a_missing_user_401 = Test.new("AuthenticateToken gives the token of a missing user 401", |{}| {
+		_ = ApiToken.create!({ user_id: 999, token: "orphan" })?
+		_ = Test.request("/api/me").with_token("orphan").send!().assert_status!(401)
+		Ok({})
+	})
+
+	authenticate_token_gives_the_handler_the_user_of_the_token : Test
+	authenticate_token_gives_the_handler_the_user_of_the_token = Test.new("AuthenticateToken gives Auth.id! and Auth.user! the user of the token", |{}| {
+		user = User.factory().create!()?
+		_ = ApiToken.create!({ user_id: user.id, token: "secret" })?
+		_ = Test.request("/api/me").header("Authorization", "bearer secret").send!().assert_ok!().assert_json!({ id: user.id, name: user.name })
 		Ok({})
 	})
 }

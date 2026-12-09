@@ -144,7 +144,7 @@ The check reports these problems:
 
 | Item | Problem |
 | --- | --- |
-| Route | A name is empty. Two routes have the same name, in the same group or in `web` and `api`. A fallback route has a name. The application has more than 1,024 routes. A route has a route middleware but no session, because it is an `api` route or it excludes `StartSession`. A route named `login`, `dashboard`, or `home` is not a `GET` or `ANY` route. |
+| Route | A name is empty. Two routes have the same name, in the same group or in `web` and `api`. A fallback route has a name. The application has more than 1,024 routes. A route has `Authenticate` or `RedirectIfAuthenticated` but no session, because it is an `api` route or it excludes `StartSession`. A route has `AuthenticateToken` but the application has no token guard. A route named `login`, `dashboard`, or `home` is not a `GET` or `ANY` route. |
 | Command | A name is empty, has a space, or occurs two times. The application has more than 256 commands. |
 | Migration | A name is empty or occurs two times. The application has more than 1,024 migrations. |
 | Event | The event of a listener has an empty name. |

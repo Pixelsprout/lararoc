@@ -191,7 +191,7 @@ The check reports these rules. No rule has a Rust copy. The label of a route is 
 
 | Item | Rule |
 | --- | --- |
-| Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. A route has a route middleware and no session: it is an `api` route, or it excludes `StartSession`. A route named `login`, `dashboard`, or `home` is not a `GET` or `ANY` route. |
+| Route | A name is empty. A name occurs twice, across `web` and `api`. A fallback route has a name. The app has more than 1,024 routes. A route has `Authenticate` or `RedirectIfAuthenticated` and no session: it is an `api` route, or it excludes `StartSession`. A route has `AuthenticateToken` and the app has no token guard. A route named `login`, `dashboard`, or `home` is not a `GET` or `ANY` route. |
 | Command | A name is empty, has a space, or occurs twice. The app has more than 256 commands. |
 | Migration | A name is empty or occurs twice. The app has more than 1,024 migrations. |
 | Event | The event of a listener has an empty name. An event exists only through its listeners, so the check reads the name from each listener. |
@@ -209,6 +209,7 @@ The lines of these rules have these forms:
 - channel 1 and channel 3 both have the name "orders"
 - web: fallback has the name "missing"; a fallback route cannot have a name
 - api: GET /api/notes has the route middleware Authenticate, which needs the session of the web group
+- api: GET /api/me has the route middleware AuthenticateToken, and the app has no token guard: add one with Auth.session(...).token(...)
 - web: POST /login has the name "login", so it must be a GET or ANY route
 ```
 
@@ -476,7 +477,7 @@ Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestF
   `Route.group(tags, routes)` is pure. It adds the tags before the tags that each route already
   has, so an outer group runs first. Both remove a duplicate tag and keep the first, as Laravel
   `unique()` does. ADR 0018 gives the design.
-  `Middleware.RouteBuiltIn : [Authenticate, RedirectIfAuthenticated]`. A route cannot add a
+  `Middleware.RouteBuiltIn : [Authenticate, AuthenticateToken, RedirectIfAuthenticated]`. A route cannot add a
   `Middleware.BuiltIn` tag, and cannot exclude a `Middleware.RouteBuiltIn` tag.
 - Route middleware runs after the group middleware, so `StartSession` runs before `Authenticate`.
 - `Authenticate` sends a guest to the route named `login`. A request that expects JSON, or any
@@ -994,6 +995,25 @@ Redirect.intended : Str, params -> Redirect where [params.Json.Encodable([])]
   URL of the named route. `params` are as `Redirect.route` takes them.
 - `Auth.check!`, `Hash.check!`, `Session.regenerate!`, `invalidate!`, remember me, and a login
   throttle do not exist yet.
+
+The token guard declaration (ADR 0026):
+
+```roc
+# models/ApiToken.roc
+user! : Auth.TokenUser   # Request => Try(Try(I64, [Guest]), Laravel.Error)
+
+# main.roc
+auth: Auth.session(User.auth).token(ApiToken.user!),
+```
+
+- The route middleware `AuthenticateToken` runs the token guard through `roc_guard`. The host
+  loads the user row by the id, so `Auth.id!`, `Auth.user!`, and `Auth.authorize!` read that user.
+  An id with no row is a guest.
+- A guest gets the response of `Authenticate`. Every request to an `api` route expects JSON in
+  `laravel-rust`, so a guest there gets 401.
+- The token guard runs with no request parts, so an auth effect inside it is `Framework(failure)`.
+- `Request.bearer_token` reads `Authorization: Bearer <token>`, with the scheme in any case.
+  `Test.Call.with_token` sends that header.
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -1889,13 +1909,15 @@ Rules:
 | `roc_seed` | the seeder |
 | `roc_listen(index, payload)` | a listener, with the event as JSON |
 | `roc_authorize(index, request)` | a channel authorize function |
+| `roc_guard(request)` | the token guard |
 | `roc_run_test(index)` | a feature test |
 | `roc_config()` | the framework section functions. The Env comes from the effect `HostConfig.env!`. |
 
 The group is the tag union `Group` of `platform/Group.roc`, one enum on both sides. Each dispatch
 function except `roc_config` returns the tag union `Reply` of `platform/Reply.roc`: `Done`, `Json`,
 `Inertia`, `Text`, `RedirectPath`, `RedirectRoute`, `Downstream` (the response of `next.run!`),
-`Shared` (shared props), `Decision` (a channel accepts or refuses), `Abort`, and `Failure`. Each
+`Shared` (shared props), `Decision` (a channel accepts or refuses), `UserId` and `Guest` (the token
+guard finds a user or none), `Abort`, and `Failure`. Each
 payload has named fields, and the response tags carry headers as JSON text. The bridge decodes it
 once into the Rust enum `bridge::Reply`. The assertion of `HostTest.assert!` and the change of
 `HostSession.write!` are tag unions too.

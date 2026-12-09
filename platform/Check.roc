@@ -1,4 +1,5 @@
 import Application
+import Auth
 import Channel
 import Command
 import Event
@@ -15,7 +16,7 @@ Check := [].{
 		Command.problems(application.commands),
 		Event.problems(application.events),
 		Migration.problems(application.migrations),
-		Route.problems(application.routing.web, application.routing.api),
+		Route.problems(application.routing.web, application.routing.api, Auth.token_guard(application.auth)),
 		Test.problems(application.tests),
 	].join()
 

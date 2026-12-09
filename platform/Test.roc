@@ -57,6 +57,10 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		header : Call, Str, Str -> Call
 		header = |call, key, value| { ..call, headers: call.headers.append({ name: key, value }) }
 
+		## Sends the token in an `Authorization: Bearer` header, as Laravel `withToken` does.
+		with_token : Call, Str -> Call
+		with_token = |call, token| call.header("Authorization", "Bearer ${token}")
+
 		## Sends the text as the body. Set its `content-type` with `header`.
 		body : Call, Str -> Call
 		body = |call, text| { ..call, body: Raw(text) }

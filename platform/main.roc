@@ -50,6 +50,7 @@ platform ""
 		"roc_command": command_for_host!,
 		"roc_config": config_for_host!,
 		"roc_describe": describe_for_host,
+		"roc_guard": guard_for_host!,
 		"roc_handle": handle_for_host!,
 		"roc_listen": listen_for_host!,
 		"roc_middleware": middleware_for_host!,
@@ -192,6 +193,9 @@ handle_for_host! = |group, index, request| {
 	}
 	Route.run_for_host!(routes, index, request)
 }
+
+guard_for_host! : Request => Reply
+guard_for_host! = |request| Auth.run_token_for_host!(application.auth, request)
 
 run_test_for_host! : U64 => Reply
 run_test_for_host! = |index| Test.run_for_host!(application.tests, index)
