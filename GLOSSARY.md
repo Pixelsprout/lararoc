@@ -233,7 +233,7 @@ A check that a feature test makes on a response. A failed assertion fails the te
 A check that a feature test makes on the Inertia page of a response, such as its component or the value at a prop path.
 
 **Rule set**
-The rules that a handler states for each input field, keyed by field name. A request passes when every field obeys its rules.
+The rules for each input field, keyed by field name. An input type states them, or a handler passes them inline. A request passes when every field obeys its rules.
 
 **Input type**
 A named record type in an app that describes one form: its validated fields, its rule set, and who may submit it, such as `StoreNote`.

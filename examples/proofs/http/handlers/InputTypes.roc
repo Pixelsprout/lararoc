@@ -6,7 +6,7 @@ import ../requests/StoreDraft as StoreDraft
 import ../requests/StoreNote as StoreNote
 import ../requests/UpdateNote as UpdateNote
 
-Inputs := [].{
+InputTypes := [].{
 	store! : Request => Try(Response, Laravel.Error)
 	store! = |request| {
 		form : StoreNote
