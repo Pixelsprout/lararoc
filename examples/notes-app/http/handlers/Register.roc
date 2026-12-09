@@ -14,7 +14,7 @@ Register := [].{
 	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		form : { name : Str, email : Str, password : Str }
-		form = request.validate!({
+		form = request.validate_with!({
 			name: [Required, String, Max(255)],
 			email: [Required, String, Email, Max(255), Unique("users", "email")],
 			password: [Required, String, Min(8), Confirmed],

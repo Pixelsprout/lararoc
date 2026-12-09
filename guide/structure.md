@@ -23,6 +23,7 @@ main.roc                  the bootstrap file
 routes/                   Web.roc, Api.roc, Channels.roc
 http/handlers/            one file for each group of handlers
 http/middleware/          one file for each middleware
+http/requests/            one file for each input type
 config/                   one file for each config section
 console/                  one file for each command
 models/                   one file for each model

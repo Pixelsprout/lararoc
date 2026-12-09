@@ -212,7 +212,7 @@ The [Inertia documentation](inertia.md) describes shared props.
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
 	credentials : { email : Str, password : Str }
-	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+	credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
 	Auth.attempt!(credentials)?
 	Ok(Redirect.intended("notes.index", {}))
 }
@@ -229,7 +229,7 @@ The record has exactly the fields `email` and `password`. A mismatch fails as th
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
 	form : { name : Str, email : Str, password : Str }
-	form = request.validate!({
+	form = request.validate_with!({
 		name: [Required, String, Max(255)],
 		email: [Required, String, Email, Max(255), Unique("users", "email")],
 		password: [Required, String, Min(8), Confirmed],

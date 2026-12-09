@@ -50,7 +50,8 @@ The accessors that can find nothing return `Try(Str, [NotFound])`. Use `??` to g
 | `request.route(name)` | `Try(Str, [NotFound])` |
 | `request.input(name)` | `Try(Str, [NotFound])` |
 | `request.model!(name)` | `Try(a, Laravel.Error)` |
-| `request.validate!(rules)` | `Try(form, Laravel.Error)` |
+| `request.validate!()` | `Try(form, Laravel.Error)` |
+| `request.validate_with!(rules)` | `Try(form, Laravel.Error)` |
 
 <a name="route-parameters"></a>
 ### Route Parameters
@@ -134,14 +135,21 @@ A JSON or URL-encoded body larger than 2 MB gives 413 before the handler runs. A
 <a name="validated-input"></a>
 ## Validated Input
 
-`request.validate!` checks the input against a rule set and reads the fields into a typed record:
+`request.validate!` checks the input against the rules of an input type, a record type in `http/requests/` that carries its rules and says who may submit it. Then it reads the fields into that type:
+
+```roc
+form : StoreNote
+form = request.validate!()?
+```
+
+`request.validate_with!` takes the rule set inline and reads the fields into a plain record:
 
 ```roc
 form : { title : Str, body : Nullable(Str) }
-form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+form = request.validate_with!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
 ```
 
-A request that fails the rule set does not reach the next line. The [validation documentation](validation.md) describes the rules and the error flow.
+Either way, a request that fails the rules does not reach the next line. The [validation documentation](validation.md) describes the rules and the error flow.
 
 <a name="the-logged-in-user-and-the-session"></a>
 ## The Logged-In User and the Session

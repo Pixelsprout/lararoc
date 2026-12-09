@@ -1,4 +1,4 @@
-## A validation rule of `Request.validate!`. The host maps each tag to one `laravel-rust` rule.
+## A validation rule of a rule set. The host maps each tag to one `laravel-rust` rule.
 ## `Max` and `Min` measure the length of a string.
 Rule := [Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed, Unique(Str, Str)].{
 	## The Laravel text of the rule, which the host reads.

@@ -6,6 +6,7 @@ import Factories
 import Fakes
 import Failure
 import Input
+import InputTypes
 import Logins
 import PageChecks
 import PageFlash
@@ -130,5 +131,5 @@ Tests := [].{
 		ResponseAssertions.assert_invalid_reads_the_json_errors,
 		ResponseAssertions.assert_session_has_input_reads_the_old_input,
 		ResponseAssertions.a_login_is_authenticated_and_a_logout_is_a_guest,
-	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all).concat(Policies.all)
+	].concat(Queries.all).concat(DatabaseAssertions.all).concat(Pages.all).concat(Policies.all).concat(InputTypes.all)
 }

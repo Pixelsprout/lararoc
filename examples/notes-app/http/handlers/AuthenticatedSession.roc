@@ -12,7 +12,7 @@ AuthenticatedSession := [].{
 	store! : Request => Try(Redirect, Laravel.Error)
 	store! = |request| {
 		credentials : { email : Str, password : Str }
-		credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+		credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
 		Auth.attempt!(credentials)?
 		Ok(Redirect.intended("notes.index", {}))
 	}

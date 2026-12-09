@@ -147,7 +147,7 @@ Input := [].{
 
 	describe : Error -> Str
 	describe = |error| match error {
-		NoRule(name) => "the form field `${name}` has no rule; add it to the rules of validate!"
+		NoRule(name) => "the form field `${name}` has no rule; add it to the rule set"
 		Missing(name) => "the form field `${name}` is not in the validated input; add Required, or make the field Nullable"
 		WrongType({ field, expected }) => "the form field `${field}` is not ${expected}"
 		UnexpectedNull(name) => "the form field `${name}` is null and the field is not Nullable"

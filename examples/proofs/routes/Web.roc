@@ -6,6 +6,7 @@ import pf.Response
 import pf.Route
 import pf.Session
 import ../http/handlers/Forms as Forms
+import ../http/handlers/InputTypes as InputTypes
 import ../http/handlers/Items as Items
 import ../http/handlers/Links as Links
 import ../http/handlers/Logins as Logins
@@ -81,6 +82,9 @@ Web := [].{
 			Route.post("/register", Forms.register!),
 			Route.post("/numbers", Forms.numbers!),
 			Route.get("/form/state", Forms.state!),
+			Route.post("/input/notes", InputTypes.store!),
+			Route.put("/input/notes/{note}", InputTypes.update!),
+			Route.post("/input/drafts", InputTypes.draft!),
 			Route.get("/notes/paged/{per_page}", Notes.paged!),
 			Route.get("/notes/{note}", Notes.show!),
 			Route.get("/things/{thing}", Notes.thing!),

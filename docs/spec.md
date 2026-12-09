@@ -332,14 +332,41 @@ note = request.model!("note")?
 
 ### Validation
 
-`request.validate!(rules) : Try(form, Laravel.Error)` validates the request input (ADR 0020). The
-rule set is a record. Each field holds a list of `Rule` tags, as the Laravel rules array does. The
-taught form annotates the line before it with the record of the validated fields.
+`request.validate!() : Try(form, Laravel.Error)` validates the request input with the rules of an
+input type (ADR 0025). An input type is a nominal record in `http/requests/`. Its method block has
+`parser_for : _`, a `rules` method that returns the rule set, and an `authorize!` method that says
+who may submit the input. The taught form annotates the line before the call with the input type.
+
+```roc
+StoreNote := { title : Str, body : Nullable(Str) }.{
+	parser_for : _
+
+	rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+	authorize! : Request => Try({}, Laravel.Error)
+	authorize! = |_request| Ok({})
+}
+```
+
+```roc
+form : StoreNote
+form = request.validate!()?
+```
+
+- `validate!` runs `authorize!` before the rules. An `Err` from `authorize!`, such as the 403 of
+  `Auth.authorize!` or the unauthenticated error of `Auth.id!`, leaves before any rule runs.
+- A type without `parser_for`, `rules`, or `authorize!` is a compile error at the call.
+- An `authorize!` that calls an effect needs its annotation.
+
+`request.validate_with!(rules) : Try(form, Laravel.Error)` validates the request input with an
+inline rule set (ADR 0020). It does not authorize. The annotation is a plain record.
 
 ```roc
 form : { title : Str, body : Nullable(Str) }
-form = request.validate!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
+form = request.validate_with!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
 ```
+
+The rule set is a record. Each field holds a list of `Rule` tags, as the Laravel rules array does.
 
 `Rule` is the closed union `[Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed,
 Unique(Str, Str)]`. The host maps each tag to one `laravel-rust` rule.
@@ -374,7 +401,7 @@ Unique(Str, Str)]`. The host maps each tag to one `laravel-rust` rule.
 - A rule set that is not a record of tag lists, an unknown tag such as `Requird`, or `Max(2.5)`
   gives `Framework(failure)` with a message that names the field. The rule set has one level of
   fields.
-- `validate!` outside a route handler or a middleware gives `Framework(failure)`.
+- `validate!` and `validate_with!` outside a route handler or a middleware give `Framework(failure)`.
 - The rule set encodes as fields in record order, which Roc sorts by name. The first failed field
   in that order gives the JSON `message`.
 - Nested fields, wildcard paths, custom messages, labels, named error bags, `Unique` `ignore`, and
@@ -972,7 +999,7 @@ Redirect.intended : Str, params -> Redirect where [params.Json.Encodable([])]
 store! : Request => Try(Redirect, Laravel.Error)
 store! = |request| {
 	credentials : { email : Str, password : Str }
-	credentials = request.validate!({ email: [Required, String, Email], password: [Required, String] })?
+	credentials = request.validate_with!({ email: [Required, String, Email], password: [Required, String] })?
 	Auth.attempt!(credentials)?
 	Ok(Redirect.intended("dashboard", {}))
 }
@@ -2003,7 +2030,7 @@ Postgres when `POSTGRES_CONTAINER` is set.
 | The Application check | every rule of section 5 written and run | `tests/check/`, the `expect` lines of each module |
 | `Config` sections, `Config.get!`, `Config.Database` replay, `Cors` | run on the platform host | `examples/proofs/tests/Sections.roc`, `tests/cors/preflight.sh`, `tests/postgres/parity.sh` |
 | `Session` effects | run on the platform host | `examples/proofs/tests/Sessions.roc` |
-| `request.validate!`, `Rule`, the 422 JSON, the redirect back with errors and old input | run on the platform host | `examples/proofs/tests/Validation.roc`, the `expect` lines of `platform/Rule.roc` |
+| `request.validate!`, `request.validate_with!`, input types, `Rule`, the 422 JSON, the redirect back with errors and old input | run on the platform host | `examples/proofs/tests/Validation.roc`, `examples/proofs/tests/InputTypes.roc`, the `expect` lines of `platform/Rule.roc` |
 | `error_page` | run on the platform host | `examples/example-app/tests/Welcome.roc` |
 | `Laravel.Failure` as a host handle | run on the platform host | `examples/proofs/tests/Failure.roc` |
 | Postgres | run on the platform host; `example-app` equals the Rust `example-app` | `tests/postgres/parity.sh` |
