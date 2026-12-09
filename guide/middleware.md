@@ -15,7 +15,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A middleware runs around the handler. It can stop a request before the handler runs, or change the status and the headers of the response after the handler runs.
+A middleware runs before the handler and again after it. Before the handler, it can stop the request, as `Authenticate` does when it sends a guest to the login page. After the handler, it can change the status and the headers of the response.
 
 There are three kinds of middleware:
 
@@ -26,7 +26,7 @@ There are three kinds of middleware:
 <a name="defining-middleware"></a>
 ## Defining Middleware
 
-Put each middleware in its own file in `http/middleware`. A middleware is a `handle!` function that takes the `Request` and a `Next`. `Middleware.new` makes a `Middleware` value from it:
+Put each middleware in its own file in `http/middleware`. A middleware is a `handle!` function that accepts the `Request` and a `Next`. `Middleware.new` makes a `Middleware` value from it:
 
 ```roc
 import pf.Laravel
@@ -67,7 +67,7 @@ stamp = Middleware.new(|request, next| {
 
 `headers` is a `List({ name : Str, value : Str })`. `find_header` matches names in any case and returns the first value. `.header` replaces each header with the same name, in any case.
 
-A middleware cannot read or change the body of the response from `next.run!`. The host holds the body. The headers that the middleware returns replace the headers of that response, so a repeated header such as `set-cookie` stays repeated.
+A middleware cannot read or change the body of the response from `next.run!`. The [host](installation.md#meet-lararoc) holds the body. The headers that the middleware returns replace the headers of that response, so a repeated header such as `set-cookie` stays repeated.
 
 `next.run!` returns a plain `Response`, not a `Try`. If the handler fails, the middleware gets a response with the error status, such as 404 or 500.
 
@@ -169,16 +169,16 @@ You cannot add an app middleware to one route. Add it to a middleware group, and
 <a name="authenticate"></a>
 ### Authenticate
 
-`Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and, for a `GET` request, keeps the page that the guest asked for as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
+`Authenticate` lets a request through when the visitor has a logged-in user. It sends a guest to the route named `login`, and for a `GET` request it saves the page they were trying to open as the intended page. A request that expects JSON gets 401. If the application has no route named `login`, every guest gets 401.
 
 <a name="authenticatetoken"></a>
 ### AuthenticateToken
 
-`AuthenticateToken` lets a request through when the application's token guard finds a user for it, such as from a bearer token. It treats a guest as `Authenticate` does, but it needs no session, so an `api` route can use it. A guest on an `api` route always gets 401, because every request there counts as one that expects JSON. `roc check main.roc` fails for a route with `AuthenticateToken` when the application has no token guard. The [authentication documentation](authentication.md#authenticating-api-requests) shows how to write one.
+`AuthenticateToken` lets a request through when your token guard finds a user for it, such as from a bearer token. It needs no session, so it works on an `api` route, where a guest always gets 401 because every request there counts as one that expects JSON. On a `web` route, it treats a guest as `Authenticate` does. `roc check main.roc` fails for a route with `AuthenticateToken` when the application has no token guard. The [authentication documentation](authentication.md#authenticating-api-requests) shows how to write one.
 
 <a name="redirectifauthenticated"></a>
 ### RedirectIfAuthenticated
 
-`RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes. It has no use on an `api` route, since an API client follows no redirect to a home page, so `roc check` rejects it there.
+`RedirectIfAuthenticated` lets a guest through. It sends a logged-in user to the route named `dashboard`, else to the route named `home`, else to `/`. Put it on the login and registration routes. Don't put it on an `api` route: an API client doesn't follow a redirect to a home page, and `roc check` rejects it there because it needs the session.
 
 The [authentication documentation](authentication.md) describes the session guard and the intended page.

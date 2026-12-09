@@ -37,7 +37,7 @@ The `.env.example` file of the starter sets `BROADCAST_CONNECTION=log`. With the
 <a name="defining-channels"></a>
 ### Defining Channels
 
-Keep the channels in `routes/Channels.roc`, as Laravel keeps them in `routes/channels.php`. `Channel.private` takes the channel name and the authorize function:
+Keep the channels in `routes/Channels.roc`. `Channel.private` accepts the channel name and the authorize function:
 
 ```roc
 import pf.Channel
@@ -59,7 +59,7 @@ The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It re
 | `Err(error)` | The same response as an `Err` from a route handler |
 
 > [!WARNING]
-> The host does not yet give an authorize function the request context. `request.validate!` and `request.validate_with!` fail in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
+> The [host](installation.md#meet-lararoc) does not yet give an authorize function the request context. `request.validate!` and `request.validate_with!` fail in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
 
 <a name="registering-channels"></a>
 ### Registering Channels

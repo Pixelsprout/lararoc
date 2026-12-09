@@ -31,7 +31,7 @@ ExampleEvent := { id : U64 }.{
 }
 ```
 
-The event crosses the host as JSON. `encoder_for` and `parser_for` let the platform write and read it, so each field must be a type that JSON can hold.
+The event crosses the [host](installation.md#meet-lararoc) as JSON. `encoder_for` and `parser_for` let the platform write and read it, so each field must be a type that JSON can hold.
 
 <a name="event-names"></a>
 ### Event Names
@@ -43,7 +43,7 @@ The Application check rejects an event with an empty name. The platform cannot d
 <a name="defining-listeners"></a>
 ## Defining Listeners
 
-Put each listener in a file in `listeners/`. A listener is a plain function that takes the event and returns `Try({}, Laravel.Error)`:
+Put each listener in a file in `listeners/`. A listener is a plain function that accepts the event and returns `Try({}, Laravel.Error)`:
 
 ```roc
 import pf.Laravel
@@ -64,7 +64,7 @@ A listener can run hosted effects, such as `Log.info!` or a model verb.
 <a name="registering-listeners"></a>
 ## Registering Listeners
 
-List each listener in the `events` field of the Application. `Event.listen` takes the listener and reads the event name from the type of the listener's argument:
+List each listener in the `events` field of the Application. `Event.listen` accepts the listener and reads the event name from the type of the listener's argument:
 
 ```roc
 import pf.Event
@@ -96,7 +96,7 @@ events: [
 <a name="dispatching-events"></a>
 ## Dispatching Events
 
-`Event.dispatch!` takes an event value and runs each listener of that event:
+`Event.dispatch!` accepts an event value and runs each listener of that event:
 
 ```roc
 Event.dispatch!(ExampleEvent.{ id: 1 })?

@@ -11,14 +11,14 @@
 <a name="introduction"></a>
 ## Introduction
 
-The schedule is the list in `main.roc` that says which commands run automatically, and how often. Each item names one [command](console.md), either an app command or a framework command, and one or more frequencies. The host gives each item to the framework scheduler, so the frequency methods have the names and the rules of the framework.
+The schedule is the list in `main.roc` that says which commands run automatically, and how often. Each item names one [command](console.md), either an app command or a framework command, and one or more frequencies. The [host](installation.md#meet-lararoc) gives each item to the framework scheduler, so the frequency methods have the names and the rules of the framework.
 
 You run one entry on the server every minute. That entry runs each command that is due.
 
 <a name="defining-schedules"></a>
 ## Defining Schedules
 
-List each item in the `schedule` field of the Application. `Schedule.command` takes the command name, and a frequency method follows it:
+List each item in the `schedule` field of the Application. `Schedule.command` accepts the command name, and a frequency method follows it:
 
 ```roc
 import pf.Schedule
@@ -31,12 +31,12 @@ application = Application.{
 }
 ```
 
-The schedule is pure data. It holds the command name, not the command value, so a schedule item can name a framework command too. The scheduler commands, such as `schedule:run`, are the exception: the host refuses them at start.
+The schedule is pure data. It holds the command name, not the command value, so a schedule item can name a framework command too. The scheduler commands, such as `schedule:run`, are the exception: if a schedule item names one, the host refuses to run any command.
 
 <a name="schedule-frequency-options"></a>
 ### Schedule Frequency Options
 
-These methods take no argument:
+These methods accept no argument:
 
 | Method | Description |
 | --- | --- |
@@ -69,7 +69,7 @@ These methods take no argument:
 | `.weekends()` | Limit the command to weekends. |
 | `.mondays()` to `.sundays()` | Limit the command to one day of the week, such as `.fridays()`. |
 
-These methods take arguments:
+These methods accept arguments:
 
 | Method | Description |
 | --- | --- |
@@ -83,7 +83,7 @@ These methods take arguments:
 
 All times are UTC. The framework does not use an application timezone.
 
-An invalid cron expression or an invalid `HH:MM` time stops the application at start.
+An invalid cron expression or an invalid `HH:MM` time stops the application as soon as you run a command.
 
 Some framework methods do not exist in lararoc: `weekly_on`, `days`, `quarterly_on`, `yearly_on`, `twice_monthly`, `last_day_of_month`, and `days_of_month`. Use `.cron` for these schedules.
 
@@ -104,7 +104,7 @@ schedule: [
 <a name="unknown-commands"></a>
 ### Unknown Commands
 
-The framework checks the schedule at start. If a schedule item names a command that does not exist, the application stops at start. A misspelled name in a schedule item therefore fails on the first command that you run, not when the schedule is due.
+The host checks the schedule before it runs any command. If a schedule item names a command that does not exist, the host stops with an error, so a misspelled name shows up the next time you run a command instead of when the schedule is due.
 
 <a name="running-the-scheduler"></a>
 ## Running the Scheduler

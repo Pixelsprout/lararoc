@@ -21,9 +21,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-A handler returns `Try(out, Laravel.Error)`. On success, `out` is the outcome: an `Inertia.Page`, a `Redirect`, or a `Response`. On failure, the error is one tag of `Laravel.Error`, and the framework renders it.
+A handler succeeds with an outcome: an `Inertia.Page`, a `Redirect`, or a `Response`. If something goes wrong, it fails with a [`Laravel.Error`](#the-error-union) instead, and the framework sends the response for you, such as a 404 page or, for a failed validation, a redirect back to the form. So every handler returns a `Try`, such as `Try(Redirect, Laravel.Error)`.
 
-Each outcome is pure data. A constructor returns a bare value, so the handler wraps it in `Ok`:
+Each outcome is pure data. A constructor such as `Redirect.route` returns a `Redirect`, not a `Try`, so the handler wraps it in the `Ok` tag. When the value is a chain over several lines, pipe it into `Ok` with `|>` at the end, so the chain reads from top to bottom:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -32,7 +32,9 @@ store! = |request| {
 	form = request.validate!()?
 	user_id = Auth.id!()?
 	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
-	Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
+	Redirect.route("notes.show", { note: note.id })
+		.flash("toast", success("Note created."))
+		|> Ok
 }
 ```
 
@@ -73,13 +75,13 @@ either! = |request|
 <a name="json-responses"></a>
 ### JSON Responses
 
-`Response.json` takes any value that encodes as JSON and returns a `Response` with status 200:
+`Response.json` accepts any value that encodes as JSON and returns a `Response` with status 200:
 
 ```roc
 Route.get("/version", |_request| Ok(Response.json({ laravel: Laravel.version!() })))
 ```
 
-A record is a JSON object. Each field name is the key, unchanged, so write `{ laravelVersion: .. }` for a camel case key. These rules apply to JSON responses, page props, session values, and page flash values:
+A record encodes as a JSON object, and each field name becomes a key exactly as you wrote it. So for a camel case key, write the field in camel case, such as `{ laravelVersion: .. }`. The same rules apply to page props, session values, and page flash values:
 
 - An unsuffixed number literal is a `Dec` and encodes as `1.0`. Write `1.U64` or `7.I64` for a whole number.
 - For a JSON `null`, use `Nullable`. `Null` encodes as `null`, and `Value(x)` encodes as `x`.
@@ -98,7 +100,7 @@ store! = |_request| Ok(Response.text("made").status(201).header("X-Proof", "yes"
 <a name="pages"></a>
 ### Pages
 
-`Inertia.render` takes a component name and a props record and returns an `Inertia.Page`:
+`Inertia.render` accepts a component name and a props record and returns an `Inertia.Page`:
 
 ```roc
 show! : Request => Try(Inertia.Page, Laravel.Error)
@@ -144,19 +146,19 @@ There is no `Redirect.back`. A request that fails [validation](validation.md) re
 <a name="redirecting-to-named-routes"></a>
 ### Redirecting to Named Routes
 
-`Redirect.route` takes a route name and a record of route parameters:
+`Redirect.route` accepts a route name and a record of route parameters:
 
 ```roc
 Ok(Redirect.route("notes.show", { note: updated.id }))
 Ok(Redirect.route("notes.index", {}))
 ```
 
-The host builds the URL from the name, as [`Url.route!`](routing.md#generating-urls-to-named-routes) does. A field that matches no placeholder becomes a query string value. An unknown name or a missing parameter fails the request with a 500.
+The [host](installation.md#meet-lararoc) builds the URL from the name, as [`Url.route!`](routing.md#generating-urls-to-named-routes) does: each field fills the placeholder with the same name in the route's URI, and a field with no placeholder goes in the query string. An unknown name or a missing parameter fails the request with a 500.
 
 <a name="redirecting-to-the-intended-page"></a>
 ### Redirecting to the Intended Page
 
-When `Authenticate` sends a guest to the login page from a `GET` request, it keeps the page that the guest asked for. `Redirect.intended` sends the user to that page, else to the named route:
+If a guest opens a page that needs a login, `Authenticate` remembers the page and sends them to log in. After they log in, `Redirect.intended` sends them back to that page, or to the named route if there's no page to go back to:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -168,18 +170,22 @@ store! = |request| {
 }
 ```
 
-The [authentication documentation](authentication.md) describes the login flow.
+The redirect back is always a `GET` request, so `Authenticate` remembers only the pages that a guest opens with `GET`. If the guest submitted a form instead, there's no page to go back to, and they land on the named route. For the rest of the login flow, see the [authentication documentation](authentication.md).
 
 <a name="page-flash"></a>
 ## Page Flash
 
-`.flash(key, value)` adds one-time data for the next rendered page. On a redirect, the data reaches the page after the redirect. On a page, the data reaches that page:
+`.flash(key, value)` sends data to the next page the visitor sees, and to no page after it. On a redirect, that's the page the redirect leads to, so a toast such as "Note deleted." shows up after the visitor lands on the notes list:
 
 ```roc
-Ok(Redirect.route("notes.index", {}).flash("toast", { type: "success", message: "Note deleted." }))
+Redirect.route("notes.index", {})
+	.flash("toast", { type: "success", message: "Note deleted." })
+	|> Ok
 ```
 
-The value is in the `flash` field of the Inertia page, not in its props. The browser history does not keep it, and the page after it has no entry. The notes app shows its toast this way. Its `use-flash-toast` hook reads `page.flash.toast` as `{ type, message }`.
+An `Inertia.Page` has `.flash` too, and then the data comes with that page itself.
+
+The data arrives in the page's `flash` field, not in its props, and the browser doesn't save it in the history. So if the visitor goes back to the page, the toast doesn't show again. The notes app shows toasts this way, with a `use-flash-toast` hook that reads `page.flash.toast` as `{ type, message }`.
 
 A second `.flash` with the same key replaces the value. The value can be any value that encodes as JSON.
 

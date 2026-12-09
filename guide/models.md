@@ -25,7 +25,7 @@ A model is a type in the application that describes one row of one database tabl
 Models live in the `models` directory. Each model is one file, such as `models/Note.roc`. To read many rows, start a [query chain](queries.md) on the model.
 
 > [!NOTE]
-> Relationships, model events, accessors, mutators, and soft delete scopes are not supported. A model holds the foreign key column, such as `user_id`, and the application queries the other model with it.
+> Relationships, model events, accessors, mutators, and soft delete scopes aren't supported yet. A model holds the foreign key column, such as `user_id`, and the application queries the other model with it.
 
 <a name="defining-models"></a>
 ## Defining Models
@@ -71,15 +71,15 @@ Note := {
 
 The record lists the columns. The method block after `.{` holds two fixed entries and then the model verbs:
 
-- `parser_for : _` asks the compiler for the function that reads a `Note` from a row.
+- `parser_for : _` asks the compiler for the function that reads a `Note` from a row. Roc doesn't write this function for a nominal type unless you ask, as the [Roc language reference](https://github.com/roc-lang/roc/blob/0.1.0/docs/langref/parsers.md#nominal-types) explains.
 - `table = || "notes"` states the table.
 
-The application has no `models` list. The platform knows a model only when a model verb or a query chain names it.
+You don't register models anywhere. Because each model states its own table, any file that imports it can call its model verbs or start a query chain on it.
 
 <a name="table-names"></a>
 ### Table Names
 
-Laravel takes the table name from the class name. Roc cannot read a module name, so each model states its table with `table`:
+Laravel gets the table name from the class name. Roc cannot read a module name, so each model states its table with `table`:
 
 ```roc
 table = || "notes"
@@ -297,7 +297,7 @@ to_prop : User -> { id : I64, name : Str, email : Str }
 to_prop = |user| { id: user.id, name: user.name, email: user.email }
 ```
 
-`PasswordHash` and `RememberToken` have no JSON form. If `User` gets `encoder_for : _` by mistake, the compile error names the missing method.
+`PasswordHash` and `RememberToken` have no JSON form. If `User` gets `encoder_for : _` by mistake, the compile error says which method is missing.
 
 <a name="the-derive-lines"></a>
 ### The Derive Lines

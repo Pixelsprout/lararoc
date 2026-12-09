@@ -10,7 +10,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-The seeder is the one function in the application that fills the database with rows. Laravel has a tree of seeder classes under `DatabaseSeeder`. A lararoc application has one seeder function, and the `Application` names it in its `seeder` field.
+The seeder is the one function in the application that fills the database with rows, and you name it in the `seeder` field of `Application`.
 
 <a name="writing-seeders"></a>
 ## Writing Seeders
@@ -21,7 +21,7 @@ The seeder is a function with this type:
 run! : {} => Try({}, Laravel.Error)
 ```
 
-A new application keeps its seeder in `database/seeders/DatabaseSeeder.roc`. This seeder is from the notes app, which also has a `Note` model:
+In a new application, the seeder is `database/seeders/DatabaseSeeder.roc`. This seeder is from the notes app, which also has a `Note` model:
 
 ```roc
 import pf.Laravel

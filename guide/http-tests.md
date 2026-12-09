@@ -22,7 +22,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A feature test sends requests through the application and asserts on each response. The host sends each request to the application of the test with no socket. The [testing documentation](testing.md) describes how to write, register, and run a feature test.
+A feature test sends requests through the application and asserts on each response. The [host](installation.md#meet-lararoc) sends each request to the application of the test with no socket. The [testing documentation](testing.md) describes how to write, register, and run a feature test.
 
 ```roc
 the_api_reports_laravels_version : Test
@@ -144,14 +144,14 @@ _ = Test.post("/login")
 <a name="authentication"></a>
 ### Authentication
 
-`.acting_as(user)` sends the request as the user. It takes any record with an `id : I64` field, such as a model that a [factory](factories.md) created:
+`.acting_as(user)` sends the request as the user. It accepts any record with an `id : I64` field, such as a model that a [factory](factories.md) created:
 
 ```roc
 user = User.factory().create!()?
 _ = Test.request("/notes").acting_as(user).send!().assert_ok!()
 ```
 
-The host sends only the id. It loads the user row with that id through the session guard, so the logged-in user has the same columns as a real login. If no row has the id, the test fails with a message that names the id, and the host does not send the request.
+The host sends only the id. It loads the user row with that id through the session guard, so the logged-in user has the same columns as a real login. If no row has the id, the test fails before the host sends the request, and the error message shows the id.
 
 `.acting_as` writes nothing to the session. A request sent `acting_as` a user therefore fails `assert_authenticated!`. A redirect that the request follows keeps the user, even after a logout. To test a logout, log in for real and send the logout with `.with_cookies_from`:
 
@@ -210,7 +210,7 @@ _ = Test.post("/notes")
 <a name="testing-inertia-pages"></a>
 ## Testing Inertia Pages
 
-`assert_inertia!` takes a pure chain of page checks. The host runs each check on the Inertia page of the response, and each failed check records its own failure:
+`assert_inertia!` accepts a pure chain of page checks. The host runs each check on the Inertia page of the response, and each failed check records its own failure:
 
 ```roc
 _ = Test.request("/notes")

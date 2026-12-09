@@ -19,12 +19,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-A route connects an HTTP method and a URI to one handler. The application states every route as data in its route files. The host registers each route with Laravel Rust at start, and `roc check main.roc` checks the route names before the application runs.
+A route connects an HTTP method and a URI to one handler. You write every route as data in the route files, so `roc check main.roc` can check the route names before the application runs. The [host](installation.md#meet-lararoc) then registers each route with Laravel Rust before it runs a command.
 
 <a name="basic-routing"></a>
 ## Basic Routing
 
-A route is a value. `Route.get` takes a URI and a handler, and returns a `Route`:
+A route is a value. `Route.get` accepts a URI and a handler, and returns a `Route`:
 
 ```roc
 import pf.Inertia
@@ -33,7 +33,7 @@ import pf.Route
 Route.get("/about", |_request| Ok(Inertia.render("About", {})))
 ```
 
-There is no route registration at run time. The application lists its routes in the `routing` field of the `Application` record, and the host registers them at start.
+You can't add a route while the application runs. You list the routes in the `routing` field of `Application`, and the host registers them all before it runs a command.
 
 <a name="the-route-files"></a>
 ### The Route Files
@@ -67,7 +67,7 @@ application = Application.{
 }
 ```
 
-A route in `web` runs the `web` [middleware group](middleware.md#middleware-groups), so it has a session, cookies, and the forgery check. A route in `api` runs the `api` middleware group and has no session.
+The list you put a route in decides which [middleware group](middleware.md#middleware-groups) it runs. Put the pages and forms a browser uses in `web`, where each route gets a session, cookies, and the forgery check. Put the routes that other programs call in `api`, which has no session and adds `/api` to the front of each URI.
 
 <a name="available-router-methods"></a>
 ### Available Router Methods
@@ -83,12 +83,12 @@ Route.delete(uri, handler!)
 Route.any(uri, handler!)
 ```
 
-`Route.any` matches every method. A request with a method that no route of the URI accepts gets 405.
+`Route.any` matches every method. If a request's URI matches a route but its method doesn't, such as a `DELETE` to a URI that only has `GET` and `POST` routes, it gets a 405 Method Not Allowed response.
 
 <a name="route-handlers"></a>
 ### Route Handlers
 
-A handler is an effectful function that takes one `Request` and returns an outcome or a `Laravel.Error`. Its type names the outcome:
+A handler is an effectful function that accepts the `Request` and returns what to send back, or a `Laravel.Error` if something fails. What it sends back is its [outcome](responses.md#handler-outcomes): an Inertia page, a redirect, or a plain response. You name the outcome in the handler's type:
 
 ```roc
 show! : Request => Try(Inertia.Page, Laravel.Error)
@@ -96,9 +96,9 @@ store! : Request => Try(Redirect, Laravel.Error)
 version! : Request => Try(Response, Laravel.Error)
 ```
 
-The outcome is `Inertia.Page`, `Redirect`, or `Response`. The route constructor converts the outcome to a `Response`, so one `List(Route)` holds handlers of every outcome type. The [responses documentation](responses.md) describes each outcome.
+The route constructor converts each outcome to a `Response`, so one `List(Route)` can hold handlers of all three kinds. For when to use each one, see [Choosing the Outcome Type](responses.md#choosing-the-outcome-type).
 
-Put a group of handlers in one file in `http/handlers`, as a Laravel controller does:
+Put related handlers together in one file in `http/handlers`. Like a route file, it defines a type with the file's name:
 
 ```roc
 import pf.Inertia
@@ -111,7 +111,7 @@ Welcome := [].{
 }
 ```
 
-A handler that does not read the request still takes it, as `|_request|`. A short handler can be an inline lambda in the route. It needs no annotation:
+A handler that does not read the request still accepts it, as `|_request|`. A short handler can be an inline lambda in the route. It needs no annotation:
 
 ```roc
 Route.get("/", |_request| Ok(Redirect.route("notes.index", {})))
@@ -159,7 +159,7 @@ Three names have a meaning to the framework. The route named `login` is the logi
 <a name="generating-urls-to-named-routes"></a>
 ### Generating URLs to Named Routes
 
-`Url.route!` builds the absolute URL of a named route. The parameters are a record. A field that matches no placeholder becomes a query string value:
+`Url.route!` builds the absolute URL of a named route. The parameters are a record. Each field fills the placeholder with the same name in the URI, such as `{id}`, and a field with no placeholder goes in the query string:
 
 ```roc
 import pf.Url
@@ -181,7 +181,7 @@ To redirect to a named route, use `Redirect.route`. The [responses documentation
 <a name="route-groups"></a>
 ## Route Groups
 
-`Route.group` takes a list of [route middleware](middleware.md#route-middleware) tags and a list of routes. It adds the tags to each route and returns the list:
+`Route.group` accepts a list of [route middleware](middleware.md#route-middleware) tags and a list of routes. It adds the tags to each route and returns the list:
 
 ```roc
 Web := [].{
@@ -214,7 +214,7 @@ Route.get("/profile", Profile.show!).name("profile").middleware(Authenticate)
 
 A group puts its tags before the tags that a route already has, so an outer group runs first. `.middleware` adds its tag at the end. A duplicate tag is removed, and the first one stays.
 
-`Authenticate` and `RedirectIfAuthenticated` need the session, so `roc check main.roc` fails for an `api` route with either of them. `AuthenticateToken` needs no session. The [middleware documentation](middleware.md#route-middleware) describes each route middleware.
+`Authenticate` and `RedirectIfAuthenticated` need the session, so the [application check](structure.md#the-application-check) fails for an `api` route with either of them. Put the pages that need a signed-in visitor in `web`. For an `api` route, use `AuthenticateToken`, which reads a token instead of the session. The [middleware documentation](middleware.md#route-middleware) describes each route middleware.
 
 <a name="route-model-binding"></a>
 ## Route Model Binding
@@ -239,9 +239,9 @@ show! = |request| {
 
 - If the value is not an integer, such as `/notes/abc`, the request gets 404.
 - If no row has that `id`, the request gets 404.
-- If the route has no parameter with that name, the request gets a 500 that names the parameter.
+- If the route has no parameter with that name, the request gets a 500, and the error message says which parameter.
 
-The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings are not supported. A second `model!` call for the same parameter queries the database again. The [models documentation](models.md) describes how a model states its table.
+The key is always the `id` column. A custom key, such as `{note:slug}`, and scoped bindings aren't supported yet. A second `model!` call for the same parameter queries the database again. The [models documentation](models.md) describes how a model states its table.
 
 <a name="fallback-routes"></a>
 ## Fallback Routes

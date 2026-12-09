@@ -15,7 +15,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A policy decides whether the logged-in user may do an action on one model. In lararoc, a policy is a module of pure functions. Each function is an ability, such as `view` or `update`. An ability takes the user and the model and returns `Allow` or `Deny`.
+A policy decides whether the logged-in user may do an action on one model. In lararoc, a policy is a module of pure functions. Each function is an ability, such as `view` or `update`. An ability accepts the user and the model and returns `Allow` or `Deny`.
 
 A handler authorizes an action with `Auth.authorize!`. If the ability denies, the framework refuses the request with 403.
 
@@ -73,7 +73,9 @@ destroy! = |request| {
 	note = request.model!("note")?
 	Auth.authorize!(NotePolicy.delete, note)?
 	note.delete!()?
-	Ok(Redirect.route("notes.index", {}).flash("toast", success("Note deleted.")))
+	Redirect.route("notes.index", {})
+		.flash("toast", success("Note deleted."))
+		|> Ok
 }
 ```
 
@@ -114,7 +116,7 @@ A guest gets the same 403, and the ability does not run. Most routes that author
 <a name="pure-tests"></a>
 ### Pure Tests
 
-An ability is a pure function, so a top-level `expect` tests it with no host and no database. Put the `expect` lines in the policy file:
+An ability is a pure function, so a top-level `expect` tests it with no [host](installation.md#meet-lararoc) and no database. Put the `expect` lines in the policy file:
 
 ```roc
 expect NotePolicy.view(user(1), note(1)) == Allow

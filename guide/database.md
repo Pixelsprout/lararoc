@@ -13,7 +13,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-lararoc builds on Laravel Rust's database layer. The host opens the connections, builds the SQL, and runs the framework's migration commands, while your application reads and writes rows through its [models](models.md) and [query chains](queries.md).
+lararoc builds on Laravel Rust's database layer. The [host](installation.md#meet-lararoc) opens the connections, builds the SQL, and runs the framework's migration commands, while your application reads and writes rows through its [models](models.md) and [query chains](queries.md).
 
 SQLite, PostgreSQL, and MySQL are all supported. There is no raw SQL API, so every query goes through a model, and the `DB` module has just one function: `DB.transaction!`.
 
@@ -112,7 +112,7 @@ roc main.roc migrate --database=postgres
 roc main.roc migrate:status --database=postgres
 ```
 
-`migrate`, `migrate:fresh`, `migrate:status`, and `schema:dump` all take `--database`. If you name a connection that does not exist, the command stops and says the connection is not defined. The [migrations documentation](migrations.md#running-migrations) lists the commands.
+`migrate`, `migrate:fresh`, `migrate:status`, and `schema:dump` all accept `--database`. If you name a connection that does not exist, the command stops and says the connection is not defined. The [migrations documentation](migrations.md#running-migrations) lists the commands.
 
 <a name="database-transactions"></a>
 ## Database Transactions
@@ -135,10 +135,10 @@ note = DB.transaction!(|| {
 })?
 ```
 
-The function takes no transaction argument. Instead, every model verb inside it joins the transaction, and so does any listener it dispatches.
+The function accepts no transaction argument. Instead, every model verb inside it joins the transaction, and so does any listener it dispatches.
 
 > [!WARNING]
-> Nested transactions are not supported. A `DB.transaction!` inside another `DB.transaction!` returns `Framework(failure)`.
+> Nested transactions aren't supported yet. A `DB.transaction!` inside another `DB.transaction!` returns `Framework(failure)`.
 
 > [!NOTE]
 > In a feature test, do not send a request from inside `DB.transaction!`. The request waits for the transaction and then fails.

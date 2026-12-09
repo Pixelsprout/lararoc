@@ -12,7 +12,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-The session is a key and value store that Laravel keeps for one visitor across requests. The `Session` subsystem reads and writes it. Each effect acts on the session of the current request, so it takes no request argument:
+The session is a key and value store that Laravel keeps for one visitor across requests. The `Session` subsystem reads and writes it. Each effect acts on the session of the current request, so it accepts no request argument:
 
 ```roc
 import pf.Session

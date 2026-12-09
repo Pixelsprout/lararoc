@@ -20,7 +20,7 @@ Feature tests run against a real test database. A test can create rows with a [f
 <a name="resetting-the-database-after-each-test"></a>
 ### Resetting the Database After Each Test
 
-Each feature test gets a new application and a migrated test database, so it starts with empty tables. When the test ends, the host discards its changes. Unlike Laravel, you do not need a `RefreshDatabase` trait or any other reset step.
+Each feature test gets a new application and a migrated test database, so it starts with empty tables. When the test ends, the [host](installation.md#meet-lararoc) discards its changes. Unlike Laravel, you do not need a `RefreshDatabase` trait or any other reset step.
 
 So a row that one test creates is gone by the next test:
 

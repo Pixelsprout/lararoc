@@ -62,7 +62,7 @@ User := {
 }
 ```
 
-The `auth` field of the `Application` record takes the session guard. Pass the provider to `Auth.session`:
+The `auth` field of the `Application` record accepts the session guard. Pass the provider to `Auth.session`:
 
 ```roc
 application : Application
@@ -82,7 +82,7 @@ If you leave out the `auth` field, the application has no guard. An auth effect 
 
 The session guard reads the columns `id`, `email`, `password`, and `remember_token`. The login field is `email`. Every other column, such as `name`, belongs to your model.
 
-The host checks the provider at start. If the model has no field for one of the four columns, the application stops with a line such as:
+Before it runs a command, the [host](installation.md#meet-lararoc) checks that the model has all four columns. If one is missing, the application stops with a line such as:
 
 ```shell
 the session guard needs the columns id, email, password, remember_token on the model of table `users`; it has no remember_token
@@ -120,7 +120,7 @@ Route.group([Authenticate], [
 ]),
 ```
 
-For a `GET` request, `Authenticate` keeps the URL that the guest asked for in the session. After a login, `Redirect.intended` sends the user back to it.
+For a `GET` request, `Authenticate` also saves the page's URL in the session, so after the guest logs in, `Redirect.intended` can send them back to it.
 
 `Authenticate` needs the session, so it works only on a route in the `web` group. The application check reports an `api` route with `Authenticate`, and an `api` route uses [`AuthenticateToken`](#protecting-api-routes) instead. The [middleware documentation](middleware.md) describes the route middleware.
 
@@ -159,7 +159,7 @@ A mobile app, a CLI, or another service can't log in through a session, because 
 <a name="the-token-guard"></a>
 ### The Token Guard
 
-The token guard is a function that you write, like the closure that Laravel's `Auth::viaRequest` takes. It reads the request and returns the ID of the user, or `Err(Guest)` when the request names no user. The proofs app keeps its tokens in an `api_tokens` table, and puts the guard on the token model:
+The token guard is a function that you write. It reads the request and returns the ID of the user, or `Err(Guest)` when the request names no user. The proofs app keeps its tokens in an `api_tokens` table, and puts the guard on the token model:
 
 ```roc
 ApiToken := {
@@ -191,16 +191,16 @@ ApiToken := {
 }
 ```
 
-`request.bearer_token()` reads the token of an `Authorization: Bearer <token>` header. The ID must be a row of the session guard's table, so you declare the token guard on the session guard in `main.roc`:
+`request.bearer_token()` reads the token from an `Authorization: Bearer <token>` header. The host loads the user for that ID from the session guard's table, so you add the token guard to the session guard in `main.roc`:
 
 ```roc
 auth: Auth.session(User.auth).token(ApiToken.user!),
 ```
 
-The host loads the user row by that ID. An ID with no row, such as the ID of a deleted user, counts as a guest. The token guard runs before the request has a user, so an auth effect inside it fails.
+An ID with no row, such as the ID of a deleted user, counts as a guest. The token guard runs before the request has a user, so an auth effect inside it fails.
 
 > [!NOTE]
-> lararoc has no token table, token creation, or token hashing yet. The proofs app stores the plain token, as Laravel's `token` driver does by default.
+> lararoc has no token table, token creation, or token hashing yet. The proofs app stores each token as plain text, so anyone who can read the table can use the tokens.
 
 <a name="protecting-api-routes"></a>
 ### Protecting API Routes
@@ -217,7 +217,7 @@ Api := [].{
 }
 ```
 
-On these routes, `Auth.id!` and `Auth.user!` return the token's user, and `Auth.authorize!` runs a policy for that user. A request with no token, or with a token that finds no user, gets 401. Every request to an `api` route counts as one that expects JSON, so it never goes to the login page. `Auth.login!`, `Auth.logout!`, and `Auth.attempt!` need the session, so they fail on an `api` route.
+On these routes, `Auth.id!` and `Auth.user!` return the token's user, and `Auth.authorize!` runs a policy for that user. A request with no token, or with a token that finds no user, gets 401 instead of a redirect to the login page, because every request to an `api` route counts as one that expects JSON. `Auth.login!`, `Auth.logout!`, and `Auth.attempt!` need the session, so they fail on an `api` route.
 
 The application check reports a route with `AuthenticateToken` when the application has no token guard:
 
@@ -284,7 +284,7 @@ The [Inertia documentation](inertia.md) describes shared props.
 <a name="attempting-a-login"></a>
 ### Attempting a Login
 
-`Auth.attempt!` takes the email and the password. It checks the password against the stored hash and logs the user in:
+`Auth.attempt!` accepts the email and the password. It checks the password against the stored hash and logs the user in:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -301,7 +301,7 @@ The record has exactly the fields `email` and `password`. A mismatch fails as th
 <a name="logging-in-a-user-directly"></a>
 ### Logging In a User Directly
 
-`Auth.login!` logs in the user row with an ID, as Laravel's `Auth::login($user)` does. It takes any record with an `id : I64` field, so you can pass the model. The register handler logs in the new user:
+`Auth.login!` logs in the user row with an ID, as Laravel's `Auth::login($user)` does. It accepts any record with an `id : I64` field, so you can pass the model. The register handler logs in the new user:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -328,13 +328,13 @@ An ID with no row fails with a framework failure. A login gives the session a ne
 <a name="redirecting-to-the-intended-page"></a>
 ### Redirecting to the Intended Page
 
-`Redirect.intended` returns a redirect to the intended page. This is the page that the guest asked for before `Authenticate` sent them to log in. If the session holds no intended page, the redirect goes to the named route:
+`Redirect.intended` redirects to the intended page: the page the guest was trying to open when `Authenticate` sent them to log in. If the session has no intended page, it redirects to the named route instead:
 
 ```roc
 Ok(Redirect.intended("notes.index", {}))
 ```
 
-The second argument holds the route parameters, as `Redirect.route` takes them. `Redirect.intended` is pure. The host reads the intended page from the session when it builds the response. The [responses documentation](responses.md) describes the other redirects.
+The second argument holds the route parameters, as `Redirect.route` accepts them. `Redirect.intended` is pure. The host reads the intended page from the session when it builds the response. The [responses documentation](responses.md) describes the other redirects.
 
 <a name="logging-out"></a>
 ## Logging Out
@@ -402,7 +402,7 @@ a_user_logs_in = Test.new("a user logs in", |{}| {
 
 An `acting_as` user is not in the session. To test a logout, log in with a real request and send the logout with `with_cookies_from`. The [HTTP tests documentation](http-tests.md) describes each assertion.
 
-To test a token guard, create a token row and send it with `with_token`, which sets the `Authorization: Bearer` header as Laravel's `withToken` does:
+To test a token guard, create a token row and send it with `with_token`, which sets the `Authorization: Bearer` header:
 
 ```roc
 a_token_finds_its_user : Test

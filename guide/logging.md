@@ -11,7 +11,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-The `Log` module writes a message and its fields to the application log. The host passes each call to the framework logger, which writes the line to the channels that `.env` names. Each line from a request also carries the request's ID, method, path, and route.
+The `Log` module writes a message and its fields to the application log. The [host](installation.md#meet-lararoc) passes each call to the framework logger, which writes the line to the channels that `.env` names. Each line from a request also carries the request's ID, method, path, and route.
 
 <a name="writing-log-messages"></a>
 ## Writing Log Messages
@@ -46,7 +46,7 @@ The `Log` module has one effect for each level:
 | `Log.warn!(message, fields)` | `warning` |
 | `Log.error!(message, fields)` | `error` |
 
-Laravel's `notice`, `critical`, `alert`, and `emergency` levels are not supported.
+Laravel's `notice`, `critical`, `alert`, and `emergency` levels aren't supported yet.
 
 <a name="fields"></a>
 ### Fields
@@ -74,7 +74,7 @@ The framework reads the log settings from `.env`:
 
 The `daily` channel writes its files to `storage/logs`. The starter `.env.example` sets `LOG_CHANNEL=stderr` and `LOG_LEVEL=info`, so a `Log.debug!` line is not written.
 
-The `Log` module writes on the target `app`. `LOG_LEVEL` also takes a filter, so you can write the debug lines of the application and keep the framework at `info`:
+The `Log` module writes on the target `app`. `LOG_LEVEL` also accepts a filter, so you can write the debug lines of the application and keep the framework at `info`:
 
 ```shell
 LOG_LEVEL=info,app=debug

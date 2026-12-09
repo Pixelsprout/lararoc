@@ -14,9 +14,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A command is a named task that you run from the command line, such as `inspire`. Laravel provides the framework commands, such as `serve`, `migrate`, and `route:list`. You write app commands in Roc, and the host adds each one to the framework's command list. An app command then works like a framework command: `list` shows it, `help` describes it, and the [schedule](scheduling.md) can run it.
-
-This is the role of Artisan commands in a PHP Laravel application.
+A command is a named task that you run from the command line, such as `inspire`. Laravel provides the framework commands, such as `serve`, `migrate`, and `route:list`. You write app commands in Roc, and the [host](installation.md#meet-lararoc) adds each one to the framework's command list. An app command then works like a framework command: `list` shows it, `help` describes it, and the [schedule](scheduling.md) can run it.
 
 <a name="running-commands"></a>
 ## Running Commands
@@ -31,7 +29,7 @@ roc main.roc help inspire
 
 `list` shows the framework commands and the app commands, with the description of each one. `help <name>` shows the description of one command.
 
-A built executable takes the same arguments:
+A built executable accepts the same arguments:
 
 ```shell
 roc build main.roc --output=app
@@ -44,7 +42,7 @@ roc build main.roc --output=app
 <a name="defining-a-command"></a>
 ### Defining a Command
 
-Put each command in a file in `console/`. A command is a `Command` value. `Command.new` takes the name and the handle function, and `.description` sets the text that `list` and `help` show:
+Put each command in a file in `console/`. A command is a `Command` value. `Command.new` accepts the name and the handle function, and `.description` sets the text that `list` and `help` show:
 
 ```roc
 import pf.Command
@@ -108,9 +106,9 @@ The Application check rejects a command when:
 - two commands have the same name,
 - the application has more than 256 commands.
 
-`roc check main.roc` reports each of these. A message about a space or a duplicate name names the command. A message about an empty name gives the position of the command, such as `command 3 has an empty name`.
+`roc check main.roc` reports each of these. A message about a space or a duplicate name says which command. A message about an empty name gives the command's position instead, such as `command 3 has an empty name`.
 
-An app command must not use the name of a framework command, such as `serve`, `migrate`, `list`, or `route:list`. The name `test` is also taken, because the host runs the [feature tests](testing.md) with it. Only the host knows the full list of framework names, so this is a start check. The host stops at start and names each command that breaks it:
+An app command must not use the name of a framework command, such as `serve`, `migrate`, `list`, or `route:list`. The name `test` is also taken, because the host runs the [feature tests](testing.md) with it. Only the host has the full list of framework names, so `roc check` can't catch this. Instead, the host refuses to run any command and names each command that breaks the rule:
 
 ```shell
 The Application has 2 problems.
@@ -137,12 +135,12 @@ An abort status is an HTTP status, not an exit code. `Err(Abort(3))` exits with 
 <a name="command-input"></a>
 ## Command Input
 
-`Command.Input` is opaque, and it has no accessor yet. A command takes no arguments and no options. Write `|_input|` for the parameter.
+`Command.Input` is opaque, and it has no accessor yet. A command accepts no arguments and no options. Write `|_input|` for the parameter.
 
 <a name="writing-output"></a>
 ## Writing Output
 
-The `Console` module writes to the terminal in the framework's console styles. Each function takes a `Str` and returns `{}`:
+The `Console` module writes to the terminal in the framework's console styles. Each function accepts a `Str` and returns `{}`:
 
 ```roc
 write! : Command.Input => Try({}, Laravel.Error)

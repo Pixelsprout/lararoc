@@ -17,7 +17,7 @@
 
 lararoc has two kinds of test, and two commands to run them:
 
-- A pure test is a top-level `expect`. It needs no host, and `roc test main.roc` runs it.
+- A pure test is a top-level `expect`. It needs no [host](installation.md#meet-lararoc), and `roc test main.roc` runs it.
 - A feature test sends a request through the host to the app and asserts on the response. `roc main.roc test` runs it.
 
 A pure test checks a pure value, such as a config section, a policy ability, or a model's props. A feature test, on the other hand, checks the app the way a browser or an API client sees it.
@@ -85,7 +85,7 @@ A pure test cannot call a hosted effect, because `roc test` runs with no host. T
 <a name="writing-a-feature-test"></a>
 ### Writing a Feature Test
 
-Put the feature tests in `tests/`, one file per resource. Each feature test is a `Test` value. `Test.new` takes a name and a body, and the body has the type `{} => Try({}, Laravel.Error)`:
+Put the feature tests in `tests/`, one file per resource. Each feature test is a `Test` value. `Test.new` accepts a name and a body, and the body has the type `{} => Try({}, Laravel.Error)`:
 
 ```roc
 import pf.Test
@@ -133,7 +133,7 @@ Tests := [].{
 }
 ```
 
-The bootstrap file then passes that list to the Application's `tests` field:
+The bootstrap file then passes that list to the `tests` field of `Application`:
 
 ```roc
 import tests/Tests

@@ -93,7 +93,7 @@ The definition gives the default value of each fillable column. It returns the `
 <a name="fake-values"></a>
 ### Fake Values
 
-The `Fake` module gives random but plausible values. The host draws each value:
+The `Fake` module gives random but plausible values. The [host](installation.md#meet-lararoc) draws each value:
 
 | Function | Value |
 | --- | --- |
@@ -141,7 +141,7 @@ user = User.factory().create!()?
 users = User.factory().count(3).create!()?
 ```
 
-`count` takes a `U64`. Call `count` after the last `.state` step.
+`count` accepts a `U64`. Call `count` after the last `.state` step.
 
 <a name="overriding-attributes"></a>
 ### Overriding Attributes
@@ -157,7 +157,7 @@ user = User.factory()
 <a name="factories-for-related-models"></a>
 ## Factories for Related Models
 
-The platform has no relationships, so there is no `for` or `has` step. Write a second factory function that takes the parent model. The notes app gives `Note` two factories:
+The platform has no relationships, so there is no `for` or `has` step. Write a second factory function that accepts the parent model. The notes app gives `Note` two factories:
 
 ```roc
 ## Each note gets a new owner.

@@ -99,7 +99,7 @@ On a chain with a limit or an offset, `count!` counts the rows that the chain re
 <a name="equality-filters"></a>
 ### Equality Filters
 
-`filter` takes a record. Each field adds one equality condition on the column of the same name. The conditions join with AND, and each `filter` step adds to the conditions of the earlier steps:
+`filter` accepts a record. Each field adds one equality condition on the column of the same name. The conditions join with AND, and each `filter` step adds to the conditions of the earlier steps:
 
 ```roc
 Note.query().filter({ user_id: user_id, title: "Draft" })
@@ -113,7 +113,7 @@ This is Laravel's `where(['user_id' => $userId, 'title' => 'Draft'])`.
 <a name="operator-filters"></a>
 ### Operator Filters
 
-`filter_by` takes a column name and an operator tag. It adds one condition, as Laravel's `where($column, $operator, $value)` does:
+`filter_by` accepts a column name and an operator tag. It adds one condition, as Laravel's `where($column, $operator, $value)` does:
 
 ```roc
 recent = Note.query().filter_by("id", Gt(100)).get!()?

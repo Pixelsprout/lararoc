@@ -30,7 +30,7 @@ The starter application is an Inertia and React application. The [notes app](htt
 <a name="the-inertia-middleware"></a>
 ### The Inertia Middleware
 
-`Inertia.middleware` makes the Inertia middleware. It takes a `share!` function and the name of the error page component. By convention it lives in `http/middleware/HandleInertiaRequests.roc`:
+`Inertia.middleware` makes the Inertia middleware. It accepts a `share!` function and the name of the error page component. By convention it lives in `http/middleware/HandleInertiaRequests.roc`:
 
 ```roc
 HandleInertiaRequests := [].{
@@ -92,7 +92,7 @@ npm run build
 <a name="rendering-pages"></a>
 ## Rendering Pages
 
-`Inertia.render` takes the component name and the props. A handler that renders a page returns `Inertia.Page`:
+`Inertia.render` accepts the component name and the props. A handler that renders a page returns `Inertia.Page`:
 
 ```roc
 show! : Request => Try(Inertia.Page, Laravel.Error)
@@ -104,7 +104,7 @@ show! = |request| {
 }
 ```
 
-A page with no props takes the empty record:
+For a page with no props, pass the empty record:
 
 ```roc
 create! : Request => Try(Inertia.Page, Laravel.Error)
@@ -188,7 +188,10 @@ Ok(Inertia.render("Notes/Index", { notes: notes.map(Note.to_prop) }))
 `Inertia.Page` has chain methods for the status code, a header, and a page flash:
 
 ```roc
-Ok(Inertia.render("Notes/Show", { id: 7.I64 }).status(201).header("X-Note", "7"))
+Inertia.render("Notes/Show", { id: 7.I64 })
+	.status(201)
+	.header("X-Note", "7")
+	|> Ok
 ```
 
 <a name="shared-props"></a>
@@ -226,7 +229,9 @@ const { auth } = usePage<SharedProps>().props;
 A page flash is one-time data for the next rendered page. It is outside the props, and the browser history does not keep it, so a reload does not show it again. Add a page flash with `.flash(key, value)` on a redirect or a page. The value is any JSON-encodable value:
 
 ```roc
-Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
+Redirect.route("notes.show", { note: note.id })
+	.flash("toast", success("Note created."))
+	|> Ok
 ```
 
 If you flash the same key twice, the last value wins. A page flash on a route without the Inertia middleware fails with a framework failure.
@@ -236,7 +241,7 @@ A page flash is not a session flash. `Session.flash!` writes to the session, and
 <a name="showing-a-toast"></a>
 ### Showing a Toast
 
-The notes app sends a toast after each write as the page flash key `toast`. The platform does not know the toast shape. The app builds it with its own helper:
+The notes app sends a toast after each write as the page flash key `toast`. The platform has no toast type, so you choose the shape. The notes app builds it with a helper:
 
 ```roc
 success : Str -> { type : Str, message : Str }

@@ -38,7 +38,7 @@ endorsed by Laravel Holdings Inc.
   create record fails `roc check`, before the app runs.
 - **The app is data.** The app is one `Application` record. It lists the
   routes, the middleware, the migrations, the seeder and the tests.
-- **One error type.** A handler takes a `Request` and returns a page, a
+- **One error type.** A handler accepts a `Request` and returns a page, a
   redirect or a response. The platform converts each framework failure to
   one type, `Laravel.Error`.
 - **No Rust to write an app.** Each release ships the host prebuilt, so an
@@ -94,7 +94,9 @@ store! = |request| {
 	form = request.validate!()?
 	user_id = Auth.id!()?
 	note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
-	Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
+	Redirect.route("notes.show", { note: note.id })
+		.flash("toast", success("Note created."))
+		|> Ok
 }
 ```
 
