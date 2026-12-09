@@ -13,9 +13,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-lararoc builds on Laravel Rust's database layer. The host opens the connections, builds the SQL, and runs the framework's migration commands, while your application reads and writes rows through its [models](models.md) and [query chains](queries.md).
+lararoc builds on Laravel Rust's database layer. The [host](installation.md#meet-lararoc) opens the connections, builds the SQL, and runs the framework's migration commands, and you read and write rows through [models](models.md) and [query chains](queries.md).
 
-SQLite, PostgreSQL, and MySQL are all supported. There is no raw SQL API, so every query goes through a model, and the `DB` module has just one function: `DB.transaction!`.
+SQLite, PostgreSQL, and MySQL are all supported. Raw SQL isn't supported yet, so every query goes through a model, and the `DB` module has just one function: `DB.transaction!`.
 
 <a name="configuration"></a>
 ## Configuration
@@ -32,7 +32,7 @@ The framework's default connection is `postgres`, but the starter's `.env.exampl
 <a name="sqlite-configuration"></a>
 ### SQLite Configuration
 
-A SQLite URL names the database file, relative to the application root:
+A SQLite URL gives the path to the database file, relative to the application root:
 
 ```shell
 DB_CONNECTION=sqlite
@@ -44,7 +44,7 @@ The `mode=rwc` parameter tells SQLite to create the file if it does not exist.
 <a name="postgresql-configuration"></a>
 ### PostgreSQL Configuration
 
-A PostgreSQL URL names the user, the server, and the database:
+A PostgreSQL URL holds the user, the server, and the database:
 
 ```shell
 DB_CONNECTION=postgres
@@ -56,7 +56,7 @@ If the database does not exist, `migrate` asks whether to create it. Pass `--for
 <a name="mysql-configuration"></a>
 ### MySQL Configuration
 
-A MySQL URL names the user, the server, the port, and the database. If the user has a password, put it after the user name, as in `root:secret@`:
+A MySQL URL holds the user, the server, the port, and the database. If the user has a password, put it after the user name, as in `root:secret@`:
 
 ```shell
 DB_CONNECTION=mysql
@@ -100,7 +100,7 @@ application = Application.{
 }
 ```
 
-`Config.Database` is opaque, so the application cannot read the connections back. Without a `database` section, the host uses `Config.Database.from_env(env)`. The framework sections are covered in the [configuration documentation](configuration.md#database).
+Without a `database` section, the host uses `Config.Database.from_env(env)`. `Config.Database` is opaque, so you can't read the connections back. For the framework's own database section, see the [configuration documentation](configuration.md#database).
 
 <a name="running-commands-on-a-connection"></a>
 ## Running Commands on a Connection
@@ -112,7 +112,7 @@ roc main.roc migrate --database=postgres
 roc main.roc migrate:status --database=postgres
 ```
 
-`migrate`, `migrate:fresh`, `migrate:status`, and `schema:dump` all take `--database`. If you name a connection that does not exist, the command stops and says the connection is not defined. The [migrations documentation](migrations.md#running-migrations) lists the commands.
+`migrate`, `migrate:fresh`, `migrate:status`, and `schema:dump` all accept `--database`. If you name a connection that does not exist, the command stops and says the connection is not defined. For what each command does, see the [migrations documentation](migrations.md#running-migrations).
 
 <a name="database-transactions"></a>
 ## Database Transactions
@@ -135,17 +135,17 @@ note = DB.transaction!(|| {
 })?
 ```
 
-The function takes no transaction argument. Instead, every model verb inside it joins the transaction, and so does any listener it dispatches.
+The function accepts no transaction argument. Instead, every model verb inside it joins the transaction, and so does any listener it dispatches.
 
 > [!WARNING]
-> Nested transactions are not supported. A `DB.transaction!` inside another `DB.transaction!` returns `Framework(failure)`.
+> Nested transactions aren't supported yet. A `DB.transaction!` inside another `DB.transaction!` returns `Framework(failure)`.
 
 > [!NOTE]
-> In a feature test, do not send a request from inside `DB.transaction!`. The request waits for the transaction and then fails.
+> In a feature test, send requests outside `DB.transaction!`, because a request sent from inside waits for the transaction and then fails.
 
 <a name="database-failures"></a>
 ## Database Failures
 
-Every database failure is `Framework(failure)` in `Laravel.Error`. A lost connection, a unique violation, and a missing table all give the same tag, so your application cannot tell them apart. Pass the failure up with `?`.
+Every database failure is `Framework(failure)` in `Laravel.Error`. A lost connection, a unique violation, and a missing table all give the same tag, so you can't tell them apart. Pass the failure up with `?`, and the framework sends the response for it.
 
 To check a value before you write it, such as an email address that must be unique, use the `Unique` rule in [validation](validation.md).

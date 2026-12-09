@@ -19,16 +19,16 @@
 <a name="introduction"></a>
 ## Introduction
 
-A Laravel application keeps its configuration in `config/*.php` files that call `env()`. In lararoc, a config section is a pure Roc function. It takes the environment, which the platform calls the Env, and returns a record. The host reads the Env one time at start and runs the section when you read it.
+A config section is a pure Roc function: it accepts the environment, which the platform calls the Env, and returns a record. The [host](installation.md#meet-lararoc) reads the Env once, before it runs a command, and runs the section when you read it.
 
-Each section lives in a file under `config/`, one file for each Laravel config file. A section has no effects, so you can test it with `expect`.
+Each section lives in a file under `config/`, and one file can hold several related sections, such as `Services.sentry` and `Services.mailer`. A section has no effects, so you can test it with `expect`.
 
 <a name="environment-configuration"></a>
 ## Environment Configuration
 
-The host builds the Env one time at start. It reads the process environment and the `.env` file in the directory where you run the command. The `.env` file has the same format as a Laravel `.env` file.
+Before it runs a command, the host builds the Env from the process environment and the `.env` file in the directory you run it from. The `.env` file has the same format as a Laravel `.env` file.
 
-Do not commit `.env`. Commit `.env.example` with the keys and safe defaults.
+Keep `.env` out of version control, because it holds the application key and other secrets. Commit `.env.example` instead, with the keys and safe defaults.
 
 <a name="reading-the-environment"></a>
 ### Reading the Environment
@@ -41,7 +41,7 @@ Do not commit `.env`. Commit `.env.example` with the keys and safe defaults.
 | `env.get_or(key, default)` | `Str` | The value, or the default. |
 | `env.require(key)` | `Try(Str, [MissingEnv(Str)])` | The value, or `MissingEnv` with the key. |
 
-If a key occurs two times, the last value wins. A blank value reads as missing, as Laravel Rust reads it. The values `null`, `empty`, `(null)`, and `(empty)` also read as missing, in any letter case. PHP Laravel is different: there, `empty` and `(empty)` give an empty string.
+If a key occurs twice, the last value wins. A blank value reads as missing, as Laravel Rust reads it. The values `null`, `empty`, `(null)`, and `(empty)` also read as missing, in any letter case. PHP Laravel is different: there, `empty` and `(empty)` give an empty string.
 
 <a name="typed-values"></a>
 ### Typed Values
@@ -70,7 +70,7 @@ DB_CONNECTION=sqlite
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
 ```
 
-The [testing documentation](testing.md) describes how the feature tests run.
+For how the feature tests run, see the [testing documentation](testing.md).
 
 <a name="config-sections"></a>
 ## Config Sections
@@ -90,7 +90,7 @@ Services := [].{
 }
 ```
 
-A section you define needs no registration. You read it by its function.
+A section you define needs no registration, because you read it by its function.
 
 <a name="reading-a-section"></a>
 ### Reading a Section
@@ -123,7 +123,7 @@ Then `Config.get!(Services.mailer)?` gives `MissingEnv("MAIL_HOST")` at the firs
 <a name="framework-sections"></a>
 ## Framework Sections
 
-Laravel Rust has its own config sections. The application can set two of them in the `config` field of the `Application` record:
+Laravel Rust has its own config sections, and you can set two of them in the `config` field of `Application`:
 
 ```roc
 application : Application
@@ -185,12 +185,12 @@ Database := [].{
 }
 ```
 
-`Config.Database` is opaque. The application cannot read its fields. The [database documentation](database.md) describes the connections.
+`Config.Database` is opaque, so you can't read the fields you set. For the connections, see the [database documentation](database.md).
 
 <a name="other-framework-sections"></a>
 ### Other Framework Sections
 
-Every other framework section, such as the session, the cache, and the mailer, reads its `.env` keys with the Laravel Rust defaults. These sections have no Roc API.
+The other framework sections, such as the session, the cache, and the mailer, have no Roc API yet, so you set them with their `.env` keys, which fall back to the Laravel Rust defaults.
 
 <a name="application-values"></a>
 ## Application Values

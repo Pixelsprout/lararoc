@@ -13,9 +13,7 @@
 <a name="meet-lararoc"></a>
 ## Meet lararoc
 
-lararoc is a [Roc](https://www.roc-lang.org) platform for writing web applications the way you would write a Laravel application. You write the routes, handlers, models, policies, and tests in Roc, and [Laravel Rust](https://github.com/laravel/rust-framework) runs the HTTP server, the database, the session, and the framework commands underneath.
-
-Your application is a Roc app, and the platform ships as a prebuilt Rust host, so you need neither Rust nor PHP to write one.
+lararoc is a [Roc](https://www.roc-lang.org) platform for writing web applications the way you would write a Laravel application. You write the routes, handlers, models, policies, and tests in Roc. The platform's host runs them: it is a prebuilt Rust program on top of [Laravel Rust](https://github.com/laravel/rust-framework), which provides the HTTP server, the database, the session, and the framework commands.
 
 > [!WARNING]
 > lararoc is experimental. Many Laravel features are missing, and a new release can break the API.
@@ -23,9 +21,9 @@ Your application is a Roc app, and the platform ships as a prebuilt Rust host, s
 <a name="why-lararoc"></a>
 ### Why lararoc?
 
-If you know Laravel, you already know the names. Routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. Roc then type-checks all of it, so a wrong field name in a create record, an empty route name, or two routes with the same name fail `roc check` before the application runs.
+lararoc uses the same API as Laravel, so routes are `Route.get` and `Route.post`, a migration is `Schema.create`, and the commands are `migrate`, `db:seed`, and `route:list`. The difference is that Roc type-checks all of it: a wrong field name in a create record, an empty route name, or two routes with the same name fail `roc check` before the application runs.
 
-The application itself is plain data: `main.roc` holds one `Application` record that lists the routes, the middleware, the migrations, the seeder, and the tests. Nothing is discovered at run time.
+The application itself is plain data: `main.roc` holds one `Application` record that lists the routes, the middleware, the migrations, the seeder, and the tests. Unlike Laravel, which finds migrations and event listeners by scanning folders, lararoc runs only what that record lists, so `main.roc` shows you the whole application in one place.
 
 <a name="creating-an-application"></a>
 ## Creating an Application
@@ -33,7 +31,7 @@ The application itself is plain data: `main.roc` holds one `Application` record 
 <a name="installing-roc-and-node"></a>
 ### Installing Roc and Node
 
-Each lararoc release pins one Roc version, and this release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
+Each lararoc release pins a Roc version, and this release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
 
 ```shell
 roc version
@@ -52,7 +50,7 @@ Each [release](https://github.com/Pixelsprout/lararoc/releases) publishes the la
 roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/<version>/installer-<hash>.tar.zst
 ```
 
-`roc install` downloads the bundle, checks it against the hash in the URL, and builds the installer once. The result belongs to the Roc version that built it, so if you change Roc versions, install the installer again.
+`roc install` checks the download against the hash in the URL, then compiles the installer so later runs don't rebuild it. The compiled installer only works with the Roc version that built it, so reinstall it after you upgrade Roc.
 
 Next, create the application:
 
@@ -69,15 +67,15 @@ The `new` command writes the starter application, a copy of the [example app](ht
 
 The seeder adds the user `test@example.com` with the password `password`.
 
-If a step fails, `new` stops and lists the commands it did not finish. Fix the problem, then run those commands in the application directory. The one exception is npm: if it is not installed, `new` skips `npm install`, so install Node and run `npm install` yourself.
+If a step fails, `new` stops and lists the commands it did not finish, so you can fix the problem and then run those commands yourself in the application directory. npm is the exception: if it isn't installed, `new` skips `npm install` instead of stopping, so install Node and run `npm install` afterwards.
 
-The first line of `main.roc` names the platform bundle from the same release. Roc downloads and caches it the first time you run a command:
+The first line of `main.roc` points to the platform bundle from the same release, which Roc downloads and caches the first time you run a command:
 
 ```roc
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 ```
 
-Each installer creates applications for its own release, so to start an application on a newer release, install that release's installer.
+The installer always starts applications on the release you installed it from. To start one on a newer release, run `roc install` again with the URL from that release.
 
 <a name="serving-the-application"></a>
 ### Serving the Application
@@ -97,7 +95,7 @@ Open `http://localhost:8000` in your browser.
 
 The host reads `.env` from the directory you run a command in, so run every command from the application root.
 
-The starter's `.env.example` uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. The environment and the config sections are covered in the [configuration documentation](configuration.md).
+The starter's `.env.example` uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. For how the host reads `.env` and how to define config sections, see the [configuration documentation](configuration.md).
 
 <a name="commands"></a>
 ## Commands
@@ -118,7 +116,7 @@ The application is the only entry point. Every framework command, and every comm
 > [!NOTE]
 > Write `roc main.roc route:list`, not `roc main.roc -- route:list`. The `--` form does not work.
 
-Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops at startup with the same message `roc check` gives.
+Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops with the same message `roc check` gives as soon as you run a command.
 
 <a name="next-steps"></a>
 ## Next Steps

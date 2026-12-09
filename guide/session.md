@@ -12,7 +12,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-The session is a key and value store that Laravel keeps for one visitor across requests. The `Session` subsystem reads and writes it. Each effect acts on the session of the current request, so it takes no request argument:
+The session keeps keys and values for one visitor across requests, and the `Session` module reads and writes them. Each effect acts on the session of the current request, so it accepts no request argument:
 
 ```roc
 import pf.Session
@@ -20,7 +20,7 @@ import pf.Session
 Session.put!("cart.items", [1.U64, 2.U64])?
 ```
 
-Laravel Rust stores the session. The `SESSION_*` variables in `.env`, such as `SESSION_DRIVER` and `SESSION_LIFETIME`, set the store and the lifetime. The [configuration documentation](configuration.md) describes the `.env` file.
+Laravel Rust stores the session, so you choose the store and the lifetime with the `SESSION_*` variables in `.env`, such as `SESSION_DRIVER` and `SESSION_LIFETIME`. For how the `.env` file works, see the [configuration documentation](configuration.md).
 
 <a name="which-requests-have-a-session"></a>
 ### Which Requests Have a Session
@@ -30,7 +30,7 @@ Only a request in the `web` middleware group has a session, because the `web` gr
 - The route is in `routing.api`.
 - The route excludes `StartSession` with `.without_middleware(StartSession)`.
 
-Without a session, a read finds nothing and a write fails with a 500.
+If the request has no session, a read finds nothing and a write fails with a 500.
 
 <a name="interacting-with-the-session"></a>
 ## Interacting With the Session
@@ -43,19 +43,19 @@ Without a session, a read finds nothing and a write fails with a 500.
 | `Session.flash!(key, value)` | `Try({}, Laravel.Error)` |
 | `Session.forget!(key)` | `Try({}, Laravel.Error)` |
 
-A key is a `Str` and can use dot notation, such as `cart.items`. A value is any value that encodes as JSON. The [responses documentation](responses.md#json-responses) gives the JSON rules.
+A key is a `Str` and can use dot notation, such as `cart.items`. A value can be anything that encodes as JSON, by the same rules as a [JSON response](responses.md#json-responses).
 
 <a name="retrieving-data"></a>
 ### Retrieving Data
 
-`Session.get!` reads a value. Annotate the line before it with the type to decode:
+`Session.get!` reads a value and decodes it as the type you annotate:
 
 ```roc
 items : Try(List(U64), [NotFound])
 items = Session.get!("cart.items")
 ```
 
-`Session.get!` returns `Err(NotFound)` when the key is missing, when the value does not decode as the annotated type, or when the request has no session. `NotFound` is not a tag of `Laravel.Error`, so a bare `?` does not compile. Decide what a missing value means:
+`Session.get!` returns `Err(NotFound)` when the key is missing, when the value does not decode as the annotated type, or when the request has no session. `NotFound` isn't a tag of `Laravel.Error`, so a bare `?` doesn't compile. Match on the result instead, and decide what a missing value means:
 
 ```roc
 count = match items {
@@ -64,7 +64,7 @@ count = match items {
 }
 ```
 
-To give a page a value that can be missing, convert the result with `Nullable.from_try`:
+To give a page a value that can be missing, convert the result with [`Nullable.from_try`](inertia.md#nullable-props):
 
 ```roc
 status : Try(Str, [NotFound])
@@ -96,7 +96,7 @@ Route.get("/session/put", |_request| {
 <a name="flash-data"></a>
 ### Flash Data
 
-`Session.flash!` stores a value for the current request and the next request only:
+`Session.flash!` stores a value for the current request and the next one only:
 
 ```roc
 Route.get("/session/flash", |_request| {
@@ -105,7 +105,7 @@ Route.get("/session/flash", |_request| {
 })
 ```
 
-To show a flashed value on a page, read it in the `share!` function of the Inertia middleware and add it to the shared props:
+To show a flashed value on a page, read it in the [`share!`](inertia.md#shared-props) function of the Inertia middleware and add it to the shared props:
 
 ```roc
 share! : Request => Try({ status : Nullable(Str) }, Laravel.Error)
@@ -117,9 +117,9 @@ share! = |_request| {
 ```
 
 > [!NOTE]
-> For a one-time message on the next page, such as a toast, use the page flash on the response. `Redirect.route("notes.index", {}).flash("toast", ..)` puts the value in the `flash` field of the next page, not in a session key or a prop. The [responses documentation](responses.md#page-flash) describes it.
+> For a one-time message on the next page, such as a toast, flash it on the response instead. `Redirect.route("notes.index", {}).flash("toast", ..)` puts the value in the `flash` field of the next page, so you need no session key or prop. The [responses documentation](responses.md#page-flash) has the details.
 
-There is no `Redirect.with`. To flash a session value before a redirect, call `Session.flash!` in the handler, then return the `Redirect`.
+To flash a session value before a redirect, call `Session.flash!` in the handler and then return the `Redirect`.
 
 <a name="deleting-data"></a>
 ### Deleting Data
@@ -130,4 +130,4 @@ There is no `Redirect.with`. To flash a session value before a redirect, call `S
 Session.forget!("cart.items")?
 ```
 
-The [authentication documentation](authentication.md) describes login and logout, which change the session for you. The platform has no effect to regenerate, invalidate, or flush the session.
+Login and logout change the session for you, as the [authentication documentation](authentication.md) describes. Effects to regenerate, invalidate, or flush the session aren't supported yet.

@@ -16,14 +16,14 @@
 <a name="introduction"></a>
 ## Introduction
 
-A `Request` is an immutable value that describes one HTTP request. The host builds it before it calls the handler. A handler reads it with pure accessors that have the names of the Laravel `Request` methods.
+For each HTTP request, the [host](installation.md#meet-lararoc) builds a `Request` value and passes it to the handler. You read it with pure accessors such as `request.input` and `request.header`, which have the same names as the methods on [Laravel's `Request`](https://laravel.com/docs/requests).
 
-The request has no setter. State outside the HTTP message, such as the session or the logged-in user, comes from a subsystem effect.
+You can't change a request, so it has no setters. The logged-in user and the session aren't part of the HTTP request, so you read them with effects instead, such as [`Auth.user!`](authentication.md) and [`Session.get!`](session.md).
 
 <a name="accessing-the-request"></a>
 ## Accessing the Request
 
-Every handler takes the request as its one argument:
+Every handler accepts the request as its one argument:
 
 ```roc
 import pf.Laravel
@@ -71,7 +71,7 @@ echo! = |request| {
 }
 ```
 
-To find a model from a parameter, use `request.model!`. The [routing documentation](routing.md#route-model-binding) describes it.
+To find a model from a parameter, use [`request.model!`](routing.md#route-model-binding).
 
 <a name="request-path-and-method"></a>
 ### Request Path and Method
@@ -93,7 +93,7 @@ token = request.header("X-Token") ?? ""
 <a name="retrieving-an-input-value"></a>
 ### Retrieving an Input Value
 
-`request.input` reads one input value, as Laravel `input` does. It reads the form body or the JSON body first, then the query string:
+`request.input` reads one input value. It looks in the form or JSON body first, then in the query string:
 
 ```roc
 name = request.input("name") ?? "none"
@@ -115,7 +115,7 @@ A request with a JSON object body gives each top-level field as input. A string,
 | `{"name":true}` | `Ok("true")` |
 | `{"name":{"nested":1}}` | the query string value, else `Err(NotFound)` |
 
-Nested fields and arrays are not input values. A JSON body that does not parse gives 400 before the handler runs.
+Nested fields and arrays are not input values. If the JSON body does not parse, the request gets 400 before the handler runs.
 
 <a name="input-trimming-and-normalization"></a>
 ### Input Trimming and Normalization
@@ -123,7 +123,7 @@ Nested fields and arrays are not input values. A JSON body that does not parse g
 The `global` middleware group runs `TrimStrings` and `ConvertEmptyStringsToNull`, and `request.input` reads the result:
 
 - A value has no leading or trailing whitespace. `name=+Milk+` reads as `"Milk"`.
-- A value that is empty after the trim reads as `Err(NotFound)`, as Laravel `input` returns `null`.
+- A value that is empty after the trim reads as `Err(NotFound)`, so an empty field and a missing field look the same.
 - `password`, `password_confirmation`, and `current_password` keep their spaces.
 
 The same rules apply to the query string and to the body.
@@ -131,34 +131,34 @@ The same rules apply to the query string and to the body.
 <a name="body-limits"></a>
 ### Body Limits
 
-A JSON or URL-encoded body larger than 2 MB gives 413 before the handler runs. A `multipart/form-data` body can be up to 16 MB, but its text fields count against the 2 MB limit. File uploads are not supported.
+A JSON or URL-encoded body larger than 2 MB gives 413 before the handler runs. A `multipart/form-data` body can be up to 16 MB, but its text fields count against the 2 MB limit. File uploads aren't supported yet.
 
 <a name="validated-input"></a>
 ## Validated Input
 
-`request.validate!` checks the input against the rules of an input type, a record type in `http/requests/` that carries its rules and says who may submit it. Then it reads the fields into that type:
+`request.validate!` checks the input against an input type: a record type in `http/requests/` that holds the rules for a form and says who may submit it. If the input passes, `validate!` reads it into that type:
 
 ```roc
 form : StoreNote
 form = request.validate!()?
 ```
 
-`request.validate_with!` takes the rule set inline and reads the fields into a plain record:
+For a form that needs no authorization, such as a login form, `request.validate_with!` accepts the rules inline and reads the fields into a plain record:
 
 ```roc
 form : { title : Str, body : Nullable(Str) }
 form = request.validate_with!({ title: [Required, String, Max(255)], body: [Nullable, String] })?
 ```
 
-Either way, a request that fails the rules does not reach the next line. The [validation documentation](validation.md) describes the rules and the error flow.
+Either way, if the input fails the rules, the `?` stops the handler there. For the rules and the error flow, see the [validation documentation](validation.md).
 
 <a name="the-logged-in-user-and-the-session"></a>
 ## The Logged-In User and the Session
 
-The request has no `user()` and no `session()`. Read the logged-in user with the `Auth` subsystem, and the session with the `Session` subsystem:
+Read the logged-in user with the `Auth` subsystem, and the session with the `Session` subsystem:
 
 ```roc
 user_id = Auth.id!()?
 ```
 
-The [authentication documentation](authentication.md) describes `Auth`, and the [session documentation](session.md) describes `Session`.
+For more on each, see the [authentication documentation](authentication.md) and the [session documentation](session.md).

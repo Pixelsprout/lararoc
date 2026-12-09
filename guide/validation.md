@@ -21,9 +21,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-`request.validate!` checks the input of a request against a rule set and reads it into a typed record. The rules usually live on an input type, a record type in `http/requests/` that also says who may submit it, as a Laravel form request does. The rule set is a record too: each field holds a list of `Rule` tags, as the Laravel rules array does. If the input fails, the framework sends the errors back to the form, and the handler does not continue.
+`request.validate!` checks the input of a request against a rule set and reads it into a typed record. The rules usually live on an input type: a record type in `http/requests/` that also says who may submit the form. The rule set is a record too, and each field holds a list of `Rule` tags. If the input fails, the framework sends the errors back to the form, and the handler does not continue.
 
-For a one-off form, `request.validate_with!(rules)` takes the rule set inline instead.
+For a one-off form, `request.validate_with!(rules)` accepts the rule set inline instead.
 
 <a name="validation-quickstart"></a>
 ## Validation Quickstart
@@ -60,7 +60,10 @@ StoreNote := { title : Str, body : Nullable(Str) }.{
 }
 ```
 
-`parser_for : _` asks the compiler to derive the code that reads the input into the record, as a model's `parser_for` does for a row. The notes routes already require a logged-in user, so `authorize!` lets anyone through.
+The notes routes already require a logged-in user, so `authorize!` lets anyone through.
+
+> [!NOTE]
+> `parser_for : _` asks the compiler to write the code that reads the input into the record. A [model](models.md) uses the same line to read a row from the database. Roc doesn't write this code for a nominal type unless you ask, as the [Roc language reference](https://github.com/roc-lang/roc/blob/0.1.0/docs/langref/parsers.md#nominal-types) explains.
 
 <a name="writing-the-validation-logic"></a>
 ### Writing the Validation Logic
@@ -78,14 +81,14 @@ store! = |request| {
 }
 ```
 
-The annotation is how `validate!` finds the rules, so leave it in. The handler reads `form.title` and `form.body` as plain fields and copies them into `create!`. There is no Laravel `fill` step, because `create!` takes its fillable columns as a record type, so a missing or misspelled field is already a compile error.
+The annotation is how `validate!` finds the rules, so leave it in. The handler reads `form.title` and `form.body` as plain fields and copies them into `create!`. `create!` accepts its fillable columns as a record type, so a missing or misspelled field is a compile error.
 
 <a name="displaying-the-validation-errors"></a>
 ### Displaying the Validation Errors
 
-A failed rule set leaves the handler through `?` as a `Framework(failure)`. Do not match on it. The framework renders it with no Roc code.
+If the input fails the rules, `validate!` fails with a [`Framework` error](responses.md#the-error-union), and the `?` passes it up and stops the handler there. The framework then sends the response for it.
 
-For a browser form, the framework redirects back to the previous page. It puts the errors and the old input in the session. The next Inertia page gets the `errors` prop, with the first message of each field:
+For a browser form, the framework redirects back to the previous page and puts the errors and the old input in the session. The next Inertia page receives the `errors` prop, with the first message of each field:
 
 ```json
 { "errors": { "title": "The title field is required." } }
@@ -107,7 +110,7 @@ StoreNote := { title : Str, body : Nullable(Str) }.{
 
 With the form body `title=Hi&body=`, `form.body` is `Null`. With `title=Hi&body=Text`, it is `Value("Text")`.
 
-The input is trimmed, and an empty value becomes `null`, before the rules run. The [requests documentation](requests.md#input-trimming-and-normalization) describes these steps.
+Before the rules run, the `global` middleware group trims the input and turns an empty value into `null`. For the details, see the [requests documentation](requests.md#input-trimming-and-normalization).
 
 <a name="validation-error-response-format"></a>
 ### Validation Error Response Format
@@ -123,7 +126,7 @@ A request that expects JSON gets status 422 and the errors as JSON:
 }
 ```
 
-The rule set is checked in the order of its field names, which Roc sorts. The first failed field in that order gives `message`. If there are more errors, the message ends with a count of them, as in Laravel: `The title field is required. (and 1 more error)`.
+`validate!` checks the fields in the order of their names, which Roc sorts. The first field that fails gives `message`, and if there are more errors, the message ends with a count of them: `The title field is required. (and 1 more error)`.
 
 <a name="input-types"></a>
 ## Input Types
@@ -136,12 +139,12 @@ An input type is a nominal record with three entries in its method block, and `v
 | `rules` | the rule set, from a function with no arguments |
 | `authorize!` | the check of who may submit the input, as `Request => Try({}, Laravel.Error)` |
 
-Leave one out and the `validate!` call fails to compile, with a message that names the missing method. Put each input type in its own file in `http/requests/`, named for the handler that uses it, such as `StoreNote` or `UpdateNote`.
+Put each input type in its own file in `http/requests/`, named for the handler that uses it, such as `StoreNote` or `UpdateNote`.
 
 <a name="authorizing-the-input"></a>
 ### Authorizing the Input
 
-`validate!` runs `authorize!` before the rules, so a request that may not submit the form gets 403, not a list of validation errors. Every input type must say who may submit it, because Roc has no optional methods. Under the annotation `authorize! : Request => Try({}, Laravel.Error)`, each common answer is one line:
+`validate!` runs `authorize!` before it checks the rules. So if the visitor isn't allowed to submit the form, they get a 403 error response instead of a list of validation errors. Roc has no optional methods, so every input type needs an `authorize!`, even when anyone may submit the form. The common cases fit on one line:
 
 ```roc
 # anyone
@@ -194,19 +197,19 @@ update! = |request| {
 }
 ```
 
-A note that does not exist gives 404 from the `model!` call in `authorize!`, before the policy runs.
+If the note does not exist, the `model!` call in `authorize!` fails with 404 before the policy runs.
 
 <a name="sharing-rules-between-input-types"></a>
 ### Sharing Rules Between Input Types
 
 `StoreNote` and `UpdateNote` validate the same fields but authorize differently, so they are two types. `rules = StoreNote.rules` gives `UpdateNote` the same rule set without a copy.
 
-`Unique` takes the table as text, so take it from the model: `Unique(Note.table(), "title")`. The column is still text, so a wrong column compiles and fails at the first request.
+`Unique` accepts the table as text, so get it from the model: `Unique(Note.table(), "title")`. The column is still text, so a wrong column compiles and fails at the first request.
 
 <a name="inline-rule-sets"></a>
 ## Inline Rule Sets
 
-A form that one handler validates, and that needs no authorization of its own, can pass its rule set to `request.validate_with!`. The annotation is then a plain record:
+If only one handler validates a form, and the form needs no `authorize!` check, you can pass the rules straight to `request.validate_with!` and annotate the result with a plain record:
 
 ```roc
 store! : Request => Try(Redirect, Laravel.Error)
@@ -223,9 +226,9 @@ store! = |request| {
 <a name="working-with-validated-input"></a>
 ## Working With Validated Input
 
-Both calls read each field of the rule set into the record, as Laravel `validated()` does. The input is the query string, with the form body or the JSON body over it.
+Both calls read each field of the rule set into the record. The input is the query string, with the form body or the JSON body over it.
 
-Each field of the record must have a rule. A field of the record with no rule fails the request with a 500 that names the field. A field of the record that is not `Nullable` must have a value, so give it `Required`.
+Each field of the record must have a rule. If one has no rule, the request fails with a 500, and the error message says which field. A field that isn't `Nullable` must have a value, so give it `Required`.
 
 <a name="field-types"></a>
 ### Field Types
@@ -250,9 +253,9 @@ form = request.validate_with!({ count: [Required], price: [Required], done: [Req
 <a name="old-input"></a>
 ## Old Input
 
-When a browser form fails its rule set, the framework flashes the old input to the session for the next request. The old input has no `password`, `password_confirmation`, or `current_password` field.
+When a browser form fails validation, the framework flashes the old input to the session for the next request. The old input has no `password`, `password_confirmation`, or `current_password` field.
 
-An Inertia form keeps its own field values across the redirect, so a page does not read the old input. The platform has no `old` helper. The framework keeps the old input under the session key `_old_input`, so a handler can read one value with `Session.get!("_old_input.title")`.
+An Inertia form keeps what the visitor typed across the redirect, so the page doesn't need the old input. If a handler needs an old value, read it from the session key `_old_input`, such as `Session.get!("_old_input.title")`.
 
 <a name="available-validation-rules"></a>
 ## Available Validation Rules
@@ -270,7 +273,7 @@ An Inertia form keeps its own field values across the redirect, so a page does n
 | `Confirmed` | `confirmed` | The field `<field>_confirmation` has the same value. |
 | `Unique(table, column)` | `unique:table,column` | No row of `table` has the value in `column`. |
 
-`Max` and `Min` measure the length of text only. There is no numeric size rule. `Unique` queries the default database connection.
+`Max` and `Min` measure the length of text only. There's no numeric size rule yet. `Unique` queries the default database connection and checks every row, so it can't skip the row being edited yet. On an edit form, a value the visitor didn't change, such as their own email, fails as taken.
 
 The registration handler of the notes app uses most of the rules:
 
@@ -283,16 +286,16 @@ form = request.validate_with!({
 })?
 ```
 
-Nested fields, wildcard paths such as `items.*`, custom messages, attribute names, named error bags, and the other Laravel rules are not supported. `Unique` has no `ignore`.
+Nested fields, wildcard paths such as `items.*`, custom messages, attribute names, named error bags, and the other Laravel rules aren't supported yet.
 
 <a name="rule-set-mistakes"></a>
 ## Rule Set Mistakes
 
-The rule set is a plain record of tag lists, so the type check does not catch every mistake. These mistakes fail the request with a 500 and a message that names the field:
+The rule set is a plain record of tag lists, so the type check doesn't catch every mistake. These mistakes fail the request with a 500 instead, and the error message says which field has the mistake:
 
 - An unknown tag, such as `Requird`.
 - A wrong payload, such as `Max(2.5)` or `Unique("users")`.
-- A payload on a tag that takes none, such as `Required(1)`.
+- A payload on a tag that accepts none, such as `Required(1)`.
 - A nested record in the rule set. A rule set has one level of fields.
 
 To catch an unknown tag at compile time, annotate the list as `List(Rule)`:

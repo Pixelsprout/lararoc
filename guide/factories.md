@@ -14,18 +14,18 @@
 <a name="introduction"></a>
 ## Introduction
 
-A factory makes rows of one model with fake data, for the [seeder](seeding.md) or a [test](database-testing.md). The chain reads as it does in Laravel:
+A factory creates rows of one model filled with fake data, for the [seeder](seeding.md) or a [test](database-testing.md). You set it up as a chain that ends with `create!`:
 
 ```roc
 users = User.factory().state(User.unverified).count(10).create!()?
 ```
 
-Laravel puts a factory class in `database/factories`. In lararoc, the factory lives in its model. Roc has no circular imports, so a factory in its own file that imports `User` would stop `User.factory()` from existing.
+You write the factory inside its model, not in a `database/factories` directory as in Laravel, because Roc has no circular imports. A factory in its own file would import `User`, so `User` couldn't import the factory back to offer `User.factory()`.
 
 <a name="defining-factories"></a>
 ## Defining Factories
 
-A model gets a factory with two entries in its method block: `factory` and `definition!`. This is the `User` model of the notes app:
+To give a model a factory, add two entries to its method block: `factory` and `definition!`. Here is the notes app's `User` model:
 
 ```roc
 import pf.Factory
@@ -74,7 +74,7 @@ User := {
 }
 ```
 
-`Factory.new` joins a definition to the `create!` verb of the model:
+`Factory.new` accepts a definition and the model's `create!` verb:
 
 ```roc
 Factory.new : (() => Try(fields, Laravel.Error)), (fields => Try(model, Laravel.Error)) -> Factory(model, fields)
@@ -85,15 +85,15 @@ Factory.new : (() => Try(fields, Laravel.Error)), (fields => Try(model, Laravel.
 <a name="the-definition"></a>
 ### The Definition
 
-The definition gives the default value of each fillable column. It returns the `Fillable` record of the model, so a wrong or missing field is a compile error, by the same check as `create!`. The definition is an effect, because each fake value is a hosted effect.
+The definition gives the default value of each fillable column. It returns the model's `Fillable` record, so a wrong or missing field is a compile error, just as it is when you call `create!`. The definition is an effect, because each fake value is a hosted effect.
 
 > [!NOTE]
-> `Hash.make!` in a definition runs bcrypt for each row. bcrypt is slow by design, so outside a test a seeder that makes many users takes a while.
+> If a definition calls `Hash.make!`, it runs bcrypt for each row, and bcrypt is slow by design. So outside a test, a seeder that makes many users takes a while.
 
 <a name="fake-values"></a>
 ### Fake Values
 
-The `Fake` module gives random but plausible values. The host draws each value:
+The `Fake` module returns random but plausible values, which the [host](installation.md#meet-lararoc) draws:
 
 | Function | Value |
 | --- | --- |
@@ -103,12 +103,12 @@ The `Fake` module gives random but plausible values. The host draws each value:
 | `Fake.sentence!()` | 4 to 10 lorem words that end with a full stop. |
 | `Fake.paragraph!()` | 3 to 6 lorem sentences, one on each line. |
 
-Each function returns a `Str` and cannot fail. The ranges of `sentence!` and `paragraph!` are those of the framework `Faker`. `unique_email!` replaces Laravel's `fake()->unique()->safeEmail()`.
+Each function returns a `Str` and can't fail.
 
 <a name="factory-states"></a>
 ### Factory States
 
-A state is a pure function that changes the result of the definition. Write it in the model as a function on the `Fillable` record:
+A state is a pure function that changes the fields the definition returns. Write it in the model, as a function from `Fillable` to `Fillable`:
 
 ```roc
 unverified : Fillable -> Fillable
@@ -121,12 +121,12 @@ Give it to `.state`:
 user = User.factory().state(User.unverified).create!()?
 ```
 
-Each `.state` step adds to the earlier steps. The factory applies the states in order, after the definition and before `create!`.
+You can chain several `.state` steps, and the factory applies them in order, after the definition and before `create!`.
 
 <a name="creating-models-using-factories"></a>
 ## Creating Models Using Factories
 
-`create!` runs the definition, applies the states, and inserts one row. It returns the model:
+`create!` inserts one row and returns the model:
 
 ```roc
 user = User.factory().create!()?
@@ -135,18 +135,18 @@ user = User.factory().create!()?
 <a name="creating-many-models"></a>
 ### Creating Many Models
 
-`count` sets the number of rows. `create!` then returns a list:
+`count` sets the number of rows, and `create!` then returns a list:
 
 ```roc
 users = User.factory().count(3).create!()?
 ```
 
-`count` takes a `U64`. Call `count` after the last `.state` step.
+`count` accepts a `U64` and returns a `FactoryMany`, which has no `.state`, so call `count` after the last `.state` step.
 
 <a name="overriding-attributes"></a>
 ### Overriding Attributes
 
-An override and a named state are one mechanism. To set a column for one call, give `.state` a function that changes the record:
+To set a column for one call, pass `.state` a function inline. An override is a state without a name:
 
 ```roc
 user = User.factory()
@@ -157,7 +157,7 @@ user = User.factory()
 <a name="factories-for-related-models"></a>
 ## Factories for Related Models
 
-The platform has no relationships, so there is no `for` or `has` step. Write a second factory function that takes the parent model. The notes app gives `Note` two factories:
+Relationships between models aren't supported yet, so to create rows that belong to a parent, write a second factory function that accepts the parent model. The notes app gives `Note` two factories:
 
 ```roc
 ## Each note gets a new owner.
@@ -199,6 +199,6 @@ count_creates_a_list = Test.new("count creates a list of models", |{}| {
 ```
 
 > [!NOTE]
-> The test name is the seed of the fake values, so a test gets the same fake values on each run. The `unique_email!` history lasts for one test.
+> The test name seeds the fake values, so a test gets the same values on every run. `unique_email!` only avoids repeats within one test.
 
-The [database testing documentation](database-testing.md) describes the test database.
+For the database that tests run against, see the [database testing documentation](database-testing.md).

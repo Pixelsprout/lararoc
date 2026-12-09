@@ -10,14 +10,14 @@
 <a name="introduction"></a>
 ## Introduction
 
-A channel is a named stream of broadcast messages that a browser can subscribe to. A private channel has an authorize function that accepts or refuses one subscription. In lararoc you write the authorize function of each private channel in Roc, and the framework answers the subscription request with it.
+A channel is a named stream of broadcast messages that a browser can subscribe to. A browser can subscribe to a private channel only if the channel's authorize function allows it. You write that function in Roc, and the framework calls it for each subscription request.
 
-lararoc supports only private channels and their authorization. An app cannot broadcast an event yet, and presence channels do not exist.
+Presence channels and broadcasting an event from the app aren't supported yet, so lararoc only authorizes subscriptions to private channels.
 
 <a name="configuration"></a>
 ## Configuration
 
-Channel authorization needs a Reverb connection. Set `BROADCAST_CONNECTION` and the Reverb keys in `.env`:
+Channel authorization needs a Reverb connection, so set `BROADCAST_CONNECTION` and the Reverb keys in `.env`:
 
 ```ini
 BROADCAST_CONNECTION=reverb
@@ -29,7 +29,7 @@ REVERB_PORT=8080
 REVERB_SCHEME=http
 ```
 
-The `.env.example` file of the starter sets `BROADCAST_CONNECTION=log`. With the `log` connection, the framework refuses every subscription with 403.
+The starter's `.env.example` sets `BROADCAST_CONNECTION=log` instead, and with the `log` connection the framework refuses every subscription with 403.
 
 <a name="authorizing-channels"></a>
 ## Authorizing Channels
@@ -37,7 +37,7 @@ The `.env.example` file of the starter sets `BROADCAST_CONNECTION=log`. With the
 <a name="defining-channels"></a>
 ### Defining Channels
 
-Keep the channels in `routes/Channels.roc`, as Laravel keeps them in `routes/channels.php`. `Channel.private` takes the channel name and the authorize function:
+Keep the channels in `routes/Channels.roc`. `Channel.private` accepts the channel name and the authorize function:
 
 ```roc
 import pf.Channel
@@ -50,7 +50,7 @@ Channels := [].{
 }
 ```
 
-The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It reads the subscription request with the pure accessors of a route handler, such as `header`, `input`, and `route`. The [requests documentation](requests.md) describes them. The result decides the subscription:
+The authorize function has the type `Request => Try(Bool, Laravel.Error)`, and it reads the subscription request with the same pure accessors as a route handler, such as `header`, `input`, and `route`. For what each accessor returns, see the [requests documentation](requests.md). The result decides whether the browser can subscribe:
 
 | Result | Response |
 | --- | --- |
@@ -59,7 +59,7 @@ The authorize function has the type `Request => Try(Bool, Laravel.Error)`. It re
 | `Err(error)` | The same response as an `Err` from a route handler |
 
 > [!WARNING]
-> The host does not yet give an authorize function the request context. `request.validate!` and `request.validate_with!` fail in it. The `Auth` effects work only when the `web` group has a Roc middleware, and fail in an application without one.
+> The [host](installation.md#meet-lararoc) doesn't give an authorize function the request context yet, so `request.validate!` and `request.validate_with!` fail inside it. The `Auth` effects work there only if the `web` group has a Roc middleware.
 
 <a name="registering-channels"></a>
 ### Registering Channels
@@ -79,12 +79,12 @@ application = Application.{
 }
 ```
 
-The Application check rejects a channel with an empty name and two channels with the same name.
+The [application check](structure.md#the-application-check) rejects a channel with an empty name, and two channels with the same name.
 
 <a name="the-authorization-request"></a>
 ### The Authorization Request
 
-The browser client asks the framework route `POST /broadcasting/auth` for each private channel. It sends the socket ID and the channel name with the `private-` prefix:
+For each private channel, the browser client sends the socket ID and the channel name, with a `private-` prefix, to the framework route `POST /broadcasting/auth`. This `curl` command sends the same request:
 
 ```shell
 curl -X POST \
@@ -94,4 +94,4 @@ curl -X POST \
   http://localhost:8000/broadcasting/auth
 ```
 
-A name that matches no channel in the list gets 403.
+If the channel name matches no channel in the list, the request gets 403.

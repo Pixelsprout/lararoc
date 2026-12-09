@@ -21,9 +21,7 @@ Feature tests run against a real test database. A test can create rows with a [f
 <a name="resetting-the-database-after-each-test"></a>
 ### Resetting the Database After Each Test
 
-Each feature test gets a new application and a migrated test database, so it starts with empty tables. When the test ends, the host discards its changes. Unlike Laravel, you do not need a `RefreshDatabase` trait or any other reset step.
-
-So a row that one test creates is gone by the next test:
+Each feature test gets a new application and a migrated test database, so it starts with empty tables. When the test ends, the [host](installation.md#meet-lararoc) discards its changes, so a row that one test creates is gone by the next test:
 
 ```roc
 count_creates_a_list : Test
@@ -64,7 +62,7 @@ To send a request as that user, pass the created model to `.acting_as`, which th
 <a name="available-assertions"></a>
 ## Available Assertions
 
-Each database assertion checks one table in the test database. A failed assertion records the failure and returns `{}` instead of stopping the test, so call it as a statement in the test body.
+Each database assertion checks one table in the test database. If it fails, it records the failure and returns `{}` instead of stopping the test, so call it as a statement in the test body.
 
 <a name="assert-database-has"></a>
 ### assert_database_has!
@@ -113,9 +111,9 @@ The count includes every query that the framework runs for a request. Here the r
 <a name="matching-column-values"></a>
 ### Matching Column Values
 
-`columns` is any record that JSON can encode. Each field names a column, and a row matches when it has every value. A number matches the same number, so `1` matches `1.0`.
+`columns` is any record that JSON can encode. Each field is a column and its value, and a row matches when it has all of them. A number matches the same number, so `1` matches `1.0`.
 
-To match SQL `NULL`, annotate a `Nullable` value as `Null`:
+To match SQL `NULL`, annotate a `Nullable` value as `Null`, because a bare `Null` with no annotation has no type and the compiler rejects it:
 
 ```roc
 user = User.factory().create!()?
@@ -125,20 +123,18 @@ none = Null
 Test.assert_database_has!("notes", { title: "Only a title", body: none })
 ```
 
-A bare `Null` with no annotation has no type, and the compiler rejects it.
-
 <a name="time-travel"></a>
 ## Time Travel
 
-`Test.travel!` moves the application's clock forward and freezes it there until the test ends. The amount is `Seconds(n)`, `Minutes(n)`, `Hours(n)`, or `Days(n)`, with a `U64`:
+`Test.travel!` moves the application's clock forward and freezes it there until the test ends. It accepts `Seconds(n)`, `Minutes(n)`, `Hours(n)`, or `Days(n)`, where `n` is a `U64`:
 
 ```roc
 Test.travel!(Days(1))
 ```
 
-`Timestamp.now!` reads this clock, and so do the timestamps that a create sets.
+`Timestamp.now!` reads this clock, and so does `create!` when it sets a row's timestamps.
 
-Since the first travel freezes the clock, travel again before each create to give two rows timestamps exactly one second apart:
+Since the first travel freezes the clock, rows that you create after it all get the same timestamps. To give two rows timestamps exactly one second apart, travel again before each create:
 
 ```roc
 Test.travel!(Seconds(1))
@@ -147,7 +143,7 @@ Test.travel!(Seconds(1))
 newer = Note.factory_for(user).create!()?
 ```
 
-That is how a test checks an order by date. Here, the newest note is the first item in the index:
+This lets a test check an order by date, such as that the newest note is the first item in the index:
 
 ```roc
 user = User.factory().create!()?
@@ -171,7 +167,7 @@ A test body can call `DB.transaction!`, for example to check that a rollback dis
 <a name="testing-on-postgresql-or-mysql"></a>
 ## Testing on PostgreSQL or MySQL
 
-`.env.testing` selects the test database, and it sets a SQLite `DATABASE_URL`. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name:
+`.env.testing` selects the test database, which is SQLite in a new application. To run the tests on PostgreSQL or MySQL, set both `DB_CONNECTION` and a `DATABASE_URL` for that database in the process environment. You need both, because `DATABASE_URL` sets the default connection whatever its name:
 
 ```shell
 DB_CONNECTION=postgres DATABASE_URL=postgres://postgres@127.0.0.1/laravel roc main.roc test

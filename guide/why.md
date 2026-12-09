@@ -8,6 +8,7 @@
     - [What we have not measured](#not-measured)
 - [Compile times](#compile-times)
     - [Reloading](#reloading)
+- [Mistakes caught before the app runs](#application-check)
 - [Pure functions and coding agents](#pure-functions-and-coding-agents)
 
 <a name="introduction"></a>
@@ -20,7 +21,7 @@ lararoc is about as fast as Laravel Rust, but you write your application in Roc 
 
 Roc counts the references to each value and frees the value as soon as the count reaches zero. Because Roc has no tracing garbage collector, a request never waits for a collection pass.
 
-You also never write `free` calls or lifetimes, and there is no borrow checker to satisfy. A Laravel Rust handler is Rust code, so it has to follow Rust's ownership rules. A lararoc handler is a Roc function instead, and when a Roc value crosses into Rust, the host releases it for you.
+You also never write `free` calls or lifetimes, and there is no borrow checker to satisfy. A Laravel Rust handler is Rust code, so it has to follow Rust's ownership rules. A lararoc handler is a Roc function instead, and when a Roc value crosses into Rust, the [host](installation.md#meet-lararoc) releases it for you.
 
 <a name="performance"></a>
 ## Performance
@@ -38,7 +39,7 @@ Laravel ran each app on Laravel Cloud with 1 vCPU and 4 GiB of memory. We gave e
 
 - **Laravel PHP**, Laravel's app on Octane with FrankenPHP and 4 workers.
 - **Laravel Rust 0.1.0**, Laravel's app as published.
-- **Laravel Rust 0.1.6 on musl**, the same app on the Laravel Rust that lararoc pins. lararoc builds only static musl binaries for Linux, so this app separates the cost of musl from the cost of lararoc.
+- **Laravel Rust 0.1.6 on musl**, the same app on the Laravel Rust that lararoc pins. lararoc builds only static musl binaries for Linux, so this app shows how much of the difference comes from musl and how much from lararoc.
 - **lararoc**, the port.
 
 The ramp result is the best 10-second window with no failed request, as Laravel's README defines it:
@@ -130,7 +131,19 @@ A Laravel Rust app is a Rust crate, so every change means a Rust build. For scal
 
 lararoc has no hot reload for Roc code yet. Instead, `npm run dev` restarts `roc main.roc serve` whenever a `.roc` file changes, and the restart rebuilds the app.
 
-While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite still updates the React pages without a restart, just as it does in a Laravel application.
+While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite still updates the React pages without a restart.
+
+<a name="application-check"></a>
+## Mistakes caught before the app runs
+
+`roc check main.roc` also runs the platform's [application check](structure.md#the-application-check) over the `Application` record, so a mistake in the routes, commands, or migrations fails the check instead of a request. The check needs no database and no `.env`, and `roc check --watch` runs it every time you save.
+
+Laravel Rust and Laravel Go find most of these mistakes too, such as two routes with the same method and URI, but only when the app starts. Two mistakes they find only when a request hits them, and `roc check` finds both:
+
+- An `api` route with `Authenticate` or `RedirectIfAuthenticated`. Both middleware read the session, which `api` routes don't have, so Laravel Rust and Laravel Go answer every request to that route with a 500.
+- A route named `login`, `dashboard`, or `home` that doesn't accept `GET`. The auth middleware redirects visitors to these routes, so in Laravel Rust and Laravel Go the redirect ends in a 405.
+
+The check misses one thing that Laravel Rust catches. A route name in `Url.route!` or `Redirect.route` is a string, so a wrong one fails only when the handler runs. Laravel Rust names a route by its handler function instead, so a wrong name there is a compile error.
 
 <a name="pure-functions-and-coding-agents"></a>
 ## Pure functions and coding agents

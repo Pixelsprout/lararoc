@@ -29,7 +29,9 @@ Notes := [].{
 		form = request.validate!()?
 		user_id = Auth.id!()?
 		note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
-		Ok(Redirect.route("notes.show", { note: note.id }).flash("toast", success("Note created.")))
+		Redirect.route("notes.show", { note: note.id })
+			.flash("toast", success("Note created."))
+			|> Ok
 	}
 
 	show! : Request => Try(Inertia.Page, Laravel.Error)
@@ -55,7 +57,9 @@ Notes := [].{
 		note : Note
 		note = request.model!("note")?
 		updated = note.update!({ title: form.title, body: form.body })?
-		Ok(Redirect.route("notes.show", { note: updated.id }).flash("toast", success("Note updated.")))
+		Redirect.route("notes.show", { note: updated.id })
+			.flash("toast", success("Note updated."))
+			|> Ok
 	}
 
 	destroy! : Request => Try(Redirect, Laravel.Error)
@@ -64,7 +68,9 @@ Notes := [].{
 		note = request.model!("note")?
 		Auth.authorize!(NotePolicy.delete, note)?
 		note.delete!()?
-		Ok(Redirect.route("notes.index", {}).flash("toast", success("Note deleted.")))
+		Redirect.route("notes.index", {})
+			.flash("toast", success("Note deleted."))
+			|> Ok
 	}
 }
 

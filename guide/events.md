@@ -14,9 +14,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-An event is a named value that the app dispatches to say that something happened. A listener is a function that runs when one event is dispatched. Events let one part of the app react to another part without a direct call between them.
+An event is a named value that the app dispatches to say that something happened. A listener is a function that runs each time its event is dispatched, so one part of the app can react to another without calling it directly.
 
-Laravel finds the listeners of an event from the type in each listener's signature. In lararoc, an event states its name, and the bootstrap file lists each listener.
+Each event type states its own name, and you register every listener in the [bootstrap file](structure.md#the-bootstrap-file), `main.roc`.
 
 <a name="defining-events"></a>
 ## Defining Events
@@ -31,19 +31,19 @@ ExampleEvent := { id : U64 }.{
 }
 ```
 
-The event crosses the host as JSON. `encoder_for` and `parser_for` let the platform write and read it, so each field must be a type that JSON can hold.
+The event passes through the [host](installation.md#meet-lararoc) as JSON, so each field must be a type that JSON can hold. `encoder_for : _` and `parser_for : _` ask the compiler to write the code that converts the event to JSON and back.
 
 <a name="event-names"></a>
 ### Event Names
 
-The host routes an event to its listeners by its name. Give each event type its own name.
+The host matches events to listeners by name, so give each event type its own name.
 
-The Application check rejects an event with an empty name. The platform cannot detect two event types with the same name. If two types share a name, a listener of one type cannot read the payload of the other, and the dispatch returns `Err(Framework(failure))`.
+The [application check](structure.md#the-application-check) rejects an event with an empty name, but it can't catch two event types with the same name. If two types share a name, dispatching one also runs the listeners of the other, which can't read its payload, so `Event.dispatch!` returns `Err(Framework(failure))`.
 
 <a name="defining-listeners"></a>
 ## Defining Listeners
 
-Put each listener in a file in `listeners/`. A listener is a plain function that takes the event and returns `Try({}, Laravel.Error)`:
+Put each listener in a file in `listeners/`. A listener is a plain function that accepts the event and returns `Try({}, Laravel.Error)`:
 
 ```roc
 import pf.Laravel
@@ -64,7 +64,7 @@ A listener can run hosted effects, such as `Log.info!` or a model verb.
 <a name="registering-listeners"></a>
 ## Registering Listeners
 
-List each listener in the `events` field of the Application. `Event.listen` takes the listener and reads the event name from the type of the listener's argument:
+List each listener in the `events` field of the Application. `Event.listen` accepts the listener and reads the event name from the type of the listener's argument:
 
 ```roc
 import pf.Event
@@ -77,12 +77,12 @@ application = Application.{
 }
 ```
 
-An event can have several listeners. An event with no listener is legal.
+An event can have several listeners, or none.
 
 <a name="listener-order"></a>
 ### Listener Order
 
-The listeners of one event run in the order of the `events` list. In this list, `first!` runs before `second!` for an `Ordered` event, and the two `Refused` listeners do not affect them:
+An event's listeners run in the order of the `events` list, and listeners for other events in between don't change that. In this list, `first!` runs before `second!` for an `Ordered` event:
 
 ```roc
 events: [
@@ -96,32 +96,32 @@ events: [
 <a name="dispatching-events"></a>
 ## Dispatching Events
 
-`Event.dispatch!` takes an event value and runs each listener of that event:
+`Event.dispatch!` accepts an event value and runs its listeners:
 
 ```roc
 Event.dispatch!(ExampleEvent.{ id: 1 })?
 ```
 
-The listeners run inline, one after another, before `Event.dispatch!` returns. Each listener runs inside the unit of work of its dispatcher, such as the request or the command. A dispatch of an event with no listener does nothing and returns `Ok({})`.
+The listeners run one after another, and `Event.dispatch!` returns once they have all finished. They run inside the request or the command that dispatched the event. If the event has no listeners, `Event.dispatch!` does nothing and returns `Ok({})`.
 
-Queued listeners do not exist in lararoc.
+Queued listeners aren't supported yet.
 
 <a name="stopping-the-dispatch"></a>
 ### Stopping the Dispatch
 
-If a listener returns an `Err`, the later listeners of that event do not run. The `Err` is the result of `Event.dispatch!`. An `Abort` or a `Framework` error keeps its tag. A `MissingEnv(name)` comes back as a `Framework` error with the message `missing env NAME`. In the list above, `refuse!` returns `Err(Abort(422))`, so `after_refusal!` does not run:
+If a listener returns an `Err`, the listeners after it don't run, and `Event.dispatch!` returns that `Err`. An `Abort` or a `Framework` error comes back with the same tag, but a `MissingEnv(name)` comes back as a `Framework` error with the message `missing env NAME`. In the list above, `refuse!` returns `Err(Abort(422))`, so `after_refusal!` never runs:
 
 ```roc
 refuse! : Refused => Try({}, Laravel.Error)
 refuse! = |_event| Err(Abort(422))
 ```
 
-`Event.dispatch!(Refused.{ reason: "no-stock" })` returns `Err(Abort(422))`. If a route handler passes the result up with `?`, the request gets the 422.
+So `Event.dispatch!(Refused.{ reason: "no-stock" })` returns `Err(Abort(422))`, and if a route handler passes that up with `?`, the request gets the 422.
 
 <a name="listeners-and-database-transactions"></a>
 ### Listeners and Database Transactions
 
-A listener that runs inside `DB.transaction!` joins that transaction. If the transaction rolls back, the writes of the listener roll back too:
+If you dispatch an event inside `DB.transaction!`, its listeners join the transaction, so their writes roll back with it:
 
 ```roc
 result = DB.transaction!(|| {
@@ -130,7 +130,7 @@ result = DB.transaction!(|| {
 })
 ```
 
-Here the listeners of `Ordered` write rows, and the transaction body then returns `Err(Abort(409))`. The rows of the listeners are not in the database after the rollback. The [database documentation](database.md#database-transactions) describes `DB.transaction!`.
+Here the `Ordered` listeners write rows, and then the transaction body returns `Err(Abort(409))`, so the transaction rolls back and the rows are gone. For how `DB.transaction!` commits and rolls back, see the [database documentation](database.md#database-transactions).
 
 <a name="testing-events"></a>
 ## Testing Events
@@ -147,4 +147,4 @@ dispatch_runs_the_listeners_in_order = Test.new("dispatch runs the listeners in 
 })
 ```
 
-There is no event fake. The listeners always run.
+Faking events in a test isn't supported yet, so the listeners always run.

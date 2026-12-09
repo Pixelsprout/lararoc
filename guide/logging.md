@@ -11,12 +11,12 @@
 <a name="introduction"></a>
 ## Introduction
 
-The `Log` module writes a message and its fields to the application log. The host passes each call to the framework logger, which writes the line to the channels that `.env` names. Each line from a request also carries the request's ID, method, path, and route.
+The `Log` module writes a message and its fields to the application log. The [host](installation.md#meet-lararoc) passes each call to the framework logger, which writes the line to each channel set in `.env`. A line written during a request also carries the request's ID, method, path, and route, so you can find every line from one request.
 
 <a name="writing-log-messages"></a>
 ## Writing Log Messages
 
-Import `pf.Log` and call one of the level effects with a message and a record of fields. The example application logs from an event listener:
+Import `pf.Log` and call the effect for a level, such as `Log.info!`, with a message and a record of fields. This event listener from the example application logs each event it receives:
 
 ```roc
 import pf.Laravel
@@ -32,7 +32,7 @@ Example := [].{
 }
 ```
 
-A log effect returns `{}`, not a `Try`. It cannot fail, so you write no `?` after it.
+A log effect can't fail, so it returns `{}` instead of a `Try`.
 
 <a name="log-levels"></a>
 ### Log Levels
@@ -46,19 +46,19 @@ The `Log` module has one effect for each level:
 | `Log.warn!(message, fields)` | `warning` |
 | `Log.error!(message, fields)` | `error` |
 
-Laravel's `notice`, `critical`, `alert`, and `emergency` levels are not supported.
+The `notice`, `critical`, `alert`, and `emergency` levels aren't supported yet.
 
 <a name="fields"></a>
 ### Fields
 
-The fields are a plain record. Any record that satisfies `Json.Encodable([])` works. Pass `{}` for no fields:
+The fields can be any record that satisfies `Json.Encodable([])`, and `{}` means no fields:
 
 ```roc
 Log.info!("Proof log line", { id: 7.U64, name: "proof" })
 Log.warn!("Cache is cold", {})
 ```
 
-An unsuffixed number literal in the fields is a `Dec` and writes `7.0`. Give an integer literal a suffix, such as `7.U64`.
+An unsuffixed number literal in the fields is a `Dec`, so `7` logs as `7.0`. To log an integer, give the literal a suffix, such as `7.U64`.
 
 <a name="configuration"></a>
 ## Configuration
@@ -74,26 +74,26 @@ The framework reads the log settings from `.env`:
 
 The `daily` channel writes its files to `storage/logs`. The starter `.env.example` sets `LOG_CHANNEL=stderr` and `LOG_LEVEL=info`, so a `Log.debug!` line is not written.
 
-The `Log` module writes on the target `app`. `LOG_LEVEL` also takes a filter, so you can write the debug lines of the application and keep the framework at `info`:
+The `Log` module writes to the target `app`, and `LOG_LEVEL` also accepts a filter by target. So you can turn on debug lines for your application and keep the framework at `info`:
 
 ```shell
 LOG_LEVEL=info,app=debug
 ```
 
-The [configuration documentation](configuration.md) describes the `.env` file.
+For how the `.env` file works, see the [configuration documentation](configuration.md).
 
 <a name="the-json-format"></a>
 ### The JSON Format
 
-With `LOG_FORMAT=json`, each line is one JSON object. The fields of a `Log` call arrive as JSON text in one field named `fields`, not as separate fields:
+With `LOG_FORMAT=json`, each line is one JSON object. The fields from a `Log` call don't get their own keys, though: they arrive as one string of JSON text at `fields.fields`:
 
 ```json
 {"time":"2026-11-26T01:34:45.210307Z","level":"info","message":"Proof log line","target":"app","request":{"id":"7b8b...","method":"GET","path":"/api/log","route":"/api/log"},"fields":{"fields":"{\"id\":7,\"name\":\"proof\"}"}}
 ```
 
-The level, the message, and the request object are normal JSON values. To read the fields in a log tool, parse `fields.fields` a second time. With `jq`, write `.fields.fields | fromjson`.
+The level, the message, and the request object are normal JSON values, but a log tool has to parse `fields.fields` a second time to read your fields. With `jq`, write `.fields.fields | fromjson`.
 
 <a name="logging-in-tests"></a>
 ## Logging in Tests
 
-A log effect writes nothing in a feature test. You cannot assert on a log line, and a test run does not fill the log. The [testing documentation](testing.md) describes the feature tests.
+A log effect writes nothing in a feature test, so a test run doesn't fill the log. Assertions on log lines aren't supported yet. For how feature tests run, see the [testing documentation](testing.md).
