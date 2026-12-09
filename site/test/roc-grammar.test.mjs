@@ -27,7 +27,7 @@ function tokenOf(code, text) {
   return found[0];
 }
 
-test('an effect name keeps its ! and colors as a function in a type signature', () => {
+test('an effect name at the start of a line keeps its ! and colors as a function', () => {
   const token = tokenOf('store! : Request => Try(Redirect, Laravel.Error)\n', 'store!');
   assert.match(token.scopes[0], /^entity\.name\.function/);
   assert.equal(token.color, 'var(--code-function)');
@@ -98,7 +98,7 @@ test('the effect arrow in a type signature is one operator token', () => {
 
 test('.{ opens a block as one punctuation token', () => {
   const token = tokenOf('application = Application.{\n', '.{');
-  assert.deepEqual(token.scopes.length, 1);
+  assert.equal(token.scopes.length, 1);
   assert.match(token.scopes[0], /^punctuation\./);
 });
 
@@ -106,4 +106,19 @@ test('code inside ${...} in a string colors as code', () => {
   const code = '\t_ = Test.request("/notes/${note.id.to_str()}")\n';
   assert.equal(tokenOf(code, 'to_str').color, 'var(--code-function)');
   assert.equal(tokenOf(code, '"/notes/').color, 'var(--code-string)');
+});
+
+test('an unused name does not color as a keyword', () => {
+  for (const code of ['\t_ = Test.request("/")\n', 'index! = |_request| Ok({})\n', '\tErr(_) => 0\n']) {
+    const keywords = tokenize(code).filter((token) => token.color === 'var(--code-keyword)');
+    assert.deepEqual(keywords, [], JSON.stringify(code));
+  }
+});
+
+test('a name does not take the ! of a following !=', () => {
+  for (const code of ['\tif a.ok!=b then\n', '\tif Str.ok!=b then\n', 'ok!=b\n']) {
+    const token = tokenOf(code, '!=');
+    assert.equal(token.scopes.length, 1, JSON.stringify(code));
+    assert.equal(token.color, 'var(--code-operator)', JSON.stringify(code));
+  }
 });

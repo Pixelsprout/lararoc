@@ -6,9 +6,8 @@ cd "$(dirname "$0")/.."
 rm -rf _site
 roc=roc
 if [ -x .roc/roc ]; then roc=.roc/roc; fi
-if [ ! -d site/node_modules ]; then npm ci --prefix site; fi
 "$roc" test site/Page.roc
-node --test --test-reporter=dot site/test/*.test.mjs
+npm test --prefix site --silent
 "$roc" site/main.roc
 node site/highlight.mjs _site/docs
 mkdir -p _site/docs/assets/logo

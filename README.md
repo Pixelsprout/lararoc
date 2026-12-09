@@ -75,8 +75,8 @@ To build the host from source, run `./build.sh`. Then run `./test.sh` to run
 the test suites of the host, the platform, the docs site and the example apps.
 
 To build the docs site from the markdown in `guide/`, run `site/build.sh`.
-It needs Node 22 or later, because a Node script colors the Roc code with
-Shiki after basic-ssg writes the pages to `_site/docs`.
+The script writes the pages to `_site/docs`. A Node script colors their Roc
+code, so the build needs Node 22 or later and a one-time `npm ci --prefix site`.
 
 ## Getting started
 

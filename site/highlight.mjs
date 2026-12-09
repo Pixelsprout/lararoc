@@ -5,16 +5,15 @@ import { createHighlighter } from 'shiki';
 
 const grammar = JSON.parse(await readFile(new URL('grammars/roc.tmLanguage.json', import.meta.url), 'utf8'));
 
-// The colors are CSS variables, so site/assets/style.css sets them.
+// site/assets/style.css sets these variables.
 export const rocTheme = {
   name: 'lararoc',
   type: 'dark',
   colors: { 'editor.foreground': 'var(--code-text)', 'editor.background': 'var(--code-bg)' },
   tokenColors: [
     { scope: ['comment'], settings: { foreground: 'var(--code-comment)', fontStyle: 'italic' } },
-    { scope: ['keyword', 'storage.modifier'], settings: { foreground: 'var(--code-keyword)' } },
+    { scope: ['keyword.control', 'storage.modifier'], settings: { foreground: 'var(--code-keyword)' } },
     { scope: ['keyword.operator', 'punctuation.separator.arrow'], settings: { foreground: 'var(--code-operator)' } },
-    { scope: ['keyword.other'], settings: { foreground: 'var(--code-text)' } },
     { scope: ['entity.name.function', 'support.function'], settings: { foreground: 'var(--code-function)' } },
     { scope: ['entity.name.type', 'support.class', 'storage.type'], settings: { foreground: 'var(--code-type)' } },
     { scope: ['string', 'constant.character'], settings: { foreground: 'var(--code-string)' } },
@@ -40,7 +39,7 @@ function decodeEntities(text) {
     .replaceAll('&amp;', '&');
 }
 
-// The pre styles in style.css set the block's background and text color.
+// Drop Shiki's inline style so the pre rule in style.css applies.
 const dropPreStyle = {
   pre(node) {
     delete node.properties.style;

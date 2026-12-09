@@ -4,7 +4,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test --test-reporter=dot test/*.test.mjs"
   },
   "dependencies": {
     "shiki": "4.4.3"

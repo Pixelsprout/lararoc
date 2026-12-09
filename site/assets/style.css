@@ -115,8 +115,7 @@ pre {
 }
 pre code, pre samp { font-size: inherit; color: inherit; background: none; padding: 0; }
 
-/* site/highlight.mjs colors Roc code inline with the --code-* variables.
-   basic-ssg gives JSON and HTML code TextMate scope classes. */
+/* basic-ssg gives JSON and HTML code TextMate scope classes. */
 pre .entity.name.tag { color: var(--code-keyword); }
 pre .string { color: var(--code-string); }
 pre .constant { color: var(--code-number); }
