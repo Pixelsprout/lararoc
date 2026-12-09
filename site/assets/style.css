@@ -18,6 +18,7 @@
   --body: #33333b;
   --faded: #55555e;
   --line: #ecebf3;
+  --scrollbar: #d4d3dc;
   --accent: #7c38f5;
   --link: #6325db;
   --link-hover: #4b3a80;
@@ -47,6 +48,7 @@
     --body: #d6d6dc;
     --faded: #a9a9b4;
     --line: #2a2a33;
+    --scrollbar: #3a3a45;
     --accent: #9c7cea;
     --link: #b79df7;
     --link-hover: #d4c4fb;
@@ -84,7 +86,11 @@ a:hover { color: var(--link-hover); }
   max-width: 1280px; margin: 0 auto; padding: 0 40px;
 }
 
-.sidebar { flex: 1 1 200px; max-width: 230px; padding: 40px 0; font-size: 14.5px; }
+.sidebar, .on-this-page { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+.sidebar {
+  flex: 1 1 200px; max-width: 230px; padding: 40px 0; font-size: 14.5px;
+  align-self: flex-start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto;
+}
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar > ul > li { margin-bottom: 24px; }
 .nav-group { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-weight: 600; color: var(--text); }
@@ -169,7 +175,7 @@ blockquote p:last-child { margin-bottom: 0; }
   .menu-link { display: inline; }
   .layout { flex-direction: column; flex-wrap: nowrap; padding: 0 20px; }
   .content { order: 1; padding-top: 16px; }
-  .sidebar { order: 2; max-width: none; padding: 24px 0 48px; border-top: 1px solid var(--line); }
+  .sidebar { order: 2; max-width: none; padding: 24px 0 48px; border-top: 1px solid var(--line); align-self: stretch; position: static; max-height: none; overflow-y: visible; }
   .content h1 { font-size: 34px; }
   .content h2 { font-size: 24px; }
 }
