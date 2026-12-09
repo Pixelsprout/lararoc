@@ -1,0 +1,355 @@
+## line 1
+"#"	comment.line.number-sign.roc
+" Each line uses syntax from the guide. The file need not compile."	comment.line.number-sign.roc
+
+## line 2
+"#"	comment.line.number-sign.roc
+"# A doc comment."	comment.line.number-sign.roc
+
+## line 3
+"store!"	entity.name.function.top_level.roc
+" : "
+"Request"	entity.name.type.roc
+" "
+"=>"	keyword.operator.roc
+" "
+"Try"	entity.name.type.roc
+"("	punctuation.parens.roc
+"Redirect"	entity.name.type.roc
+","	punctuation.separator.comma.roc
+" "
+"Laravel"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"Error"	entity.name.type.roc
+")"	punctuation.parens.roc
+
+## line 4
+"store!"	entity.name.function.top_level.roc
+" = |request| "
+"{"	punctuation.bracket.roc
+
+## line 5
+"\tform : "
+"StoreNote"	entity.name.type.roc
+
+## line 6
+"\tform = request"
+"."	meta.record.accessor > keyword.other.period.roc
+"validate!"	meta.record.accessor > entity.name.function.record-field.roc
+"("	punctuation.parens.roc
+")"	punctuation.parens.roc
+"?"	keyword.operator.roc
+
+## line 7
+"\tuser_id = "
+"Auth"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"id!"	meta.module.access.roc > support.function.roc
+"("	punctuation.parens.roc
+")"	punctuation.parens.roc
+"?"	keyword.operator.roc
+
+## line 8
+"\tnote = "
+"Note"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"create!"	meta.module.access.roc > support.function.roc
+"("	punctuation.parens.roc
+"{"	punctuation.bracket.roc
+" user_id: user_id"
+","	punctuation.separator.comma.roc
+" title: form"
+"."	meta.record.accessor > keyword.other.period.roc
+"title"	meta.record.accessor > entity.name.function.record-field.roc
+","	punctuation.separator.comma.roc
+" count: "
+"1.5"	constant.numeric.float.roc
+" "
+"}"	punctuation.bracket.roc
+")"	punctuation.parens.roc
+"?"	keyword.operator.roc
+
+## line 9
+"\t"
+"Ok"	entity.name.type.roc
+"("	punctuation.parens.roc
+"Redirect"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"route"	meta.module.access.roc > support.function.roc
+"("	punctuation.parens.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"notes.show"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+","	punctuation.separator.comma.roc
+" "
+"{"	punctuation.bracket.roc
+" note: note"
+"."	meta.record.accessor > keyword.other.period.roc
+"id"	meta.record.accessor > entity.name.function.record-field.roc
+" "
+"}"	punctuation.bracket.roc
+")"	punctuation.parens.roc
+"."	meta.record.accessor > keyword.other.period.roc
+"flash"	meta.record.accessor > entity.name.function.record-field.roc
+"("	punctuation.parens.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"toast"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+","	punctuation.separator.comma.roc
+" "
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"Saved "	string.quoted.double.roc
+"${"	string.quoted.double.roc > meta.embedded.line.roc > constant.character.escape.roc
+"note"	string.quoted.double.roc > meta.embedded.line.roc
+"."	string.quoted.double.roc > meta.embedded.line.roc > meta.record.accessor > keyword.other.period.roc
+"id"	string.quoted.double.roc > meta.embedded.line.roc > meta.record.accessor > entity.name.function.record-field.roc
+"."	string.quoted.double.roc > meta.embedded.line.roc > meta.record.accessor > keyword.other.period.roc
+"to_str"	string.quoted.double.roc > meta.embedded.line.roc > meta.record.accessor > entity.name.function.record-field.roc
+"("	string.quoted.double.roc > meta.embedded.line.roc > punctuation.parens.roc
+")"	string.quoted.double.roc > meta.embedded.line.roc > punctuation.parens.roc
+"}"	string.quoted.double.roc > meta.embedded.line.roc > constant.character.escape.roc
+"."	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+")"	punctuation.parens.roc
+")"	punctuation.parens.roc
+
+## line 10
+"}"	punctuation.bracket.roc
+
+## line 11
+
+## line 12
+"Cors"	entity.name.type.roc
+" "
+":="	keyword.operator.roc
+" "
+"["	punctuation.bracket.roc
+"]"	punctuation.bracket.roc
+".{"	punctuation.section.block.begin.roc
+
+## line 13
+"\tcors = |"
+"_env"	keyword.unused.roc
+"| "
+"Config"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"Cors"	entity.name.type.roc
+".{"	punctuation.section.block.begin.roc
+" origins: "
+"["	punctuation.bracket.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"*"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+"]"	punctuation.bracket.roc
+" "
+"}"	punctuation.bracket.roc
+
+## line 14
+"}"	punctuation.bracket.roc
+
+## line 15
+
+## line 16
+"count_open"	entity.name.function.top_level.roc
+" = |notes| "
+"{"	punctuation.bracket.roc
+
+## line 17
+"\t"
+"var"	keyword.control.roc
+" $total = "
+"0"	constant.numeric.roc
+
+## line 18
+"\t"
+"for"	keyword.control.roc
+" note "
+"in"	keyword.control.roc
+" notes "
+"{"	punctuation.bracket.roc
+
+## line 19
+"\t\t"
+"if"	keyword.control.roc
+" note"
+"."	meta.record.accessor > keyword.other.period.roc
+"open"	meta.record.accessor > entity.name.function.record-field.roc
+" "
+"and"	keyword.control.roc
+" $total "
+"!="	keyword.operator.roc
+" "
+"10"	constant.numeric.roc
+" "
+"{"	punctuation.bracket.roc
+
+## line 20
+"\t\t\t$total = $total "
+"+"	keyword.operator.roc
+" "
+"1"	constant.numeric.roc
+
+## line 21
+"\t\t"
+"}"	punctuation.bracket.roc
+" "
+"else"	keyword.control.roc
+" "
+"{"	punctuation.bracket.roc
+
+## line 22
+"\t\t\t"
+"crash"	keyword.control.roc
+" "
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"unreachable"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+
+## line 23
+"\t\t"
+"}"	punctuation.bracket.roc
+
+## line 24
+"\t"
+"}"	punctuation.bracket.roc
+
+## line 25
+"\t"
+"return"	keyword.control.roc
+" $total"
+
+## line 26
+"}"	punctuation.bracket.roc
+
+## line 27
+
+## line 28
+"page"	entity.name.function.top_level.roc
+" = |query| query"
+"."	meta.record.accessor > keyword.other.period.roc
+"get"	meta.record.accessor > entity.name.function.record-field.roc
+"("	punctuation.parens.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"page"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+")"	punctuation.parens.roc
+" "
+"??"	keyword.operator.roc
+" "
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"1"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+" "
+"|>"	keyword.operator.roc
+" "
+"Str"	meta.module.access.roc > support.class.roc
+"."	meta.module.access.roc > keyword.other.period.roc
+"to_u64"	meta.module.access.roc > support.function.roc
+" "
+"=="	keyword.operator.roc
+" "
+"Ok"	entity.name.type.roc
+"("	punctuation.parens.roc
+"1"	constant.numeric.roc
+")"	punctuation.parens.roc
+
+## line 29
+"title"	entity.name.function.top_level.roc
+" : "
+"Note"	entity.name.type.roc
+" "
+"->"	punctuation.separator.arrow.roc
+" "
+"Str"	entity.name.type.roc
+
+## line 30
+"same"	entity.name.function.top_level.roc
+" = |a| a"
+"."	meta.record.accessor > keyword.other.period.roc
+"ok"	meta.record.accessor > entity.name.function.record-field.roc
+"!="	keyword.operator.roc
+"b"
+
+## line 31
+
+## line 32
+"label"	entity.name.function.top_level.roc
+" = |result|"
+
+## line 33
+"\t"
+"match"	keyword.control.roc
+" result "
+"{"	punctuation.bracket.roc
+
+## line 34
+"\t\t"
+"Ok"	entity.name.type.roc
+"("	punctuation.parens.roc
+"note"
+")"	punctuation.parens.roc
+" "
+"=>"	keyword.operator.roc
+" note"
+"."	meta.record.accessor > keyword.other.period.roc
+"title"	meta.record.accessor > entity.name.function.record-field.roc
+
+## line 35
+"\t\t"
+"Err"	entity.name.type.roc
+"("	punctuation.parens.roc
+"_"	keyword.unused.roc
+")"	punctuation.parens.roc
+" "
+"=>"	keyword.operator.roc
+" "
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"Missing"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
+
+## line 36
+"\t"
+"}"	punctuation.bracket.roc
+
+## line 37
+
+## line 38
+"var"	keyword.control.roc
+" $count = "
+"0"	constant.numeric.roc
+
+## line 39
+"for"	keyword.control.roc
+" item "
+"in"	keyword.control.roc
+" items "
+"{"	punctuation.bracket.roc
+"}"	punctuation.bracket.roc
+
+## line 40
+"match"	keyword.control.roc
+" item "
+"{"	punctuation.bracket.roc
+"}"	punctuation.bracket.roc
+
+## line 41
+"if"	keyword.control.roc
+" item "
+"{"	punctuation.bracket.roc
+"}"	punctuation.bracket.roc
+" "
+"else"	keyword.control.roc
+" "
+"{"	punctuation.bracket.roc
+"}"	punctuation.bracket.roc
+
+## line 42
+"return"	keyword.control.roc
+" item"
+
+## line 43
+"crash"	keyword.control.roc
+" "
+"\""	string.quoted.double.roc > punctuation.definition.string.begin.roc
+"unreachable"	string.quoted.double.roc
+"\""	string.quoted.double.roc > punctuation.definition.string.end.roc
