@@ -8,7 +8,7 @@
       "name": "keyword.unused.roc"
     },
     {
-      "match": "\\b(dbg|if|then|else|when|is|app|module|package|import|as|exposing|expect)\\s+",
+      "match": "\\b(and|app|as|crash|dbg|else|expect|exposes|exposing|for|hosted|if|implements|import|in|is|match|module|or|package|packages|platform|provides|requires|return|then|var|when|where)\\b",
       "name": "keyword.control.roc"
     },
     { "include": "#comments" },
@@ -21,6 +21,10 @@
     { "include": "#type-signature" }
   ],
   "repository": {
+    "block_open": {
+      "match": "\\.\\{",
+      "name": "punctuation.section.block.begin.roc"
+    },
     "brackets": {
       "match": "(\\}|\\{)",
       "name": "punctuation.bracket.roc"
@@ -43,6 +47,7 @@
     },
     "punctuation": {
       "patterns": [
+        { "include": "#block_open" },
         { "include": "#brackets" },
         { "include": "#sq_brackets" },
         { "include": "#parens" },
@@ -69,7 +74,7 @@
       "name": "keyword.other.period.roc"
     },
     "infix_op": {
-      "match": "(</>|<\\?>|<\\||<=|\\|\\||&&|>=|\\|>|\\|=|\\|\\.|\\+\\+|::|/=|==|//|>>|<<|<|>|\\^|\\+|-|/|\\*|\\?\\?)",
+      "match": "(=>|:=|!=|\\?\\?|</>|<\\?>|<\\||<=|\\|\\||&&|>=|\\|>|\\|=|\\|\\.|\\+\\+|::|/=|==|//|>>|<<|<|>|\\^|\\+|-|/|\\*|\\?)",
       "name": "keyword.operator.roc"
     },
     "unit": {
@@ -143,14 +148,14 @@
               "name": "constant.character.escape.roc"
             },
             {
-              "name": "source.roc",
-              "begin": "\\$\\(",
+              "name": "meta.embedded.line.roc",
+              "begin": "\\$\\{",
               "beginCaptures": {
                 "0": {
                   "name": "constant.character.escape.roc"
                 }
               },
-              "end": "\\)",
+              "end": "\\}",
               "endCaptures": {
                 "0": {
                   "name": "constant.character.escape.roc"
@@ -158,7 +163,7 @@
               },
               "patterns": [
                 {
-                  "match": "\\b(dbg|expect|if|then|else|when|is|as)\\s+",
+                  "match": "\\b(and|app|as|crash|dbg|else|expect|exposes|exposing|for|hosted|if|implements|import|in|is|match|module|or|package|packages|platform|provides|requires|return|then|var|when|where)\\b",
                   "name": "keyword.control.roc"
                 },
                 { "include": "#comments" },
@@ -201,11 +206,11 @@
       "name": "entity.name.type.roc"
     },
     "top-level-value": {
-      "match": "^[a-z][a-zA-Z0-9_']*\\b",
+      "match": "^[a-z][a-zA-Z0-9_']*(?:!|\\b)",
       "name": "entity.name.function.top_level.roc"
     },
     "record-accessor": {
-      "match": "(\\.)([a-z][a-zA-Z0-9_]*)",
+      "match": "(\\.)([a-z][a-zA-Z0-9_]*!?)",
       "name": "meta.record.accessor",
       "captures": {
         "1": {
@@ -277,28 +282,22 @@
     },
     "module-member-access": {
       "name": "meta.module.access.roc",
-      "begin": "([A-Z][a-zA-Z0-9_]*)(\\.)",
-      "beginCaptures": {
+      "match": "\\b([A-Z][a-zA-Z0-9_]*)(\\.)(?:([a-z][a-zA-Z0-9_']*!?)|(?=[A-Z]))",
+      "captures": {
         "1": {
           "name": "support.class.roc"
         },
         "2": {
           "name": "keyword.other.period.roc"
-        }
-      },
-      "end": "\\s",
-      "patterns": [
-        { "include": "#module-member-access" },
-        { "include": "#constructor" },
-        {
-          "match": "\\b[a-z][a-zA-Z0-9_']*\\b",
+        },
+        "3": {
           "name": "support.function.roc"
         }
-      ]
+      }
     },
     "type-signature": {
       "name": "meta.function.type-declaration.roc",
-      "begin": "^([a-z_][a-zA-Z0-9_']*)\\s+(\\:)",
+      "begin": "^([a-z_][a-zA-Z0-9_']*!?)\\s+(\\:)",
       "beginCaptures": {
         "1": {
           "name": "entity.name.function.roc"
