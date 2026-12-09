@@ -871,7 +871,8 @@ migration = Migration.new("0001_01_01_000000_create_users_table", [
 - The host runs migrations in name order. Migrations are forward-only.
 - The framework owns `migrate`, `migrate:fresh`, `migrate:status`, batches, and the test database
   refresh.
-- `make:migration` prints how to add a Roc migration and exits with an error.
+- `make:migration` writes `database/migrations/M<UTC time>_<name>.roc` and adds it to `all` in
+  `Migrations.roc`. If it cannot edit `all` safely, it prints the two lines to add.
 - `schema:dump` works. `schema:dump --prune` exits with an error. The framework command is private,
   so the host refuses `--prune` before the framework reads the arguments.
 - Check labels are `migration 1`, `migration 2`, in list order.
@@ -1832,7 +1833,8 @@ only the sqlite driver.
 | Seeder events | `without_events` | a write fires no model event in any case |
 | Laravel version | `example-app` pins 0.1.5 | the platform pins `=0.1.6` |
 | Throughput, `GET /` with a cookie session | 39,417 requests/s | 33,229 requests/s, measured on the prototype host |
-| `make:migration`, `schema:dump --prune` | write and delete `.rs` files | exit with an error |
+| `make:migration` | writes a `.rs` file | writes a `.roc` file and adds it to `all` |
+| `schema:dump --prune` | deletes `.rs` files | exits with an error |
 | Database drivers | sqlite | sqlite and Postgres |
 
 ---
@@ -1992,7 +1994,7 @@ arrive with a deliberate version change.
 
 | Subsystem | Host mechanism |
 | --- | --- |
-| Commands it replaces | `route:list` (name column), `make:migration` (error), `schema:dump --prune` (error), and the new command `test` |
+| Commands it replaces | `route:list` (name column), `make:migration` (writes Roc), `schema:dump --prune` (error), and the new command `test` |
 | Errors | `Abort(status)` calls `laravel::abort`. `MissingEnv` is a logged 500. `Framework(failure)` renders the original error. The host keeps each error in a global store. Each dispatch function releases its handles when it ends. |
 | Middleware | `next.run!` keeps the downstream response in the context of the dispatch function. `HostMiddleware.headers!` gives its headers to Roc. A `Downstream` reply sets the status and replaces the headers. The framework reads the body only for the handler, so in a Roc middleware `request.input` reads only the query string. |
 | Diagnostics | Only when `ROC_THREADS=1`, the host prepends a global middleware that adds the header `x-roc-threads` with the peak of Roc threads of a request. No other build sends it. |
@@ -2107,7 +2109,7 @@ prevent a later addition, the line says so.
   `Inertia.Page` type must not prevent `Inertia.render(..).defer(..)`.
 - The session methods `pull`, `now`, `reflash`, `keep`, `all`, `flush`, `old`, and
   `Redirect.to(..).with(..)`. The `Redirect` type must not prevent `.with`.
-- A Roc `make:migration`, a schema squash in Roc, `schema:dump --prune`, a `down` migration, and
+- A schema squash in Roc, `schema:dump --prune`, a `down` migration, and
   an effectful migration body. `Migration` is opaque, so `Migration.run(name, migrate!)` can come
   later.
 - Command arguments and options, exit codes, tables, prompts, progress bars, `Schedule.call`, and

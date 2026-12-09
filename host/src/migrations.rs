@@ -3,11 +3,13 @@
 
 use std::sync::OnceLock;
 
-use laravel::console::{Commands, clap};
+use laravel::console::{Commands, Console, clap};
 use laravel::db::schema::{Blueprint, ColumnDefinition};
 use laravel::foundation::ApplicationBuilder;
 use laravel::db::{__Migration, __Step, __StepFuture, AnyTransaction, Migrations};
 use serde::{Deserialize, Serialize};
+
+mod make;
 
 mod cache_tables {
     laravel::cache::tables!();
@@ -54,10 +56,6 @@ pub struct ModifierDescription {
 // configures one application per test from the same description, so the first one fills it.
 static TABLE: OnceLock<Vec<MigrationDescription>> = OnceLock::new();
 
-const MAKE_MIGRATION: &str = "a Roc app writes each migration as data. Add a module to database/migrations/ \
-that defines `migration = Migration.new(\"<date>_<name>\", [Schema.create(..)])`, then add it to \
-`all` in database/migrations/Migrations.roc";
-
 const PRUNE: &str = "`schema:dump --prune` deletes the `.rs` migrations of a Rust app. A Roc app keeps its \
 migrations in database/migrations/Migrations.roc. Run `schema:dump` without `--prune`, then remove the \
 migrations from `all` yourself";
@@ -79,19 +77,33 @@ pub fn refuse_prune(arguments: &[String]) -> Result<(), String> {
     }
 }
 
-/// Create a migration. A Roc app writes migrations as Roc data, so this command only explains how.
+/// Create a migration.
 #[derive(clap::Parser)]
 #[command(name = "make:migration")]
 struct MakeMigration {
     /// What the migration does, such as `create_posts_table`.
-    #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-    rest: Vec<String>,
+    name: String,
+    /// The table to create.
+    #[arg(long, value_name = "TABLE", conflicts_with = "table")]
+    create: Option<String>,
+    /// The table to change.
+    #[arg(long, value_name = "TABLE")]
+    table: Option<String>,
 }
 
 #[laravel::console::command]
 impl MakeMigration {
-    async fn handle(self) -> laravel::Result<()> {
-        Err(laravel::Error::msg(MAKE_MIGRATION))
+    async fn handle(self, console: &mut Console) -> laravel::Result<()> {
+        let stamp = laravel::now().strftime("%Y_%m_%d_%H%M%S").to_string();
+        let base = &laravel::config().app.base_path;
+        let made = make::make(base, &stamp, &self.name, self.create.as_deref(), self.table.as_deref()).map_err(laravel::Error::msg)?;
+        console.success(format!("Migration created at `{}`.", made.path));
+        if let Some((import, entry)) = made.by_hand {
+            console.warn("database/migrations/Migrations.roc is missing, or this command cannot edit its `all` list. Add these two lines to it, or the migration never runs:");
+            console.line(format!("    {import}"));
+            console.line(format!("    {entry}"));
+        }
+        Ok(())
     }
 }
 

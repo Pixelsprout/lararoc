@@ -15,4 +15,4 @@
 - One pool serves all bodies. A slot with the `Cache.tables` or `Queue.tables` body calls the `migrate` function of `laravel::cache::tables!()` or `laravel::queue::tables!()`, under the name that the app gave.
 - The `build` argument of `Migrations::__new` is a hash of the migration data, so the framework rebuilds a test database when a migration changes.
 - Every step is `Step::Transaction`. A failed migration rolls back and writes no row.
-- `make:migration` writes a `.rs` file that a Roc app does not read. The host replaces it with a command that prints how to add a Roc migration and exits with an error.
+- `make:migration` writes a `.rs` file that a Roc app does not read. The host replaces it with a command that writes the Roc migration module and adds it to `all` in `Migrations.roc`.
