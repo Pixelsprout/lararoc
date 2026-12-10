@@ -4,7 +4,8 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test --test-reporter=dot test/*.test.mjs"
+    "test": "node --test --test-reporter=dot test/*.test.mjs",
+    "prototype-home": "node prototype-home/serve.mjs"
   },
   "dependencies": {
     "shiki": "4.4.3"

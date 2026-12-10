@@ -1,0 +1,2137 @@
+<!doctype html>
+<!--
+  PROTOTYPE: throwaway. Home-page variants for lararoc.com, switchable with ?variant=A|B|C|D|E
+  and the floating bar (or the left and right arrow keys).
+  A: Effect-style. Centred hero, tabbed code window, annotated type signature, numbered agent points.
+  B: TanStack-style. Split hero with a terminal, stats row, architecture layers, numbered code walk, bento grid.
+  C: Laravel-alignment. "You already know this": PHP and Roc side by side, chapter by chapter.
+  D: B's layout and benchmark breakdown, A's six-file tabs, copy rewritten against docs/style.md.
+  E: D's content, set editorially: Roc signatures as headings, Fraunces display type, no cards.
+  F: E's sections in Geist, balanced section heads, centred hero with an animated request flow.
+  G: F with one focal object per section, a smoother looping flow that stacks on phones, and a simpler benchmark. Default.
+  serve.mjs colours the <samp class="language-roc|php"> blocks with the docs' Shiki highlighter.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lararoc · Laravel-style web apps in Roc</title>
+<link rel="icon" type="image/svg+xml" href="/assets/logo/lararoc-mark.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&display=swap">
+<style>
+  :root { --soft: #f7f6fc; --radius: 14px; }
+  @media (prefers-color-scheme: dark) { :root { --soft: #1b1a22; } }
+  body { color: var(--body); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  h1, h2, h3 { color: var(--text); letter-spacing: -0.02em; }
+  pre { margin: 0; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--bg); }
+  .btn:hover { color: var(--text); border-color: var(--faded); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { color: #fff; filter: brightness(1.08); }
+  .badge { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 500; color: var(--faded); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+  .badge b { color: var(--accent); font-weight: 600; }
+  .eyebrow { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  code { font-size: 0.9em; }
+  :not(pre) > code { color: var(--link); }
+
+  /* Shared header and footer. Each variant owns everything between them. */
+  .site-head { border-bottom: 1px solid var(--line); }
+  .site-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 21px; }
+  .site-head nav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
+  .site-head nav a { color: var(--faded); text-decoration: none; }
+  .site-head nav a:hover { color: var(--text); }
+  .site-foot { border-top: 1px solid var(--line); margin-top: 96px; padding: 40px 0 120px; font-size: 14px; color: var(--faded); }
+  .site-foot .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+  .site-foot h4 { margin: 0 0 10px; color: var(--text); font-size: 14px; }
+  .site-foot ul { list-style: none; padding: 0; margin: 0; line-height: 2; }
+  .site-foot a { color: var(--faded); text-decoration: none; }
+  .site-foot a:hover { color: var(--text); }
+
+  /* Window chrome around code. */
+  .window { border-radius: var(--radius); background: var(--code-bg); border: 1px solid var(--code-border); overflow: hidden; box-shadow: 0 24px 60px -30px rgba(60, 30, 120, 0.45); }
+  .window-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #2a2a33; color: #8f8ca0; font: 500 12.5px var(--font-mono); }
+  .dots { display: flex; gap: 6px; margin-right: 8px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a45; }
+  .window pre { border: 0; border-radius: 0; background: transparent; padding: 20px 22px; font-size: 13.5px; }
+
+  /* ---------- Variant A ---------- */
+  .vA .hero { text-align: center; padding: 88px 0 48px; }
+  .vA .hero h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.04; margin: 22px auto 20px; max-width: 900px; letter-spacing: -0.035em; }
+  .vA .hero h1 em { font-style: normal; color: var(--accent); }
+  .vA .hero .lede { font-size: 19px; max-width: 680px; margin: 0 auto 32px; color: var(--faded); line-height: 1.6; }
+  .vA .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .vA .install { margin: 28px auto 0; display: inline-flex; gap: 12px; align-items: center; font: 14px var(--font-mono); background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; color: var(--text); }
+  .vA .install span { color: var(--faded); }
+  .vA .tabs { display: flex; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid #2a2a33; overflow-x: auto; }
+  .vA .tabs button { background: none; border: 0; color: #8f8ca0; font: 500 13px var(--font-sans); padding: 9px 14px 11px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .vA .tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--accent); }
+  .vA .tab-file { color: #8f8ca0; font: 12.5px var(--font-mono); padding: 12px 22px 0; }
+  .vA .panel { display: none; min-height: 330px; }
+  .vA .panel.on { display: block; }
+  .vA .showcase { max-width: 900px; margin: 0 auto; }
+  .vA .proof { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 900px; margin: 40px auto 0; border: 1px solid var(--line); border-radius: var(--radius); }
+  .vA .proof div { padding: 22px 24px; }
+  .vA .proof div + div { border-left: 1px solid var(--line); }
+  .vA .proof b { display: block; font-size: 30px; color: var(--text); letter-spacing: -0.02em; }
+  .vA .proof span { font-size: 14px; color: var(--faded); }
+  .vA section.block { padding: 96px 0 0; }
+  .vA section.block > .wrap > h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin: 0 0 14px; max-width: 760px; }
+  .vA section.block > .wrap > .sub { font-size: 18px; color: var(--faded); max-width: 680px; margin: 0 0 40px; }
+  .vA .sig { background: var(--code-bg); border-radius: var(--radius); padding: 56px 32px 40px; text-align: center; }
+  .vA .sig-line { font: 500 clamp(17px, 2.6vw, 28px) var(--font-mono); color: var(--code-text); display: inline-flex; flex-wrap: wrap; gap: 0 0.1em; justify-content: center; }
+  .vA .sig-line span { position: relative; padding: 4px 6px; border-radius: 6px; }
+  .vA .sig-line .k1 { background: rgba(196, 167, 255, 0.16); color: var(--code-keyword); }
+  .vA .sig-line .k2 { background: rgba(140, 207, 228, 0.16); color: var(--code-operator); }
+  .vA .sig-line .k3 { background: rgba(244, 164, 189, 0.16); color: var(--code-type); }
+  .vA .sig-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; text-align: left; }
+  .vA .sig-notes div { border-top: 2px solid; padding-top: 12px; color: #c9c6d6; font-size: 15px; line-height: 1.55; }
+  .vA .sig-notes b { display: block; color: #fff; margin-bottom: 4px; }
+  .vA .sig-notes .n1 { border-color: var(--code-keyword); }
+  .vA .sig-notes .n2 { border-color: var(--code-operator); }
+  .vA .sig-notes .n3 { border-color: var(--code-type); }
+  .vA .numbered { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 40px; }
+  .vA .numbered div { border-top: 1px solid var(--line); padding-top: 18px; }
+  .vA .numbered i { font: normal 600 13px var(--font-mono); color: var(--accent); }
+  .vA .numbered h3 { margin: 6px 0 6px; font-size: 20px; }
+  .vA .numbered p { margin: 0; font-size: 15.5px; }
+  .vA .speed { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
+  .vA .speed h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.1; margin: 0 0 16px; }
+  .vA .speed p { font-size: 16.5px; }
+  .vA .chart { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; }
+  .vA .chart h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: 0; }
+  .vA .chart .note { font-size: 13px; color: var(--faded); margin: 0 0 22px; }
+  .vA .bar-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; }
+  .vA .bar-row > span { color: var(--text); }
+  .vA .track { position: relative; height: 26px; }
+  .vA .bar { position: absolute; inset: 0 auto 0 0; background: #c9c6d6; border-radius: 0 4px 4px 0; }
+  .vA .bar.us { background: var(--accent); }
+  .vA .bar-row:hover .bar { filter: brightness(0.92); }
+  .vA .track output { position: absolute; top: 3px; font: 500 13px var(--font-mono); color: var(--text); white-space: nowrap; }
+  .vA .chart .foot { font-size: 13px; color: var(--faded); margin: 18px 0 0; }
+  .vA .familiar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .vA .familiar div { background: var(--bg); padding: 20px 22px; }
+  .vA .familiar s { text-decoration: none; display: block; font: 13px var(--font-mono); color: var(--faded); }
+  .vA .familiar code { font-size: 15px; }
+  .vA .familiar p { margin: 6px 0 0; font-size: 14px; color: var(--faded); }
+  .vA .closing { text-align: center; padding: 110px 0 0; }
+  .vA .closing h2 { font-size: clamp(32px, 4.5vw, 52px); margin: 0 0 24px; }
+
+  /* ---------- Variant B ---------- */
+  .vB .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 72px 0 56px; }
+  .vB .hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; margin: 18px 0 20px; letter-spacing: -0.035em; }
+  .vB .hero .lede { font-size: 18px; color: var(--faded); margin: 0 0 30px; max-width: 520px; }
+  .vB .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .vB .term pre { font-size: 13.5px; line-height: 1.9; color: #c9c6d6; font-family: var(--font-mono); }
+  .vB .term .p { color: var(--code-keyword); user-select: none; }
+  .vB .term .c { color: var(--code-comment); }
+  .vB .term .ok { color: var(--code-string); }
+  .vB .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .vB .stats a { padding: 28px 24px; text-decoration: none; color: var(--faded); font-size: 14px; }
+  .vB .stats a + a { border-left: 1px solid var(--line); }
+  .vB .stats b { display: block; font-size: 34px; color: var(--text); letter-spacing: -0.03em; margin-bottom: 2px; }
+  .vB .stats a:hover b { color: var(--accent); }
+  .vB section.block { padding: 96px 0 0; }
+  .vB .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
+  .vB h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; margin: 0 0 16px; }
+  .vB .layers { display: grid; gap: 10px; }
+  .vB .layer { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; grid-template-columns: 130px 1fr; gap: 16px; align-items: baseline; background: var(--bg); }
+  .vB .layer.you { border-color: var(--accent); background: var(--soft); }
+  .vB .layer h3 { margin: 0; font-size: 16px; letter-spacing: 0; }
+  .vB .layer small { display: block; font: 12px var(--font-mono); color: var(--faded); margin-top: 2px; }
+  .vB .layer p { margin: 0; font-size: 14.5px; }
+  .vB .walk ol { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: walk; }
+  .vB .walk li { counter-increment: walk; display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin-bottom: 18px; font-size: 15.5px; }
+  .vB .walk li::before { content: counter(walk); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 13px var(--font-mono); display: grid; place-items: center; }
+  .vB .walk li b { color: var(--text); }
+  .vB .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 36px; }
+  .vB .cell { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; grid-column: span 2; background: var(--bg); }
+  .vB .cell.wide { grid-column: span 4; }
+  .vB .cell.half { grid-column: span 3; }
+  .vB .cell h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.01em; }
+  .vB .cell p { margin: 0; font-size: 15px; }
+  .vB .cell .big { font-size: 46px; font-weight: 700; color: var(--accent); letter-spacing: -0.04em; line-height: 1; margin-bottom: 12px; }
+  .vB .cell pre { margin-top: 16px; font-size: 12.5px; padding: 14px 16px; }
+  .vB .mini { margin-top: 18px; display: grid; gap: 8px; font: 12.5px var(--font-mono); }
+  .vB .mini div { display: grid; grid-template-columns: 120px 1fr 52px; gap: 10px; align-items: center; }
+  .vB .mini i { display: block; height: 10px; background: #c9c6d6; border-radius: 0 4px 4px 0; }
+  .vB .mini .us i { background: var(--accent); }
+  .vB .band { margin-top: 96px; background: var(--code-bg); border-radius: 20px; padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+  .vB .band h2 { color: #fff; margin: 0 0 8px; }
+  .vB .band p { color: #c9c6d6; margin: 0; }
+
+  /* ---------- Variant C ---------- */
+  .vC .hero { padding: 80px 0 64px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .vC .hero h1 { font-size: clamp(42px, 5.6vw, 66px); line-height: 1.02; margin: 0 0 20px; letter-spacing: -0.04em; }
+  .vC .hero .lede { font-size: 18.5px; color: var(--faded); margin: 0 0 30px; }
+  .vC .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .vC .flip { display: inline-flex; border: 1px solid #2a2a33; border-radius: 8px; overflow: hidden; margin-left: auto; }
+  .vC .flip button { background: none; border: 0; color: #8f8ca0; font: 500 12.5px var(--font-mono); padding: 5px 12px; cursor: pointer; }
+  .vC .flip button[aria-pressed="true"] { background: #2a2a33; color: #fff; }
+  .vC .hero .window pre { min-height: 250px; }
+  .vC .hero [data-lang] { display: none; }
+  .vC .hero [data-lang].on { display: block; }
+  .vC .chapters { display: grid; grid-template-columns: 200px 1fr; gap: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .vC .toc { position: sticky; top: 24px; align-self: start; font-size: 14.5px; }
+  .vC .toc p { font-weight: 600; color: var(--text); margin: 0 0 10px; }
+  .vC .toc ol { list-style: none; padding: 0 0 0 14px; margin: 0; border-left: 1px solid var(--line); line-height: 2.1; }
+  .vC .toc a { color: var(--faded); text-decoration: none; }
+  .vC .toc a:hover { color: var(--text); }
+  .vC .chapter { padding: 8px 0 72px; }
+  .vC .chapter h2 { font-size: 30px; margin: 0 0 6px; }
+  .vC .chapter .laravel-name { font: 13px var(--font-mono); color: var(--faded); margin: 0 0 14px; }
+  .vC .chapter > p { max-width: 680px; font-size: 16.5px; }
+  .vC .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .vC .pair .window { box-shadow: none; }
+  .vC .pair .window pre { font-size: 12.5px; padding: 16px 18px; }
+  .vC .pair .window-bar b { margin-left: auto; font-weight: 500; color: #c9c6d6; }
+  .vC .gain { margin-top: 14px; font-size: 15px; display: flex; gap: 10px; align-items: baseline; }
+  .vC .gain::before { content: "+"; font: 700 15px var(--font-mono); color: var(--accent); }
+  .vC .adds { background: var(--soft); border-radius: 20px; padding: 56px; margin-top: 24px; }
+  .vC .adds h2 { font-size: clamp(28px, 3.6vw, 40px); margin: 0 0 32px; }
+  .vC .adds-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .vC .adds h3 { font-size: 19px; margin: 0 0 8px; }
+  .vC .adds p { font-size: 15px; margin: 0 0 10px; }
+  .vC .topics { margin-top: 72px; }
+  .vC .topics h2 { font-size: 28px; margin: 0 0 20px; }
+  .vC .topics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; font-size: 15px; }
+  .vC .topics-grid h3 { font-size: 14px; margin: 0 0 8px; color: var(--accent); letter-spacing: 0; }
+  .vC .topics-grid ul { list-style: none; padding: 0; margin: 0; line-height: 1.95; }
+  .vC .topics-grid a { color: var(--body); text-decoration: none; }
+  .vC .topics-grid a:hover { color: var(--link); }
+
+  /* ---------- Variant D: B's layout with A's tabs, copy in the docs voice ---------- */
+  .vD .tabs { display: flex; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid #2a2a33; overflow-x: auto; }
+  .vD .tabs button { background: none; border: 0; color: #8f8ca0; font: 500 13px var(--font-sans); padding: 9px 14px 11px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .vD .tabs button[aria-selected="true"] { color: #fff; border-bottom-color: var(--accent); }
+  .vD .tab-file { display: flex; justify-content: space-between; gap: 16px; color: #8f8ca0; font: 12.5px var(--font-mono); padding: 12px 22px 0; }
+  .vD .tab-file span { font-family: var(--font-sans); color: #a9a6b8; }
+  .vD .panel { display: none; min-height: 320px; }
+  .vD .panel.on { display: block; }
+  .vD .parts-head { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: end; margin-bottom: 28px; }
+  .vD .parts-head p { margin: 0 0 6px; }
+  .vD .after { margin-top: 14px; font-size: 15px; }
+  .vD :not(pre) > code { white-space: nowrap; }
+  .vD .agents ul { padding-left: 20px; margin: 0 0 18px; }
+  .vD .agents li { margin-bottom: 10px; }
+  .vD .limit { font-size: 14.5px; color: var(--faded); }
+  .vD .term.out pre { font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
+  .vD .term .err { color: var(--code-type); }
+  .vD .term .hint { color: var(--code-string); }
+  .vD a.badge { text-decoration: none; }
+  .vD a.badge:hover { border-color: var(--accent); color: var(--text); }
+  .vD .layer.lr { border-style: dashed; }
+  .vD .layer h3 a { color: var(--text); }
+  .vD .split .ctas { margin-top: 20px; }
+  .vD .cell .foot { font-size: 13px; color: var(--faded); margin-top: 14px; }
+  @media (max-width: 860px) { .vD .parts-head { grid-template-columns: 1fr; gap: 0; } }
+
+  /* ---------- Variant E: signatures as headings, editorial ---------- */
+  .vE { --serif: "Fraunces", Georgia, serif; --rule: var(--line); }
+  .vE h1, .vE h2 span, .vE .big, .vE h3 { font-family: var(--serif); font-variation-settings: "SOFT" 50, "WONK" 1; }
+  .vE .hero { padding: 96px 0 40px; }
+  .vE .hero h1 { font-size: clamp(48px, 7.4vw, 104px); line-height: 0.98; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 28px; max-width: 980px; }
+  .vE .lede { font-size: 20px; line-height: 1.6; max-width: 700px; margin: 0 0 64px; }
+  .vE a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+  .vE .sig { margin: 0 0 56px; display: grid; grid-template-columns: repeat(6, auto); justify-content: start; font: 500 clamp(16px, 2.5vw, 30px)/1.4 var(--font-mono); padding: 28px 0 0; border-top: 1px solid var(--rule); }
+  .vE .sig > code { font-size: 1em; color: var(--text); white-space: pre; }
+  .vE .sig > code.k { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+  .vE .sig .n { grid-row: 2; position: relative; height: 92px; margin: 0; }
+  .vE .sig .n1 { grid-column: 1; } .vE .sig .n2 { grid-column: 3; } .vE .sig .n3 { grid-column: 5; }
+  .vE .sig .n span { position: absolute; top: 14px; left: 0; width: 230px; padding: 8px 0 0 12px; border-left: 1px solid var(--accent); font: italic 400 15.5px/1.45 var(--serif); color: var(--faded); }
+  .vE .sig .n code { font-style: normal; font-size: 0.9em; }
+
+  .vE .ctas { display: flex; gap: 28px; align-items: baseline; flex-wrap: wrap; font-size: 16px; }
+  .vE .ctas a { color: var(--faded); }
+  .vE .ctas a:hover { color: var(--text); }
+  .vE .ctas .go { background: var(--text); color: var(--bg); text-decoration: none; padding: 13px 22px; border-radius: 3px; font-weight: 600; }
+  .vE .ctas .go:hover { background: var(--accent); color: #fff; }
+
+  .vE .ch { border-top: 1px solid var(--rule); padding: 64px 0 24px; margin-top: 64px; }
+  .vE h2 { margin: 0 0 28px; letter-spacing: 0; }
+  .vE h2 > code { display: block; font: 500 clamp(20px, 3vw, 38px)/1.25 var(--font-mono); color: var(--accent); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .vE h2 > code.hint { color: var(--code-string); }
+  @media (prefers-color-scheme: light) { .vE h2 > code.hint { color: #2f8a55; } }
+  .vE h2 > span { display: block; margin-top: 10px; font-size: clamp(24px, 2.8vw, 34px); line-height: 1.2; font-weight: 400; font-style: italic; color: var(--text); max-width: 820px; }
+  .vE h2 > span code { font-style: normal; font-size: 0.8em; color: var(--accent); }
+  .vE .prose { font-size: 17px; max-width: 700px; }
+  .vE p.prose { margin: 0 0 32px; }
+  .vE .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .vE pre { border-radius: 4px; font-size: 13.5px; padding: 20px 22px; }
+  .vE .file { font: 12.5px var(--font-mono); color: var(--faded); margin: 0 0 8px; }
+
+  .vE .files { display: grid; grid-template-columns: 260px 1fr; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .vE .index { display: flex; flex-direction: column; padding: 12px 0; border-right: 1px solid var(--rule); }
+  .vE .index button { all: unset; cursor: pointer; padding: 10px 18px 10px 0; display: block; border-left: 0; }
+  .vE .index b { display: block; font: 600 19px/1.3 var(--serif); color: var(--faded); }
+  .vE .index small { display: block; font: 12px var(--font-mono); color: var(--faded); opacity: 0.8; }
+  .vE .index em { display: block; font: italic 13.5px var(--serif); color: var(--faded); }
+  .vE .index button:hover b { color: var(--text); }
+  .vE .index button[aria-selected="true"] b { color: var(--accent); }
+  .vE .index button[aria-selected="true"] b::before { content: "→ "; }
+  .vE .index button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .vE .code { padding: 20px 0 20px 28px; min-width: 0; }
+  .vE .panel { display: none; } .vE .panel.on { display: block; }
+  .vE .more { margin: 18px 0 0; font-size: 15px; }
+
+  .vE .stack { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .vE .stack caption { text-align: left; font: italic 15px var(--serif); color: var(--faded); padding-bottom: 10px; }
+  .vE .stack th, .vE .stack td { border-top: 1px solid var(--rule); padding: 14px 0; vertical-align: top; text-align: left; }
+  .vE .stack th { width: 150px; padding-right: 16px; font: 600 18px/1.3 var(--serif); color: var(--text); }
+  .vE .stack th small { display: block; font: 400 12px var(--font-mono); color: var(--faded); margin-top: 4px; }
+  .vE .stack tr.you th { color: var(--accent); }
+  .vE .stack tr.lr th, .vE .stack tr.lr td { border-top-style: dashed; }
+  .vE .stack tr:last-child th, .vE .stack tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .vE .links { display: flex; gap: 24px; font-size: 15.5px; }
+
+  .vE .margin { margin: 26px 0 0; display: grid; grid-template-columns: 64px 1fr; gap: 14px 12px; font-size: 15.5px; }
+  .vE .margin dt { font: 12.5px/1.9 var(--font-mono); color: var(--accent); }
+  .vE .margin dd { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .vE .margin dd:last-child { border-bottom: 0; }
+
+  .vE ul { padding-left: 20px; } .vE li { margin-bottom: 8px; }
+  .vE .aside { font: italic 16.5px/1.5 var(--serif); color: var(--faded); border-left: 2px solid var(--rule); padding-left: 14px; }
+  .vE pre.out { font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; color: #c9c6d6; }
+  .vE pre.out .err { color: var(--code-type); }
+  .vE pre.out .hint { color: var(--code-string); }
+
+  .vE .spec { width: 100%; border-collapse: collapse; font: 14.5px var(--font-mono); }
+  .vE .spec th, .vE .spec td { text-align: right; padding: 13px 0 13px 20px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .vE .spec thead th { font: 500 12px var(--font-sans); color: var(--faded); text-transform: none; border-bottom-color: var(--text); }
+  .vE .spec th:first-child { text-align: left; padding-left: 0; }
+  .vE .spec tbody th { font: 600 16px var(--serif); color: var(--text); }
+  .vE .spec .bar-col { width: 40%; text-align: left; }
+  .vE .spec .bar-col i { display: inline-block; vertical-align: middle; height: 8px; width: calc(var(--w) * 0.7); background: var(--faded); opacity: 0.45; margin-right: 10px; border-radius: 0 2px 2px 0; }
+  .vE .spec tr.us th, .vE .spec tr.us td { color: var(--accent); }
+  .vE .spec tr.us .bar-col i { background: var(--accent); opacity: 1; }
+  .vE .fine { font-size: 14px; color: var(--faded); margin: 14px 0 48px; }
+  .vE .notes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .vE .notes3 > div { border-top: 2px solid var(--text); padding-top: 14px; }
+  .vE .notes3 h3 { margin: 0 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  .vE .notes3 p { margin: 0; font-size: 15.5px; }
+
+  .vE .end { border-top: 1px solid var(--rule); margin-top: 72px; padding-top: 64px; }
+  .vE .big { display: inline-block; font-size: clamp(34px, 5vw, 64px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .vE .big:hover { color: var(--accent); }
+  .vE .end p { color: var(--faded); margin: 18px 0 14px; }
+  .vE .cmds { max-width: 760px; font-size: 14px; line-height: 1.9; }
+  .vE .cmds span { color: var(--code-keyword); user-select: none; }
+
+  @media (max-width: 860px) {
+    .vE .two, .vE .files, .vE .notes3 { grid-template-columns: 1fr; }
+    .vE .index { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--rule); gap: 20px; }
+    .vE .index small, .vE .index em { display: none; }
+    .vE .code { padding-left: 0; }
+    .vE .sig { display: block; }
+    .vE .sig .n { display: block; height: auto; } .vE .sig .n span { position: static; width: auto; margin-top: 8px; }
+  }
+
+  /* ---------- Variant F: E's sections, Geist only, centred hero with a request-flow animation ---------- */
+  .vF { --serif: var(--font-sans); --c1: #8257e5; --c2: #b79df7; --c3: #612bde; --c4: #4b3a80; }
+  .vF h1, .vF h2 span, .vF .big, .vF h3 { font-variation-settings: normal; }
+  .vF .hero { text-align: center; padding: 104px 0 24px; }
+  .vF .hero h1 { font-weight: 700; letter-spacing: -0.045em; font-size: clamp(46px, 7vw, 92px); line-height: 1; margin: 0 auto 28px; max-width: 1000px; }
+  .vF .lede { margin: 0 auto 36px; max-width: 760px; }
+  .vF .ctas { justify-content: center; }
+  .vF h2 > span { font-style: normal; font-weight: 600; letter-spacing: -0.025em; }
+  .vF .index b { font-weight: 600; letter-spacing: -0.01em; }
+  .vF .index em { font-style: normal; font-size: 12.5px; }
+  .vF .stack caption, .vF .aside { font-style: normal; }
+  .vF .stack th { font-weight: 600; font-size: 16.5px; }
+  .vF .spec tbody th { font-size: 15px; }
+  .vF .spec { table-layout: fixed; }
+  .vF .spec .bar-col { width: 38%; }
+  .vF .spec .bar-col i { width: calc(var(--w) * 0.62); }
+
+  /* Balanced section heads: heading left, intro right. */
+  .vF .ch { margin-top: 48px; }
+  .vF .head > h2 > code { font-size: clamp(20px, 2.3vw, 28px); white-space: nowrap; }
+  .vF .head { display: grid; grid-template-columns: 1.35fr 1fr; gap: 56px; align-items: end; margin-bottom: 40px; }
+  .vF .head h2 { margin: 0; }
+  .vF .head > p { margin: 0; font-size: 16.5px; }
+
+  /* Request flow. */
+  .vF .flow { margin: 88px 0 0; padding: 48px 32px 28px; border: 1px solid var(--line); border-radius: 6px; text-align: left;
+    background: radial-gradient(ellipse at 70% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
+  .vF .track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .vF .track::before { content: ""; position: absolute; left: 10%; right: 10%; top: 38px; border-top: 1px dashed var(--line); }
+  .vF .node { position: relative; text-align: center; opacity: 0.38; transition: opacity 0.4s, transform 0.4s; }
+  .vF .node svg, .vF .node .icon { display: block; width: 66px; height: 76px; margin: 0 auto 14px; transition: transform 0.4s, filter 0.4s; }
+  .vF .node b { display: block; color: var(--text); font-size: 15px; }
+  .vF .node b code { font-size: 14px; color: var(--accent); }
+  .vF .node small { display: block; color: var(--faded); font-size: 13px; }
+  .vF .node.lr { --c1: #77737f; --c2: #a29fab; --c3: #5d5a66; --c4: #45434c; }
+  .vF .node.host { --c1: #6d5a96; --c2: #9e91c0; --c3: #534178; --c4: #3b3354; }
+  .vF .node.pure svg { --c4: transparent; }
+  .vF .icon.browser { width: 76px; height: 56px; margin-top: 10px; margin-bottom: 24px; border: 2px solid var(--faded); border-radius: 6px; position: relative; }
+  .vF .icon.browser::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px solid var(--faded); }
+  .vF .node.seen { opacity: 0.7; }
+  .vF .node.on { opacity: 1; }
+  .vF .node.on svg { transform: translateY(-6px) scale(1.08); filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  .vF .packet { position: absolute; top: 26px; left: calc(var(--at, 0) * 20% + 10%); transform: translate(-50%, -50%); transition: left 0.9s cubic-bezier(.6, 0, .3, 1);
+    font: 600 12px var(--font-mono); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--text); color: var(--bg); z-index: 2; }
+  .vF .packet.ok { background: var(--code-string); color: #10241a; }
+  .vF .packet.no { background: var(--code-type); color: #2a1018; }
+  .vF .groups { display: grid; grid-template-columns: 1fr 2fr 2fr; margin-top: 22px; font: 12px var(--font-mono); color: var(--faded); text-align: center; }
+  .vF .groups span:not(:empty) { border-top: 1px solid var(--line); padding-top: 8px; margin: 0 24px; }
+  .vF .groups .g-roc { border-top-color: var(--accent); color: var(--accent); }
+  .vF .flow figcaption { display: flex; gap: 18px; align-items: baseline; justify-content: center; min-height: 56px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 16px; color: var(--text); text-align: left; }
+  .vF .flow .run { font: 12px var(--font-mono); color: var(--faded); white-space: nowrap; }
+  .vF .flow .say { max-width: 720px; }
+  @media (prefers-reduced-motion: reduce) { .vF .packet, .vF .node, .vF .node svg { transition: none; } }
+
+  .vF .end { text-align: center; }
+  .vF .end-mark { display: block; width: 56px; height: 64px; margin: 0 auto 28px; }
+  .vF .cmds { margin: 0 auto; text-align: left; }
+
+  @media (max-width: 860px) {
+    .vF .head { grid-template-columns: 1fr; gap: 16px; }
+    .vF .head > h2 > code { white-space: normal; }
+    .vF .node small { display: none; }
+    .vF .node svg, .vF .node .icon { width: 40px; height: 46px; }
+    .vF .flow { padding: 32px 12px 20px; }
+  }
+
+  /* ---------- Variant G: F's look, one focal object per section, a looping request flow ---------- */
+  .vG .ch { padding-top: 88px; }
+  .vG .ghead { text-align: center; max-width: 820px; margin: 0 auto 44px; }
+  .vG .ghead h2 { margin: 0 0 18px; }
+  .vG .ghead h2 > code { font-size: clamp(20px, 2.6vw, 32px); }
+  .vG .ghead h2 > span { margin-left: auto; margin-right: auto; }
+  .vG .ghead > p { max-width: 640px; margin: 0 auto; font-size: 17px; color: var(--faded); }
+
+  .vG .lr-band { margin-top: 96px; padding: 48px 56px; border-radius: 6px; background: var(--soft); display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .vG .lr-band h2 { margin: 0; }
+  .vG .lr-band h2 > code { font-size: clamp(22px, 2.6vw, 32px); }
+  .vG .lr-band p { margin: 0 0 16px; }
+  .vG .lr-band .links { margin: 0; }
+
+  .vG .focus { max-width: 820px; margin: 0 auto; }
+  .vG .focus pre.out { font-size: 13.5px; padding: 26px 30px; }
+  .vG .also { text-align: center; font: 12.5px var(--font-mono); color: var(--faded); margin: 48px 0 18px; }
+  .vG .notes3 > div { border-top-width: 1px; border-top-color: var(--line); }
+  .vG .notes3 h3 { font-size: 17px; }
+  .vG .notes3 p { color: var(--faded); }
+
+  .vG .race { display: grid; gap: 18px; max-width: 960px; margin: 0 auto; }
+  .vG .r { display: grid; grid-template-columns: 140px 1fr 90px; gap: 20px; align-items: center; }
+  .vG .r .name { font-weight: 600; color: var(--text); text-align: right; }
+  .vG .r .bar { height: 30px; position: relative; }
+  .vG .r .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--faded) 45%, transparent); border-radius: 0 4px 4px 0; transition: width 1.4s cubic-bezier(.2, .7, .2, 1); }
+  .vG .race.go .bar i { width: var(--w); }
+  .vG .r.us .bar i { background: var(--accent); }
+  .vG .r .num { font: 600 22px var(--font-mono); color: var(--text); letter-spacing: -0.02em; }
+  .vG .fine { text-align: center; max-width: 760px; margin: 28px auto 0; }
+
+  /* Request flow: positions come from the DOM, so the same script drives the row and the column layout. */
+  .vG .flow2 { margin: 88px 0 0; padding: 56px 32px 28px; border: 1px solid var(--line); border-radius: 6px; text-align: left;
+    background: radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
+  .vG .flow2 .track { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; align-items: start; }
+  .vG .flow2 .track::before { content: ""; position: absolute; left: 12%; right: 20%; top: 38px; border-top: 1px dashed var(--line); }
+  .vG .flow2 .node { position: relative; text-align: center; opacity: 0.45; transition: opacity 0.35s; }
+  .vG .flow2 .node.on { opacity: 1; }
+  .vG .flow2 .node svg, .vG .flow2 .node .icon { display: block; width: 66px; height: 76px; margin: 0 auto 14px; transition: transform 0.35s, filter 0.35s; }
+  .vG .flow2 .node.on svg { transform: scale(1.08); filter: drop-shadow(0 10px 18px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  .vG .flow2 .node b { display: block; color: var(--text); font-size: 15px; }
+  .vG .flow2 .node small { display: block; color: var(--faded); font-size: 13px; }
+  .vG .flow2 .node.lr { --c1: #77737f; --c2: #a29fab; --c3: #5d5a66; --c4: #45434c; }
+  .vG .flow2 .node.host { --c1: #6d5a96; --c2: #9e91c0; --c3: #534178; --c4: #3b3354; }
+  .vG .flow2 .icon.browser { width: 76px; height: 56px; margin-top: 10px; margin-bottom: 24px; border: 2px solid var(--faded); border-radius: 6px; position: relative; }
+  .vG .flow2 .icon.browser::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px solid var(--faded); }
+  .vG .flow2 .mini { margin: 14px auto 0; max-width: 360px; text-align: left; font-size: 12px; line-height: 1.5; padding: 12px 14px; border-radius: 4px; color: #8f8ca0; white-space: pre; overflow: hidden; }
+  .vG .flow2 .mini span { display: inline-block; transition: color 0.3s; }
+  .vG .flow2 .mini span.on { color: var(--code-text); }
+  .vG .flow2 .mini span.on::before { content: "▸ "; color: var(--accent); margin-left: -1.3em; }
+  .vG .flow2 .packet { position: absolute; left: 0; top: 0; z-index: 2; transform: translate(var(--x, 0px), var(--y, 0px)) translate(-50%, -100%); opacity: var(--o, 0);
+    font: 600 12px var(--font-mono); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--text); color: var(--bg); will-change: transform; }
+  .vG .flow2 .packet.ok { background: var(--code-string); color: #10241a; }
+  .vG .flow2 .groups { display: grid; grid-template-columns: 1fr 2fr 1.7fr; margin-top: 22px; font: 12px var(--font-mono); color: var(--faded); text-align: center; }
+  .vG .flow2 .groups span:not(:empty) { border-top: 1px solid var(--line); padding-top: 8px; margin: 0 24px; }
+  .vG .flow2 .groups .g-roc { border-top-color: var(--accent); color: var(--accent); }
+  .vG .flow2 .say { min-height: 52px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 16px; color: var(--text); text-align: center; }
+
+  @media (max-width: 860px) {
+    .vG .lr-band { grid-template-columns: 1fr; padding: 32px 24px; gap: 20px; }
+    .vG .r { grid-template-columns: 96px 1fr 60px; gap: 12px; }
+    .vG .r .num { font-size: 16px; }
+    .vG .flow2 { padding: 32px 16px 20px; }
+    .vG .flow2 .track { grid-template-columns: 1fr; row-gap: 28px; }
+    .vG .flow2 .track::before { left: 22px; right: auto; top: 30px; bottom: 150px; border-top: 0; border-left: 1px dashed var(--line); }
+    .vG .flow2 .node { text-align: left; display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: center; }
+    .vG .flow2 .node svg, .vG .flow2 .node .icon { width: 44px; height: 50px; margin: 0; grid-row: span 2; }
+    .vG .flow2 .icon.browser { width: 44px; height: 34px; margin: 8px 0; }
+    .vG .flow2 .icon.browser::before { top: 7px; }
+    .vG .flow2 .node small { font-size: 12px; }
+    .vG .flow2 .mini { grid-column: 1 / -1; margin: 12px 0 0; max-width: none; font-size: 11px; }
+    .vG .flow2 .packet { width: 12px; height: 12px; padding: 0; font-size: 0; transform: translate(var(--x, 0px), var(--y, 0px)) translate(-50%, -50%); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent); }
+    .vG .flow2 .groups { display: none; }
+  }
+
+  @media (max-width: 860px) {
+    .vB .hero, .vB .split, .vC .hero, .vC .chapters, .vC .pair, .vA .speed { grid-template-columns: 1fr; }
+    .vA .proof, .vA .sig-notes, .vA .numbered, .vA .familiar, .vB .stats, .vC .adds-grid, .vC .topics-grid, .site-foot .wrap { grid-template-columns: 1fr 1fr; }
+    .vB .cell, .vB .cell.wide, .vB .cell.half { grid-column: span 6; }
+    .vC .toc { display: none; }
+  }
+
+  .vE .two > *, .vE .files > * { min-width: 0; }
+  .vE pre { overflow-x: auto; }
+  @media (max-width: 600px) {
+    .site-head .wrap { padding: 0 20px; } .site-head nav { gap: 16px; }
+    .site-head nav a:not(:first-child):not(:last-child) { display: none; }
+    .wrap { padding: 0 20px; }
+  }
+
+  /* Prototype switcher: deliberately not part of the design. */
+  .proto-bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99; display: flex; align-items: center; gap: 4px; padding: 6px; background: #111; color: #fff; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); outline: 2px dashed #ffcc00; outline-offset: 3px; font: 500 13px ui-sans-serif, system-ui, sans-serif; }
+  .proto-bar button { background: #2b2b2b; color: #fff; border: 0; border-radius: 999px; width: 32px; height: 32px; cursor: pointer; font-size: 15px; }
+  .proto-bar button:hover { background: #444; }
+  .proto-bar span { padding: 0 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/logo/lararoc-mark.svg" width="26" height="29" alt="">lararoc</a>
+    <nav aria-label="Site">
+      <a href="/docs/installation">Docs</a>
+      <a href="/docs/why">Why lararoc?</a>
+      <a href="https://laravel.com/rust/docs">Laravel Rust ↗</a>
+      <a href="https://github.com/Pixelsprout/lararoc/releases">Releases</a>
+      <a href="https://github.com/Pixelsprout/lararoc">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= VARIANT A ======================= -->
+<main class="variant vA" data-variant="A" data-name="Centred hero, tabbed code">
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge"><b>Experimental</b> Built on Laravel Rust · Roc 0.1.0</span>
+      <h1>Laravel-style apps in Roc, <em>as fast as Laravel Rust</em>.</h1>
+      <p class="lede">Write routes, models, policies and tests in Roc, a functional language with no garbage collector. Laravel Rust serves them, and <code>roc check</code> finds your mistakes before the app runs.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/docs/installation">Read the docs →</a>
+        <a class="btn" href="/docs/why">Why lararoc?</a>
+      </div>
+      <div class="install"><span>$</span> roc run lararoc new my-app</div>
+    </div>
+
+    <div class="showcase window">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="routes">Routes</button>
+        <button role="tab" aria-selected="false" data-tab="handler">Handler</button>
+        <button role="tab" aria-selected="false" data-tab="request">Validation</button>
+        <button role="tab" aria-selected="false" data-tab="policy">Policy</button>
+        <button role="tab" aria-selected="false" data-tab="test">Feature test</button>
+        <button role="tab" aria-selected="false" data-tab="migration">Migration</button>
+      </div>
+      <div class="panel on" data-panel="routes"><div class="tab-file">routes/Web.roc</div>
+<pre><samp class="language-roc">routes : List(Route)
+routes = Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!).name("notes.index"),
+    Route.post("/notes", Notes.store!).name("notes.store"),
+    Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+    Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+    Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
+])</samp></pre></div>
+      <div class="panel" data-panel="handler"><div class="tab-file">http/handlers/Notes.roc</div>
+<pre><samp class="language-roc">store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+      <div class="panel" data-panel="request"><div class="tab-file">http/requests/StoreNote.roc</div>
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+    authorize! : Request => Try({}, Laravel.Error)
+    authorize! = |_request| Ok({})
+}</samp></pre></div>
+      <div class="panel" data-panel="policy"><div class="tab-file">policies/NotePolicy.roc</div>
+<pre><samp class="language-roc">## Only the owner of a note views, updates, or deletes it.
+NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.delete(user(2), note(1)) == Deny</samp></pre></div>
+      <div class="panel" data-panel="test"><div class="tab-file">tests/Ownership.roc</div>
+<pre><samp class="language-roc">Test.new("a user cannot update another user's note", |{}| {
+    intruder = User.factory().create!()?
+    note = Note.factory().create!()?
+    _ = Test.put("/notes/${note.id.to_str()}")
+        .acting_as(intruder)
+        .form({ title: "Taken over" })
+        .send!()
+        .assert_status!(403)
+    Test.assert_database_has!("notes", { id: note.id, title: note.title })
+    Ok({})
+})</samp></pre></div>
+      <div class="panel" data-panel="migration"><div class="tab-file">database/migrations/M2026_12_06_000000_create_notes_table.roc</div>
+<pre><samp class="language-roc">migration : Migration
+migration = Migration.new("2026_12_06_000000_create_notes_table", [
+    Schema.create("notes", [
+        Table.id(),
+        Table.foreign_id("user_id").constrained().cascade_on_delete(),
+        Table.string("title"),
+        Table.text("body").nullable(),
+        Table.timestamps(),
+    ]),
+])</samp></pre></div>
+    </div>
+
+    <div class="proof">
+      <div><b>1,991 req/s</b><span>on Laravel's own benchmark. Laravel Rust served 1,990.</span></div>
+      <div><b>0.16 s</b><span>for <code>roc check</code> on the 876-line notes app.</span></div>
+      <div><b>No GC</b><span>Roc counts references and frees each value right away.</span></div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow">Pure functions</p>
+      <h2>The type tells you what a function does.</h2>
+      <p class="sub">Most of a lararoc app is plain data and pure functions. The few functions that touch the database, the session or the network say so in their name and their type.</p>
+      <div class="sig">
+        <div class="sig-line"><span>store</span><span class="k1">!</span><span>&nbsp;:&nbsp;Request&nbsp;</span><span class="k2">=&gt;</span><span>&nbsp;</span><span class="k3">Try(Redirect, Laravel.Error)</span></div>
+        <div class="sig-notes">
+          <div class="n1"><b>! means I/O</b>Every function that does I/O ends in <code>!</code>. A name without it can't read the database.</div>
+          <div class="n2"><b>=&gt; means effects</b>An effectful function uses <code>=&gt;</code>. A pure one uses <code>-&gt;</code>, like every policy ability.</div>
+          <div class="n3"><b>Try names the errors</b>Every handler fails with <code>Laravel.Error</code>, a closed union, so no failure is hidden from the caller.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow">Guardrails for coding agents</p>
+      <h2>Your agent sees the mistake before it runs the app.</h2>
+      <p class="sub">An agent that edits a lararoc app gets the same feedback you do, in a fraction of a second, without a database or a <code>.env</code>.</p>
+      <div class="numbered">
+        <div><i>01</i><h3>Effects are in the types</h3><p>An agent reading a handler can tell from the signature alone which calls do I/O and which errors come back.</p></div>
+        <div><i>02</i><h3>The app is one record</h3><p><code>main.roc</code> lists every route, migration and test, so nothing is found by scanning folders and nothing is missed.</p></div>
+        <div><i>03</i><h3><code>roc check</code> runs the application check</h3><p>A wrong field name, a duplicate route name, or session middleware on an <code>api</code> route fails the check, not a request.</p></div>
+        <div><i>04</i><h3>Policies are testable values</h3><p>A policy ability is a pure function, so <code>roc test</code> checks it with <code>expect</code> next to the code it tests.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap speed">
+      <div>
+        <p class="eyebrow">Performance</p>
+        <h2>Rust speed, without writing Rust.</h2>
+        <p>lararoc runs your Roc on top of Laravel Rust, so it serves requests about as fast. On Laravel's own framework benchmark, it held the full 2,000 requests per second with no failed request.</p>
+        <p>Roc is reference-counted, so you never write a lifetime or satisfy a borrow checker, and a request never waits for a garbage collector. A dev build of the notes app takes about half a second.</p>
+        <a href="/docs/why#framework-benchmark">Read how we measured it →</a>
+      </div>
+      <figure class="chart" style="margin:0">
+        <h3>Requests per second, Laravel's chirps benchmark</h3>
+        <p class="note">Best 10-second window with no failed request, 1 vCPU and 4 GiB per app</p>
+        <div class="bar-row" title="lararoc: 1,991 requests/s"><span>lararoc</span><div class="track"><div class="bar us" style="width:calc(99.55% - 60px)"></div><output style="left:calc(99.55% - 54px)">1,991</output></div></div>
+        <div class="bar-row" title="Laravel Rust 0.1.0: 1,990 requests/s"><span>Laravel Rust 0.1.0</span><div class="track"><div class="bar" style="width:calc(99.5% - 60px)"></div><output style="left:calc(99.5% - 54px)">1,990</output></div></div>
+        <div class="bar-row" title="Laravel PHP on Octane: 227 requests/s"><span>Laravel PHP (Octane)</span><div class="track"><div class="bar" style="width:11.35%"></div><output style="left:calc(11.35% + 8px)">227</output></div></div>
+        <p class="foot">One run per app, in Docker on one Mac. lararoc used more CPU (71% against 43%) and more memory than Laravel Rust 0.1.6 on musl. <a href="/docs/why#framework-benchmark">All numbers</a></p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow">Familiar</p>
+      <h2>If you know Laravel, you know the names.</h2>
+      <p class="sub">lararoc keeps Laravel's API and its shapes. The difference is that Roc type-checks all of it.</p>
+      <div class="familiar">
+        <div><s>Route::get</s><code>Route.get</code><p>Routes, groups, names and middleware.</p></div>
+        <div><s>Controller</s><code>Notes.store!</code><p>A handler is a function from a request to a page, redirect or response.</p></div>
+        <div><s>FormRequest</s><code>StoreNote</code><p>A type that carries its rules and its authorization.</p></div>
+        <div><s>Policy</s><code>NotePolicy</code><p>Abilities return <code>Allow</code> or <code>Deny</code>.</p></div>
+        <div><s>Schema::create</s><code>Schema.create</code><p>Migrations are schema data, and <code>migrate</code> runs them.</p></div>
+        <div><s>Pest / PHPUnit</s><code>Test.new</code><p>Feature tests run against a fresh database.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Build your first app in Roc.</h2>
+      <div class="ctas"><a class="btn primary" href="/docs/installation">Start with the installation guide →</a><a class="btn" href="https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app">See the notes app</a></div>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= VARIANT B ======================= -->
+<main class="variant vB" data-variant="B" data-name="Split hero, architecture, bento">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="badge"><b>Experimental</b> A Roc platform for web apps</span>
+        <h1>The Laravel you know, written in pure functions.</h1>
+        <p class="lede">lararoc keeps Laravel's routes, models, policies and tests, and lets Roc check every one of them. Laravel Rust serves the app, so you get its speed without writing Rust.</p>
+        <div class="ctas">
+          <a class="btn primary" href="/docs/installation">Get started</a>
+          <a class="btn" href="/docs/why">Why lararoc?</a>
+          <a class="btn" href="/docs/why#framework-benchmark">Benchmarks</a>
+        </div>
+      </div>
+      <div class="window term">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>Terminal</div>
+<pre><span class="c"># Install the lararoc installer from a release</span>
+<span class="p">$ </span>roc install lararoc https://github.com/…/installer-&lt;hash&gt;.tar.zst
+
+<span class="c"># Create and serve an app</span>
+<span class="p">$ </span>roc run lararoc new my-app
+<span class="p">$ </span>cd my-app &amp;&amp; npm run dev
+
+<span class="c"># Check routes, types and the application record</span>
+<span class="p">$ </span>roc check --watch main.roc
+<span class="ok">No errors found in 280ms for main.roc</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <a href="/docs/why#framework-benchmark"><b>1,991</b>requests/s on Laravel's benchmark</a>
+      <a href="/docs/why#framework-benchmark"><b>0.59 ms</b>median latency in the ramp's best window</a>
+      <a href="/docs/why#compile-times"><b>0.16 s</b><code>roc check</code> on the notes app</a>
+      <a href="/docs/why#compile-times"><b>0.52 s</b>dev build, against 8.8 s for <code>cargo build</code></a>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">How it fits together</p>
+        <h2>You write Roc. A prebuilt Rust host runs it.</h2>
+        <p>Each release ships the host already compiled, so an app needs Roc, and Node for the React pages. When a Roc value crosses into Rust, the host frees it for you.</p>
+        <a href="/docs/installation#meet-lararoc">Meet lararoc →</a>
+      </div>
+      <div class="layers">
+        <div class="layer you"><div><h3>Your app</h3><small>Roc</small></div><p>Routes, handlers, models, requests, policies, migrations and feature tests, all listed in one <code>Application</code> record.</p></div>
+        <div class="layer"><div><h3>The platform</h3><small>Roc API</small></div><p><code>Route</code>, <code>Model</code>, <code>Auth</code>, <code>Inertia</code>, <code>Test</code>, and one error type, <code>Laravel.Error</code>.</p></div>
+        <div class="layer"><div><h3>The host</h3><small>Rust, prebuilt</small></div><p>Laravel Rust's HTTP server, database, session and commands such as <code>migrate</code> and <code>route:list</code>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap split walk">
+      <div class="window">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>http/handlers/Notes.roc</div>
+<pre><samp class="language-roc">show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |request| {
+    note : Note
+    note = request.model!("note")?
+    Auth.authorize!(NotePolicy.view, note)?
+    Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
+}</samp></pre>
+      </div>
+      <div>
+        <p class="eyebrow">Explicit effects</p>
+        <h2>Every side effect is visible in the code that calls it.</h2>
+        <ol>
+          <li><span><b><code>show!</code> ends in <code>!</code></b>, so you know it does I/O before you read the body.</span></li>
+          <li><span><b><code>request.model!</code></b> loads the note from the route. A missing note becomes a 404.</span></li>
+          <li><span><b><code>NotePolicy.view</code></b> is a pure function. <code>authorize!</code> applies it and returns a 403 on <code>Deny</code>.</span></li>
+          <li><span><b>Every <code>?</code></b> returns early with a <code>Laravel.Error</code>, the only error a handler can return.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow">What you get</p>
+      <h2>Laravel's shape, with a compiler on your side.</h2>
+      <div class="bento">
+        <div class="cell wide">
+          <h3>About as fast as Laravel Rust</h3>
+          <p>On Laravel's own chirps benchmark, lararoc held the full 2,000 requests per second with no failed request.</p>
+          <div class="mini" aria-label="Requests per second">
+            <div class="us"><span>lararoc</span><i style="width:99.55%"></i><span>1,991</span></div>
+            <div><span>Laravel Rust</span><i style="width:99.5%"></i><span>1,990</span></div>
+            <div><span>Laravel PHP</span><i style="width:11.35%"></i><span>227</span></div>
+          </div>
+        </div>
+        <div class="cell">
+          <div class="big">0</div>
+          <h3>Garbage collection pauses</h3>
+          <p>Roc counts references and frees each value as soon as nothing uses it. No lifetimes, no borrow checker.</p>
+        </div>
+        <div class="cell">
+          <h3>Guardrails for agents</h3>
+          <p><code>roc check</code> rejects a wrong field, a duplicate route name or a misplaced middleware in 0.16 s, so a coding agent sees its mistake before it runs anything.</p>
+        </div>
+        <div class="cell">
+          <h3>The app is data</h3>
+          <p>One <code>Application</code> record lists every route, migration and test. <code>main.roc</code> shows you the whole app.</p>
+        </div>
+        <div class="cell">
+          <h3>One error type</h3>
+          <p>Every framework failure becomes a <code>Laravel.Error</code>, a closed union you can match on.</p>
+        </div>
+        <div class="cell half">
+          <h3>Policies you test with <code>expect</code></h3>
+<pre><samp class="language-roc">expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.view(user(2), note(1)) == Deny</samp></pre>
+        </div>
+        <div class="cell half">
+          <h3>Laravel names</h3>
+          <p><code>Route.get</code>, <code>Schema.create</code>, factories, <code>acting_as</code>, <code>assert_database_has!</code>, and the <code>migrate</code>, <code>db:seed</code> and <code>route:list</code> commands. If you know Laravel, you can read a lararoc app today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="band">
+      <div><h2>Read the docs.</h2><p>Install Roc, create an app from a release, and serve it in a few minutes.</p></div>
+      <a class="btn primary" href="/docs/installation">Installation guide →</a>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= VARIANT C ======================= -->
+<main class="variant vC" data-variant="C" data-name="Laravel side by side">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="badge"><b>Experimental</b> For Laravel developers</span>
+        <h1 style="margin-top:18px">You already know lararoc.</h1>
+        <p class="lede">If you have written a Laravel app, you know the names: <code>Route.get</code>, <code>Schema.create</code>, policies, factories and feature tests. lararoc keeps them, writes them in Roc, and runs them at Laravel Rust's speed.</p>
+        <div class="ctas">
+          <a class="btn primary" href="/docs/installation">Read the docs →</a>
+          <a class="btn" href="#side-by-side">Compare with Laravel</a>
+        </div>
+      </div>
+      <div class="window">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>NotePolicy
+          <span class="flip"><button aria-pressed="false" data-lang-btn="php">Laravel</button><button aria-pressed="true" data-lang-btn="roc">lararoc</button></span>
+        </div>
+        <div data-lang="php">
+<pre><samp class="language-php">class NotePolicy
+{
+    public function view(User $user, Note $note): bool
+    {
+        return $user->id === $note->user_id;
+    }
+
+    public function delete(User $user, Note $note): bool
+    {
+        return $user->id === $note->user_id;
+    }
+}</samp></pre></div>
+        <div data-lang="roc" class="on">
+<pre><samp class="language-roc">NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(2), note(1)) == Deny</samp></pre></div>
+      </div>
+    </div>
+
+    <div class="chapters" id="side-by-side">
+      <nav class="toc" aria-label="Chapters">
+        <p>Side by side</p>
+        <ol>
+          <li><a href="#c-routes">Routing</a></li>
+          <li><a href="#c-handlers">Controllers</a></li>
+          <li><a href="#c-validation">Validation</a></li>
+          <li><a href="#c-migrations">Migrations</a></li>
+          <li><a href="#c-tests">HTTP tests</a></li>
+          <li><a href="#c-adds">What Roc adds</a></li>
+        </ol>
+      </nav>
+      <div>
+        <div class="chapter" id="c-routes">
+          <h2>Routing</h2>
+          <p class="laravel-name">routes/web.php → routes/Web.roc</p>
+          <p>Routes keep their methods, names and groups. A route list is a list of values, so the check sees every route before the app starts.</p>
+          <div class="pair">
+            <div class="window"><div class="window-bar">routes/web.php<b>Laravel</b></div>
+<pre><samp class="language-php">Route::middleware('auth')->group(function () {
+    Route::get('/notes', [NoteController::class, 'index'])
+        ->name('notes.index');
+    Route::post('/notes', [NoteController::class, 'store'])
+        ->name('notes.store');
+});</samp></pre></div>
+            <div class="window"><div class="window-bar">routes/Web.roc<b>lararoc</b></div>
+<pre><samp class="language-roc">Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!)
+        .name("notes.index"),
+    Route.post("/notes", Notes.store!)
+        .name("notes.store"),
+])</samp></pre></div>
+          </div>
+          <p class="gain">Two routes with the same name fail <code>roc check</code> instead of the first request.</p>
+        </div>
+
+        <div class="chapter" id="c-handlers">
+          <h2>Controllers</h2>
+          <p class="laravel-name">NoteController@store → Notes.store!</p>
+          <p>A controller action becomes a handler: a function from a request to a page, a redirect or a response. The <code>!</code> says it does I/O.</p>
+          <div class="pair">
+            <div class="window"><div class="window-bar">NoteController.php<b>Laravel</b></div>
+<pre><samp class="language-php">public function store(StoreNoteRequest $request)
+{
+    $note = $request->user()->notes()
+        ->create($request->validated());
+
+    return to_route('notes.show', $note)
+        ->with('toast', success('Note created.'));
+}</samp></pre></div>
+            <div class="window"><div class="window-bar">http/handlers/Notes.roc<b>lararoc</b></div>
+<pre><samp class="language-roc">store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+          </div>
+          <p class="gain">Every <code>?</code> can only fail with <code>Laravel.Error</code>, so the type lists what can go wrong.</p>
+        </div>
+
+        <div class="chapter" id="c-validation">
+          <h2>Validation</h2>
+          <p class="laravel-name">FormRequest → a request type</p>
+          <p>A form request is a type that carries its rules and its authorization. <code>validate!</code> returns the typed fields, not an array.</p>
+          <div class="pair">
+            <div class="window"><div class="window-bar">StoreNoteRequest.php<b>Laravel</b></div>
+<pre><samp class="language-php">public function rules(): array
+{
+    return [
+        'title' => ['required', 'string', 'max:255'],
+        'body' => ['nullable', 'string'],
+    ];
+}</samp></pre></div>
+            <div class="window"><div class="window-bar">http/requests/StoreNote.roc<b>lararoc</b></div>
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || {
+        title: [Required, String, Max(255)],
+        body: [Nullable, String],
+    }
+}</samp></pre></div>
+          </div>
+          <p class="gain">A misspelt field in the rules is a type error, not a rule that never runs.</p>
+        </div>
+
+        <div class="chapter" id="c-migrations">
+          <h2>Migrations</h2>
+          <p class="laravel-name">Schema::create → Schema.create</p>
+          <p>A migration is schema data. <code>migrate</code>, <code>migrate:fresh</code> and <code>db:seed</code> work the way you expect.</p>
+          <div class="pair">
+            <div class="window"><div class="window-bar">create_notes_table.php<b>Laravel</b></div>
+<pre><samp class="language-php">Schema::create('notes', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')
+        ->constrained()->cascadeOnDelete();
+    $table->string('title');
+    $table->text('body')->nullable();
+    $table->timestamps();
+});</samp></pre></div>
+            <div class="window"><div class="window-bar">create_notes_table.roc<b>lararoc</b></div>
+<pre><samp class="language-roc">Schema.create("notes", [
+    Table.id(),
+    Table.foreign_id("user_id")
+        .constrained().cascade_on_delete(),
+    Table.string("title"),
+    Table.text("body").nullable(),
+    Table.timestamps(),
+])</samp></pre></div>
+          </div>
+        </div>
+
+        <div class="chapter" id="c-tests">
+          <h2>HTTP tests</h2>
+          <p class="laravel-name">actingAs / assertDatabaseHas → acting_as / assert_database_has!</p>
+          <p>Feature tests read the same way and run against a fresh database with <code>roc main.roc test</code>.</p>
+          <div class="pair">
+            <div class="window"><div class="window-bar">OwnershipTest.php<b>Laravel</b></div>
+<pre><samp class="language-php">$this->actingAs($intruder)
+    ->put("/notes/{$note->id}", ['title' => 'Taken over'])
+    ->assertForbidden();
+
+$this->assertDatabaseHas('notes', [
+    'id' => $note->id, 'title' => $note->title,
+]);</samp></pre></div>
+            <div class="window"><div class="window-bar">tests/Ownership.roc<b>lararoc</b></div>
+<pre><samp class="language-roc">_ = Test.put("/notes/${note.id.to_str()}")
+    .acting_as(intruder)
+    .form({ title: "Taken over" })
+    .send!()
+    .assert_status!(403)
+Test.assert_database_has!("notes", {
+    id: note.id, title: note.title,
+})</samp></pre></div>
+          </div>
+        </div>
+
+        <div class="adds" id="c-adds">
+          <h2>What Roc adds.</h2>
+          <div class="adds-grid">
+            <div>
+              <h3>Pure functions</h3>
+              <p>Routes and migrations are data, policies are pure functions, and a function that does I/O says so with <code>!</code> and <code>=&gt;</code>.</p>
+              <a href="/docs/why#pure-functions-and-coding-agents">Pure functions →</a>
+            </div>
+            <div>
+              <h3>Guardrails for agents</h3>
+              <p><code>roc check</code> finishes in 0.16 s and needs no database. A coding agent gets the error before it runs the app, with effects and errors spelt out in the types.</p>
+              <a href="/docs/why#application-check">What the check catches →</a>
+            </div>
+            <div>
+              <h3>Rust speed, no Rust</h3>
+              <p>1,991 requests per second on Laravel's own benchmark, against 1,990 for Laravel Rust and 227 for Laravel PHP. Roc is reference-counted, so there is no GC pause and no borrow checker.</p>
+              <a href="/docs/why#framework-benchmark">Benchmarks →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="topics">
+          <h2>The documentation</h2>
+          <div class="topics-grid">
+            <div><h3>Getting Started</h3><ul><li><a href="/docs/installation">Installation</a></li><li><a href="/docs/why">Why lararoc?</a></li><li><a href="/docs/structure">Directory structure</a></li><li><a href="/docs/configuration">Configuration</a></li></ul></div>
+            <div><h3>The Basics</h3><ul><li><a href="/docs/routing">Routing</a></li><li><a href="/docs/middleware">Middleware</a></li><li><a href="/docs/requests">Requests</a></li><li><a href="/docs/validation">Validation</a></li></ul></div>
+            <div><h3>Database</h3><ul><li><a href="/docs/models">Models</a></li><li><a href="/docs/queries">Queries</a></li><li><a href="/docs/migrations">Migrations</a></li><li><a href="/docs/factories">Factories</a></li></ul></div>
+            <div><h3>Security &amp; Testing</h3><ul><li><a href="/docs/authentication">Authentication</a></li><li><a href="/docs/authorization">Authorization</a></li><li><a href="/docs/testing">Testing</a></li><li><a href="/docs/http-tests">HTTP tests</a></li></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= VARIANT D ======================= -->
+<main class="variant vB vD" data-variant="D" data-name="B + A's tabs, docs voice">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <a class="badge" href="https://laravel.com/rust/docs">Built on <b>Laravel Rust 0.1.6</b> ↗</a>
+        <h1>Laravel-style web apps, written in Roc.</h1>
+        <p class="lede">You write routes, models, policies and tests with the names Laravel uses, but in Roc, so <code>roc check</code> catches a misspelt field before the app runs. Underneath, <a href="https://laravel.com/rust/docs">Laravel Rust</a> serves every request, so lararoc is about as fast.</p>
+        <div class="ctas">
+          <a class="btn primary" href="/docs/installation">Read the docs</a>
+          <a class="btn" href="/docs/why">Why lararoc?</a>
+          <a class="btn" href="/docs/why#framework-benchmark">Benchmarks</a>
+        </div>
+      </div>
+      <div class="window term">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>Terminal</div>
+<pre><span class="c"># Install the installer from a release</span>
+<span class="p">$ </span>roc install lararoc https://github.com/…/installer-&lt;hash&gt;.tar.zst
+
+<span class="c"># Create an app and serve it</span>
+<span class="p">$ </span>roc run lararoc new my-app
+<span class="p">$ </span>cd my-app &amp;&amp; npm run dev
+
+<span class="c"># Check the app again on every save</span>
+<span class="p">$ </span>roc check --watch main.roc
+<span class="ok">No errors found in 280ms for main.roc</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <a href="/docs/why#framework-benchmark"><b>1,991</b>requests per second on Laravel's chirps benchmark</a>
+      <a href="/docs/why#framework-benchmark"><b>0.59 ms</b>median latency at about 2,000 requests per second</a>
+      <a href="/docs/why#compile-times"><b>0.16 s</b>for <code>roc check</code> on the 876-line notes app</a>
+      <a href="/docs/why#compile-times"><b>0.52 s</b>to rebuild the notes app after a save</a>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="parts-head">
+        <div>
+          <p class="eyebrow">The parts of an app</p>
+          <h2>lararoc keeps the bones of Laravel, with a pure functional API.</h2>
+        </div>
+        <p>Routes, controllers, form requests, policies, feature tests and migrations all carry over. These come from the notes app in the repository, where each user can see, edit and delete only their own notes, so the policy and the feature test are both about ownership.</p>
+      </div>
+      <div class="window">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="routes">Routes</button>
+          <button role="tab" aria-selected="false" data-tab="handler">Handler</button>
+          <button role="tab" aria-selected="false" data-tab="request">Validation</button>
+          <button role="tab" aria-selected="false" data-tab="policy">Policy</button>
+          <button role="tab" aria-selected="false" data-tab="test">Feature test</button>
+          <button role="tab" aria-selected="false" data-tab="migration">Migration</button>
+        </div>
+        <div class="panel on" data-panel="routes"><div class="tab-file">routes/Web.roc<span>Laravel: routes/web.php</span></div>
+<pre><samp class="language-roc">routes : List(Route)
+routes = Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!).name("notes.index"),
+    Route.post("/notes", Notes.store!).name("notes.store"),
+    Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+    Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+    Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
+])</samp></pre></div>
+        <div class="panel" data-panel="handler"><div class="tab-file">http/handlers/Notes.roc<span>Laravel calls this a controller</span></div>
+<pre><samp class="language-roc">store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+        <div class="panel" data-panel="request"><div class="tab-file">http/requests/StoreNote.roc<span>Laravel calls this a form request</span></div>
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+    authorize! : Request => Try({}, Laravel.Error)
+    authorize! = |_request| Ok({})
+}</samp></pre></div>
+        <div class="panel" data-panel="policy"><div class="tab-file">policies/NotePolicy.roc<span>Laravel: app/Policies/NotePolicy.php</span></div>
+<pre><samp class="language-roc">## Only the owner of a note views, updates, or deletes it.
+NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.delete(user(2), note(1)) == Deny</samp></pre></div>
+        <div class="panel" data-panel="test"><div class="tab-file">tests/Ownership.roc<span>Laravel calls this a feature test</span></div>
+<pre><samp class="language-roc">Test.new("a user cannot update another user's note", |{}| {
+    intruder = User.factory().create!()?
+    note = Note.factory().create!()?
+    _ = Test.put("/notes/${note.id.to_str()}")
+        .acting_as(intruder)
+        .form({ title: "Taken over" })
+        .send!()
+        .assert_status!(403)
+    Test.assert_database_has!("notes", { id: note.id, title: note.title })
+    Ok({})
+})</samp></pre></div>
+        <div class="panel" data-panel="migration"><div class="tab-file">database/migrations/M2026_12_06_000000_create_notes_table.roc<span>Laravel: Schema::create</span></div>
+<pre><samp class="language-roc">migration : Migration
+migration = Migration.new("2026_12_06_000000_create_notes_table", [
+    Schema.create("notes", [
+        Table.id(),
+        Table.foreign_id("user_id").constrained().cascade_on_delete(),
+        Table.string("title"),
+        Table.text("body").nullable(),
+        Table.timestamps(),
+    ]),
+])</samp></pre></div>
+      </div>
+      <p class="after"><a href="https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app">Browse the whole notes app on GitHub →</a></p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Built on Laravel Rust</p>
+        <h2>Laravel Rust does the serving. You write the app in Roc.</h2>
+        <p><a href="https://laravel.com/rust/docs">Laravel Rust</a> is Laravel's framework for Rust, and lararoc runs on top of it. The lararoc host is a Rust program that gives your Roc app Laravel Rust's HTTP server, database, session and commands.</p>
+        <p>Each lararoc release pins one Laravel Rust version and ships the host already compiled, so to build an app you need only Roc, plus Node for the starter app's React pages.</p>
+        <div class="ctas"><a class="btn" href="https://laravel.com/rust/docs">Laravel Rust docs ↗</a><a class="btn" href="/docs/installation#meet-lararoc">Meet lararoc</a></div>
+      </div>
+      <div class="layers">
+        <div class="layer you"><div><h3>Your app</h3><small>Roc</small></div><p>Routes, handlers, models, policies, migrations and tests. One <code>Application</code> record in <code>main.roc</code> lists them all, so that file shows you the whole app.</p></div>
+        <div class="layer"><div><h3>The platform</h3><small>Roc API</small></div><p><code>Route</code>, <code>Model</code>, <code>Auth</code>, <code>Inertia</code> and <code>Test</code>, with Laravel's names. Every framework failure reaches your code as one type, <code>Laravel.Error</code>.</p></div>
+        <div class="layer"><div><h3>The host</h3><small>Rust, prebuilt</small></div><p>Connects the platform to Laravel Rust. When a Roc value crosses into Rust, the host frees it for you.</p></div>
+        <div class="layer lr"><div><h3><a href="https://laravel.com/rust/docs">Laravel Rust</a></h3><small>0.1.6, pinned</small></div><p>The HTTP server, the database, the session, and commands such as <code>migrate</code> and <code>route:list</code>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap split walk">
+      <div class="window">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>http/handlers/Notes.roc</div>
+<pre><samp class="language-roc">show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |request| {
+    note : Note
+    note = request.model!("note")?
+    Auth.authorize!(NotePolicy.view, note)?
+    Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
+}</samp></pre>
+      </div>
+      <div>
+        <p class="eyebrow">Pure functions</p>
+        <h2>The types show which code does I/O.</h2>
+        <p>Most of a lararoc app is pure: a route list is data, a migration is schema data, and a policy is a plain function. The code that does I/O is marked, so you or a coding agent can tell which lines touch the database without running anything.</p>
+        <ol>
+          <li><span><b><code>show!</code> ends in <code>!</code></b> and its type uses <code>=&gt;</code>, so it does I/O. A pure function uses <code>-&gt;</code>.</span></li>
+          <li><span><b><code>request.model!</code></b> finds the note from the <code>{note}</code> parameter, and a missing note gets a 404.</span></li>
+          <li><span><b><code>NotePolicy.view</code></b> is pure, so <code>roc test</code> can check it with <code>expect</code>. <code>Auth.authorize!</code> runs it and answers <code>Deny</code> with a 403.</span></li>
+          <li><span><b>Each <code>?</code></b> returns early with a <code>Laravel.Error</code>, the only error type a handler returns.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap split agents">
+      <div>
+        <p class="eyebrow">Guardrails for coding agents</p>
+        <h2>A coding agent sees its mistake before it runs the app.</h2>
+        <p><code>roc check</code> type-checks the app and runs the platform's application check over the <code>Application</code> record. It needs no database and no <code>.env</code>, and on the notes app it finishes in 0.16 seconds, so an agent can run it after every edit. It rejects:</p>
+        <ul>
+          <li>A misspelt field, as in the output here. Roc names the field it expected, so the agent can fix the line without opening the model.</li>
+          <li>Two routes with the same name. Laravel Rust finds this too, but only when the app starts.</li>
+          <li>Session middleware on an <code>api</code> route, which Laravel Rust and Laravel Go answer with a 500 on every request.</li>
+        </ul>
+        <p class="limit">Because effects and errors are in the types, we expect agents to make fewer wrong edits. We haven't measured that yet.</p>
+      </div>
+      <div class="window term out">
+        <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span>roc check main.roc</div>
+<pre><span class="err">── ✗ type mismatch ──────── http/handlers/Notes.roc:31:23</span>
+
+The first argument being passed to this function has the wrong type.
+
+note = Note.create!({ user_id: user_id, titel: form.title, body: form.body })?
+
+This argument has the type:
+
+    { body: Nullable(Str), titel: Str, user_id: I64 }
+
+But the function needs the first argument to be:
+
+    Note.Fillable
+
+<span class="hint">Hint: Maybe titel should be title?</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="eyebrow">Performance</p>
+      <h2>About as fast as Laravel Rust, and you never manage memory.</h2>
+      <div class="bento">
+        <div class="cell wide">
+          <h3>Laravel's own benchmark</h3>
+          <p>We ran Laravel's chirps benchmark against each app with the same 1 vCPU and 4 GiB. lararoc and Laravel Rust both held the full 2,000 requests per second with no failed request, while Laravel PHP on Octane topped out at 227.</p>
+          <div class="mini" aria-label="Requests per second">
+            <div class="us" title="lararoc: 1,991 requests/s"><span>lararoc</span><i style="width:99.55%"></i><span>1,991</span></div>
+            <div title="Laravel Rust 0.1.0: 1,990 requests/s"><span>Laravel Rust</span><i style="width:99.5%"></i><span>1,990</span></div>
+            <div title="Laravel PHP on Octane: 227 requests/s"><span>Laravel PHP</span><i style="width:11.35%"></i><span>227</span></div>
+          </div>
+          <p class="foot">Run on an Apple M5 Mac. lararoc used more memory than Laravel Rust. <a href="/docs/why#framework-benchmark">How we measured it →</a></p>
+        </div>
+        <div class="cell">
+          <h3>No garbage collector</h3>
+          <p>Roc counts the references to each value and frees it when the count reaches zero, so a request never waits for a collection pass. Unlike Rust, there are no lifetimes and no borrow checker.</p>
+        </div>
+        <div class="cell half">
+          <h3>Policies you test with <code>expect</code></h3>
+          <p>A policy ability is a pure function, so <code>roc test</code> checks it next to the code, with no database.</p>
+<pre><samp class="language-roc">expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.view(user(2), note(1)) == Deny</samp></pre>
+        </div>
+        <div class="cell half">
+          <h3>Rebuilds in half a second</h3>
+          <p><code>npm run dev</code> rebuilds the app when you save, and the notes app builds in 0.52 seconds. A Laravel Rust app is a Rust crate instead, so each change waits for a Rust build.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="band">
+      <div><h2>Start with the installation guide.</h2><p>It takes you from installing Roc to a running app.</p></div>
+      <a class="btn primary" href="/docs/installation">Read the docs →</a>
+    </div>
+  </div>
+</main>
+
+<!-- ======================= VARIANT E ======================= -->
+<main class="variant vE" data-variant="E" data-name="Signatures as headings, editorial">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Laravel-style web apps, written in Roc.</h1>
+      <p class="lede">lararoc gives you routes, form requests, policies, migrations and feature tests in Roc. The compiler reads every line before the app runs, and <a href="https://laravel.com/rust/docs">Laravel Rust</a> serves each request, so it runs about as fast as Laravel Rust does.</p>
+
+      <figure class="sig" aria-label="The type of a lararoc handler, annotated">
+        <code class="k">store!</code><code> : Request </code><code class="k">=&gt;</code><code> Try(Redirect, </code><code class="k">Laravel.Error</code><code>)</code>
+        <figcaption class="n n1"><span>The <code>!</code> says this handler does I/O.</span></figcaption>
+        <figcaption class="n n2"><span>A fat arrow allows effects. A pure function gets <code>-&gt;</code> instead.</span></figcaption>
+        <figcaption class="n n3"><span>Every way the framework can fail, as one type. The framework turns it into the response.</span></figcaption>
+      </figure>
+
+      <div class="ctas">
+        <a class="go" href="/docs/installation">Read the docs →</a>
+        <a href="/docs/why">Why lararoc?</a>
+        <a href="/docs/why#framework-benchmark">The benchmark</a>
+      </div>
+    </section>
+
+    <!-- The parts of an app -->
+    <section class="ch">
+      <h2><code>Route.get("/notes", Notes.index!)</code><span>lararoc keeps the bones of Laravel, with a pure functional API.</span></h2>
+      <p class="prose">If you've built a Laravel app, you know where everything goes. These six files come from the notes app in the repository, where each person can see, edit and delete only their own notes, so the policy and the feature test both check ownership.</p>
+      <div class="files">
+        <div class="index" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="routes"><b>Routes</b><small>routes/Web.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="handler"><b>Handlers</b><small>http/handlers/Notes.roc</small><em>Laravel calls these controllers</em></button>
+          <button role="tab" aria-selected="false" data-tab="request"><b>Form requests</b><small>http/requests/StoreNote.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="policy"><b>Policies</b><small>policies/NotePolicy.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="test"><b>Feature tests</b><small>tests/Ownership.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="migration"><b>Migrations</b><small>database/migrations/…</small></button>
+        </div>
+        <div class="code">
+          <div class="panel on" data-panel="routes">
+<pre><samp class="language-roc">routes : List(Route)
+routes = Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!).name("notes.index"),
+    Route.post("/notes", Notes.store!).name("notes.store"),
+    Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+    Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+    Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
+])</samp></pre></div>
+          <div class="panel" data-panel="handler">
+<pre><samp class="language-roc">store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+          <div class="panel" data-panel="request">
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+    authorize! : Request => Try({}, Laravel.Error)
+    authorize! = |_request| Ok({})
+}</samp></pre></div>
+          <div class="panel" data-panel="policy">
+<pre><samp class="language-roc">## Only the owner of a note views, updates, or deletes it.
+NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.delete(user(2), note(1)) == Deny</samp></pre></div>
+          <div class="panel" data-panel="test">
+<pre><samp class="language-roc">Test.new("a user cannot update another user's note", |{}| {
+    intruder = User.factory().create!()?
+    note = Note.factory().create!()?
+    _ = Test.put("/notes/${note.id.to_str()}")
+        .acting_as(intruder)
+        .form({ title: "Taken over" })
+        .send!()
+        .assert_status!(403)
+    Test.assert_database_has!("notes", { id: note.id, title: note.title })
+    Ok({})
+})</samp></pre></div>
+          <div class="panel" data-panel="migration">
+<pre><samp class="language-roc">migration : Migration
+migration = Migration.new("2026_12_06_000000_create_notes_table", [
+    Schema.create("notes", [
+        Table.id(),
+        Table.foreign_id("user_id").constrained().cascade_on_delete(),
+        Table.string("title"),
+        Table.text("body").nullable(),
+        Table.timestamps(),
+    ]),
+])</samp></pre></div>
+        </div>
+      </div>
+      <p class="more"><a href="https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app">Read the whole notes app on GitHub →</a></p>
+    </section>
+
+    <!-- Built on Laravel Rust -->
+    <section class="ch">
+      <h2><code>Laravel Rust 0.1.6</code><span>serves every request. You write the app on top of it, in Roc.</span></h2>
+      <div class="two">
+        <div class="prose">
+          <p><a href="https://laravel.com/rust/docs">Laravel Rust</a> is Laravel's framework for Rust. We didn't write a web server: lararoc's host is a small Rust program that hands your Roc code the HTTP server, database, session and commands that Laravel Rust already has.</p>
+          <p>Each lararoc release pins one Laravel Rust version and ships the host already compiled. You never build Rust yourself, so all you need is Roc, plus Node for the React pages in the starter app.</p>
+          <p class="links"><a href="https://laravel.com/rust/docs">Laravel Rust docs ↗</a><a href="/docs/installation#meet-lararoc">Meet lararoc →</a></p>
+        </div>
+        <table class="stack">
+          <caption>What runs when a request comes in, top to bottom</caption>
+          <tr class="you"><th>Your app<small>Roc</small></th><td>Routes, handlers, models, policies, migrations and tests. One <code>Application</code> record in <code>main.roc</code> lists them, so that file is a map of the app.</td></tr>
+          <tr><th>The platform<small>Roc</small></th><td><code>Route</code>, <code>Model</code>, <code>Auth</code>, <code>Inertia</code> and <code>Test</code>. Every failure reaches your code as one type, <code>Laravel.Error</code>.</td></tr>
+          <tr><th>The host<small>Rust, prebuilt</small></th><td>Connects the platform to Laravel Rust, and frees each Roc value once Rust is done with it.</td></tr>
+          <tr class="lr"><th><a href="https://laravel.com/rust/docs">Laravel Rust</a><small>0.1.6, pinned</small></th><td>The HTTP server, the database, the session, and commands such as <code>migrate</code> and <code>route:list</code>.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pure functions -->
+    <section class="ch">
+      <h2><code>view : User, Note -&gt; Auth.Access</code><span>No <code>!</code> and a thin arrow, so it can't touch the database.</span></h2>
+      <p class="prose">Most of a lararoc app is plain values and plain functions. A route list is a value, a migration is schema data, and a policy is a function you can test with <code>expect</code>. The few functions that do I/O end in <code>!</code>, so you can tell from the types which lines reach the database, and so can a coding agent.</p>
+      <div class="two annotated">
+        <div>
+          <p class="file">http/handlers/Notes.roc</p>
+<pre><samp class="language-roc">show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |request| {
+    note : Note
+    note = request.model!("note")?
+    Auth.authorize!(NotePolicy.view, note)?
+    Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
+}</samp></pre>
+        </div>
+        <dl class="margin">
+          <dt>line 1</dt><dd><code>show!</code> uses <code>=&gt;</code>, so it's allowed to do I/O. Nothing it calls can hide that from you.</dd>
+          <dt>line 4</dt><dd><code>request.model!</code> loads the note named by <code>{note}</code> in the URL. If there isn't one, the visitor gets a 404.</dd>
+          <dt>line 5</dt><dd><code>Auth.authorize!</code> runs the pure <code>NotePolicy.view</code>, and answers a <code>Deny</code> with a 403.</dd>
+          <dt><code>?</code></dt><dd>Each one stops the handler with a <code>Laravel.Error</code>, the only error type a handler returns.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Guardrails for coding agents -->
+    <section class="ch">
+      <h2><code class="hint">Hint: Maybe titel should be title?</code><span>A coding agent reads this before it ever runs the app.</span></h2>
+      <div class="two">
+        <div class="prose">
+          <p>We misspelt one field in the notes app and ran <code>roc check</code>. That's the output on the right, and it's all an agent needs to fix the line. The check needs no database and no <code>.env</code>, and it finishes in 0.16 seconds on the notes app, so an agent can run it after every edit. It also rejects:</p>
+          <ul>
+            <li>two routes with the same name, which Laravel Rust only finds when the app starts;</li>
+            <li>session middleware on an <code>api</code> route, which Laravel Rust and Laravel Go answer with a 500 on every request.</li>
+          </ul>
+          <p class="aside">Because effects and errors are in the types, we expect agents to make fewer wrong edits. We haven't measured that yet.</p>
+        </div>
+        <div>
+          <p class="file">$ roc check main.roc</p>
+<pre class="out"><span class="err">── ✗ type mismatch ──────── http/handlers/Notes.roc:31:23</span>
+
+The first argument being passed to this function has the wrong type.
+
+note = Note.create!({ user_id: user_id, titel: form.title, body: form.body })?
+
+This argument has the type:
+
+    { body: Nullable(Str), titel: Str, user_id: I64 }
+
+But the function needs the first argument to be:
+
+    Note.Fillable
+
+<span class="hint">Hint: Maybe titel should be title?</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="ch">
+      <h2><code>1,991 req/s</code><span>Laravel Rust managed 1,990 on the same benchmark.</span></h2>
+      <p class="prose">We ran <a href="https://github.com/laravel/laravel-framework-benchmarking-2026">Laravel's own chirps benchmark</a>, ramping each app up to 2,000 requests per second with 1 vCPU and 4 GiB. lararoc and Laravel Rust both held the full rate without a failed request, so this run can't tell you which of them breaks first. Laravel PHP on Octane topped out at 227.</p>
+      <table class="spec">
+        <thead><tr><th>App</th><th class="bar-col">Requests/s</th><th>p50</th><th>p99</th><th>Peak memory</th></tr></thead>
+        <tbody>
+          <tr class="us"><th>lararoc</th><td class="bar-col"><i style="--w:99.55%"></i>1,991</td><td>0.59 ms</td><td>8.02 ms</td><td>74 MiB</td></tr>
+          <tr><th>Laravel Rust 0.1.6 on musl</th><td class="bar-col"><i style="--w:99.6%"></i>1,992</td><td>0.59 ms</td><td>5.38 ms</td><td>18 MiB</td></tr>
+          <tr><th>Laravel Rust 0.1.0</th><td class="bar-col"><i style="--w:99.5%"></i>1,990</td><td>0.57 ms</td><td>13.12 ms</td><td>29 MiB</td></tr>
+          <tr><th>Laravel PHP (Octane)</th><td class="bar-col"><i style="--w:11.35%"></i>227</td><td>1,967 ms</td><td>2,388 ms</td><td>292 MiB</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Run on an Apple M5 Mac. lararoc uses more memory, mostly because of mimalloc. <a href="/docs/why#framework-benchmark">How we measured it →</a></p>
+
+      <div class="notes3">
+        <div><h3>No garbage collector</h3><p>Roc counts the references to each value and frees it when the count reaches zero, so a request never waits for a collection pass. Unlike Rust, there are no lifetimes and no borrow checker to satisfy.</p></div>
+        <div><h3>Policies you test with <code>expect</code></h3><p>A policy is a pure function, so <code>roc test</code> checks it right next to the code, with no database.</p></div>
+        <div><h3>Rebuilds in half a second</h3><p><code>npm run dev</code> rebuilds the notes app in 0.52 seconds when you save. A Laravel Rust app waits for a Rust build on every change instead.</p></div>
+      </div>
+    </section>
+
+    <section class="end">
+      <a class="big" href="/docs/installation">Start with the installation guide →</a>
+      <p>It takes you from installing Roc to a running app in three commands:</p>
+<pre class="cmds"><span>$</span> roc install lararoc https://github.com/…/installer-&lt;hash&gt;.tar.zst
+<span>$</span> roc run lararoc new my-app
+<span>$</span> cd my-app &amp;&amp; npm run dev</pre>
+    </section>
+  </div>
+</main>
+
+<!-- ======================= VARIANT F ======================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="hex" viewBox="10 5 80 90">
+    <polygon points="50,10 84.6,30 50,50" fill="var(--c1)"/><polygon points="50,10 50,50 15.4,30" fill="var(--c2)"/>
+    <polygon points="15.4,30 50,50 50,90" fill="var(--c3)"/><polygon points="15.4,30 50,90 15.4,70" fill="var(--c4)"/>
+    <polygon points="50,50 84.6,30 50,90" fill="var(--c1)"/><polygon points="84.6,30 84.6,70 50,90" fill="var(--c3)"/>
+  </symbol>
+</svg>
+<main class="variant vE vF" data-variant="F" data-name="Centred, request flow, Geist">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Laravel-style web apps, written in Roc.</h1>
+      <p class="lede">lararoc gives you routes, form requests, policies, migrations and feature tests in Roc, and the compiler checks every line before the app runs. Underneath, <a href="https://laravel.com/rust/docs">Laravel Rust</a> serves each request, and on Laravel's own benchmark lararoc kept pace with it: 1,991 requests per second to 1,990.</p>
+      <div class="ctas">
+        <a class="go" href="/docs/installation">Read the docs →</a>
+        <a href="/docs/why">Why lararoc?</a>
+        <a href="/docs/why#framework-benchmark">The benchmark</a>
+      </div>
+
+      <figure class="flow" data-flow aria-label="One request to the notes app, from the browser through Laravel Rust into Roc and back">
+        <div class="track">
+          <div class="node client"><span class="icon browser"></span><b>Browser</b><small>the visitor</small></div>
+          <div class="node lr"><svg><use href="#hex"/></svg><b>Laravel Rust</b><small>server, session, database</small></div>
+          <div class="node host"><svg><use href="#hex"/></svg><b>lararoc host</b><small>connects Rust to Roc</small></div>
+          <div class="node roc"><svg><use href="#hex"/></svg><b><code>show!</code></b><small>your handler, does I/O</small></div>
+          <div class="node roc pure"><svg><use href="#hex"/></svg><b><code>NotePolicy.view</code></b><small>your policy, pure</small></div>
+          <span class="packet" aria-hidden="true"></span>
+        </div>
+        <div class="groups"><span></span><span class="g-rust">Rust, built for you</span><span class="g-roc">Your app, in Roc</span></div>
+        <figcaption><span class="run"></span><span class="say"></span></figcaption>
+      </figure>
+    </section>
+
+    <!-- The parts of an app -->
+    <section class="ch">
+      <div class="head">
+        <h2><code>Route.get("/notes", Notes.index!)</code><span>lararoc keeps the bones of Laravel, with a pure functional API.</span></h2>
+        <p>If you've built a Laravel app, you know where everything goes. These six files come from the notes app in the repository, where each person can see, edit and delete only their own notes, so the policy and the feature test both check ownership.</p>
+      </div>
+      <div class="files">
+        <div class="index" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="routes"><b>Routes</b><small>routes/Web.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="handler"><b>Handlers</b><small>http/handlers/Notes.roc</small><em>Laravel calls these controllers</em></button>
+          <button role="tab" aria-selected="false" data-tab="request"><b>Form requests</b><small>http/requests/StoreNote.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="policy"><b>Policies</b><small>policies/NotePolicy.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="test"><b>Feature tests</b><small>tests/Ownership.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="migration"><b>Migrations</b><small>database/migrations/…</small></button>
+        </div>
+        <div class="code">
+          <div class="panel on" data-panel="routes">
+<pre><samp class="language-roc">routes : List(Route)
+routes = Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!).name("notes.index"),
+    Route.post("/notes", Notes.store!).name("notes.store"),
+    Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+    Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+    Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
+])</samp></pre></div>
+          <div class="panel" data-panel="handler">
+<pre><samp class="language-roc">store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+          <div class="panel" data-panel="request">
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+    authorize! : Request => Try({}, Laravel.Error)
+    authorize! = |_request| Ok({})
+}</samp></pre></div>
+          <div class="panel" data-panel="policy">
+<pre><samp class="language-roc">## Only the owner of a note views, updates, or deletes it.
+NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.delete(user(2), note(1)) == Deny</samp></pre></div>
+          <div class="panel" data-panel="test">
+<pre><samp class="language-roc">Test.new("a user cannot update another user's note", |{}| {
+    intruder = User.factory().create!()?
+    note = Note.factory().create!()?
+    _ = Test.put("/notes/${note.id.to_str()}")
+        .acting_as(intruder)
+        .form({ title: "Taken over" })
+        .send!()
+        .assert_status!(403)
+    Test.assert_database_has!("notes", { id: note.id, title: note.title })
+    Ok({})
+})</samp></pre></div>
+          <div class="panel" data-panel="migration">
+<pre><samp class="language-roc">migration : Migration
+migration = Migration.new("2026_12_06_000000_create_notes_table", [
+    Schema.create("notes", [
+        Table.id(),
+        Table.foreign_id("user_id").constrained().cascade_on_delete(),
+        Table.string("title"),
+        Table.text("body").nullable(),
+        Table.timestamps(),
+    ]),
+])</samp></pre></div>
+        </div>
+      </div>
+      <p class="more"><a href="https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app">Read the whole notes app on GitHub →</a></p>
+    </section>
+
+    <!-- Built on Laravel Rust -->
+    <section class="ch">
+      <div class="head">
+        <h2><code>Laravel Rust 0.1.6</code><span>serves every request. You write the app on top of it, in Roc.</span></h2>
+        <p><a href="https://laravel.com/rust/docs">Laravel Rust</a> is Laravel's framework for Rust. lararoc has no web server of its own: its host is a small Rust program that hands your Roc code the HTTP server, database, session and commands that Laravel Rust already has.</p>
+      </div>
+      <div class="two">
+        <div class="prose">
+          <p>Each lararoc release pins one Laravel Rust version and ships the host already compiled. You never build Rust yourself, so all you need is Roc, plus Node for the React pages in the starter app.</p>
+          <p>When Laravel Rust gets faster or gains a feature, a lararoc release can move the pin and pass it on to your app.</p>
+          <p class="links"><a href="https://laravel.com/rust/docs">Laravel Rust docs ↗</a><a href="/docs/installation#meet-lararoc">Meet lararoc →</a></p>
+        </div>
+        <table class="stack">
+          <caption>What runs when a request comes in, top to bottom</caption>
+          <tr class="lr"><th><a href="https://laravel.com/rust/docs">Laravel Rust</a><small>0.1.6, pinned</small></th><td>The HTTP server, the database, the session, and commands such as <code>migrate</code> and <code>route:list</code>.</td></tr>
+          <tr><th>The host<small>Rust, prebuilt</small></th><td>Connects the platform to Laravel Rust, and frees each Roc value once Rust is done with it.</td></tr>
+          <tr><th>The platform<small>Roc</small></th><td><code>Route</code>, <code>Model</code>, <code>Auth</code>, <code>Inertia</code> and <code>Test</code>. Every failure reaches your code as one type, <code>Laravel.Error</code>.</td></tr>
+          <tr class="you"><th>Your app<small>Roc</small></th><td>Routes, handlers, models, policies, migrations and tests. One <code>Application</code> record in <code>main.roc</code> lists them, so that file is a map of the app.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pure functions -->
+    <section class="ch">
+      <div class="head">
+        <h2><code>view : User, Note -&gt; Auth.Access</code><span>No <code>!</code> and a thin arrow, so it can't touch the database.</span></h2>
+        <p>Most of a lararoc app is plain values and plain functions. A route list is a value, a migration is schema data, and a policy is a function you can test with <code>expect</code>. The few functions that do I/O end in <code>!</code>, so you can tell from the types which lines reach the database, and so can a coding agent.</p>
+      </div>
+      <div class="two annotated">
+        <div>
+          <p class="file">http/handlers/Notes.roc</p>
+<pre><samp class="language-roc">show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |request| {
+    note : Note
+    note = request.model!("note")?
+    Auth.authorize!(NotePolicy.view, note)?
+    Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
+}</samp></pre>
+        </div>
+        <dl class="margin">
+          <dt>line 1</dt><dd><code>show!</code> uses <code>=&gt;</code>, so it's allowed to do I/O. Nothing it calls can hide that from you.</dd>
+          <dt>line 4</dt><dd><code>request.model!</code> loads the note named by <code>{note}</code> in the URL. If there isn't one, the visitor gets a 404.</dd>
+          <dt>line 5</dt><dd><code>Auth.authorize!</code> runs the pure <code>NotePolicy.view</code>, and answers a <code>Deny</code> with a 403.</dd>
+          <dt><code>?</code></dt><dd>Each one stops the handler with a <code>Laravel.Error</code>, the only error type a handler returns.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Guardrails for coding agents -->
+    <section class="ch">
+      <div class="head">
+        <h2><code class="hint">Hint: Maybe titel should be title?</code><span>A coding agent reads this before it ever runs the app.</span></h2>
+        <p>Misspell one field in the notes app and <code>roc check</code> prints the output below, which tells an agent which line to fix and what to change it to. Effects and errors are in the types too, so an agent can see from a signature what a function is allowed to do without reading its body.</p>
+      </div>
+      <div class="two">
+        <div class="prose">
+          <p>The check needs no database and no <code>.env</code>, and it finishes in 0.16 seconds on the notes app, so an agent can run it after every edit. Besides type errors, it rejects:</p>
+          <ul>
+            <li>two routes with the same name, which Laravel Rust only finds when the app starts;</li>
+            <li>session middleware on an <code>api</code> route, which Laravel Rust and Laravel Go answer with a 500 on every request;</li>
+            <li>a route named <code>login</code>, <code>dashboard</code> or <code>home</code> that isn't a <code>GET</code> route, since the framework redirects visitors to those.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="file">$ roc check main.roc</p>
+<pre class="out"><span class="err">── ✗ type mismatch ──────── http/handlers/Notes.roc:31:23</span>
+
+The first argument being passed to this function has the wrong type.
+
+note = Note.create!({ user_id: user_id, titel: form.title, body: form.body })?
+
+This argument has the type:
+
+    { body: Nullable(Str), titel: Str, user_id: I64 }
+
+But the function needs the first argument to be:
+
+    Note.Fillable
+
+<span class="hint">Hint: Maybe titel should be title?</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="ch">
+      <div class="head">
+        <h2><code>1,991 req/s</code><span>Laravel Rust managed 1,990 on the same benchmark.</span></h2>
+        <p><a href="https://github.com/laravel/laravel-framework-benchmarking-2026">Laravel's chirps benchmark</a> ramps each app up to 2,000 requests per second with 1 vCPU and 4 GiB. lararoc and Laravel Rust both held the full rate without a failed request, so this run can't tell which of them breaks first. Laravel PHP on Octane topped out at 227.</p>
+      </div>
+      <table class="spec">
+        <thead><tr><th>App</th><th class="bar-col">Requests/s</th><th>p50</th><th>p99</th><th>Peak memory</th></tr></thead>
+        <tbody>
+          <tr class="us"><th>lararoc</th><td class="bar-col"><i style="--w:99.55%"></i>1,991</td><td>0.59 ms</td><td>8.02 ms</td><td>74 MiB</td></tr>
+          <tr><th>Laravel Rust 0.1.6 on musl</th><td class="bar-col"><i style="--w:99.6%"></i>1,992</td><td>0.59 ms</td><td>5.38 ms</td><td>18 MiB</td></tr>
+          <tr><th>Laravel Rust 0.1.0</th><td class="bar-col"><i style="--w:99.5%"></i>1,990</td><td>0.57 ms</td><td>13.12 ms</td><td>29 MiB</td></tr>
+          <tr><th>Laravel PHP (Octane)</th><td class="bar-col"><i style="--w:11.35%"></i>227</td><td>1,967 ms</td><td>2,388 ms</td><td>292 MiB</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Run on an Apple M5 Mac. lararoc uses more memory, mostly because of mimalloc. <a href="/docs/why#framework-benchmark">How it was measured →</a></p>
+
+      <div class="notes3">
+        <div><h3>No garbage collector</h3><p>Roc counts the references to each value and frees it when the count reaches zero, so a request never waits for a collection pass. Unlike Rust, there are no lifetimes and no borrow checker to satisfy.</p></div>
+        <div><h3>Policies you test with <code>expect</code></h3><p>A policy is a pure function, so <code>roc test</code> checks it right next to the code, with no database.</p></div>
+        <div><h3>Rebuilds in half a second</h3><p><code>npm run dev</code> rebuilds the notes app in 0.52 seconds when you save. A Laravel Rust app waits for a Rust build on every change instead.</p></div>
+      </div>
+    </section>
+
+    <section class="end">
+      <svg class="end-mark" aria-hidden="true"><use href="#hex"/></svg>
+      <a class="big" href="/docs/installation">Start with the installation guide →</a>
+      <p>It takes you from installing Roc to a running app in three commands:</p>
+<pre class="cmds"><span>$</span> roc install lararoc https://github.com/…/installer-&lt;hash&gt;.tar.zst
+<span>$</span> roc run lararoc new my-app
+<span>$</span> cd my-app &amp;&amp; npm run dev</pre>
+    </section>
+  </div>
+</main>
+
+<!-- ======================= VARIANT G ======================= -->
+<main class="variant vE vF vG" data-variant="G" data-name="One focus per section, smooth flow">
+  <div class="wrap">
+    <section class="hero">
+      <h1>Laravel-style web apps, written in Roc.</h1>
+      <p class="lede">lararoc gives you routes, form requests, policies, migrations and feature tests in Roc, and the compiler checks every line before the app runs. Underneath, <a href="https://laravel.com/rust/docs">Laravel Rust</a> serves each request, and on Laravel's own benchmark lararoc kept pace with it: 1,991 requests per second to 1,990.</p>
+      <div class="ctas">
+        <a class="go" href="/docs/installation">Read the docs →</a>
+        <a href="/docs/why">Why lararoc?</a>
+        <a href="/docs/why#framework-benchmark">The benchmark</a>
+      </div>
+
+      <figure class="flow2" data-flow2 aria-label="A request for note 42 goes from the browser through Laravel Rust and the lararoc host into a Roc handler, and the page comes back">
+        <div class="track">
+          <div class="node"><span class="icon browser" data-anchor></span><b>Browser</b><small>a visitor opens a note</small></div>
+          <div class="node lr"><svg data-anchor><use href="#hex"/></svg><b>Laravel Rust</b><small>server, session, database</small></div>
+          <div class="node host"><svg data-anchor><use href="#hex"/></svg><b>lararoc host</b><small>passes requests to Roc</small></div>
+          <div class="node app"><svg data-anchor><use href="#hex"/></svg><b>Your handler</b><small>http/handlers/Notes.roc</small>
+<pre class="mini"><span data-l="1">note = request.model!("note")?</span>
+<span data-l="2">Auth.authorize!(NotePolicy.view, note)?</span>
+<span data-l="3">Ok(Inertia.render("Notes/Show", …))</span></pre>
+          </div>
+          <span class="packet" aria-hidden="true"></span>
+        </div>
+        <div class="groups"><span></span><span class="g-rust">Rust, shipped compiled with lararoc</span><span class="g-roc">Roc, the code you write</span></div>
+        <figcaption class="say" aria-live="off"></figcaption>
+      </figure>
+    </section>
+
+    <!-- The parts of an app -->
+    <section class="ch">
+      <div class="ghead">
+        <h2><code>Route.get("/notes", Notes.index!)</code><span>lararoc keeps the bones of Laravel, with a pure functional API.</span></h2>
+        <p>If you've built a Laravel app, you know where everything goes. These six files come from the notes app in the repository, where each person can see, edit and delete only their own notes.</p>
+      </div>
+      <div class="files">
+        <div class="index" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="routes"><b>Routes</b><small>routes/Web.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="handler"><b>Handlers</b><small>http/handlers/Notes.roc</small><em>Laravel calls these controllers</em></button>
+          <button role="tab" aria-selected="false" data-tab="request"><b>Form requests</b><small>http/requests/StoreNote.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="policy"><b>Policies</b><small>policies/NotePolicy.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="test"><b>Feature tests</b><small>tests/Ownership.roc</small></button>
+          <button role="tab" aria-selected="false" data-tab="migration"><b>Migrations</b><small>database/migrations/…</small></button>
+        </div>
+        <div class="code">
+          <div class="panel on" data-panel="routes">
+<pre><samp class="language-roc">routes : List(Route)
+routes = Route.group([Authenticate], [
+    Route.get("/notes", Notes.index!).name("notes.index"),
+    Route.post("/notes", Notes.store!).name("notes.store"),
+    Route.get("/notes/{note}", Notes.show!).name("notes.show"),
+    Route.put("/notes/{note}", Notes.update!).name("notes.update"),
+    Route.delete("/notes/{note}", Notes.destroy!).name("notes.destroy"),
+])</samp></pre></div>
+          <div class="panel" data-panel="handler">
+<pre><samp class="language-roc">store! : Request => Try(Redirect, Laravel.Error)
+store! = |request| {
+    form : StoreNote
+    form = request.validate!()?
+    user_id = Auth.id!()?
+    note = Note.create!({ user_id: user_id, title: form.title, body: form.body })?
+    Redirect.route("notes.show", { note: note.id })
+        .flash("toast", success("Note created."))
+        |> Ok
+}</samp></pre></div>
+          <div class="panel" data-panel="request">
+<pre><samp class="language-roc">StoreNote := { title : Str, body : Nullable(Str) }.{
+    parser_for : _
+
+    rules = || { title: [Required, String, Max(255)], body: [Nullable, String] }
+
+    authorize! : Request => Try({}, Laravel.Error)
+    authorize! = |_request| Ok({})
+}</samp></pre></div>
+          <div class="panel" data-panel="policy">
+<pre><samp class="language-roc">## Only the owner of a note views, updates, or deletes it.
+NotePolicy := [].{
+    view : User, Note -> Auth.Access
+    view = owns
+
+    delete : User, Note -> Auth.Access
+    delete = owns
+}
+
+owns : User, Note -> Auth.Access
+owns = |user, note| if user.id == note.user_id Allow else Deny
+
+expect NotePolicy.view(user(1), note(1)) == Allow
+expect NotePolicy.delete(user(2), note(1)) == Deny</samp></pre></div>
+          <div class="panel" data-panel="test">
+<pre><samp class="language-roc">Test.new("a user cannot update another user's note", |{}| {
+    intruder = User.factory().create!()?
+    note = Note.factory().create!()?
+    _ = Test.put("/notes/${note.id.to_str()}")
+        .acting_as(intruder)
+        .form({ title: "Taken over" })
+        .send!()
+        .assert_status!(403)
+    Test.assert_database_has!("notes", { id: note.id, title: note.title })
+    Ok({})
+})</samp></pre></div>
+          <div class="panel" data-panel="migration">
+<pre><samp class="language-roc">migration : Migration
+migration = Migration.new("2026_12_06_000000_create_notes_table", [
+    Schema.create("notes", [
+        Table.id(),
+        Table.foreign_id("user_id").constrained().cascade_on_delete(),
+        Table.string("title"),
+        Table.text("body").nullable(),
+        Table.timestamps(),
+    ]),
+])</samp></pre></div>
+        </div>
+      </div>
+      <p class="more"><a href="https://github.com/Pixelsprout/lararoc/tree/main/examples/notes-app">Read the whole notes app on GitHub →</a></p>
+    </section>
+
+    <!-- Built on Laravel Rust: a band, not a section -->
+    <section class="lr-band">
+      <h2><code>Laravel Rust 0.1.6</code><span>serves every request. You write the app on top of it, in Roc.</span></h2>
+      <div>
+        <p><a href="https://laravel.com/rust/docs">Laravel Rust</a> is Laravel's framework for Rust. lararoc has no web server of its own: its host is a small Rust program that hands your Roc code the HTTP server, database, session and commands that Laravel Rust already has. Each release pins one Laravel Rust version and ships the host compiled, so you never build Rust yourself.</p>
+        <p class="links"><a href="https://laravel.com/rust/docs">Laravel Rust docs ↗</a><a href="/docs/installation#meet-lararoc">Meet lararoc →</a></p>
+      </div>
+    </section>
+
+    <!-- Pure functions -->
+    <section class="ch">
+      <div class="ghead">
+        <h2><code>view : User, Note -&gt; Auth.Access</code><span>No <code>!</code> and a thin arrow, so it can't touch the database.</span></h2>
+        <p>Most of a lararoc app is plain values and plain functions. The few functions that do I/O end in <code>!</code>, so you can tell from the types which lines reach the database, and so can a coding agent.</p>
+      </div>
+      <div class="two annotated">
+        <div>
+          <p class="file">http/handlers/Notes.roc</p>
+<pre><samp class="language-roc">show! : Request => Try(Inertia.Page, Laravel.Error)
+show! = |request| {
+    note : Note
+    note = request.model!("note")?
+    Auth.authorize!(NotePolicy.view, note)?
+    Ok(Inertia.render("Notes/Show", { note: note.to_prop() }))
+}</samp></pre>
+        </div>
+        <dl class="margin">
+          <dt>line 1</dt><dd><code>show!</code> uses <code>=&gt;</code>, so it's allowed to do I/O. Nothing it calls can hide that from you.</dd>
+          <dt>line 4</dt><dd><code>request.model!</code> loads the note named by <code>{note}</code> in the URL. If there isn't one, the visitor gets a 404.</dd>
+          <dt>line 5</dt><dd><code>Auth.authorize!</code> runs the pure <code>NotePolicy.view</code>, and answers a <code>Deny</code> with a 403.</dd>
+          <dt><code>?</code></dt><dd>Each one stops the handler with a <code>Laravel.Error</code>, the only error type a handler returns.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Guardrails for coding agents -->
+    <section class="ch">
+      <div class="ghead">
+        <h2><code class="hint">Hint: Maybe titel should be title?</code><span>A coding agent reads this before it ever runs the app.</span></h2>
+        <p>Misspell one field in the notes app and <code>roc check</code> tells an agent which line to fix and what to change it to. It needs no database and no <code>.env</code>, and it finishes in 0.16 seconds, so an agent can run it after every edit.</p>
+      </div>
+      <div class="focus">
+        <p class="file">$ roc check main.roc</p>
+<pre class="out"><span class="err">── ✗ type mismatch ──────── http/handlers/Notes.roc:31:23</span>
+
+The first argument being passed to this function has the wrong type.
+
+note = Note.create!({ user_id: user_id, titel: form.title, body: form.body })?
+
+This argument has the type:
+
+    { body: Nullable(Str), titel: Str, user_id: I64 }
+
+But the function needs the first argument to be:
+
+    Note.Fillable
+
+<span class="hint">Hint: Maybe titel should be title?</span></pre>
+      </div>
+      <p class="also">The same check also rejects</p>
+      <div class="notes3">
+        <div><h3>Duplicate route names</h3><p>Laravel Rust finds two routes with one name only when the app starts.</p></div>
+        <div><h3>Sessions on <code>api</code> routes</h3><p>Laravel Rust and Laravel Go answer every request on such a route with a 500.</p></div>
+        <div><h3>A <code>login</code> route without <code>GET</code></h3><p>The framework redirects visitors to <code>login</code>, <code>dashboard</code> and <code>home</code>, so they must answer <code>GET</code>.</p></div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="ch">
+      <div class="ghead">
+        <h2><code>1,991 req/s</code><span>Laravel Rust managed 1,990 on the same benchmark.</span></h2>
+        <p>Roc counts the references to each value and frees it when the count reaches zero, so a request never waits for a garbage collector. Unlike Rust, there are no lifetimes and no borrow checker to satisfy.</p>
+      </div>
+      <div class="race" data-race role="img" aria-label="Requests per second on Laravel's chirps benchmark: lararoc 1,991, Laravel Rust 1,990, Laravel PHP on Octane 227">
+        <div class="r us" title="lararoc: 1,991 requests per second"><span class="name">lararoc</span><span class="bar"><i style="--w:99.55%"></i></span><span class="num">1,991</span></div>
+        <div class="r" title="Laravel Rust 0.1.0: 1,990 requests per second"><span class="name">Laravel Rust</span><span class="bar"><i style="--w:99.5%"></i></span><span class="num">1,990</span></div>
+        <div class="r" title="Laravel PHP on Octane: 227 requests per second"><span class="name">Laravel PHP</span><span class="bar"><i style="--w:11.35%"></i></span><span class="num">227</span></div>
+      </div>
+      <p class="fine">Requests per second on <a href="https://github.com/laravel/laravel-framework-benchmarking-2026">Laravel's chirps benchmark</a>, ramping to 2,000 with 1 vCPU and 4 GiB each, on an Apple M5 Mac. lararoc and Laravel Rust both held the full rate, and lararoc used more memory. <a href="/docs/why#framework-benchmark">Full results with latency and memory →</a></p>
+    </section>
+
+    <section class="end">
+      <svg class="end-mark" aria-hidden="true"><use href="#hex"/></svg>
+      <a class="big" href="/docs/installation">Start with the installation guide →</a>
+      <p>It takes you from installing Roc to a running app in three commands:</p>
+<pre class="cmds"><span>$</span> roc install lararoc https://github.com/…/installer-&lt;hash&gt;.tar.zst
+<span>$</span> roc run lararoc new my-app
+<span>$</span> cd my-app &amp;&amp; npm run dev</pre>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="/"><img src="/assets/logo/lararoc-mark.svg" width="22" height="25" alt="">lararoc</a>
+      <p>lararoc is not an official Laravel project. It is not affiliated with or endorsed by Laravel Holdings Inc. Licensed under UPL-1.0.</p>
+      <p>lararoc is early software, so a new release can still break the API.</p>
+    </div>
+    <div><h4>Docs</h4><ul><li><a href="/docs/installation">Installation</a></li><li><a href="/docs/why">Why lararoc?</a></li><li><a href="/docs/routing">Routing</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="https://github.com/Pixelsprout/lararoc">GitHub</a></li><li><a href="https://github.com/Pixelsprout/lararoc/releases">Releases</a></li><li><a href="https://github.com/Pixelsprout/lararoc/issues">Issues</a></li></ul></div>
+    <div><h4>Community</h4><ul><li><a href="https://www.roc-lang.org">Roc</a></li><li><a href="https://roc.zulipchat.com">Roc Zulip</a></li><li><a href="https://laravel.com/rust/docs">Laravel Rust docs</a></li><li><a href="https://github.com/laravel/rust-framework">Laravel Rust on GitHub</a></li></ul></div>
+  </div>
+</footer>
+
+<div class="proto-bar" role="group" aria-label="Prototype variant">
+  <button type="button" data-step="-1" aria-label="Previous variant">←</button>
+  <span id="proto-label"></span>
+  <button type="button" data-step="1" aria-label="Next variant">→</button>
+</div>
+
+<script>
+  const variants = [...document.querySelectorAll('[data-variant]')];
+  const keys = variants.map((v) => v.dataset.variant);
+
+  function show(key) {
+    const target = variants.find((v) => v.dataset.variant === key) ?? variants[0];
+    variants.forEach((v) => v.classList.toggle('on', v === target));
+    document.getElementById('proto-label').textContent = `${target.dataset.variant} (${target.dataset.name})`;
+    const url = new URL(location);
+    url.searchParams.set('variant', target.dataset.variant);
+    history.replaceState(null, '', url);
+  }
+
+  function step(by) {
+    const current = keys.indexOf(new URL(location).searchParams.get('variant') ?? keys[0]);
+    show(keys[(Math.max(current, 0) + by + keys.length) % keys.length]);
+  }
+
+  document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, [contenteditable]')) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  show(new URL(location).searchParams.get('variant') ?? 'G');
+
+  // Variants A, D and E: code tabs.
+  document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
+    const win = tab.closest('.window, .files');
+    win.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    win.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('on', p.dataset.panel === tab.dataset.tab));
+  }));
+
+  // Variant C: Laravel and lararoc toggle in the hero.
+  document.querySelectorAll('.vC [data-lang-btn]').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.vC [data-lang-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('.vC [data-lang]').forEach((p) => p.classList.toggle('on', p.dataset.lang === btn.dataset.langBtn));
+  }));
+  // Variant F: one request at a time through the stack, alternating the owner and another user.
+  (() => {
+    const flow = document.querySelector('[data-flow]');
+    if (!flow) return;
+    const nodes = [...flow.querySelectorAll('.node')];
+    const packet = flow.querySelector('.packet');
+    const run = flow.querySelector('.run');
+    const say = flow.querySelector('.say');
+    const runs = [
+      { label: 'the owner', open: 'The owner of note 42 opens it.', verdict: 'Allow', res: '200 OK', cls: 'ok',
+        policy: '<code>NotePolicy.view</code> compares two ids and answers <code>Allow</code>. It\'s pure, so it has no way to reach the database.',
+        back: '<code>show!</code> renders the page, and Laravel Rust sends it back.' },
+      { label: 'another user', open: 'Someone else tries to open note 42.', verdict: 'Deny', res: '403', cls: 'no',
+        policy: 'The same pure function answers <code>Deny</code>, and <code>roc test</code> checks both answers with <code>expect</code>.',
+        back: '<code>Auth.authorize!</code> turns the <code>Deny</code> into a 403, so the note is never rendered.' },
+    ];
+    const steps = (r) => [
+      { at: 0, pill: 'GET /notes/42', text: r.open },
+      { at: 1, pill: 'GET /notes/42', text: 'Laravel Rust accepts the request and loads the session.' },
+      { at: 2, pill: 'Request', text: 'The lararoc host hands the request to your Roc code.' },
+      { at: 3, pill: 'note 42', text: '<code>show!</code> loads the note with <code>request.model!</code>. Its name ends in <code>!</code>, so it may use the database.' },
+      { at: 4, pill: r.verdict, text: r.policy, cls: r.cls },
+      { at: 0, pill: r.res, text: r.back, cls: r.cls },
+    ];
+    let n = 0, i = 0, paused = false;
+    function tick() {
+      if (paused) return;
+      const r = runs[n % runs.length], list = steps(r), s = list[i];
+      nodes.forEach((el, k) => { el.classList.toggle('on', k === s.at && i < list.length - 1 || (i === list.length - 1 && k === 0)); el.classList.toggle('seen', k < Math.max(...list.slice(0, i + 1).map((x) => x.at))); });
+      packet.style.setProperty('--at', s.at);
+      packet.textContent = s.pill;
+      packet.className = 'packet ' + (s.cls ?? '');
+      run.textContent = `${r.label} · ${i + 1}/${list.length}`;
+      say.innerHTML = s.text;
+      i += 1;
+      if (i === list.length) { i = 0; n += 1; }
+    }
+    flow.addEventListener('mouseenter', () => { paused = true; });
+    flow.addEventListener('mouseleave', () => { paused = false; });
+    tick();
+    setInterval(tick, 2600);
+  })();
+  // Variant G: one continuous timeline, so the loop has no jumps. Positions are measured, so it works in both layouts.
+  (() => {
+    const flow = document.querySelector('[data-flow2]');
+    if (!flow) return;
+    const track = flow.querySelector('.track');
+    const nodes = [...track.querySelectorAll('.node')];
+    const anchors = nodes.map((n) => n.querySelector('[data-anchor]'));
+    const lines = [...track.querySelectorAll('[data-l]')];
+    const packet = track.querySelector('.packet');
+    const say = flow.querySelector('.say');
+    const narrow = matchMedia('(max-width: 860px)');
+    const P = [
+      { d: 900, at: 0, pill: 'GET /notes/42', text: 'A visitor opens note 42.' },
+      { d: 800, from: 0, to: 1, pill: 'GET /notes/42' },
+      { d: 1300, at: 1, pill: 'GET /notes/42', text: 'Laravel Rust accepts the request and loads the session.' },
+      { d: 700, from: 1, to: 2, pill: 'GET /notes/42' },
+      { d: 1300, at: 2, pill: 'Request', text: 'The lararoc host hands the request to your handler, which is written in Roc.' },
+      { d: 800, from: 2, to: 3, pill: 'Request' },
+      { d: 1700, at: 3, line: 1, pill: 'Request', text: '<code>request.model!</code> loads note 42 from the database, through Laravel Rust. A missing note is a 404.' },
+      { d: 1700, at: 3, line: 2, pill: 'Allow', text: '<code>Auth.authorize!</code> asks a pure policy function. Anyone but the owner would get a 403 here.' },
+      { d: 1500, at: 3, line: 3, pill: 'Inertia.Page', text: '<code>Inertia.render</code> builds the page as a plain value.' },
+      { d: 1400, from: 3, to: 0, pill: '200 OK', cls: 'ok', text: 'Laravel Rust sends the page back.' },
+      { d: 1800, at: 0, pill: '200 OK', cls: 'ok', text: 'On Laravel\'s benchmark, half the requests took under 0.59 ms.', fade: true },
+    ];
+    let acc = 0;
+    P.forEach((p) => { p.t = acc; acc += p.d; });
+    const T = acc;
+    let pts = [];
+    function measure() {
+      const box = track.getBoundingClientRect();
+      pts = anchors.map((a) => {
+        const r = a.getBoundingClientRect();
+        const x = r.left - box.left + r.width / 2;
+        return narrow.matches ? { x, y: r.top - box.top + r.height / 2 } : { x, y: r.top - box.top - 8 };
+      });
+    }
+    const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    let t = 0, last = performance.now(), paused = false, shown = -1;
+    function frame(now) {
+      if (!paused) t = (t + Math.max(0, Math.min(now - last, 50))) % T;
+      last = now;
+      const i = P.findLastIndex((p) => p.t <= t);
+      const p = P[i], u = (t - p.t) / p.d;
+      let pos, active;
+      if (p.from !== undefined) {
+        const a = pts[p.from], b = pts[p.to], k = ease(u);
+        pos = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+        active = pts.reduce((best, q, n) => (Math.hypot(q.x - pos.x, q.y - pos.y) < 40 ? n : best), -1);
+      } else {
+        pos = pts[p.at];
+        active = p.at;
+      }
+      let o = 1;
+      if (i === 0) o = Math.min(1, u * 3);
+      if (p.fade) o = Math.min(1, (1 - u) * 3);
+      packet.style.setProperty('--x', `${pos.x}px`);
+      packet.style.setProperty('--y', `${pos.y}px`);
+      packet.style.setProperty('--o', o);
+      if (packet.textContent !== p.pill) packet.textContent = p.pill;
+      packet.classList.toggle('ok', p.cls === 'ok');
+      nodes.forEach((n, k) => n.classList.toggle('on', k === active || (k === 3 && p.at === 3)));
+      lines.forEach((l) => l.classList.toggle('on', Number(l.dataset.l) === p.line));
+      if (p.text && shown !== i) {
+        shown = i;
+        say.innerHTML = p.text;
+        say.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+      }
+      requestAnimationFrame(frame);
+    }
+    measure();
+    addEventListener('resize', measure);
+    narrow.addEventListener('change', measure);
+    document.fonts?.ready.then(measure);
+    flow.addEventListener('mouseenter', () => { paused = true; });
+    flow.addEventListener('mouseleave', () => { paused = false; });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = P[7].t; paused = true; }
+    requestAnimationFrame(frame);
+
+    // Grow the benchmark bars when they scroll into view.
+    const race = document.querySelector('[data-race]');
+    new IntersectionObserver((es, ob) => es.forEach((e) => { if (e.isIntersecting) { race.classList.add('go'); ob.disconnect(); } }), { threshold: 0.4 }).observe(race);
+  })();
+
+</script>
+</body>
+</html>
