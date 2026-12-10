@@ -11,3 +11,6 @@ node_modules/
 /.roc/
 /.agents/
 /.scratch/
+/installer/Starter.roc
+/installer/starter/
+/dist/
