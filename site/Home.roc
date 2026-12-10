@@ -194,8 +194,17 @@ pure_functions : Str
 pure_functions =
 	\\<section class="ch">
 	\\<div class="ghead">
-	\\<h2><code>view : User, Note -&gt; Auth.Access</code><span>No <code>!</code> and a thin arrow, so it can't touch the database.</span></h2>
-	\\<p>Most of a lararoc app is plain values and plain functions. The few functions that do I/O end in <code>!</code>, so you can tell from the types which lines reach the database, and so can a coding agent.</p>
+	\\<h2><span>Effects and errors are part of the type.</span></h2>
+	\\<p>Most of a lararoc app is plain values and pure functions. The few functions that do I/O say so in their type, and <code>roc check</code> holds every line to it, so you can tell which lines reach the database, and so can a coding agent.</p>
+	\\</div>
+	\\<div class="sig">
+	\\<p class="sig-line"><code>show! : <b>Request</b> <b>=&gt;</b> Try(<b>Inertia.Page</b>, <b>Laravel.Error</b>)</code></p>
+	\\<dl class="sig-parts">
+	\\<div><dt><code>Request</code></dt><dd>What it receives</dd></div>
+	\\<div><dt><code>=&gt;</code></dt><dd>It does I/O</dd></div>
+	\\<div><dt><code>Inertia.Page</code></dt><dd>What it returns</dd></div>
+	\\<div><dt><code>Laravel.Error</code></dt><dd>What can fail</dd></div>
+	\\</dl>
 	\\</div>
 	\\<div class="two">
 	\\<div>
@@ -209,9 +218,8 @@ pure_functions =
 	\\}</samp></pre>
 	\\</div>
 	\\<dl class="margin">
-	\\<dt>line 1</dt><dd><code>show!</code> uses <code>=&gt;</code>, so it's allowed to do I/O. Nothing it calls can hide that from you.</dd>
 	\\<dt>line 4</dt><dd><code>request.model!</code> loads the note named by <code>{note}</code> in the URL. If there isn't one, the visitor gets a 404.</dd>
-	\\<dt>line 5</dt><dd><code>Auth.authorize!</code> runs the pure <code>NotePolicy.view</code>, and answers a <code>Deny</code> with a 403.</dd>
+	\\<dt>line 5</dt><dd><code>Auth.authorize!</code> runs <code>NotePolicy.view</code>, a pure function with no I/O in its type, and answers a <code>Deny</code> with a 403.</dd>
 	\\<dt><code>?</code></dt><dd>Each one stops the handler with a <code>Laravel.Error</code>, the only error type a handler returns.</dd>
 	\\</dl>
 	\\</div>
