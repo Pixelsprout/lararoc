@@ -4,6 +4,7 @@ import pf.Path
 import pf.OsStr
 import pf.SSG
 import Page
+import Home
 
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
@@ -19,5 +20,6 @@ main! = |_args| {
 			SSG.write_file!({ output_dir, output_path: page.output_path, content: Page.render({ slug, body, nav }) })?
 		}
 	}
+	SSG.write_file!({ output_dir: Path.unix("_site"), output_path: Path.unix("index.html"), content: Home.page })?
 	Ok({})
 }
