@@ -6,7 +6,6 @@
   "outputDirectory": "_site",
   "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/docs/installation", "permanent": false },
     { "source": "/docs", "destination": "/docs/installation", "permanent": false },
     { "source": "/docs/", "destination": "/docs/installation", "permanent": false }
   ]
