@@ -239,6 +239,13 @@ A check that a feature test makes on the Inertia page of a response, such as its
 **Rule set**
 The rules for each input field, keyed by field name. An input type states them, or a handler passes them inline. A request passes when every field obeys its rules.
 
+**Built-in rule**
+A rule that Laravel provides, such as `Required` or `Max(255)`. An app names one by tag.
+
+**App rule**
+A rule that an app writes as a pure function of one field's value. It gives the message when the value fails.
+_Avoid_: closure rule, custom rule
+
 **Input type**
 A named record type in an app that describes one form: its validated fields, its rule set, and who may submit it, such as `StoreNote`.
 _Avoid_: form request, request class

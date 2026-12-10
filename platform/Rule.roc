@@ -1,30 +1,48 @@
-## A validation rule of a rule set. The host maps each tag to one `laravel-rust` rule.
-## `Max` and `Min` measure the length of a string.
-Rule := [Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed, Unique(Str, Str)].{
-	## The Laravel text of the rule, which the host reads.
-	to_str : Rule -> Str
-	to_str = |rule| match rule {
-		Required => "required"
-		Nullable => "nullable"
-		String => "string"
-		Email => "email"
-		Max(length) => "max:${length.to_str()}"
-		Min(length) => "min:${length.to_str()}"
-		Confirmed => "confirmed"
-		Unique(table, column) => "unique:${table},${column}"
+## A validation rule of a rule set. The host maps each built-in rule to one `laravel-rust` rule.
+## `Max` and `Min` measure the length of a string. An app rule, from `custom`, runs in Roc.
+Rule := [Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed, Unique(Str, Str), Custom(Str -> Try({}, Str))].{
+	## An app rule: a pure function of the field's value. It returns `Err` with the message, such
+	## as `Err("The :attribute must not be all capitals.")`. It gets the value as text, and it
+	## does not run on a missing or empty field.
+	custom : (Str -> Try({}, Str)) -> Rule
+	custom = |run| Custom(run)
+
+	## The text of the rule that the host reads. A built-in rule gives its Laravel text. An app
+	## rule runs on `value`: it gives no text when it passes, and `fail:<message>` when it fails.
+	to_host : Rule, Try(Str, [NotFound]) -> List(Str)
+	to_host = |rule, value| match rule {
+		Required => ["required"]
+		Nullable => ["nullable"]
+		String => ["string"]
+		Email => ["email"]
+		Max(length) => ["max:${length.to_str()}"]
+		Min(length) => ["min:${length.to_str()}"]
+		Confirmed => ["confirmed"]
+		Unique(table, column) => ["unique:${table},${column}"]
+		Custom(run) => match value {
+			Ok(text) => match run(text) {
+				Ok({}) => []
+				Err(message) => ["fail:${message}"]
+			}
+			Err(NotFound) => []
+		}
 	}
 
 	## The rule set as the JSON list `[{ field, rules }]` that the host reads, and its field
-	## names. Err names each part that is not a rule.
-	encode : rules -> Try({ text : Str, fields : List(Str) }, Str)
+	## names. Each app rule runs on the field's value from `input`. Err names each part that is
+	## not a rule.
+	encode : rules, (Str -> Try(Str, [NotFound])) -> Try({ text : Str, fields : List(Str) }, Str)
 		where [rules.encoder_for : Format -> Encoder(rules)]
-	encode = |rules| {
+	encode = |rules, input| {
 		Rules : rules
 		match Rules.encoder_for(Format.Rules)(rules, State.{ fields: [], record: Bool.False, in_tag: Bool.False, args: [], problems: [] }) {
 			Ok(state) =>
 				if state.problems.is_empty() {
 					Ok({
-						text: Json.to_str(state.fields.map(|entry| { field: entry.field, rules: entry.rules.map(to_str) })),
+						text: Json.to_str(state.fields.map(|entry| {
+							value = input(entry.field)
+							{ field: entry.field, rules: entry.rules.fold([], |texts, rule| texts.concat(to_host(rule, value))) }
+						})),
 						fields: state.fields.map(|entry| entry.field),
 					})
 				} else {
@@ -38,8 +56,8 @@ Rule := [Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed, Uniqu
 
 	Encoder(a) : a, State -> Try(State, [])
 
-	## A rule that an app writes in a rule set is a plain tag, so the format reads its name and
-	## its payloads, and `from_tag` checks them.
+	## A built-in rule in a rule set is a plain tag, so the format reads its name and its
+	## payloads, and `from_tag` checks them. A `Rule` value, such as from `custom`, skips that.
 	State := {
 		fields : List({ field : Str, rules : List(Rule) }),
 		record : Bool,
@@ -153,20 +171,35 @@ Rule := [Required, Nullable, String, Email, Max(U64), Min(U64), Confirmed, Uniqu
 }
 
 expect {
-	every = Rule.encode({ title: [Required, Nullable, String, Email, Max(255), Min(8), Confirmed, Unique("users", "email")] })
+	every = Rule.encode({ title: [Required, Nullable, String, Email, Max(255), Min(8), Confirmed, Unique("users", "email")] }, no_input)
 	every.map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"required\",\"nullable\",\"string\",\"email\",\"max:255\",\"min:8\",\"confirmed\",\"unique:users,email\"]}]")
 }
 
 expect {
 	typed : List(Rule)
 	typed = [Required, Nullable, String, Email, Max(255), Min(8), Confirmed, Unique("users", "email")]
-	Rule.encode({ title: typed }).map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"required\",\"nullable\",\"string\",\"email\",\"max:255\",\"min:8\",\"confirmed\",\"unique:users,email\"]}]")
+	Rule.encode({ title: typed }, no_input).map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"required\",\"nullable\",\"string\",\"email\",\"max:255\",\"min:8\",\"confirmed\",\"unique:users,email\"]}]")
 }
 
-expect Rule.encode({ body: [Nullable, String], title: [Required] }).map_ok(|set| set.text) == Ok("[{\"field\":\"body\",\"rules\":[\"nullable\",\"string\"]},{\"field\":\"title\",\"rules\":[\"required\"]}]")
-expect Rule.encode({ title: [Requird] }).map_ok(|set| set.text) == Err("Requird is not a rule on the field `title`")
-expect Rule.encode({ title: [Max(2.5)] }).map_ok(|set| set.text) == Err("Max takes one whole number, such as Max(255) on the field `title`")
-expect Rule.encode({ title: [Max(-1)] }).map_ok(|set| set.text) == Err("Max takes one whole number, such as Max(255) on the field `title`")
-expect Rule.encode({ title: [Unique("users")] }).map_ok(|set| set.text) == Err("Unique takes a table and a column, such as Unique(\"users\", \"email\") on the field `title`")
-expect Rule.encode({ title: [Required(1)] }).map_ok(|set| set.text) == Err("Required takes no value on the field `title`")
-expect Rule.encode({ title: [Required], body: [Nullable] }).map_ok(|set| set.fields) == Ok(["body", "title"])
+expect Rule.encode({ body: [Nullable, String], title: [Required] }, no_input).map_ok(|set| set.text) == Ok("[{\"field\":\"body\",\"rules\":[\"nullable\",\"string\"]},{\"field\":\"title\",\"rules\":[\"required\"]}]")
+expect Rule.encode({ title: [Requird] }, no_input).map_ok(|set| set.text) == Err("Requird is not a rule on the field `title`")
+expect Rule.encode({ title: [Max(2.5)] }, no_input).map_ok(|set| set.text) == Err("Max takes one whole number, such as Max(255) on the field `title`")
+expect Rule.encode({ title: [Max(-1)] }, no_input).map_ok(|set| set.text) == Err("Max takes one whole number, such as Max(255) on the field `title`")
+expect Rule.encode({ title: [Unique("users")] }, no_input).map_ok(|set| set.text) == Err("Unique takes a table and a column, such as Unique(\"users\", \"email\") on the field `title`")
+expect Rule.encode({ title: [Required(1)] }, no_input).map_ok(|set| set.text) == Err("Required takes no value on the field `title`")
+expect Rule.encode({ title: [Required], body: [Nullable] }, no_input).map_ok(|set| set.fields) == Ok(["body", "title"])
+
+no_input : Str -> Try(Str, [NotFound])
+no_input = |_| Err(NotFound)
+
+not_x : Str -> Try({}, Str)
+not_x = |text| if text == "x" Err("The :attribute must not be x.") else Ok({})
+
+expect {
+	failed = Rule.encode({ title: [Required, Rule.custom(not_x), Max(255)] }, |_| Ok("x"))
+	failed.map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"required\",\"fail:The :attribute must not be x.\",\"max:255\"]}]")
+}
+
+expect Rule.encode({ title: [Required, Rule.custom(not_x)] }, |_| Ok("y")).map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"required\"]}]")
+expect Rule.encode({ title: [Nullable, Rule.custom(not_x)] }, no_input).map_ok(|set| set.text) == Ok("[{\"field\":\"title\",\"rules\":[\"nullable\"]}]")
+expect Rule.encode({ body: [Rule.custom(not_x)], title: [Rule.custom(not_x)] }, |name| if name == "title" Ok("x") else Err(NotFound)).map_ok(|set| set.text) == Ok("[{\"field\":\"body\",\"rules\":[]},{\"field\":\"title\",\"rules\":[\"fail:The :attribute must not be x.\"]}]")

@@ -19,4 +19,5 @@ The notes app validates a note form, the register form, and the login form. The 
 - The app cannot read the errors or the old input. The `errors` prop holds the first message of each field. Custom messages, labels, and named error bags do not exist yet.
 - `Request.input` reads the same transformed input. A field that became `null` reads as `Err(NotFound)`.
 - ADR 0025 later renames this call to `request.validate_with!(rules)`. `request.validate!()` then reads the rules from an input type.
+- ADR 0028 adds the app rule, a pure function in the rule set that Roc runs.
 - The record shape allows nested fields later: a nested record of rules encodes as a nested object, and the host flattens it to dotted paths. The host must first keep nested JSON input. A rule for each item of a list, such as Laravel `items.*.name`, needs its own design.
