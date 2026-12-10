@@ -171,4 +171,22 @@ pre.out .hint { color: var(--code-string); }
   .site-head nav { gap: 16px; }
   .site-head nav a:not(:first-child):not(:last-child) { display: none; }
   .site-foot .wrap { grid-template-columns: 1fr; }
+
+  .hero { padding-top: 64px; }
+  .hero h1 { font-size: 36px; margin-bottom: 20px; text-wrap: balance; }
+  .lede { font-size: 16px; }
+  .ctas { gap: 12px 20px; font-size: 15px; }
+  .ctas .go { padding: 11px 18px; }
+  .home h2 > span { text-wrap: balance; }
+  .ch { padding-top: 56px; }
+  .home h2 > code, .ghead h2 > code, .lr-band h2 > code { font-size: 18px; }
+  .home h2 > span { font-size: 22px; }
+  .ghead > p, .lr-band p, .margin { font-size: 15.5px; }
+  .home pre, pre.out { font-size: 12.5px; padding: 16px 18px; }
+  .index { gap: 18px; scrollbar-width: none; }
+  .index b { font-size: 15px; white-space: nowrap; }
+  .index button[aria-selected="true"] b::before { content: none; }
+  .index button[aria-selected="true"] { box-shadow: inset 0 -2px var(--accent); }
+  .flow .say { font-size: 15px; }
+  .big { font-size: 30px; }
 }
