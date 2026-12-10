@@ -78,7 +78,7 @@ The developer runs every command from the app root.
 
 | Job | Command |
 | --- | --- |
-| Serve during development | `roc main.roc serve`, and `npm run dev` in a second terminal |
+| Serve during development | `roc run lararoc dev` |
 | Run any framework command | `roc main.roc migrate`, `roc main.roc route:list`, `roc main.roc db:seed` |
 | Run an app command | `roc main.roc inspire` |
 | Check the app | `roc check main.roc` |

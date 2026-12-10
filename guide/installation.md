@@ -80,20 +80,28 @@ The installer always starts applications on the release you installed it from. T
 <a name="serving-the-application"></a>
 ### Serving the Application
 
-Start the HTTP server and the Vite development server:
+Start the HTTP server and the Vite development server from any directory of the application:
 
 ```shell
-npm run dev
+roc run lararoc dev
 ```
 
-`npm run dev` restarts the HTTP server when a `.roc` file or `.env` changes. To run the two servers in separate terminals, use `roc main.roc serve` and `npm run dev:vite`.
+Then open `http://localhost:8000` in your browser. `dev` puts `server` or `vite` before each line of their output, so you can tell the two servers apart in one terminal, and one Ctrl-C stops both.
 
-Open `http://localhost:8000` in your browser.
+When you save a `.roc` file, the server reloads the new code without a restart. If the code has a type error, the server prints the errors and keeps running the old code, so a half-finished edit never takes the application down. The server reads `.env` only when it starts, so `dev` restarts it when `.env` changes, but only after `roc check main.roc` passes.
+
+If npm isn't installed, `dev` starts only the HTTP server and prints a warning.
+
+To type `lararoc dev` instead, add an alias to your shell's startup file, such as `~/.zshrc`:
+
+```shell
+alias lararoc="roc run lararoc"
+```
 
 <a name="initial-configuration"></a>
 ## Initial Configuration
 
-The host reads `.env` from the directory you run a command in, so run every command from the application root.
+The host reads `.env` from the directory you run a command in, so run every command from the application root, or through `roc run lararoc`, which runs it there for you.
 
 The starter's `.env.example` uses SQLite. To use PostgreSQL or MySQL, set `DB_CONNECTION` and `DATABASE_URL` in `.env`. For how the host reads `.env` and how to define config sections, see the [configuration documentation](configuration.md).
 
@@ -113,8 +121,7 @@ The application is the only entry point. Every framework command, and every comm
 | Format the code | `roc fmt` |
 | Build an executable | `roc build main.roc --output=app`, then `./app serve` |
 
-> [!NOTE]
-> Write `roc main.roc route:list`, not `roc main.roc -- route:list`. The `--` form does not work.
+`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
 
 Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops with the same message `roc check` gives as soon as you run a command.
 
