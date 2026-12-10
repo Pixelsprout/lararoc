@@ -74,6 +74,11 @@ endorsed by Laravel Holdings Inc.
 To build the host from source, run `./build.sh`. Then run `./test.sh` to run
 the test suites of the host, the platform, the docs site and the example apps.
 
+To make the assets of a release, build the two Linux hosts as well, with
+`./build-musl.sh arm64` and `./build-musl.sh x64`. Then run
+`./release.sh <version>`, which writes the platform bundle and the installer
+bundle to `dist/<version>`.
+
 To build the docs site from the markdown in `guide/`, run `site/build.sh`.
 The script writes the pages to `_site/docs`. A Node script colors their Roc
 code, so the build needs Node 22 or later and a one-time `npm ci --prefix site`.

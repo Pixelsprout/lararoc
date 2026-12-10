@@ -75,7 +75,7 @@ The first line of `main.roc` points to the platform bundle from the same release
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 ```
 
-The installer always starts applications on the release you installed it from. To start one on a newer release, run `roc install` again with the URL from that release.
+The installer always starts applications on the release you installed it from. `roc install` won't point a name it has already installed at a new URL, so to start applications on a newer release, install that release's installer under a new name, such as `lararoc_0_2`, and run `roc run lararoc_0_2 new my-app`.
 
 <a name="serving-the-application"></a>
 ### Serving the Application
