@@ -120,6 +120,9 @@ _Avoid_: flash (for this meaning), toast prop
 **Command**
 A named task that a developer or the schedule runs from the command line, such as `inspire`. An app command is a command that the app authors; a framework command is a command that Laravel provides, such as `serve` or `migrate`.
 
+**CLI**
+The Roc program that a developer installs as `lararoc`. It creates an app, runs the dev processes of an app, and runs a command from any directory of an app. It is not part of the platform.
+
 **Console**
 The subsystem through which a command writes output to the terminal.
 
