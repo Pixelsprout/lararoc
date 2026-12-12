@@ -18,6 +18,9 @@ step "host tests"
 step "docs site: page tests"
 roc test "$ROOT/site/Page.roc" || fail "docs site page tests"
 
+step "docs site: home page tests"
+roc test "$ROOT/site/Home.roc" || fail "docs site home page tests"
+
 step "docs site: Roc highlighting tests"
 npm test --prefix "$ROOT/site" --silent || fail "docs site Roc highlighting tests"
 
