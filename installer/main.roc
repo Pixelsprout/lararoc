@@ -124,25 +124,49 @@ Process : [Running(Cmd.Child, List(U8)), Stopped]
 ## The modified time of each watched file, by its path from the app root.
 Snapshot : List((Str, I128))
 
+Tracked : { name : Str, label : Str, process : Process }
+
 ## `stale_env` is True while the server runs with an older .env, because the check failed when .env changed.
-DevState : { root : Path.Path, server : Process, vite : Process, snapshot : Snapshot, stale_env : Bool, polled : Monotonic.Monotonic }
+DevState : { root : Path.Path, server : Tracked, dev_processes : List(Tracked), snapshot : Snapshot, stale_env : Bool, polled : Monotonic.Monotonic }
 
 dev! : () => Try({}, _)
 dev! = || {
 	root = app_root!()?
+	listed = match root.join("Procfile.dev").read_utf8!() {
+		Ok(text) => procfile(text)?
+		Err(PathErr(NotFound, _)) => []
+		Err(problem) => return Err(problem)
+	}
 	Signal.catch!([Interrupt])?
 
-	vite = if Cmd.check_available!("npm") {
-		Running(start!(root, "npm", ["run", "dev:vite"])?, [])
-	} else {
-		Stderr.line!("Warning: npm is not installed, so dev does not start Vite. Install Node, then run `npm install` in ${root.display()}.")?
-		Stopped
-	}
-	server = if check!(root)? serve!(root)? else Stopped
+	padded = labels(["server"].concat(listed.map(|process| process.name)))
+	server = { name: "server", label: padded.first() ?? "server", process: Stopped }
+	var $state = { root, server, dev_processes: [], snapshot: snapshot!(root), stale_env: False, polled: Monotonic.now!() }
 
-	var $state = { root, server, vite, snapshot: snapshot!(root), stale_env: False, polled: Monotonic.now!() }
+	# Every early exit must still reach the cleanup below, because Ctrl-C in the terminal does not reach the children's process groups.
 	var $outcome = Ok({})
-	while True {
+	for (process, label) in List.map2(listed, padded.drop_first(1), |process, label| (process, label)) {
+		match start!(root, "sh", ["-c", process.command]) {
+			Ok(child) => {
+				$state = { ..$state, dev_processes: $state.dev_processes.append({ name: process.name, label, process: Running(child, []) }) }
+			}
+			Err(problem) => {
+				$outcome = Err(problem)
+				break
+			}
+		}
+	}
+	if $outcome.is_ok() {
+		match first_server!(root) {
+			Ok(process) => {
+				$state = { ..$state, server: { ..server, process } }
+			}
+			Err(problem) => {
+				$outcome = Err(problem)
+			}
+		}
+	}
+	while $outcome.is_ok() {
 		match tick!($state) {
 			Ok(next) => {
 				$state = next
@@ -156,22 +180,35 @@ dev! = || {
 	}
 
 	_ = Signal.poll!()
-	stop!($state.server)?
-	stop!($state.vite)?
+	for tracked in [$state.server].concat($state.dev_processes) {
+		match stop!(tracked.process) {
+			Ok({}) => {}
+			Err(problem) => if $outcome.is_ok() {
+				$outcome = Err(problem)
+			}
+		}
+	}
 	$outcome
 }
 
+## The server starts only if the app passes the check.
+first_server! : Path.Path => Try(Process, _)
+first_server! = |root| if (check!(root)?) serve!(root) else Ok(Stopped)
+
 tick! : DevState => Try(DevState, _)
 tick! = |state| {
-	server = drain!(Server, state.server)?
-	vite = drain!(Vite, state.vite)?
+	server = drain!(state.server)?
+	var $dev_processes = []
+	for tracked in state.dev_processes {
+		$dev_processes = $dev_processes.append(drain!(tracked)?)
+	}
 	Sleep.millis!(50)?
 	if state.polled.elapsed!().to_millis() < 300 {
-		return Ok({ ..state, server, vite })
+		return Ok({ ..state, server, dev_processes: $dev_processes })
 	}
 	snapshot = snapshot!(state.root)
-	next = { ..state, server, vite, snapshot, polled: Monotonic.now!() }
-	running = match server {
+	next = { ..state, server, dev_processes: $dev_processes, snapshot, polled: Monotonic.now!() }
+	running = match server.process {
 		Running(_, _) => if state.stale_env Stale else Running
 		Stopped => Stopped
 	}
@@ -179,15 +216,15 @@ tick! = |state| {
 		Wait => Ok(next)
 		Start =>
 			if check!(state.root)? {
-				Ok({ ..next, server: serve!(state.root)?, stale_env: False })
+				Ok({ ..next, server: { ..server, process: serve!(state.root)? }, stale_env: False })
 			} else {
 				Ok(next)
 			}
 		Restart =>
 			if check!(state.root)? {
-				stop!(server)?
+				stop!(server.process)?
 				Stdout.line!("Restarting the server, because .env changed.")?
-				Ok({ ..next, server: serve!(state.root)?, stale_env: False })
+				Ok({ ..next, server: { ..server, process: serve!(state.root)? }, stale_env: False })
 			} else {
 				Stderr.line!("The check failed, so the server keeps the old .env until the app compiles.")?
 				Ok({ ..next, stale_env: True })
@@ -233,28 +270,29 @@ stop! = |process|
 	}
 
 ## Print the output that the child has ready, with its label. A child that has exited becomes `Stopped`.
-drain! : [Server, Vite], Process => Try(Process, _)
-drain! = |name, process|
+drain! : Tracked => Try(Tracked, _)
+drain! = |tracked| {
+	{ name, label, process } = tracked
 	match process {
-		Stopped => Ok(Stopped)
+		Stopped => Ok(tracked)
 		Running(child, pending) => {
 			var $rest = pending
 			while True {
 				match child.read!(Duration.zero) {
 					Ok(Stdout(chunk)) | Ok(Stderr(chunk)) => {
-						out = labelled(name, $rest, chunk)
+						out = labelled(label, $rest, chunk)
 						for line in out.lines {
 							Stdout.line!(line)?
 						}
 						$rest = out.rest
 					}
-					Err(CmdErr(IOErr(TimedOut))) => return Ok(Running(child, $rest))
+					Err(CmdErr(IOErr(TimedOut))) => return Ok({ ..tracked, process: Running(child, $rest) })
 					Err(EndOfInput) => break
 					Err(problem) => return Err(problem)
 				}
 			}
 			if !$rest.is_empty() {
-				for line in labelled(name, $rest, ['\n']).lines {
+				for line in labelled(label, $rest, ['\n']).lines {
 					Stdout.line!(line)?
 				}
 			}
@@ -263,13 +301,15 @@ drain! = |name, process|
 				Exited(code) => "exit code ${code.to_str()}"
 				Signaled(signal) => "signal ${signal.to_str()}"
 			}
-			match name {
-				Server => Stderr.line!("The server stopped with ${ended}. dev starts it again when a file changes.")?
-				Vite => Stderr.line!("Vite stopped with ${ended}.")?
+			if name == "server" {
+				Stderr.line!("The server stopped with ${ended}. dev starts it again when a file changes.")?
+			} else {
+				Stderr.line!("${name} stopped with ${ended}. dev does not start it again.")?
 			}
-			Ok(Stopped)
+			Ok({ ..tracked, process: Stopped })
 		}
 	}
+}
 
 ## Run `roc check main.roc`, and print its errors and warnings. Warnings alone pass.
 check! : Path.Path => Try(Bool, _)
@@ -325,15 +365,61 @@ skipped_dir : Str -> Bool
 skipped_dir = |name| name.starts_with(".") or ["node_modules", "storage", "public"].contains(name)
 
 ## The whole lines of a child's output, each after its label. A line without its newline waits in `rest` for the next chunk.
-labelled : [Server, Vite], List(U8), List(U8) -> { lines : List(Str), rest : List(U8) }
-labelled = |process, rest, chunk| {
-	label = match process {
-		Server => "server"
-		Vite => "vite  "
-	}
+labelled : Str, List(U8), List(U8) -> { lines : List(Str), rest : List(U8) }
+labelled = |label, rest, chunk| {
 	parts = rest.concat(chunk).split_on('\n')
 	lines = parts.drop_last(1).map(|line| "${label} | ${Str.from_utf8_lossy(line).drop_suffix("\r")}")
 	{ lines, rest: parts.last() ?? [] }
+}
+
+DevProcess : { name : Str, command : Str }
+
+ProcfileErr : [BadProcfile({ line : U64, problem : [NoColon, BadName(Str), NoCommand(Str), ReservedName, DuplicateName(Str)] })]
+
+## Skips blank lines and `#` lines, and fails at the first bad line, so dev starts nothing from a broken file.
+procfile : Str -> Try(List(DevProcess), ProcfileErr)
+procfile = |text| {
+	var $found = []
+	var $number = 0
+	for raw in text.split_on("\n") {
+		$number = $number + 1
+		line = raw.trim()
+		if !(line.is_empty() or line.starts_with("#")) {
+			match line.split_first(":") {
+				Ok({ before, after }) => {
+					name = before.trim()
+					command = after.trim()
+					bad = |problem| Err(BadProcfile({ line: $number, problem }))
+					if !valid_name(name) {
+						return bad(BadName(name))
+					} else if name == "server" {
+						return bad(ReservedName)
+					} else if $found.any(|process| process.name == name) {
+						return bad(DuplicateName(name))
+					} else if command.is_empty() {
+						return bad(NoCommand(name))
+					}
+					$found = $found.append({ name, command })
+				}
+				Err(_) => return Err(BadProcfile({ line: $number, problem: NoColon }))
+			}
+		}
+	}
+	Ok($found)
+}
+
+## Each name padded to the longest, so the output stays in columns.
+labels : List(Str) -> List(Str)
+labels = |names| {
+	width = names.map(Str.count_utf8_bytes).max() ?? 0
+	names.map(|name| name.concat(" ".repeat(width - name.count_utf8_bytes())))
+}
+
+## ASCII only, because `labels` pads by byte count.
+valid_name : Str -> Bool
+valid_name = |name| {
+	allowed = |byte| (byte >= 'a' and byte <= 'z') or (byte >= 'A' and byte <= 'Z') or (byte >= '0' and byte <= '9') or byte == '-' or byte == '_'
+	!name.is_empty() and name.to_utf8().all(allowed)
 }
 
 next_steps : Str -> Str
@@ -359,10 +445,15 @@ usage =
 	\\creates .env, generates the application key, runs the migrations and the
 	\\seeder, and installs the npm packages.
 	\\
-	\\dev starts the server and Vite. The server reloads the Roc code when you save
-	\\a file. The server reads .env only when it starts, so when .env changes, dev
-	\\runs `roc check main.roc` and restarts the server if the check passes. If the
-	\\app does not compile when dev starts, dev starts the server after you fix it.
+	\\dev starts the server and each process in Procfile.dev, and puts the name of
+	\\each process before its output. Each line of Procfile.dev is `name: command`.
+	\\dev reads Procfile.dev only when it starts, and does not start a process again
+	\\after it stops. The name `server` is reserved.
+	\\
+	\\The server reloads the Roc code when you save a file. The server reads .env
+	\\only when it starts, so when .env changes, dev runs `roc check main.roc` and
+	\\restarts the server if the check passes. If the app does not compile when dev
+	\\starts, dev starts the server after you fix it.
 	\\
 	\\Any other command runs `roc main.roc <COMMAND> [ARGS...]` in the application.
 	\\You can run it from any directory of the application. To run an app command
@@ -379,6 +470,17 @@ explain = |problem|
 		SetupFailed({ dir, failed, rest }) => {
 			commands = [failed].concat(rest).map(|step| "  ${Str.join_with(step, " ")}")
 			{ code: 1, text: "\n`${Str.join_with(failed, " ")}` failed. The application is in ${dir}. Read the error above, fix the problem, then run these commands in ${dir}:\n\n${Str.join_with(commands, "\n")}" }
+		}
+		BadProcfile({ line, problem: kind }) => {
+			reason = match kind {
+				NoColon => "the line has no `:`. Write each line as `name: command`."
+				BadName("") => "the name is empty."
+				BadName(name) => "the name `${name}` has a character that is not a letter, a digit, `-` or `_`."
+				NoCommand(name) => "`${name}` has no command."
+				ReservedName => "the name `server` is reserved, because dev starts the server itself."
+				DuplicateName(name) => "an earlier line also has the name `${name}`."
+			}
+			{ code: 1, text: "Procfile.dev, line ${line.to_str()}: ${reason} dev started no process." }
 		}
 		other => { code: 1, text: Str.inspect(other) }
 	}
@@ -407,10 +509,10 @@ expect !watched("public/build/Thing.roc")
 expect !watched("http/node_modules/Thing.roc")
 expect !watched(".git/Thing.roc")
 
-expect labelled(Server, [], "Listening on 8000\nGET /\n".to_utf8()) == { lines: ["server | Listening on 8000", "server | GET /"], rest: [] }
-expect labelled(Vite, [], "ready\nLoc".to_utf8()) == { lines: ["vite   | ready"], rest: "Loc".to_utf8() }
-expect labelled(Vite, "Loc".to_utf8(), "al: http://localhost:5173/\r\n".to_utf8()) == { lines: ["vite   | Local: http://localhost:5173/"], rest: [] }
-expect labelled(Server, "par".to_utf8(), "tial".to_utf8()) == { lines: [], rest: "partial".to_utf8() }
+expect labelled("server", [], "Listening on 8000\nGET /\n".to_utf8()) == { lines: ["server | Listening on 8000", "server | GET /"], rest: [] }
+expect labelled("vite  ", [], "ready\nLoc".to_utf8()) == { lines: ["vite   | ready"], rest: "Loc".to_utf8() }
+expect labelled("vite  ", "Loc".to_utf8(), "al: http://localhost:5173/\r\n".to_utf8()) == { lines: ["vite   | Local: http://localhost:5173/"], rest: [] }
+expect labelled("server", "par".to_utf8(), "tial".to_utf8()) == { lines: [], rest: "partial".to_utf8() }
 
 expect reaction(Running, [("main.roc", 1), (".env", 1)], [("main.roc", 1), (".env", 1)]) == Wait
 expect reaction(Running, [("main.roc", 1), (".env", 1)], [("main.roc", 2), (".env", 1)]) == Wait
@@ -421,3 +523,18 @@ expect reaction(Stopped, [("main.roc", 1)], [("main.roc", 2)]) == Start
 expect reaction(Stopped, [("main.roc", 1)], [("main.roc", 1), ("Notes.roc", 3)]) == Start
 expect reaction(Stale, [("main.roc", 1), (".env", 2)], [("main.roc", 2), (".env", 2)]) == Restart
 expect reaction(Stale, [("main.roc", 1), (".env", 2)], [("main.roc", 1), (".env", 2)]) == Wait
+
+expect procfile("vite: npm run dev:vite\n") == Ok([{ name: "vite", command: "npm run dev:vite" }])
+expect procfile("# vite: npm run dev\n\n  \nworker: roc main.roc queue:work\r\n") == Ok([{ name: "worker", command: "roc main.roc queue:work" }])
+expect procfile("# dev processes\nvite npm run build\n") == Err(BadProcfile({ line: 2, problem: NoColon }))
+expect procfile(": npm run dev:vite\n") == Err(BadProcfile({ line: 1, problem: BadName("") }))
+expect procfile("vite npm run dev:vite\n") == Err(BadProcfile({ line: 1, problem: BadName("vite npm run dev") }))
+expect procfile("queue.work: roc main.roc queue:work\n") == Err(BadProcfile({ line: 1, problem: BadName("queue.work") }))
+expect procfile("Vite_2-dev: npm run dev:vite\n") == Ok([{ name: "Vite_2-dev", command: "npm run dev:vite" }])
+expect procfile("vite:  \n") == Err(BadProcfile({ line: 1, problem: NoCommand("vite") }))
+expect procfile("vite: npm run dev:vite\nserver: roc main.roc serve\n") == Err(BadProcfile({ line: 2, problem: ReservedName }))
+expect procfile("vite: npm run dev:vite\n\nvite: npx vite\n") == Err(BadProcfile({ line: 3, problem: DuplicateName("vite") }))
+
+expect labels(["server"]) == ["server"]
+expect labels(["server", "vite"]) == ["server", "vite  "]
+expect labels(["server", "vite", "queue-worker"]) == ["server      ", "vite        ", "queue-worker"]

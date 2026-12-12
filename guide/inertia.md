@@ -77,7 +77,7 @@ The client entry `resources/js/app.tsx` starts Inertia. The page component for t
 <a name="vite"></a>
 ### Vite
 
-Vite builds the React side. `vite.config.ts` uses the Laravel Vite plugin with the entry `resources/js/app.tsx`, the Inertia plugin, React, and Tailwind CSS. During development, `roc run lararoc dev` runs the Vite development server next to the HTTP server:
+Vite builds the React side. `vite.config.ts` uses the Laravel Vite plugin with the entry `resources/js/app.tsx`, the Inertia plugin, React, and Tailwind CSS. During development, `roc run lararoc dev` runs the Vite development server next to the HTTP server, because the starter's [`Procfile.dev`](installation.md#dev-processes) has a `vite` line:
 
 ```shell
 roc run lararoc dev
