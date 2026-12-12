@@ -2,8 +2,6 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"npm run dev:server\" \"npm run dev:vite\"",
-        "dev:server": "nodemon --watch . --ignore node_modules --ignore storage --ignore public --ignore resources --ext roc,env --delay 300ms --signal SIGTERM --exec \"roc main.roc serve\"",
         "dev:vite": "vp dev",
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
@@ -29,9 +27,7 @@
     "devDependencies": {
         "@types/node": "^22.13.5",
         "@vgpu/wgsl": "^0.6.0",
-        "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
-        "nodemon": "3.1.11",
         "vite-plus": "1.8.0"
     },
     "overrides": {

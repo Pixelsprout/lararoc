@@ -129,9 +129,9 @@ A Laravel Rust app is a Rust crate, so every change means a Rust build. For scal
 <a name="reloading"></a>
 ### Reloading
 
-lararoc has no hot reload for Roc code yet. Instead, `npm run dev` restarts `roc main.roc serve` whenever a `.roc` file changes, and the restart rebuilds the app.
+`roc main.roc serve` reloads your Roc code in place when you save a file, so the server keeps running and the host is never rebuilt. If the new code has a type error, the server prints the errors and keeps the old code. The host reads `.env` only when it starts, so `roc run lararoc dev` restarts the server when `.env` changes.
 
-While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite still updates the React pages without a restart.
+While you work, `roc check --watch main.roc` checks the app again on every change to a source file. Vite updates the React pages without a restart too.
 
 <a name="application-check"></a>
 ## Mistakes caught before the app runs
