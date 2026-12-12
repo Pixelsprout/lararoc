@@ -1,7 +1,3 @@
----
-status: proposed
----
-
 # The app lists its dev processes in Procfile.dev
 
 `roc run lararoc dev` starts the server and Vite, and the Vite command is fixed in the CLI. An app that does not use Vite, such as an app with roc-signals or with server-side templates, cannot change it. An app also cannot add a process, such as a queue worker. So the app lists its dev processes in `Procfile.dev` in the app root. Each line is `name: command`. `dev` reads the file when it starts, runs each command with `sh -c` in the app root, and puts the name before each line of the output of that process. The server is not in the file: `dev` always starts `roc main.roc serve` itself, because the check before each start and the restart on a change to `.env` apply only to the server. If the app has no `Procfile.dev`, `dev` starts only the server. We chose a Procfile because Foreman, Overmind, and Rails use the same format, and the CLI can read it while the app does not compile.
