@@ -119,8 +119,8 @@ pre.out .hint { color: var(--code-string); }
 /* Request flow. home.js measures the [data-anchor] elements, so one script drives the row and the column layout. */
 .flow { margin: 88px 0 0; padding: 56px 32px 28px; border: 1px solid var(--line); border-radius: 6px; text-align: left; position: relative;
   background: radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
-.flow .track { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; align-items: start; }
-.flow .track::before { content: ""; position: absolute; left: 12%; right: 20%; top: 38px; border-top: 1px dashed var(--line); }
+.flow .track { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.7fr; align-items: start; }
+.flow .track::before { content: ""; position: absolute; left: 14%; right: 23%; top: 38px; border-top: 1px dashed var(--line); }
 .flow .node { position: relative; text-align: center; opacity: 0.45; transition: opacity 0.35s; }
 .flow .node.on { opacity: 1; }
 .flow .node svg, .flow .node .icon { display: block; width: 66px; height: 76px; margin: 0 auto 14px; transition: transform 0.35s, filter 0.35s; }
@@ -128,7 +128,6 @@ pre.out .hint { color: var(--code-string); }
 .flow .node b { display: block; color: var(--text); font-size: 15px; }
 .flow .node small { display: block; color: var(--faded); font-size: 13px; }
 .flow .node.lr { --c1: #77737f; --c2: #a29fab; --c3: #5d5a66; --c4: #45434c; }
-.flow .node.host { --c1: #6d5a96; --c2: #9e91c0; --c3: #534178; --c4: #3b3354; }
 .flow .icon.browser { width: 76px; height: 56px; margin-top: 10px; margin-bottom: 24px; border: 2px solid var(--faded); border-radius: 6px; position: relative; }
 .flow .icon.browser::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px solid var(--faded); }
 .flow .mini { margin: 14px auto 0; max-width: 360px; text-align: left; font-size: 12px; line-height: 1.5; padding: 12px 14px; border-radius: 4px; color: #8f8ca0; white-space: pre; overflow: hidden; }
@@ -138,7 +137,7 @@ pre.out .hint { color: var(--code-string); }
 .flow .packet { position: absolute; left: 0; top: 0; z-index: 2; transform: translate(var(--x, 0px), var(--y, 0px)) translate(-50%, -100%); opacity: var(--o, 0);
   font: 600 12px var(--font-mono); white-space: nowrap; padding: 4px 10px; border-radius: 999px; background: var(--text); color: var(--bg); will-change: transform; }
 .flow .packet.ok { background: var(--code-string); color: #10241a; }
-.flow .groups { display: grid; grid-template-columns: 1fr 2fr 1.7fr; margin-top: 22px; font: 12px var(--font-mono); color: var(--faded); text-align: center; }
+.flow .groups { display: grid; grid-template-columns: 1fr 1fr 1.7fr; margin-top: 22px; font: 12px var(--font-mono); color: var(--faded); text-align: center; }
 .flow .groups span:not(:empty) { border-top: 1px solid var(--line); padding-top: 8px; margin: 0 24px; }
 .flow .groups .g-roc { border-top-color: var(--accent); color: var(--accent); }
 .flow .say { min-height: 52px; margin-top: 24px; padding: 18px 64px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--text); text-align: center; }

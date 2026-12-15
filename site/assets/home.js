@@ -36,20 +36,18 @@
   const pause = flow.querySelector('.flow-pause');
   const narrow = matchMedia('(max-width: 860px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const handler = 3;
+  const handler = 2;
 
   // Each step lasts d ms. A step with from and to moves the packet; a step with at holds it on a node.
   const steps = [
     { d: 900, at: 0, pill: 'GET /notes/42', text: 'A visitor opens note 42.' },
     { d: 800, from: 0, to: 1, pill: 'GET /notes/42' },
-    { d: 1300, at: 1, pill: 'GET /notes/42', text: 'Laravel Rust accepts the request and loads the session.' },
-    { d: 700, from: 1, to: 2, pill: 'GET /notes/42' },
-    { d: 1300, at: 2, pill: 'Request', text: 'The lararoc host hands the request to your handler, which is written in Roc.' },
-    { d: 800, from: 2, to: 3, pill: 'Request' },
-    { d: 1700, at: 3, line: 1, pill: 'Request', text: '<code>request.model!</code> loads note 42 from the database, through Laravel Rust. A missing note is a 404.' },
-    { d: 1700, at: 3, line: 2, pill: 'Allow', text: '<code>Auth.authorize!</code> asks a pure policy function. Anyone but the owner would get a 403 here.' },
-    { d: 1500, at: 3, line: 3, pill: 'Inertia.Page', text: '<code>Inertia.render</code> builds the page as a plain value.' },
-    { d: 1400, from: 3, to: 0, pill: '200 OK', ok: true, text: 'Laravel Rust sends the page back.' },
+    { d: 1300, at: 1, pill: 'GET /notes/42', text: 'Laravel Rust accepts the request, loads the session and calls your handler, which is written in Roc.' },
+    { d: 800, from: 1, to: 2, pill: 'Request' },
+    { d: 1700, at: 2, line: 1, pill: 'Request', text: '<code>request.model!</code> loads note 42 from the database, through Laravel Rust. A missing note is a 404.' },
+    { d: 1700, at: 2, line: 2, pill: 'Allow', text: '<code>Auth.authorize!</code> asks a pure policy function. Anyone but the owner would get a 403 here.' },
+    { d: 1500, at: 2, line: 3, pill: 'Inertia.Page', text: '<code>Inertia.render</code> builds the page as a plain value.' },
+    { d: 1400, from: 2, to: 0, pill: '200 OK', ok: true, text: 'Laravel Rust sends the page back.' },
     { d: 1800, at: 0, pill: '200 OK', ok: true, text: 'On the ramp of Laravel\'s benchmark, lararoc\'s median request took 0.59 ms.', fadeOut: true },
   ];
   let start = 0;
