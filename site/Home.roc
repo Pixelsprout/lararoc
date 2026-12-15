@@ -51,7 +51,7 @@ hero : Str
 hero =
 	\\<section class="hero">
 	\\<h1>Laravel-style web apps, written in Roc.</h1>
-	\\<p class="lede">lararoc gives you routes, form requests, policies, migrations and feature tests in Roc, and the compiler checks every line before the app runs. Underneath, <a href="https://laravel.com/rust/docs">Laravel Rust</a> serves each request, and on Laravel's own benchmark lararoc kept pace with Laravel Rust 0.1.0: 1,991 requests per second to 1,990.</p>
+	\\<p class="lede">lararoc gives you everything you need to craft high quality web experiences. It builds on the mature Laravel framework, to provide the familiar routes, handlers, and models in a simple and easy to use language. Rust provides the core implementation and Roc complements that with a fast, friendly, and functional API, and on Laravel's own benchmark lararoc matches the performance of Laravel Rust.</p>
 	\\<div class="ctas">
 	\\<a class="go" href="${docs}/installation">Read the docs →</a>
 	\\<a href="${docs}/why">Why lararoc?</a>
@@ -63,11 +63,10 @@ hero =
 # home.js drives this figure.
 flow : Str
 flow =
-	\\<figure class="flow" data-flow aria-label="A request for note 42 goes from the browser through Laravel Rust and the lararoc host into a Roc handler, and the page comes back">
+	\\<figure class="flow" data-flow aria-label="A request for note 42 goes from the browser through Laravel Rust into a Roc handler, and the page comes back">
 	\\<div class="track">
 	\\<div class="node"><span class="icon browser" data-anchor></span><b>Browser</b><small>a visitor opens a note</small></div>
 	\\<div class="node lr"><svg data-anchor aria-hidden="true"><use href="#hex"/></svg><b>Laravel Rust</b><small>server, session, database</small></div>
-	\\<div class="node host"><svg data-anchor aria-hidden="true"><use href="#hex"/></svg><b>lararoc host</b><small>passes requests to Roc</small></div>
 	\\<div class="node app"><svg data-anchor aria-hidden="true"><use href="#hex"/></svg><b>Your handler</b><small>http/handlers/Notes.roc</small>
 	\\<pre class="mini"><span data-l="1">note = request.model!("note")?</span>
 	\\<span data-l="2">Auth.authorize!(NotePolicy.view, note)?</span>
@@ -85,7 +84,7 @@ parts =
 	\\<section class="ch">
 	\\<div class="ghead">
 	\\<h2><code>Route.get("/notes", Notes.index!)</code><span>lararoc keeps the structure of a Laravel app, with a pure functional API.</span></h2>
-	\\<p>If you've built a Laravel app, you know where everything goes. These six files come from the notes app in the repository, where each person can see, edit and delete only their own notes.</p>
+	\\<p>If you know Laravel, then you already know where everything lives. These files come from the Notes example.</p>
 	\\</div>
 	\\<div class="files">
 	\\<div class="index" role="tablist" aria-label="Notes app files">
