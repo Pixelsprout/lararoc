@@ -3,6 +3,7 @@ Page := [].{
 	render = |{ slug, body, nav }| {
 		{ main, contents } = split_contents(callouts(rewrite_links(body)))
 		layout({
+			slug,
 			title: title_of(body),
 			nav: mark_current(nav_groups(rewrite_links(nav)), slug),
 			main,
@@ -12,6 +13,9 @@ Page := [].{
 }
 
 base_url = "/docs"
+
+# Link previews need absolute URLs.
+site_url = "https://lararoc.com"
 
 # Only a relative link points at another guide page. A GitHub link to an ADR keeps its .md.
 rewrite_links : Str -> Str
@@ -118,8 +122,8 @@ first_list = |chunks, closed| {
 count_of : Str, Str -> U64
 count_of = |text, part| List.len(Str.split_on(text, part)) - 1
 
-layout : { title : Str, nav : Str, main : Str, contents : Str } -> Str
-layout = |{ title, nav, main, contents }|
+layout : { slug : Str, title : Str, nav : Str, main : Str, contents : Str } -> Str
+layout = |{ slug, title, nav, main, contents }|
 	\\<!doctype html>
 	\\<html lang="en">
 	\\<head>
@@ -127,6 +131,16 @@ layout = |{ title, nav, main, contents }|
 	\\<meta name="viewport" content="width=device-width, initial-scale=1">
 	\\<title>${title} · lararoc</title>
 	\\<meta name="description" content="A Roc platform for writing Laravel-style web applications.">
+	\\<meta property="og:type" content="website">
+	\\<meta property="og:site_name" content="lararoc">
+	\\<meta property="og:url" content="${site_url}${base_url}/${slug}">
+	\\<meta property="og:title" content="${title} · lararoc">
+	\\<meta property="og:description" content="A Roc platform for writing Laravel-style web applications.">
+	\\<meta property="og:image" content="${site_url}${base_url}/assets/og.jpg">
+	\\<meta property="og:image:width" content="2400">
+	\\<meta property="og:image:height" content="1260">
+	\\<meta property="og:image:alt" content="lararoc: a Roc platform for Laravel-style web apps">
+	\\<meta name="twitter:card" content="summary_large_image">
 	\\<link rel="icon" type="image/svg+xml" href="${base_url}/assets/logo/lararoc-mark.svg">
 	\\<link rel="preload" href="${base_url}/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 	\\<link rel="stylesheet" href="${base_url}/assets/style.css">
@@ -192,3 +206,7 @@ expect routing_page.contains("<p class=\"nav-group\"><svg class=\"icon\"")
 expect routing_page.contains("</svg>Testing</p>")
 
 expect !routing_page.contains("<h2>Testing</h2>")
+
+expect routing_page.contains("<meta property=\"og:url\" content=\"https://lararoc.com/docs/routing\">")
+
+expect routing_page.contains("<meta property=\"og:image\" content=\"https://lararoc.com/docs/assets/og.jpg\">")
