@@ -8,9 +8,9 @@ Rust. Part 2 gives each file of that app.
 
 ## Verdict
 
-**Go.** A Roc app with zero Rust can do every job that `example-app` does through a host that
-wraps `laravel-rust` 0.1.6. The platform repository builds that host, and `example-app` runs on it
-on sqlite and on Postgres. Section 24 gives the proof of each part.
+**Go.** A Roc app with zero Rust can do every job that `example-app` does. The original host used
+`laravel-rust` 0.1.6 and ran `example-app` on SQLite and Postgres. Section 24 gives the proof of
+each part.
 
 The cost is the thread hop between tokio and Roc. It costs 13% to 16% of native throughput on a
 route with no database call. One database write hides it.
@@ -31,7 +31,7 @@ Each decision has one source of detail. The spec gives the rule and points at th
   branch, `prototype/<name>`, at the path `prototype/<name>/`.
 - `GLOSSARY.md` holds the terms. The spec uses them with the same meaning.
 
-The spec names a version where it matters: Roc 0.1.0, `laravel-rust` 0.1.6, rustc 1.100.1, arm64
+The spec names a version where it matters: Roc 0.1.0, `laravel-rust` 0.4.0, rustc 1.100.1, arm64
 macOS.
 
 ---
@@ -1832,7 +1832,7 @@ only the sqlite driver.
 | `route:list` | columns `Method`, `URI`, `Handler`; a handler path | a table with `Method`, `URI`, `Name`; the route name, or `Closure` |
 | `Log` fields | each field as a JSON field, such as `"id":1` | one field `fields` that holds JSON text |
 | Seeder events | `without_events` | a write fires no model event in any case |
-| Laravel version | `example-app` pins 0.1.5 | the platform pins `=0.1.6` |
+| Laravel version | `example-app` pins 0.1.5 | the platform pins `=0.4.0` |
 | Throughput, `GET /` with a cookie session | 39,417 requests/s | 33,229 requests/s, measured on the prototype host |
 | `make:migration` | writes a `.rs` file | writes a `.roc` file and adds it to `all` |
 | `schema:dump --prune` | deletes `.rs` files | exits with an error |
@@ -1860,7 +1860,7 @@ platform/
     macos-sysroot/       .tbd stubs for CoreFoundation and Security, from MacOSX26.5.sdk (committed)
     arm64mac/libhost.a   the built host (not committed, about 75 MB)
 host/
-  Cargo.toml             laravel-rust = "=0.1.6" with sqlite and Postgres, panic = "unwind"
+  Cargo.toml             laravel-rust = "=0.4.0" with SQLite, Postgres, and MySQL, panic = "unwind"
   Cargo.lock             committed
   src/roc_platform_abi.rs  the roc glue output (committed)
   src/bridge/            the only module that touches Roc; one file per subsystem
@@ -1946,7 +1946,7 @@ task-local, so a blocking thread does not have it (ADR 0005).
    waits for the commit.
 8. While a transaction is open, each effect runs its call inside `tx.scope(..)`.
    `DB.transaction!` is Roc code over `db_begin!`, `db_commit!`, and `db_rollback!`. The host
-   keeps the `AnyTransaction<'static>` in the thread-local context. Call `db::begin()` inside
+   keeps the `Transaction<'static>` in the thread-local context. Call `db::begin()` inside
    `context.scope(async { .. })`.
 9. An effect that reads the Laravel clock, such as `Timestamp.now!()`, must run inside the captured
    context.
@@ -1982,8 +1982,8 @@ table before `configure()`.
 
 ## 21. Hidden API and the version pin
 
-The host depends on these hidden items of `laravel-rust`. It pins `=0.1.6`, so a change can only
-arrive with a deliberate version change.
+The host pins `laravel-rust` to `=0.4.0` because it depends on these hidden items. The host uses a
+patched release so it can pass Roc's command-line arguments to `run_with` on musl.
 
 | Item | Used for |
 | --- | --- |
@@ -2091,7 +2091,7 @@ The sources disagree in these places. The spec takes the later decision.
   the first run. A feature test finds it.
 - Two event types with one name fail at the first dispatch.
 - An app cannot tell one database error from another.
-- The host depends on hidden API of `laravel-rust`, pinned to `=0.1.6`.
+- The host depends on hidden API of `laravel-rust`, pinned to `=0.4.0`.
 - The only target is macOS on Apple Silicon, with a platform sysroot from `MacOSX26.5.sdk`.
 - The app developer needs Rust to build the host.
 

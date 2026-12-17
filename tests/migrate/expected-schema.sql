@@ -10,7 +10,7 @@ CREATE INDEX `cache_expiration_index` on `cache` (`expiration`);
 CREATE TABLE `cache_locks` (`key` varchar not null, `owner` varchar not null, `expiration` datetime not null, primary key (`key`));
 CREATE INDEX `cache_locks_expiration_index` on `cache_locks` (`expiration`);
 CREATE TABLE `jobs` (`id` integer primary key autoincrement not null, `queue` varchar not null, `payload` text not null, `attempts` integer not null default 0, `reserved_at` datetime null, `available_at` datetime not null, `created_at` datetime not null);
-CREATE INDEX `jobs_queue_index` on `jobs` (`queue`);
+CREATE INDEX `jobs_queue_id_index` on `jobs` (`queue`, `id`);
 CREATE TABLE `failed_jobs` (`id` integer primary key autoincrement not null, `job_id` varchar not null, `connection` varchar not null, `queue` varchar not null, `payload` text not null, `error` text not null, `failed_at` datetime not null);
 CREATE UNIQUE INDEX `failed_jobs_job_id_unique` on `failed_jobs` (`job_id`);
 CREATE INDEX `failed_jobs_connection_queue_failed_at_index` on `failed_jobs` (`connection`, `queue`, `failed_at`);

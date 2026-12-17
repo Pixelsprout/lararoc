@@ -159,7 +159,7 @@ Reads := [].{
 			_ = Test.get!("/duplicate-note")
 				.assert_status!(500)
 				.assert_see!("UNIQUE constraint failed: notes.title")
-				.assert_see!("sqlx_core::error::Error")
+				.assert_see!("DatabaseError")
 			Ok({})
 		},
 	).with_env("APP_DEBUG", "true")

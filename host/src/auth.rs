@@ -8,7 +8,7 @@ use laravel::auth::{Access, Auth, Authenticatable, Authenticated, RequestGuard, 
 use laravel::axum::extract::FromRequestParts;
 use laravel::axum::http::request::Parts;
 use laravel::container::Container;
-use laravel::db::{self, AnyRow, Values, col};
+use laravel::db::{self, Row, Values, col};
 use laravel::hash::{Password, PasswordHash};
 use laravel::http::Request;
 
@@ -100,7 +100,7 @@ pub struct RocUsers {
 }
 
 impl RocUsers {
-    fn read(row: &AnyRow) -> laravel::Result<RocUser> {
+    fn read(row: &Row) -> laravel::Result<RocUser> {
         let columns = GUARD.get().map(|guard| guard.columns.as_slice()).unwrap_or_default();
         Ok(RocUser {
             id: row.try_get("id")?,
@@ -164,7 +164,7 @@ pub struct RocTokens;
 impl RequestGuard for RocTokens {
     type User = RocUser;
 
-    async fn user(&self, request: &Request) -> laravel::Result<Option<RocUser>> {
+    async fn user(&self, request: &mut Request) -> laravel::Result<Option<RocUser>> {
         let snapshot = crate::routing::snapshot(request);
         // No request parts: an `Auth` effect inside the token guard would run this guard again.
         let context = Context::capture().with_session(request);
@@ -183,7 +183,8 @@ fn request_parts(effect: &str) -> laravel::Result<Parts> {
 }
 
 async fn request_auth(effect: &str) -> laravel::Result<Auth<RocUser>> {
-    Auth::<RocUser>::of(&request_parts(effect)?).await
+    let mut parts = request_parts(effect)?;
+    Auth::<RocUser>::from_request_parts(&mut parts, &()).await
 }
 
 pub async fn attempt(email: String, password: String) -> laravel::Result<()> {

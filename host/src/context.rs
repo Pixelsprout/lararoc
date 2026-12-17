@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::sync::{Arc, LazyLock};
 
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 use laravel::axum::http::request::Parts;
 use laravel::http::{Next, Request, Response};
 use laravel::session::Session;
@@ -16,7 +16,7 @@ use crate::middleware::Threads;
 pub struct Context {
     laravel: laravel::context::Context,
     runtime: Handle,
-    transaction: Option<AnyTransaction<'static>>,
+    transaction: Option<Transaction<'static>>,
     /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
     next: Option<(Request, Next)>,
@@ -210,7 +210,7 @@ pub fn take_listener_abort() -> Option<u16> {
     LISTENER_ABORT.with(|slot| slot.take())
 }
 
-fn parts() -> Result<(laravel::context::Context, Handle, Option<AnyTransaction<'static>>), String> {
+fn parts() -> Result<(laravel::context::Context, Handle, Option<Transaction<'static>>), String> {
     CURRENT
         .with(|current| {
             let mut current = current.borrow_mut();
@@ -220,7 +220,7 @@ fn parts() -> Result<(laravel::context::Context, Handle, Option<AnyTransaction<'
         .ok_or_else(|| "a hosted effect ran outside a dispatch function".to_string())
 }
 
-fn keep(transaction: Option<AnyTransaction<'static>>) {
+fn keep(transaction: Option<Transaction<'static>>) {
     CURRENT.with(|current| {
         if let Some(context) = current.borrow_mut().as_mut() {
             context.transaction = transaction;

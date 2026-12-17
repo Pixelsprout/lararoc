@@ -1,6 +1,6 @@
 //! The model verbs on the framework's query builder. Plain Rust values only; no Roc type.
 
-use laravel::db::{self, AnyRow, Expr, IntoExpr, Values, col};
+use laravel::db::{self, Expr, IntoExpr, Row, Values, col};
 use laravel::time::Timestamp;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -68,7 +68,7 @@ pub struct Found {
     pub count: u64,
 }
 
-pub fn read(row: &AnyRow, columns: &[Column]) -> laravel::Result<Vec<Cell>> {
+pub fn read(row: &Row, columns: &[Column]) -> laravel::Result<Vec<Cell>> {
     columns
         .iter()
         .map(|(name, kind)| {

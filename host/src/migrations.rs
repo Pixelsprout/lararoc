@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 use laravel::console::{Commands, Console, clap};
 use laravel::db::schema::{Blueprint, ColumnDefinition};
 use laravel::foundation::ApplicationBuilder;
-use laravel::db::{__Migration, __Step, __StepFuture, AnyTransaction, Migrations};
+use laravel::db::{__Migration, __Step, __StepFuture, Migrations, Transaction};
 use serde::{Deserialize, Serialize};
 
 mod make;
@@ -127,7 +127,7 @@ fn fingerprint(table: &[MigrationDescription]) -> u64 {
     text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3))
 }
 
-fn step<'a, const SLOT: usize>(tx: &'a mut AnyTransaction<'_>) -> __StepFuture<'a> {
+fn step<'a, const SLOT: usize>(tx: &'a mut Transaction<'_>) -> __StepFuture<'a> {
     Box::pin(replay(SLOT, tx))
 }
 
@@ -149,11 +149,11 @@ macro_rules! pool {
 
 pool!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31);
 
-async fn replay(slot: usize, tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+async fn replay(slot: usize, tx: &mut Transaction<'_>) -> laravel::Result<()> {
     run(&TABLE.get().expect("the host fills the table before configure")[slot], tx).await
 }
 
-async fn run(migration: &MigrationDescription, tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+async fn run(migration: &MigrationDescription, tx: &mut Transaction<'_>) -> laravel::Result<()> {
     for schema in &migration.schemas {
         match (schema.operation.as_str(), schema.table.as_str()) {
             ("framework", "cache") => cache_tables::migrate(tx).await?,
@@ -272,12 +272,12 @@ mod tests {
 
     use laravel::config::database::{ConnectionConfig, Database};
     use laravel::db::schema::ReferentialAction;
-    use laravel::db::{AnyConnection, DatabaseManager};
+    use laravel::db::{Connection, DatabaseManager};
 
     use super::{ItemDescription, MigrationDescription, ModifierDescription, SchemaDescription, run};
 
     // A file, not `sqlite::memory:`: each pooled connection to memory opens its own empty database.
-    fn database() -> AnyConnection {
+    fn database() -> Connection {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let file = format!("roc-host-migrations-{}-{}.sqlite", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
         let path = std::env::temp_dir().join(file);
@@ -314,7 +314,7 @@ mod tests {
         }
     }
 
-    async fn migrate(db: &AnyConnection, migration: &MigrationDescription) -> laravel::Result<()> {
+    async fn migrate(db: &Connection, migration: &MigrationDescription) -> laravel::Result<()> {
         db.transaction(async |tx| run(migration, tx).await).await
     }
 
@@ -333,7 +333,7 @@ mod tests {
         assert_eq!(keys[0].on_delete, ReferentialAction::Cascade);
     }
 
-    fn cascading_notes() -> AnyConnection {
+    fn cascading_notes() -> Connection {
         let db = database();
         let migration = notes_migration(item("foreign_id", "user_id", &["constrained", "cascade_on_delete"]));
         block_on(migrate(&db, &migration)).expect("the migration runs");
