@@ -9,7 +9,7 @@ name = "host"
 crate-type = ["staticlib"]
 
 [dependencies]
-laravel-rust = { version = "=0.1.6", features = ["database-sqlite", "database-postgres", "database-mysql", "redis", "sqs"] }
+laravel-rust = { version = "=0.4.0", features = ["database-sqlite", "database-postgres", "database-mysql", "redis", "sqs"] }
 fake = "5.1"
 form_urlencoded = "1"
 mimalloc = "0.1"
@@ -28,4 +28,4 @@ panic = "unwind"
 
 # Adds `run_with`, so the host can pass `argv` on musl. Drop it when laravel-rust has the method.
 [patch.crates-io]
-laravel-rust = { git = "https://github.com/Pixelsprout/rust-framework", rev = "f21280a3351cbb4b8870f378124a495ddd6f784b" }
+laravel-rust = { git = "https://github.com/Pixelsprout/rust-framework", rev = "33bfc9452565083cb31772a61f3bf4f42e221075" }

@@ -39,7 +39,7 @@ Laravel ran each app on Laravel Cloud with 1 vCPU and 4 GiB of memory. We gave e
 
 - **Laravel PHP**, Laravel's app on Octane with FrankenPHP and 4 workers.
 - **Laravel Rust 0.1.0**, Laravel's app as published.
-- **Laravel Rust 0.1.6 on musl**, the same app on the Laravel Rust that lararoc pins. lararoc builds only static musl binaries for Linux, so this app shows how much of the difference comes from musl and how much from lararoc.
+- **Laravel Rust 0.1.6 on musl**, the same app on the version lararoc used for this benchmark. lararoc builds only static musl binaries for Linux, so this app shows how much of the difference comes from musl and how much from lararoc.
 - **lararoc**, the port.
 
 The ramp result is the best 10-second window with no failed request, as Laravel's README defines it:
@@ -87,7 +87,7 @@ Each app returned the same 442 bytes. The machine was an Apple M5 Mac with 10 CP
 | App | p50 | p95 | p99 | Requests/s | Peak memory |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | lararoc | 1.36 ms | 2.19 ms | 2.58 ms | 6,687–6,780 | 41.1 MiB |
-| Laravel Rust 0.1.6, the version that lararoc pins | 1.37 ms | 2.15 ms | 2.47 ms | 6,639–6,884 | 43.0 MiB |
+| Laravel Rust 0.1.6, the version lararoc used for this benchmark | 1.37 ms | 2.15 ms | 2.47 ms | 6,639–6,884 | 43.0 MiB |
 | Laravel Rust 0.1.2, as basic-crud-rust pins it | 1.36 ms | 2.16 ms | 2.53 ms | 6,674–6,868 | 47.7 MiB |
 | Laravel Go 0.1.0 | 3.44 ms | 5.18 ms | 5.87 ms | 2,530–2,679 | 49.8 MiB |
 

@@ -15,7 +15,7 @@ esac
 TARGET=$ARCH-unknown-linux-musl
 OUT=platform/targets/${1:-arm64}musl
 
-# cargo's cc passes --target=$TARGET, which zig cannot parse, so the wrapper drops it.
+# Zig uses its own target and x86-64 CPU spellings.
 WRAP=$(mktemp -d)
 trap 'rm -rf "$WRAP"' EXIT
 zig=$(command -v zig)
@@ -23,7 +23,11 @@ cat > "$WRAP/cc" <<EOF
 #!/bin/sh
 for a do
 	shift
-	case "\$a" in --target=*) ;; *) set -- "\$@" "\$a" ;; esac
+  case "\$a" in
+    --target=*) ;;
+    -march=x86-64) set -- "\$@" -march=x86_64 ;;
+    *) set -- "\$@" "\$a" ;;
+  esac
 done
 exec "$zig" cc -target $ARCH-linux-musl "\$@"
 EOF

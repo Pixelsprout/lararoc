@@ -141,8 +141,7 @@ pub fn validation_input(request: &Request) -> serde_json::Map<String, serde_json
     input
 }
 
-/// `laravel-rust` 0.1.6 transforms the query only in `pub(crate)` code, so the host repeats its
-/// default `TrimStrings` and `ConvertEmptyStringsToNull`. Keep this in step with them.
+/// Laravel keeps query transforms private. Keep this in step with its default middleware.
 fn query_input(request: &Request) -> Vec<(String, String)> {
     const UNTRIMMED: [&str; 3] = ["password", "password_confirmation", "current_password"];
     form_urlencoded::parse(request.uri().query().unwrap_or_default().as_bytes())

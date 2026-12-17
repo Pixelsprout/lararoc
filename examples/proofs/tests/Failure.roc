@@ -8,8 +8,7 @@ Failure := [].{
 			_ = Test.get!("/framework-failure")
 				.assert_status!(500)
 				.assert_see!("no such table: missing_rows")
-				.assert_see!("sqlx_core::error::Error")
-				.assert_see!("error returned from database: (code: 1) no such table: missing_rows")
+				.assert_see!("Driver: SQLite")
 			Ok({})
 		},
 	).with_env("APP_DEBUG", "true")

@@ -229,8 +229,7 @@ for file in "$ROOT"/examples/*/database/migrations/M[0-9]*.roc; do
 	if grep -qF "Migration.new(\"${name#M}\"" "$file"; then echo "ok: $name"; else fail "the migration name in $file"; fi
 done
 
-# The framework migration commands on the example-app migrations. expected-schema.sql is the
-# sqlite schema that the Rust example-app creates.
+# The schema fixture records the tables and indexes that the example app creates on SQLite.
 cd "$ROOT/examples/example-app"
 MIGRATE_DIR=$(mktemp -d)
 migrate() {

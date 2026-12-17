@@ -134,7 +134,7 @@ The [Inertia](inertia.md) middleware goes in the `web` group the same way. `Iner
 Route.post("/webhook", Webhooks.store!).without_middleware(PreventRequestForgery)
 ```
 
-The tag is a `Middleware.BuiltIn`: `EncryptCookies`, `PreventRequestForgery`, or `StartSession`. `PreventRequestForgery` refuses a cross-site `POST` with 419. A route without `StartSession` has no session.
+The tag is a `Middleware.BuiltIn`: `EncryptCookies`, `PreventRequestForgery`, or `StartSession`. If the CSRF check fails, `PreventRequestForgery` returns 403 with the header `X-CSRF-Error: token-mismatch`. A route without `StartSession` has no session.
 
 A route cannot exclude an app middleware. An app middleware has no name, so the type check rejects it as an argument of `.without_middleware`.
 

@@ -246,13 +246,13 @@ The key is always the `id` column. A custom key, such as `{note:slug}`, and scop
 <a name="fallback-routes"></a>
 ## Fallback Routes
 
-`Route.fallback` gives the handler for a request that matches no other route:
+`Route.fallback` gives the handler for a `GET` or `HEAD` request that matches no route or public file:
 
 ```roc
-Route.fallback(|_request| Laravel.abort(404)).without_middleware(PreventRequestForgery)
+Route.fallback(|_request| Laravel.abort(404))
 ```
 
-The example removes `PreventRequestForgery`, so that a cross-site `POST` to an unknown URL gets 404 and not 419. A fallback route cannot have a name.
+Other methods get 404 at unknown URLs without running the fallback or its middleware. A fallback route cannot have a name.
 
 <a name="api-routes"></a>
 ## API Routes

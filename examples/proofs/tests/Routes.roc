@@ -99,7 +99,9 @@ Routes := [].{
 	the_forgery_check_refuses_a_cross_site_post = Test.new(
 		"the forgery check refuses a cross site post",
 		|{}| {
-			_ = Test.request("/guarded").method("POST").header("sec-fetch-site", "cross-site").send!().assert_status!(419)
+			_ = Test.request("/guarded").method("POST").header("sec-fetch-site", "cross-site").send!()
+				.assert_status!(403)
+				.assert_header!("X-CSRF-Error", "token-mismatch")
 			Ok({})
 		},
 	)
