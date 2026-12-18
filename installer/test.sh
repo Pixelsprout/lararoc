@@ -19,13 +19,14 @@ cd "$tmp"
 git init -q
 mkdir -p starter-kits/third
 echo 'app [application] { pf: platform "../../platform/main.roc" }' > starter-kits/third/main.roc
-echo '{"name":"Third","description":"An extra kit."}' > starter-kits/third/kit.json
+echo '{"name":"Third","description":"An extra kit.","setup":[["sh","-c","echo ready > setup.txt"]]}' > starter-kits/third/kit.json
 git add starter-kits
 installer/generate.sh test-platform.roc
 grep -q 'Third' installer/Starter.roc
 printf '1\nselected\ny\n' | roc installer/main.roc new
 grep -q 'test-platform.roc' selected/main.roc
 test ! -e selected/kit.json
+grep -q ready selected/setup.txt
 
 reject() {
     if "$@" >output 2>&1; then
