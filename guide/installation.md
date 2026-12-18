@@ -87,6 +87,8 @@ app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/release
 <a name="updating-the-installer"></a>
 ### Updating the Installer
 
+Run `roc run lararoc version` from any directory to see which CLI release you have.
+
 Run `roc run lararoc update` from any directory to point `lararoc` at the latest stable release. If you use the shell alias below, run `lararoc update`. The installer checks that the new CLI starts before switching and prints the backup path. Existing applications keep the platform URL in `main.roc`.
 
 Installers through 0.3.0 don't have the `update` command. Once a release includes it, you can switch from an older installer by running `roc run <installer-url> update` with the new bundle URL. To keep two versions side by side, install the second under a different name.
@@ -167,7 +169,7 @@ The application is the only entry point. Every framework command, and every comm
 
 The `build` command checks the server and compiles it to `app`. With `vite.config.ts`, it runs `npm run build`. With `vendor/roc-signals/`, it [builds and packages the Signals app](roc-signals.md#test-and-build).
 
-`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest server `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, `update`, `build`, `signals:build`, `signals:watch` and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
+`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest server `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, `version`, `update`, `build`, `signals:build`, `signals:watch` and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
 
 Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops with the same message `roc check` gives as soon as you run a command.
 

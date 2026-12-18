@@ -21,7 +21,8 @@ mkdir -p starter-kits/third
 echo 'app [application] { pf: platform "../../platform/main.roc" }' > starter-kits/third/main.roc
 echo '{"name":"Third","description":"An extra kit.","setup":[["sh","-c","echo ready > setup.txt"]]}' > starter-kits/third/kit.json
 git add starter-kits
-installer/generate.sh test-platform.roc
+installer/generate.sh test-platform.roc 1.2.3
+test "$(roc installer/main.roc version)" = "lararoc 1.2.3"
 grep -q 'Third' installer/Starter.roc
 printf '1\nselected\ny\n' | roc installer/main.roc new
 grep -q 'test-platform.roc' selected/main.roc
