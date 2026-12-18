@@ -4,10 +4,9 @@
 
 ## Create an application
 
-Use Roc 0.1.0 and the [lararoc installer](installation.md) built from this branch. The starter's build script, `signals.sh`, also uses two tools.
+Use Roc 0.1.0 and the [lararoc installer](installation.md) built from this branch.
 
-- **Git** downloads Roc Signals once and extracts the same revision on each build. If you already have Git, there's nothing to install.
-- **Zig 0.17.0** compiles the small WebAssembly host that connects Roc to the browser runtime. You write your page in Roc.
+The installer includes the browser runtime. On the first build, Roc downloads and caches the matching [Roc Signals platform](https://github.com/lukewilliamboswell/roc-signals/releases/tag/0.10.1) with its precompiled WebAssembly host. You can build the starter without Git or Zig.
 
 ```shell
 roc run lararoc new my-app --kit=roc-signals
@@ -19,7 +18,9 @@ Open http://localhost:8000 and enter your name. The greeting changes as you type
 
 ## Edit the welcome page
 
-Change the heading in `frontend/main.roc` or the styles in `frontend/signals.css`. The development server runs `sh signals.sh watch` alongside the app. When you see “Built public/signals”, refresh the page.
+The app has two entry points. The root `main.roc` uses the lararoc platform to run the server. The browser entry point, `frontend/main.roc`, uses the Roc Signals platform to build the page.
+
+Change the heading in `frontend/main.roc` or the styles in `frontend/signals.css`. The `dev` command runs `sh signals.sh watch` alongside the server. When you see “Built public/signals”, refresh the page.
 
 The handler in `http/handlers/Welcome.roc` returns `RocSignals.render("welcome-v1")`. This sends the browser an HTML page that loads `frontend/bridge.mjs` from the build. The bridge starts the WebAssembly app.
 

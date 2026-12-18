@@ -19,3 +19,9 @@ Keep the platform reference on the first line of `main.roc`. The release script 
 Stage the kit with Git before running `installer/generate.sh`. The generator uses Python 3 and includes only tracked files. It reads the working copy of each file and omits `kit.json`. Run `roc installer/main.roc new` to check the menu. The default platform path works for apps created under `examples/`.
 
 When you change the example app, update the Inertia copy and the shared Signals files. Run `installer/test.sh` to check for differences.
+
+## Update Roc Signals
+
+Keep the platform URL in `roc-signals/frontend/main.roc` and the browser runtime on the same release. Copy the release's `.mjs` files, `LICENSE` and `THIRD_PARTY_LICENSES.md` into `roc-signals/vendor/roc-signals/<version>/`. Update the path in `signals.sh` and remove the previous version.
+
+Stage the changes before running `installer/test-signals.sh`. The test builds an installer and packages a fresh app with Git and Zig off its path. Run `./build.sh` first if you haven't built the native Host.

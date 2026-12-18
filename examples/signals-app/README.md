@@ -1,6 +1,6 @@
 # Kanban with Roc Signals
 
-Use Roc 0.1.0, Git and Zig 0.17.0 as described in the [Roc Signals guide](../../guide/roc-signals.md).
+The board builds Roc Signals from source, so it needs Git and Zig 0.17.0 alongside Roc 0.1.0. The [starter kit](../../guide/roc-signals.md) uses a precompiled host.
 
 ## Run the board
 

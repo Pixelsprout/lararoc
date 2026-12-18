@@ -2,31 +2,20 @@
 set -eu
 cd "$(dirname "$0")"
 root=$PWD
-pin=b802d85ceba45eed440bc5aef1495a4d650ad3dc
 mkdir -p .signals public
 if [ "${1:-}" = package ]; then
     roc check main.roc
     roc build main.roc --output=app
 fi
-if [ ! -d .signals/source ]; then
-    git clone --no-checkout "${SIGNALS_SOURCE:-https://github.com/lukewilliamboswell/roc-signals.git}" .signals/source
-fi
-
 build() (
     set -eu
     stage=$(mktemp -d "$root/.signals/build.XXXXXXXX")
     trap 'rm -rf "$stage"' EXIT
-    git -C .signals/source archive "$pin" > "$stage/source.tar"
-    cd "$stage"
-    tar xf source.tar
     out="$stage/assets"
-    mkdir -p "$out" platform/targets/wasm32
-    mkdir examples/welcome
-    cp "$root"/frontend/*.roc examples/welcome/
-    zig build-obj platform/host/host.zig -target wasm32-freestanding -O ReleaseSmall -femit-bin=platform/targets/wasm32/host.wasm
-    roc check "examples/welcome/main.roc"
-    roc build --target=wasm32 --opt=size --specialize=no "examples/welcome/main.roc" --output="$out/welcome.wasm"
-    cp platform/*.mjs "$root"/frontend/*.mjs LICENSE THIRD_PARTY_LICENSES.md "$out/"
+    mkdir "$out"
+    roc check frontend/main.roc
+    roc build --target=wasm32 --opt=size --specialize=no frontend/main.roc --output="$out/welcome.wasm"
+    cp vendor/roc-signals/0.10.1/* frontend/*.mjs "$out/"
     cp "$root/frontend/signals.css" "$out/"
     if [ -d "$root/public/signals" ]; then
         mv "$root/public/signals" "$stage/old"
