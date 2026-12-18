@@ -4,7 +4,7 @@
 
 ## Create an application
 
-Use Roc 0.1.0 and the [lararoc installer](installation.md) from release 0.3.0 or later.
+Use Roc 0.1.0 and the [lararoc installer](installation.md) that lists `signals:build` in `roc run lararoc help`.
 
 The installer includes the browser runtime. On the first build, Roc downloads and caches the matching [Roc Signals platform](https://github.com/lukewilliamboswell/roc-signals/releases/tag/0.10.1) with its precompiled WebAssembly host. You can build the starter without Git or Zig.
 
@@ -20,7 +20,7 @@ Open http://localhost:8000 and enter your name. The greeting changes as you type
 
 The app has two entry points. The root `main.roc` uses the lararoc platform to run the server. The browser entry point, `frontend/main.roc`, uses the Roc Signals platform to build the page.
 
-Change the heading in `frontend/main.roc` or the styles in `frontend/signals.css`. The `dev` command runs `sh signals.sh watch` alongside the server. When you see “Built public/signals”, refresh the page.
+Change the heading in `frontend/main.roc` or the styles in `frontend/signals.css`. The `signals` line in [Procfile.dev](installation.md#dev-processes) runs `roc run lararoc signals:watch` alongside the server. If a build fails, the watcher keeps the previous assets and tries again when you edit a frontend file. When you see “Built public/signals”, refresh the page.
 
 The handler in `http/handlers/Welcome.roc` returns `RocSignals.render("welcome-v1")`. This sends the browser an HTML page that loads `frontend/bridge.mjs` from the build. The bridge starts the WebAssembly app.
 
@@ -28,17 +28,23 @@ The handler in `http/handlers/Welcome.roc` returns `RocSignals.render("welcome-v
 
 If you want utility classes, install the [standalone Tailwind CSS 4 CLI](https://github.com/tailwindlabs/tailwindcss/releases) as `tailwindcss` on your path.
 
-Add these lines at the top of `frontend/signals.css` so Tailwind looks for classes in the frontend directory.
+Rename `frontend/signals.css` to `frontend/input.css`. Add these lines at the top so Tailwind looks for classes in the frontend directory.
 
 ```css
 @import "tailwindcss" source(none);
 @source "./";
 ```
 
-In `signals.sh`, replace the line that copies `signals.css` with this command. Both the development watcher and the production build use it.
+Run Tailwind once before you start the server. Run it again before each production build so lararoc copies the latest styles.
 
 ```shell
-tailwindcss -i "$root/frontend/signals.css" -o "$out/signals.css" --minify
+tailwindcss -i frontend/input.css -o frontend/signals.css --minify
+```
+
+For development, add a second line to `Procfile.dev`. Tailwind writes `frontend/signals.css`, which triggers the Signals watcher.
+
+```
+css: tailwindcss -i frontend/input.css -o frontend/signals.css --watch=always
 ```
 
 Try adding `text-blue-600` to the heading in `frontend/main.roc`.
@@ -56,7 +62,9 @@ roc test main.roc
 APP_ENV=testing roc main.roc test
 ```
 
-Run `sh signals.sh package` to build for the current machine. The script puts the server executable and browser assets in `signals.tar.gz`.
+Run `roc run lararoc signals:build` to rebuild only the browser assets in `public/signals/`.
+
+Run `roc run lararoc build` to build for the current machine. The CLI puts the server executable (`app`) and `public/signals/` in `signals.tar.gz`.
 
 ## Share data with the server
 

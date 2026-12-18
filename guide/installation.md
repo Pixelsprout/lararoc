@@ -114,7 +114,7 @@ alias lararoc="roc run lararoc"
 <a name="dev-processes"></a>
 ### Dev Processes
 
-`dev` always starts the HTTP server itself, and starts every other process listed in `Procfile.dev` in the application root. Each line is `name: command`, the same format Foreman and Overmind read. The Signals starter runs `sh signals.sh watch`. The Inertia starter starts Vite with this line:
+`dev` always starts the HTTP server itself, and starts every other process listed in `Procfile.dev` in the application root. Each line is `name: command`, the same format Foreman and Overmind read. The Signals starter runs `roc run lararoc signals:watch`. The Inertia starter starts Vite with this line:
 
 ```
 vite: npm run dev:vite
@@ -162,9 +162,12 @@ The application is the only entry point. Every framework command, and every comm
 | Run the pure tests | `roc test main.roc` |
 | Run the feature tests | `roc main.roc test` |
 | Format the code | `roc fmt` |
+| Build the server and frontend | `roc run lararoc build` |
 | Build an executable | `roc build main.roc --output=app`, then `./app serve` |
 
-`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, `update` and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
+The `build` command checks the server and compiles it to `app`. With `vite.config.ts`, it runs `npm run build`. With `vendor/roc-signals/`, it [builds and packages the Signals app](roc-signals.md#test-and-build).
+
+`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest server `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, `update`, `build`, `signals:build`, `signals:watch` and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
 
 Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops with the same message `roc check` gives as soon as you run a command.
 

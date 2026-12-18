@@ -14,7 +14,7 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/installer"
-cp installer/generate.* installer/main.roc installer/Updater.roc "$tmp/installer/"
+cp installer/generate.* installer/main.roc installer/Updater.roc installer/Signals.roc "$tmp/installer/"
 cd "$tmp"
 git init -q
 mkdir -p starter-kits/third
@@ -62,6 +62,18 @@ grep -q 'description' output
 cp starter-kits/third/kit.json starter-kits/another/
 reject installer/generate.sh
 grep -q 'duplicate name' output
+
+# Use a local npm script so this also tests build without downloading Vite.
+mkdir vite
+head -1 installer/main.roc > vite/main.roc
+echo 'main! = |_| Ok({})' >> vite/main.roc
+touch vite/vite.config.ts
+echo '{"scripts":{"build":"echo built > assets.txt"}}' > vite/package.json
+(cd vite && roc ../installer/main.roc build)
+test -x vite/app
+grep -qx built vite/assets.txt
+echo '{"scripts":{"build":"exit 1"}}' > vite/package.json
+(cd vite && reject roc ../installer/main.roc build)
 
 # Supply release metadata locally so the update test never contacts GitHub.
 head -1 installer/main.roc > installer/CheckUpdate.roc

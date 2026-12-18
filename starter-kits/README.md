@@ -22,6 +22,6 @@ When you change the example app, update the Inertia copy and the shared Signals 
 
 ## Update Roc Signals
 
-Keep the platform URL in `roc-signals/frontend/main.roc` and the browser runtime on the same release. Copy the release's `.mjs` files, `LICENSE` and `THIRD_PARTY_LICENSES.md` into `roc-signals/vendor/roc-signals/<version>/`. Update the path in `signals.sh` and remove the previous version.
+Keep the platform URL in `roc-signals/frontend/main.roc` and the browser runtime on the same release. Copy the release's `.mjs` files, `LICENSE` and `THIRD_PARTY_LICENSES.md` into `roc-signals/vendor/roc-signals/<version>/`. Remove the previous version so the CLI finds exactly one runtime. The installer runs `roc run lararoc signals:build` directly during setup, even when you run it from a checkout.
 
 Stage the changes before running `installer/test-signals.sh`. The test builds an installer and packages a fresh app with Git and Zig off its path. Run `./build.sh` first if you haven't built the native Host.
