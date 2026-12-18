@@ -42,7 +42,7 @@ roc version
 
 The platform runs on macOS on Apple silicon, Linux x64, and Linux arm64.
 
-The starter application renders its pages with [Inertia](inertia.md) and React, so you also need [Node](https://nodejs.org) and npm.
+The Inertia starter renders its pages with [Inertia](inertia.md) and React, so you also need [Node](https://nodejs.org) and npm.
 
 <a name="creating-the-application"></a>
 ### Creating the Application
@@ -55,7 +55,11 @@ roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/0.2
 
 `roc install` checks the download against the hash in the URL, then compiles the installer so later runs don't rebuild it. The compiled installer only works with the Roc version that built it, so reinstall it after you upgrade Roc.
 
-Next, create the application:
+The 0.2.0 installer creates an Inertia application. With an installer built from this branch, you can also run `roc run lararoc new` without a directory. Choose a numbered starter kit, enter a new directory and confirm both choices. Press Enter at the confirmation prompt to cancel.
+
+For scripts, use `roc run lararoc new my-app --kit inertia-react-kit` or `roc run lararoc new my-app --kit roc-signals-kit`. Both kits include the same migrations, seeder, API and health route. The Signals kit builds a WebAssembly welcome page with Git and Zig in place of the npm step.
+
+To use the default Inertia kit with either installer, run this command.
 
 ```shell
 roc run lararoc new my-app

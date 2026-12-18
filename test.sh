@@ -12,6 +12,10 @@ expect() {
 	if printf '%s\n' "$3" | grep -q "$2" -- "$4"; then echo "ok: $1"; else fail "$1"; printf '%s\n' "$3"; fi
 }
 
+step "starter kits"
+installer/test.sh || fail "starter kit selection"
+(installer/generate.sh && roc check installer/main.roc && roc test installer/main.roc) || fail "installer"
+
 step "host tests"
 (set -o pipefail; cd "$ROOT/host" && cargo test --release --lib --locked 2>&1 | grep -E '^test |panicked|^error') || fail "host tests"
 

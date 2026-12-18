@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; font: 1.125rem/1.5 system-ui, sans-serif; }
+body { display: grid; place-items: center; min-height: 100svh; margin: 0; }
+.welcome { padding: 2rem; }
+.title { margin: 0; letter-spacing: -.04em; }
+.hint { opacity: .75; }
+input { display: block; font: inherit; padding: .5rem; margin-block: 1.5rem; }

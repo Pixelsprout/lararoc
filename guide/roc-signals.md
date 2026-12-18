@@ -2,19 +2,21 @@
 
 [Roc Signals](https://github.com/lukewilliamboswell/roc-signals) runs your frontend in WebAssembly. You can share Roc types with your handlers and keep [Inertia](inertia.md) pages in the same application. The installer still creates an Inertia application by default.
 
-## Run the board
+## Create a Signals application
 
-The Signals starter needs Roc 0.1.0, Git, Zig 0.17.0 and the standalone Tailwind CSS 4.3.5 CLI. Put `tailwindcss` on your path or set `TAILWINDCSS` to its absolute path. The first build downloads the pinned Signals sources and roc-cbor 0.6.3.
-
-With the [installer](installation.md) from this release, run these commands.
+Install Roc 0.1.0, Git and Zig 0.17.0. With the [installer](installation.md) built from this branch, run these commands.
 
 ```shell
-roc run lararoc new board --signals
-cd board
+roc run lararoc new my-app --kit roc-signals-kit
+cd my-app
 roc run lararoc dev
 ```
 
-Open http://localhost:8000. If you use a different hostname, change `APP_URL` to match it because Laravel checks the host. Drag a card into Done. Wait for “Saved to session”, then reload. The card stays in Done. Another browser session starts with the original five cards.
+Open http://localhost:8000 and enter your name. The greeting changes as you type. Edit `frontend/main.roc`, wait for “Built public/signals” and refresh. The first build downloads the pinned Signals source. The shorter `--signals` flag selects the same kit.
+
+## Run the board
+
+The Kanban example shows how to share data with the server. It also needs the standalone Tailwind CSS 4.3.5 CLI. Put `tailwindcss` on your path or set `TAILWINDCSS` to its absolute path. The first build downloads roc-cbor 0.6.3.
 
 In a source checkout, run `./build.sh` from the repository root first. Then start the example with a temporary application key.
 
@@ -27,7 +29,7 @@ export DB_CONNECTION=sqlite SESSION_DRIVER=cookie APP_ENV=local
 roc main.roc serve --host 127.0.0.1 --port 8195
 ```
 
-Open http://127.0.0.1:8195. If you change the key, Laravel can no longer read the old session.
+Open http://127.0.0.1:8195. Drag a card into Done. Wait for “Saved to session”, then reload. The card stays in Done. If you change the key, Laravel can no longer read the old session.
 
 ## Render a page
 

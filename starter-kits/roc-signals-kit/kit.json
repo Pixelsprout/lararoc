@@ -1,0 +1,21 @@
+{
+  "name": "Roc Signals",
+  "description": "Write pages in Roc, compile them to WebAssembly and share types with your handlers.",
+  "setup": [
+    [
+      "roc",
+      "main.roc",
+      "key:generate"
+    ],
+    [
+      "roc",
+      "main.roc",
+      "migrate",
+      "--seed"
+    ],
+    [
+      "sh",
+      "signals.sh"
+    ]
+  ]
+}
