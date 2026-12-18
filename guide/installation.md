@@ -5,6 +5,7 @@
 - [Creating an Application](#creating-an-application)
     - [Installing Roc and Node](#installing-roc-and-node)
     - [Creating the Application](#creating-the-application)
+    - [Updating the Installer](#updating-the-installer)
     - [Serving the Application](#serving-the-application)
     - [Dev Processes](#dev-processes)
 - [Initial Configuration](#initial-configuration)
@@ -83,7 +84,12 @@ The first line of `main.roc` points to the platform bundle from the same release
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 ```
 
-The installer always starts applications on the release you installed it from. `roc install` won't point a name it has already installed at a new URL, so to start applications on a newer release, install that release's installer under a new name, such as `lararoc_0_3`, and run `roc run lararoc_0_3 new my-app`.
+<a name="updating-the-installer"></a>
+### Updating the Installer
+
+Run `roc run lararoc update` from any directory to point `lararoc` at the latest stable release. If you use the shell alias below, run `lararoc update`. The installer checks that the new CLI starts before switching and prints the backup path. Existing applications keep the platform URL in `main.roc`.
+
+Installers through 0.3.0 don't have the `update` command. Once a release includes it, you can switch from an older installer by running `roc run <installer-url> update` with the new bundle URL. To keep two versions side by side, install the second under a different name.
 
 <a name="serving-the-application"></a>
 ### Serving the Application
@@ -158,7 +164,7 @@ The application is the only entry point. Every framework command, and every comm
 | Format the code | `roc fmt` |
 | Build an executable | `roc build main.roc --output=app`, then `./app serve` |
 
-`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
+`roc run lararoc` runs any `roc main.roc` command from a subdirectory too. It finds the nearest `main.roc` above you and runs the command there, so `roc run lararoc route:list` works from `http/handlers/`. `roc run lararoc dev`, `new`, `update` and `help` run the installer's own commands, so to run one of your own commands with one of those names, put `--` before it: `roc run lararoc -- dev`. `roc main.roc` is different: write `roc main.roc route:list`, because `roc main.roc -- route:list` does not work.
 
 Treat `roc check main.roc` as the gate. `roc build` still writes an executable when the application has errors, but that executable stops with the same message `roc check` gives as soon as you run a command.
 

@@ -14,7 +14,7 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/installer"
-cp installer/generate.* installer/main.roc "$tmp/installer/"
+cp installer/generate.* installer/main.roc installer/Updater.roc "$tmp/installer/"
 cd "$tmp"
 git init -q
 mkdir -p starter-kits/third
@@ -62,3 +62,52 @@ grep -q 'description' output
 cp starter-kits/third/kit.json starter-kits/another/
 reject installer/generate.sh
 grep -q 'duplicate name' output
+
+# Supply release metadata locally so the update test never contacts GitHub.
+head -1 installer/main.roc > installer/CheckUpdate.roc
+cat >> installer/CheckUpdate.roc <<'ROC'
+import Updater
+
+main! = |_| {
+	release = { tag_name: "0.3.0", assets: [{ name: "installer-2R4sMhnQmm1Q1eswufnGw2zM9YL5K87Q3xH2j3cDFxEn.tar.zst" }] }
+	match Updater.install!("0.1.0", release) {
+		Ok({}) => Ok({})
+		Err(_) => Err(Exit(1))
+	}
+}
+ROC
+roc build installer/CheckUpdate.roc --output=check-update
+export ROC_INSTALL_DIR="$tmp/roc installs"
+current="$ROC_INSTALL_DIR/0.1.0/lararoc"
+mkdir -p "$current" bin
+echo original > "$current/marker"
+cat > bin/roc <<'SH'
+#!/bin/sh
+set -eu
+entry="$ROC_INSTALL_DIR/0.1.0/lararoc"
+case "$1" in
+    install)
+        test "$2" = lararoc
+        test "$3" = "https://github.com/Pixelsprout/lararoc/releases/download/0.3.0/installer-2R4sMhnQmm1Q1eswufnGw2zM9YL5K87Q3xH2j3cDFxEn.tar.zst"
+        mkdir -p "$entry/source"
+        printf 'roc-install-manifest 2\nkind executable\nurl %s:%s\n' "${#3}" "$3" > "$entry/install.manifest"
+        echo 'roc_version = "0.1.0"' > "$entry/source/Starter.roc"
+        echo updated > "$entry/marker"
+        ;;
+    run) test "$2 $3" = 'lararoc help' && test -f "$entry/marker" && test "$CHECK" = pass ;;
+    *) exit 1 ;;
+esac
+SH
+chmod +x bin/roc
+export PATH="$tmp/bin:$PATH" CHECK=fail
+echo unrelated > "$current/install.manifest"
+reject ./check-update
+grep -q unrelated "$current/install.manifest"
+old=https://github.com/Pixelsprout/lararoc/releases/download/0.1.0/installer-old.tar.zst
+printf 'roc-install-manifest 2\nkind executable\nurl %s:%s\n' "${#old}" "$old" > "$current/install.manifest"
+reject ./check-update
+grep -q original "$current/marker"
+CHECK=pass ./check-update
+grep -q updated "$current/marker"
+grep -q original "$ROC_INSTALL_DIR/0.1.0/.lararoc-before-0.3.0/marker"
+./check-update | grep -q 'already installed'
