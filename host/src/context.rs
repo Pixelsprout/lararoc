@@ -4,6 +4,7 @@
 use std::cell::RefCell;
 use std::sync::{Arc, LazyLock};
 
+use laravel::axum::body::{Body, Bytes, to_bytes};
 use laravel::db::Transaction;
 use laravel::axum::http::request::Parts;
 use laravel::http::{Next, Request, Response};
@@ -19,6 +20,7 @@ pub struct Context {
     transaction: Option<Transaction<'static>>,
     /// `SessionInternals::of` is not public, so each dispatch function carries the request's session.
     session: Option<Session>,
+    body: Option<Bytes>,
     next: Option<(Request, Next)>,
     /// The request parts, for the `Auth` effects. None outside a route handler, a middleware, or `share!`.
     parts: Option<Parts>,
@@ -45,6 +47,7 @@ impl Context {
             transaction: None,
             session,
             parts,
+            body: None,
             next: None,
             input: None,
             held: None,
@@ -57,6 +60,11 @@ impl Context {
         if let Some(session) = request.extension::<Session>() {
             self.session = Some(session.clone());
         }
+        self
+    }
+
+    pub fn with_body(mut self, bytes: Bytes) -> Self {
+        self.body = Some(bytes);
         self
     }
 
@@ -166,6 +174,35 @@ pub fn request_parts() -> Option<Parts> {
 
 pub fn input() -> Option<serde_json::Map<String, serde_json::Value>> {
     CURRENT.with(|current| current.borrow().as_ref().and_then(|context| context.input.clone()))
+}
+
+// Laravel replays only non-multipart bodies after load_input has enforced the request limits.
+pub async fn replay(body: Body) -> laravel::Result<Bytes> {
+    to_bytes(body, usize::MAX).await.map_err(|_| laravel::abort(400))
+}
+
+pub fn request_bytes() -> laravel::Result<Bytes> {
+    let parts = request_parts().ok_or_else(|| laravel::Error::msg("bytes! needs a request"))?;
+    if parts.headers.get("content-type").and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.split(';').next().unwrap_or_default().trim().eq_ignore_ascii_case("multipart/form-data")) {
+        return Err(laravel::abort(415));
+    }
+    if let Some(bytes) = CURRENT.with(|c| c.borrow().as_ref()?.body.clone()) {
+        return Ok(bytes);
+    }
+    let (mut request, next) = CURRENT.with(|c| c.borrow_mut().as_mut()?.next.take())
+        .ok_or_else(|| laravel::Error::msg("read bytes! before next.run!"))?;
+    block_on(request.load_input())?;
+    let (parts, body) = request.into_http().into_parts();
+    let bytes = block_on(replay(body))?;
+    let request = Request::from_http(laravel::axum::http::Request::from_parts(parts, Body::empty()));
+    CURRENT.with(|c| {
+        let mut current = c.borrow_mut();
+        let context = current.as_mut().unwrap();
+        context.body = Some(bytes.clone());
+        context.next = Some((request, next));
+    });
+    Ok(bytes)
 }
 
 /// `next.run!`: runs the rest of the pipeline once and keeps its response in the context.

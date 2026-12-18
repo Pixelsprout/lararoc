@@ -25,6 +25,8 @@ import Validation
 Tests := [].{
 	all : List(Test)
 	all = [
+		Requests.binary_body,
+		Requests.signals_and_inertia,
 		Bindings.the_route_parameter_finds_the_model,
 		Bindings.a_key_that_is_not_an_integer_gives_404,
 		Bindings.a_key_with_no_row_gives_404,

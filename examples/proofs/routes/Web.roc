@@ -3,6 +3,7 @@ import pf.Inertia
 import pf.Nullable
 import pf.Redirect
 import pf.Response
+import pf.RocSignals
 import pf.Route
 import pf.Session
 import ../http/handlers/Bindings as Bindings
@@ -26,6 +27,7 @@ Web := [].{
 			Route.get("/users", Users.store!),
 			Route.get("/echo", Users.echo!),
 			Route.post("/echo", Users.echo!),
+			Route.post("/bytes", |request| Ok(Response.bytes(request.bytes!()?, "application/octet-stream"))),
 			Route.get("/links", Links.show!),
 			Route.get("/links/unknown", Links.unknown!),
 			Route.get("/links/missing", Links.missing!),
@@ -60,6 +62,7 @@ Web := [].{
 				wrong_type = Session.get!("cart.items")
 				Ok(Response.json({ items: Nullable.from_try(items), wrong_type: Nullable.from_try(wrong_type), present: Session.has!("cart.items") }))
 			}),
+			Route.get("/signals-page", |_| Ok(RocSignals.render("proof-v1"))),
 			Route.get("/page", |_request| Ok(Inertia.render("Page", { status: "from the page" }))),
 			Route.get("/plain", |_request| Ok(Inertia.render("Plain", {}))),
 			Route.get("/flash/page", |_request| Ok(Inertia.render("Plain", {}).flash("toast", { type: "success", message: "Shown." }))),

@@ -5,6 +5,8 @@ import Response
 ## `page_flash` is a JSON list of `{ key, value }`, with `value` as JSON text, or empty.
 Reply := [
 	Done,
+	Asset({ status : U16, path : Str, headers : Str, page_flash : Str }),
+	Bytes({ status : U16, body : List(U8), headers : Str, page_flash : Str }),
 	Json({ status : U16, body : Str, headers : Str, page_flash : Str }),
 	Inertia({ status : U16, component : Str, props : Str, headers : Str, page_flash : Str }),
 	Text({ status : U16, text : Str, headers : Str, page_flash : Str }),
@@ -52,6 +54,8 @@ Reply := [
 		}
 		status = response.status
 		match response.body {
+			Asset(path) => Asset({ status, path, headers, page_flash })
+			BytesBody(body) => Bytes({ status, body, headers, page_flash })
 			JsonBody(body) => Json({ status, body, headers, page_flash })
 			InertiaPage({ component, props }) => Inertia({ status, component, props, headers, page_flash })
 			TextBody(text) => Text({ status, text, headers, page_flash })
@@ -103,5 +107,10 @@ expect match Reply.from_response(Response.redirect_intended("dashboard", "{}")) 
 
 expect match Reply.from_response(Response.redirect_to("/notes").flash("toast", { message: "Saved." })) {
 	RedirectPath({ page_flash, .. }) => page_flash == "[{\"key\":\"toast\",\"value\":\"{\\\"message\\\":\\\"Saved.\\\"}\"}]"
+	_ => Bool.False
+}
+
+expect match Reply.from_response(Response.bytes([0, 255, 128], "application/cbor")) {
+	Bytes({ body, headers, .. }) => body == [0, 255, 128] and headers == "[{\"name\":\"Content-Type\",\"value\":\"application/cbor\"}]"
 	_ => Bool.False
 }

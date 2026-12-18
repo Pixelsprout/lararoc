@@ -46,6 +46,8 @@ pub enum Reply {
     /// `{ key, value }` with `value` as JSON text, or empty.
     Json { status: u16, body: String, headers: String, page_flash: String },
     Inertia { status: u16, component: String, props: String, headers: String, page_flash: String },
+    Asset { status: u16, path: String, headers: String, page_flash: String },
+    Bytes { status: u16, body: Vec<u8>, headers: String, page_flash: String },
     Text { status: u16, text: String, headers: String, page_flash: String },
     Redirect { status: u16, target: Target, headers: String, page_flash: String },
     /// The response of `next.run!`, with the status and the full header list of the middleware.
@@ -66,6 +68,8 @@ impl Reply {
         match self {
             Reply::Json { page_flash, .. }
             | Reply::Inertia { page_flash, .. }
+            | Reply::Asset { page_flash, .. }
+            | Reply::Bytes { page_flash, .. }
             | Reply::Text { page_flash, .. }
             | Reply::Redirect { page_flash, .. } => Some(page_flash),
             _ => None,
@@ -96,6 +100,8 @@ impl Reply {
             Self::Done => "Done",
             Self::Json { .. } => "Json",
             Self::Inertia { .. } => "Inertia",
+            Self::Asset { .. } => "Asset",
+            Self::Bytes { .. } => "Bytes",
             Self::Text { .. } => "Text",
             Self::Redirect { .. } => "Redirect",
             Self::Downstream { .. } => "Downstream",
@@ -188,6 +194,24 @@ fn reply(response: &abi::Reply) -> Reply {
     unsafe {
         match response.tag {
             Tag::Done => Reply::Done,
+            Tag::Asset => {
+                let asset = response.borrow_payload_asset_unchecked();
+                Reply::Asset {
+                    status: asset.status,
+                    path: text(&asset.path),
+                    headers: text(&asset.headers),
+                    page_flash: text(&asset.page_flash),
+                }
+            }
+            Tag::Bytes => {
+                let bytes = response.borrow_payload_bytes_unchecked();
+                Reply::Bytes {
+                    status: bytes.status,
+                    body: bytes.body.as_slice().to_vec(),
+                    headers: text(&bytes.headers),
+                    page_flash: text(&bytes.page_flash),
+                }
+            }
             Tag::Json => {
                 let json = response.borrow_payload_json_unchecked();
                 Reply::Json { status: json.status, body: text(&json.body), headers: text(&json.headers), page_flash: text(&json.page_flash) }

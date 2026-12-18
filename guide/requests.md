@@ -128,6 +128,8 @@ The `global` middleware group runs `TrimStrings` and `ConvertEmptyStringsToNull`
 
 The same rules apply to the query string and to the body.
 
+For the original bytes, use `data = request.bytes!()?` in a handler or before `next.run!` in middleware. Laravel checks the same body limits and parses forms and JSON first. It streams multipart uploads separately, so this effect returns a framework error with status 415 for multipart forms.
+
 <a name="body-limits"></a>
 ### Body Limits
 

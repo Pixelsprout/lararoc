@@ -44,3 +44,15 @@ pub extern "C" fn roc_request_validate(rule_set: RocStr) -> HostRequestValidateR
         ManuallyDrop::new(list_to_roc(&fields))
     })
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn roc_request_bytes() -> abi::HostRequestBytesResult {
+    use abi::{HostRequestBytesResult, HostRequestBytesResultPayload, HostRequestBytesResultTag};
+    try_to_roc!(
+        context::request_bytes(),
+        HostRequestBytesResult,
+        HostRequestBytesResultPayload,
+        HostRequestBytesResultTag,
+        |bytes| ManuallyDrop::new(unsafe { abi::RocListWith::from_slice(&bytes, roc_host()) })
+    )
+}

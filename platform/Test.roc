@@ -39,13 +39,13 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 	delete : Str -> Call
 	delete = |path| Test.request(path).method("DELETE")
 
-	## A request that `send!` sends. The last `body`, `form`, or `json` call sets the body.
+	## A request that `send!` sends. The last `body`, `bytes`, `form`, or `json` call sets the body.
 	Call := {
 		path : Str,
 		method : Str,
 		headers : List({ name : Str, value : Str }),
 		cookies_from : List(U64),
-		body : [NoBody, Raw(Str), Form(Str), Json(Str)],
+		body : [NoBody, Bytes(List(U8)), Raw(Str), Form(Str), Json(Str)],
 		from : List(Str),
 		follow_redirects : Bool,
 		acting_as : List(I64),
@@ -60,6 +60,10 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		## Sends the token in an `Authorization: Bearer` header, as Laravel `withToken` does.
 		with_token : Call, Str -> Call
 		with_token = |call, token| call.header("Authorization", "Bearer ${token}")
+
+		## Set the media type with `header`. The bytes travel separately from the JSON request metadata.
+		bytes : Call, List(U8) -> Call
+		bytes = |call, data| { ..call, body: Bytes(data) }
 
 		## Sends the text as the body. Set its `content-type` with `header`.
 		body : Call, Str -> Call
@@ -92,11 +96,12 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 		send! : Call => TestResponse
 		send! = |call| {
-			(body_kind, body_text) = match call.body {
-				NoBody => ("", "")
-				Raw(text) => ("raw", text)
-				Form(text) => ("form", text)
-				Json(text) => ("json", text)
+			(body_kind, body_text, data) = match call.body {
+				NoBody => ("", "", [])
+				Bytes(buffer) => ("bytes", "", buffer)
+				Raw(text) => ("raw", text, [])
+				Form(text) => ("form", text, [])
+				Json(text) => ("json", text, [])
 			}
 			TestResponse.from_host(HostTest.send!(Json.to_str({
 				path: call.path,
@@ -108,7 +113,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 				from: call.from,
 				follow_redirects: call.follow_redirects,
 				acting_as: call.acting_as,
-			})))
+			}), data))
 		}
 	}
 

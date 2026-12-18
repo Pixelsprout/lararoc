@@ -1,0 +1,6 @@
+/public/signals/
+/.signals/
+/app
+/signals.tar.gz
+/.env
+/storage/

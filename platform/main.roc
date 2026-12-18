@@ -33,6 +33,7 @@ platform ""
 		RememberToken,
 		Request,
 		Response,
+		RocSignals,
 		Route,
 		Rule,
 		Schedule,
@@ -92,6 +93,7 @@ platform ""
 		"roc_log": HostLog.write!,
 		"roc_middleware_headers": HostMiddleware.headers!,
 		"roc_middleware_next": HostMiddleware.next!,
+		"roc_request_bytes": HostRequest.bytes!,
 		"roc_request_model": HostRequest.model!,
 		"roc_request_validate": HostRequest.validate!,
 		"roc_session_get": HostSession.get!,
@@ -164,6 +166,7 @@ import RememberToken
 import Reply
 import Request
 import Response
+import RocSignals
 import Route
 import Rule
 import Schedule

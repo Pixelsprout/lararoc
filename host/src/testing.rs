@@ -245,6 +245,8 @@ pub struct Call {
     body_kind: BodyKind,
     /// JSON text when `body_kind` is `form` or `json`.
     body: String,
+    #[serde(skip)]
+    pub bytes: Vec<u8>,
     /// Empty, or the one page of the `Referer` header.
     from: Vec<String>,
     follow_redirects: bool,
@@ -258,13 +260,14 @@ enum BodyKind {
     #[default]
     #[serde(rename = "")]
     None,
+    Bytes,
     Raw,
     Form,
     Json,
 }
 
 enum Body {
-    Raw,
+    Raw(Vec<u8>),
     Form(serde_json::Value),
     Json(serde_json::Value),
 }
@@ -307,7 +310,8 @@ pub fn send(call: Call) -> u64 {
     };
     let body = match call.body_kind {
         BodyKind::None => None,
-        BodyKind::Raw => Some(Body::Raw),
+        BodyKind::Raw => Some(Body::Raw(call.body.into_bytes())),
+        BodyKind::Bytes => Some(Body::Raw(call.bytes)),
         BodyKind::Form => match form_fields(&call.body) {
             Ok(value) => Some(Body::Form(value)),
             Err(problem) => return fail(format!("{label}: {problem}")),
@@ -336,7 +340,7 @@ pub fn send(call: Call) -> u64 {
             }
             request = match body {
                 None => request,
-                Some(Body::Raw) => request.body(call.body.clone()),
+                Some(Body::Raw(bytes)) => request.body(bytes),
                 Some(Body::Form(value)) => request.form(value),
                 Some(Body::Json(value)) => request.json(value),
             };
@@ -371,6 +375,7 @@ pub fn send(call: Call) -> u64 {
 
 /// A check of `TestResponse`. `Json` holds JSON text.
 pub enum Assertion {
+    Bytes(Vec<u8>),
     Ok,
     Json(String),
     InertiaPage,
@@ -409,6 +414,7 @@ pub fn assert(id: u64, assertion: Assertion) {
     slot.read = true;
     let response = &slot.response;
     let checked = quietly(|| match assertion {
+        Assertion::Bytes(expected) => assert_eq!(response.bytes().as_ref(), expected.as_slice()),
         Assertion::Ok => {
             response.assert_ok();
         }
