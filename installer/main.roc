@@ -19,6 +19,7 @@ main! : List(OsStr.OsStr) => Try({}, [Exit(I32)])
 main! = |raw| {
 	outcome = match parse(raw.map(OsStr.display)) {
 		Ok(Help) => Stdout.line!(usage)
+		Ok(Version) => Stdout.line!("lararoc ${Starter.version}")
 		Ok(New(dir, id)) => new!(dir, id)
 		Ok(Choose) => choose!()
 		Ok(Update) => Updater.run!(Starter.roc_version)
@@ -41,7 +42,7 @@ main! = |raw| {
 	}
 }
 
-parse : List(Str) -> Try([Help, New(Str, Str), Choose, Update, Dev, Build, SignalsBuild, SignalsWatch, Forward(List(Str))], [BadArguments(Str, List(Str))])
+parse : List(Str) -> Try([Help, Version, New(Str, Str), Choose, Update, Dev, Build, SignalsBuild, SignalsWatch, Forward(List(Str))], [BadArguments(Str, List(Str))])
 parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
@@ -50,12 +51,13 @@ parse = |args|
 		["new", dir, "--kit", id] if valid_dir(dir) and !id.is_empty() => Ok(New(dir.drop_suffix("/"), id))
 		["new", dir] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "inertia-react"))
 		["new", .. as extra] => Err(BadArguments("new", extra))
+		["version"] => Ok(Version)
 		["update"] => Ok(Update)
 		["update", .. as extra] => Err(BadArguments("update", extra))
 		["build"] => Ok(Build)
 		["signals:build"] => Ok(SignalsBuild)
 		["signals:watch"] => Ok(SignalsWatch)
-		[command, .. as extra] if ["build", "signals:build", "signals:watch"].contains(command) => Err(BadArguments(command, extra))
+		[command, .. as extra] if ["version", "build", "signals:build", "signals:watch"].contains(command) => Err(BadArguments(command, extra))
 		["dev"] => Ok(Dev)
 		["dev", .. as extra] => Err(BadArguments("dev", extra))
 		["--", .. as command] => Ok(Forward(command))
@@ -533,6 +535,7 @@ usage =
 	\\Usage:
 	\\  roc run lararoc new
 	\\  roc run lararoc new <DIR> [--kit=<ID> | --kit <ID>]
+	\\  roc run lararoc version
 	\\  roc run lararoc update
 	\\  roc run lararoc dev
 	\\  roc run lararoc build
@@ -545,6 +548,7 @@ usage =
 	\\Available kits: ${Str.join_with(Starter.kits.map(|kit| kit.id), ", ")}
 
 	\\
+	\\version prints the installed lararoc CLI version.
 	\\update installs the latest stable lararoc CLI. Existing apps keep their platform.
 	\\
 	\\build compiles the server and builds the Vite or Signals frontend.
@@ -597,6 +601,8 @@ explain = |problem|
 	}
 
 expect parse([]) == Ok(Help)
+expect parse(["version", "extra"]) == Err(BadArguments("version", ["extra"]))
+expect parse(["--", "version"]) == Ok(Forward(["version"]))
 expect parse(["update"]) == Ok(Update)
 expect parse(["update", "now"]) == Err(BadArguments("update", ["now"]))
 expect parse(["--", "update"]) == Ok(Forward(["update"]))
