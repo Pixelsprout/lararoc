@@ -4,6 +4,6 @@
   "setup": [
     ["roc", "main.roc", "key:generate"],
     ["roc", "main.roc", "migrate", "--seed"],
-    ["sh", "signals.sh"]
+    ["roc", "run", "lararoc", "signals:build"]
   ]
 }

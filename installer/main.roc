@@ -11,6 +11,7 @@ import pf.Sleep
 import pf.Stderr
 import pf.Stdout
 import pf.Stdin
+import Signals
 import Starter
 import Updater
 
@@ -22,6 +23,9 @@ main! = |raw| {
 		Ok(Choose) => choose!()
 		Ok(Update) => Updater.run!(Starter.roc_version)
 		Ok(Dev) => dev!()
+		Ok(Build) => build!()
+		Ok(SignalsBuild) => signals_build!()
+		Ok(SignalsWatch) => signals_watch!()
 		Ok(Forward(command)) => forward!(command)
 		Err(problem) => Err(problem)
 	}
@@ -37,7 +41,7 @@ main! = |raw| {
 	}
 }
 
-parse : List(Str) -> Try([Help, New(Str, Str), Choose, Update, Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
+parse : List(Str) -> Try([Help, New(Str, Str), Choose, Update, Dev, Build, SignalsBuild, SignalsWatch, Forward(List(Str))], [BadArguments(Str, List(Str))])
 parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
@@ -48,11 +52,36 @@ parse = |args|
 		["new", .. as extra] => Err(BadArguments("new", extra))
 		["update"] => Ok(Update)
 		["update", .. as extra] => Err(BadArguments("update", extra))
+		["build"] => Ok(Build)
+		["signals:build"] => Ok(SignalsBuild)
+		["signals:watch"] => Ok(SignalsWatch)
+		[command, .. as extra] if ["build", "signals:build", "signals:watch"].contains(command) => Err(BadArguments(command, extra))
 		["dev"] => Ok(Dev)
 		["dev", .. as extra] => Err(BadArguments("dev", extra))
 		["--", .. as command] => Ok(Forward(command))
 		command => Ok(Forward(command))
 	}
+
+build! : () => Try({}, _)
+build! = || {
+	root = app_root!()?
+	Cmd.new("roc").args(["check", "main.roc"]).cwd(root).inherit_stdio().call!()?
+	Cmd.new("roc").args(["build", "main.roc", "--output=app"]).cwd(root).inherit_stdio().call!()?
+	if root.join("vite.config.ts").is_file!() ?? False {
+		Cmd.new("npm").args(["run", "build"]).cwd(root).inherit_stdio().call!()?
+	}
+	if Signals.present!(root) {
+		Signals.package!(root)?
+	}
+	Stdout.line!("Built app")?
+	Ok({})
+}
+
+signals_build! : () => Try({}, _)
+signals_build! = || Signals.build!(app_root!()?)
+
+signals_watch! : () => Try({}, _)
+signals_watch! = || Signals.watch!(app_root!()?, |frontend| scan!(frontend, "", Signals.watched))
 
 valid_dir : Str -> Bool
 valid_dir = |dir| !dir.trim().drop_suffix("/").is_empty() and !dir.starts_with("-")
@@ -133,6 +162,16 @@ run_steps! = |dir, steps|
 		[] => Ok({})
 		[step, .. as rest] => {
 			Stdout.line!("Running `${Str.join_with(step, " ")}`")?
+			# The CLI on PATH may be older than the installer creating this app.
+			if step == ["roc", "run", "lararoc", "signals:build"] {
+				match Signals.build!(Path.utf8(dir)) {
+					Ok({}) => return run_steps!(dir, rest)
+					Err(problem) => {
+						Stdout.line!(Str.inspect(problem))?
+						return Err(SetupFailed({ dir, failed: step, rest }))
+					}
+				}
+			}
 			command = match step {
 				[program, .. as args] => Cmd.new(OsStr.from_str(program)).args(args.map(OsStr.from_str))
 				[] => Cmd.new("true")
@@ -144,12 +183,18 @@ run_steps! = |dir, steps|
 		}
 	}
 
-## The nearest directory, from the current one up, that holds a main.roc.
+## The Signals frontend has its own main.roc inside the server app.
 app_root! : () => Try(Path.Path, [NoApp(Path.Path), CwdUnavailable])
 app_root! = || {
 	cwd = Env.cwd!()?
 	for dir in cwd.ancestors() {
 		if dir.join("main.roc").is_file!() ?? False {
+			if (dir.filename() ?? dir).display() == "frontend" {
+				parent = dir.parent() ?? dir
+				if Signals.present!(parent) and (parent.join("main.roc").is_file!() ?? False) {
+					return Ok(parent)
+				}
+			}
 			return Ok(dir)
 		}
 	}
@@ -379,16 +424,16 @@ check! = |root| {
 
 ## A file that disappears while dev reads it is left out.
 snapshot! : Path.Path => Snapshot
-snapshot! = |root| scan!(root, "")
+snapshot! = |root| scan!(root, "", watched)
 
-scan! : Path.Path, Str => Snapshot
-scan! = |root, dir| {
+scan! : Path.Path, Str, (Str -> Bool) => Snapshot
+scan! = |root, dir, include| {
 	entries = (if (dir.is_empty()) root else root.join(dir)).list!() ?? []
 	var $found = []
 	for entry in entries {
 		name = (entry.filename() ?? entry).display()
 		path = if (dir.is_empty()) name else "${dir}/${name}"
-		if watched(path) {
+		if include(path) {
 			match entry.time_modified!() {
 				Ok(time) => {
 					$found = $found.append((path, time.to_nanos_since_epoch()))
@@ -396,7 +441,7 @@ scan! = |root, dir| {
 				Err(_) => {}
 			}
 		} else if !skipped_dir(name) and (entry.is_dir!() ?? False) {
-			$found = $found.concat(scan!(root, path))
+			$found = $found.concat(scan!(root, path, include))
 		}
 	}
 	$found
@@ -490,6 +535,9 @@ usage =
 	\\  roc run lararoc new <DIR> [--kit=<ID> | --kit <ID>]
 	\\  roc run lararoc update
 	\\  roc run lararoc dev
+	\\  roc run lararoc build
+	\\  roc run lararoc signals:build
+	\\  roc run lararoc signals:watch
 	\\  roc run lararoc [--] <COMMAND> [ARGS...]
 	\\
 	\\Run new to choose a starter kit and a new directory. With DIR alone, new
@@ -498,6 +546,10 @@ usage =
 
 	\\
 	\\update installs the latest stable lararoc CLI. Existing apps keep their platform.
+	\\
+	\\build compiles the server and builds the Vite or Signals frontend.
+	\\signals:build builds only the Signals frontend. signals:watch rebuilds
+	\\it when a frontend file changes.
 	\\
 	\\dev starts the server and each process in Procfile.dev, and puts the name of
 	\\each process before its output. Each line of Procfile.dev is `name: command`.
@@ -511,7 +563,7 @@ usage =
 	\\
 	\\Any other command runs `roc main.roc <COMMAND> [ARGS...]` in the application.
 	\\You can run it from any directory of the application. To run an app command
-	\\named dev, new, update or help, put -- before it.
+	\\with the same name as a CLI command, put -- before it.
 
 explain : _ -> { code : I32, text : Str }
 explain = |problem|
@@ -522,7 +574,7 @@ explain = |problem|
 		InvalidChoice => { code: 2, text: "Enter a kit number from the list." }
 		InvalidDirectory => { code: 2, text: "Enter a directory name." }
 		EndOfInput | Cancelled => { code: 1, text: "Cancelled. No files created." }
-		UpdateFailed(text) => { code: 1, text }
+		BuildFailed(text) | UpdateFailed(text) => { code: 1, text }
 		NoApp(dir) => { code: 1, text: "There is no main.roc in ${dir.display()} or in a parent directory. Run this command in a lararoc application." }
 		NoRoc => { code: 1, text: "roc is not on your PATH. new runs `roc main.roc` in the new application, so it needs roc." }
 		DirExists(dir) => { code: 1, text: "${dir} already exists, so new changed nothing. Choose a new directory." }
@@ -607,3 +659,9 @@ expect procfile("vite: npm run dev:vite\n\nvite: npx vite\n") == Err(BadProcfile
 expect labels(["server"]) == ["server"]
 expect labels(["server", "vite"]) == ["server", "vite  "]
 expect labels(["server", "vite", "queue-worker"]) == ["server      ", "vite        ", "queue-worker"]
+
+expect parse(["signals:watch"]) == Ok(SignalsWatch)
+expect parse(["signals:watch", "extra"]) == Err(BadArguments("signals:watch", ["extra"]))
+expect parse(["build"]) == Ok(Build)
+expect parse(["build", "extra"]) == Err(BadArguments("build", ["extra"]))
+expect parse(["--", "build"]) == Ok(Forward(["build"]))
