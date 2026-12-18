@@ -51,7 +51,7 @@ The Inertia starter renders its pages with [Inertia](inertia.md) and React, so y
 Each [release](https://github.com/Pixelsprout/lararoc/releases) publishes the lararoc installer as a Roc bundle, the `installer-<hash>.tar.zst` asset. Install the latest one under the name `lararoc`:
 
 ```shell
-roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/0.4.0/installer-6bRqFUYJeLdLcAqeKwYDS8zv5mU6J9uhF4J8jsnP7tX2.tar.zst
+roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/0.4.1/installer-GeKcFKPomFN6tDXr9xWV1o7tLfsagfFe1dTzXkPpH4aw.tar.zst
 ```
 
 `roc install` checks the download against the hash in the URL, then compiles the installer so later runs don't rebuild it. The compiled installer only works with the Roc version that built it, so reinstall it after you upgrade Roc.
