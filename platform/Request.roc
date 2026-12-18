@@ -16,6 +16,10 @@ Request := {
 }.{
 	Field : { name : Str, value : Str }
 
+	## The original non-multipart body of the current request.
+	bytes! : Request => Try(List(U8), Laravel.Error)
+	bytes! = |_request| HostRequest.bytes!({}).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))
+
 	method : Request -> Str
 	method = |request| request.method
 

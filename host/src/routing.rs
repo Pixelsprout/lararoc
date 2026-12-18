@@ -170,7 +170,8 @@ async fn roc_route<const SLOT: usize>(mut request: Request) -> laravel::Result<R
     // A body over the limit fails with 413, and a body that does not parse fails with 400.
     request.load_input().await?;
     let (snapshot, session, context) = capture(&request);
-    let (parts, _) = request.into_http().into_parts();
+    let (parts, body) = request.into_http().into_parts();
+    let context = context.with_body(context::replay(body).await?);
     let (reply, _) = context::enter_with(context.with_parts(parts), move || {
         crate::testing::trace("handler", &snapshot.path);
         bridge::routing::handle(group, index, snapshot)
@@ -229,6 +230,33 @@ struct PageFlashEntry {
     value: String,
 }
 
+fn asset(path: &str) -> laravel::Result<Response> {
+    use std::path::Path;
+    let missing = || laravel::abort(404);
+    let relative = path.strip_prefix('/').ok_or_else(missing)?;
+    let mut file = Path::new("public").to_path_buf();
+    if file.is_symlink() {
+        return Err(missing());
+    }
+    for part in relative.split('/') {
+        if part.is_empty() || part.starts_with('.') || !part.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)) {
+            return Err(missing());
+        }
+        file.push(part);
+        if file.is_symlink() {
+            return Err(missing());
+        }
+    }
+    let mime = match file.extension().and_then(|ext| ext.to_str()) {
+        Some("wasm") => "application/wasm",
+        Some("mjs" | "js") => "text/javascript",
+        Some("css") => "text/css",
+        Some("woff2") => "font/woff2",
+        _ => return Err(missing()),
+    };
+    Ok(laravel::http::File::new(file).content_type(mime).with_header("Cache-Control", "no-store").into_response())
+}
+
 /// `session` is None on a route without `StartSession`.
 pub fn respond(reply: Reply, session: Option<&Session>) -> laravel::Result<Response> {
     if let Some(page_flash) = reply.page_flash() {
@@ -243,6 +271,8 @@ pub fn respond(reply: Reply, session: Option<&Session>) -> laravel::Result<Respo
             let props: serde_json::Value = serde_json::from_str(&props).map_err(|_| laravel::abort(500))?;
             (inertia::render(component, props).into_response().with_status(status), headers)
         }
+        Reply::Asset { status, path, headers, .. } => (asset(&path)?.with_status(status), headers),
+        Reply::Bytes { status, body, headers, .. } => (body.into_response().with_status(status), headers),
         Reply::Text { status, text, headers, .. } => (text.into_response().with_status(status), headers),
         Reply::Redirect { status, target, headers, .. } => {
             let target = match target {

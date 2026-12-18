@@ -15,6 +15,12 @@ TestResponse := { id : U64 }.{
 		response
 	}
 
+	assert_bytes! : TestResponse, List(U8) => TestResponse
+	assert_bytes! = |response, data| {
+		HostTest.assert!(response.id, Bytes(data))
+		response
+	}
+
 	assert_status! : TestResponse, U16 => TestResponse
 	assert_status! = |response, status| {
 		HostTest.assert!(response.id, Status(status))

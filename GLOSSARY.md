@@ -25,7 +25,7 @@ A platform function that the host calls to run one app function by index.
 A Laravel convention that an app must keep so that it still feels like Laravel.
 
 **Walking skeleton**
-The smallest app that proves the approach: it answers `GET /api/version` and renders the Inertia `Welcome` page.
+The original, smallest app that proved the approach: it answers `GET /api/version` and renders the Inertia `Welcome` page.
 
 **Shared conventions**
 The Laravel conventions that both the Rust port and the Go port kept. The fidelity rules treat them as fixed.
@@ -40,14 +40,14 @@ The directory that holds the bootstrap file and every other file of an app. A de
 An effectful function in an app that takes one Request and returns an outcome or an error. A route names one handler.
 
 **Outcome**
-The value that a handler returns when it succeeds: a Page, a Redirect, or a Response. The handler's type names it.
+The value that a handler returns when it succeeds: an Inertia Page, a Signals page, a Redirect, or a Response. The handler's type names it.
 _Avoid_: result (a result includes the error)
 
 **Route name**
 The optional dotted string that identifies one route, such as `users.show`. An app builds the URL of a route from its route name.
 
 **Request**
-The immutable value that describes one HTTP request. A handler reads it with pure accessors.
+The immutable value that describes one HTTP request. A handler reads its fields with pure accessors. A hosted effect reads the body bytes.
 
 **Response**
 The pure value that describes one HTTP response. Every outcome becomes a Response, and the host turns the Response into the HTTP response.
@@ -55,6 +55,15 @@ The pure value that describes one HTTP response. Every outcome becomes a Respons
 **Page**
 The outcome that renders one Inertia page: a component name and its props.
 _Avoid_: view, Inertia response
+
+**Signals page**
+An outcome that gives the browser an HTML document with a mount point for a Roc Signals app.
+
+**Signals port**
+A named, typed connection between the Roc Signals app and JavaScript. The port specifies how the two exchange values.
+
+**Shared application contract**
+The Roc types and codecs that the App and its frontend compile from the same source. The App chooses the HTTP transport for those values.
 
 **Redirect**
 The outcome that sends the browser to another URL: a path, a named route, or the intended page.

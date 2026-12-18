@@ -45,7 +45,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		method : Str,
 		headers : List({ name : Str, value : Str }),
 		cookies_from : List(U64),
-		body : [NoBody, Raw(Str), Form(Str), Json(Str)],
+		body : [NoBody, Bytes(List(U8)), Raw(Str), Form(Str), Json(Str)],
 		from : List(Str),
 		follow_redirects : Bool,
 		acting_as : List(I64),
@@ -62,6 +62,9 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		with_token = |call, token| call.header("Authorization", "Bearer ${token}")
 
 		## Sends the text as the body. Set its `content-type` with `header`.
+		bytes : Call, List(U8) -> Call
+		bytes = |call, data| { ..call, body: Bytes(data) }
+
 		body : Call, Str -> Call
 		body = |call, text| { ..call, body: Raw(text) }
 
@@ -92,11 +95,12 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 
 		send! : Call => TestResponse
 		send! = |call| {
-			(body_kind, body_text) = match call.body {
-				NoBody => ("", "")
-				Raw(text) => ("raw", text)
-				Form(text) => ("form", text)
-				Json(text) => ("json", text)
+			(body_kind, body_text, data) = match call.body {
+				NoBody => ("", "", [])
+				Bytes(buffer) => ("bytes", "", buffer)
+				Raw(text) => ("raw", text, [])
+				Form(text) => ("form", text, [])
+				Json(text) => ("json", text, [])
 			}
 			TestResponse.from_host(HostTest.send!(Json.to_str({
 				path: call.path,
@@ -108,7 +112,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 				from: call.from,
 				follow_redirects: call.follow_redirects,
 				acting_as: call.acting_as,
-			})))
+			}), data))
 		}
 	}
 

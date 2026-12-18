@@ -32,6 +32,8 @@ The application itself is plain data: `main.roc` holds one `Application` record 
 <a name="installing-roc-and-node"></a>
 ### Installing Roc and Node
 
+The default starter uses Inertia and React. If you want Roc in the browser too, follow the [Roc Signals setup](roc-signals.md) for the tools and starter option.
+
 Each lararoc release pins a Roc version, and this release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
 
 ```shell

@@ -16,7 +16,8 @@ main! : List(OsStr.OsStr) => Try({}, [Exit(I32)])
 main! = |raw| {
 	outcome = match parse(raw.map(OsStr.display)) {
 		Ok(Help) => Stdout.line!(usage)
-		Ok(New(dir)) => new!(dir)
+		Ok(New(dir)) => new!(dir, False)
+		Ok(Signals(dir)) => new!(dir, True)
 		Ok(Dev) => dev!()
 		Ok(Forward(command)) => forward!(command)
 		Err(problem) => Err(problem)
@@ -33,10 +34,11 @@ main! = |raw| {
 	}
 }
 
-parse : List(Str) -> Try([Help, New(Str), Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
+parse : List(Str) -> Try([Help, New(Str), Signals(Str), Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
 parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
+		["new", dir, "--signals"] if !dir.starts_with("-") => Ok(Signals(dir.drop_suffix("/")))
 		["new", dir] if !dir.starts_with("-") => Ok(New(dir.drop_suffix("/")))
 		["new", .. as extra] => Err(BadArguments("new", extra))
 		["dev"] => Ok(Dev)
@@ -45,20 +47,25 @@ parse = |args|
 		command => Ok(Forward(command))
 	}
 
-new! : Str => Try({}, _)
-new! = |dir| {
+new! : Str, Bool => Try({}, _)
+new! = |dir, signals| {
 	if !Cmd.check_available!("roc") {
 		return Err(NoRoc)
 	}
 	if Path.exists!(Path.utf8(dir))? {
 		return Err(DirExists(dir))
 	}
-	for file in Starter.files {
+	files = if signals Starter.signals else Starter.files
+	for file in files {
 		target = "${dir}/${file.path}"
 		Path.create_all!(Path.utf8(Str.join_with(target.split_on("/").drop_last(1), "/")))?
 		Path.write_bytes!(Path.utf8(target), file.bytes)?
 	}
-	Path.copy!(Path.utf8("${dir}/.env.example"), Path.utf8("${dir}/.env"))?
+	if signals {
+		Path.write_bytes!(Path.utf8("${dir}/.env"), "APP_ENV=local\nAPP_URL=http://localhost:8000\nAPP_KEY=\nSESSION_DRIVER=cookie\nDB_CONNECTION=sqlite\n".to_utf8())?
+	} else {
+		Path.copy!(Path.utf8("${dir}/.env.example"), Path.utf8("${dir}/.env"))?
+	}
 	Stdout.line!("Created ${dir} from lararoc ${Starter.version}.\n")?
 
 	installed = Cmd.new("roc").arg("version").capture!()?.trim()
@@ -66,6 +73,11 @@ new! = |dir| {
 		Stderr.line!("Warning: this release pins Roc ${Starter.roc_version}, and `roc version` gives \"${installed}\". The next steps can fail.\n")?
 	}
 
+	if signals {
+		run_steps!(dir, [["roc", "main.roc", "key:generate"], ["sh", "signals.sh"]])?
+		Stdout.line!("Run `cd ${dir}`, then `roc run lararoc dev`. Open http://localhost:8000.")?
+		return Ok({})
+	}
 	npm = Cmd.check_available!("npm")
 	if !npm {
 		Stderr.line!("Warning: npm is not installed, so `npm install` is skipped. Install Node, then run `npm install` in ${dir}.\n")?
@@ -437,13 +449,14 @@ usage =
 	\\Create and run lararoc applications.
 	\\
 	\\Usage:
-	\\  roc run lararoc new <DIR>
+	\\  roc run lararoc new <DIR> [--signals]
 	\\  roc run lararoc dev
 	\\  roc run lararoc [--] <COMMAND> [ARGS...]
 	\\
 	\\new writes the starter application into DIR, which must not exist. Then it
 	\\creates .env, generates the application key, runs the migrations and the
 	\\seeder, and installs the npm packages.
+	\\With --signals, new builds the Kanban board with Git, Zig and Tailwind CSS instead.
 	\\
 	\\dev starts the server and each process in Procfile.dev, and puts the name of
 	\\each process before its output. Each line of Procfile.dev is `name: command`.
@@ -462,7 +475,7 @@ usage =
 explain : _ -> { code : I32, text : Str }
 explain = |problem|
 	match problem {
-		BadArguments("new", _) => { code: 2, text: "new takes one argument, the directory of the new application.\n\n${usage}" }
+		BadArguments("new", _) => { code: 2, text: "new takes a directory and the optional --signals flag.\n\n${usage}" }
 		BadArguments(command, _) => { code: 2, text: "${command} takes no arguments.\n\n${usage}" }
 		NoApp(dir) => { code: 1, text: "There is no main.roc in ${dir.display()} or in a parent directory. Run this command in a lararoc application." }
 		NoRoc => { code: 1, text: "roc is not on your PATH. new runs `roc main.roc` in the new application, so it needs roc." }
@@ -485,6 +498,7 @@ explain = |problem|
 		other => { code: 1, text: Str.inspect(other) }
 	}
 
+expect parse(["new", "board", "--signals"]) == Ok(Signals("board"))
 expect parse([]) == Ok(Help)
 expect parse(["new", "my-app/"]) == Ok(New("my-app"))
 expect parse(["new"]) == Err(BadArguments("new", []))

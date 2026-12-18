@@ -31,6 +31,10 @@ Middleware := [].{
 	## Names the logged-in user for `/middleware/user`.
 	stamp : PfMiddleware
 	stamp = PfMiddleware.new(|request, next| {
+		if request.path() == "/bytes" {
+			body = request.bytes!()?
+			return Ok(next.run!(request).header("X-Length", body.len().to_str()))
+		}
 		if request.path() == "/middleware/user" {
 			user : Try(User, [Guest])
 			user = Auth.user!()?

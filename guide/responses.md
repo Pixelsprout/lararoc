@@ -21,7 +21,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-A handler succeeds with an outcome: an `Inertia.Page`, a `Redirect`, or a `Response`. If something goes wrong, it fails with a [`Laravel.Error`](#the-error-union) instead, and the framework sends the response for you, such as a 404 page or, for a failed validation, a redirect back to the form. So every handler returns a `Try`, such as `Try(Redirect, Laravel.Error)`.
+A handler succeeds with an outcome: an `Inertia.Page`, a `RocSignals.Page`, a `Redirect`, or a `Response`. If something goes wrong, it fails with a [`Laravel.Error`](#the-error-union) instead, and the framework sends the response for you, such as a 404 page or, for a failed validation, a redirect back to the form. So every handler returns a `Try`, such as `Try(Redirect, Laravel.Error)`.
 
 Each outcome is pure data. A constructor such as `Redirect.route` returns a `Redirect`, not a `Try`, so the handler wraps it in the `Ok` tag. When the value is a chain over several lines, pipe it into `Ok` with `|>` at the end, so the chain reads from top to bottom:
 
@@ -49,10 +49,11 @@ Use the narrowest outcome type:
 | Outcome | Use it for | Constructors |
 | --- | --- | --- |
 | `Inertia.Page` | a handler that renders a page | `Inertia.render` |
+| `RocSignals.Page` | a [Roc Signals](roc-signals.md) page | `RocSignals.render` |
 | `Redirect` | a handler that redirects | `Redirect.to`, `Redirect.route`, `Redirect.intended` |
-| `Response` | a JSON or text body, or a handler with two outcomes | `Response.json`, `Response.text` |
+| `Response` | a JSON, text or binary body, or a handler with two outcomes | `Response.json`, `Response.text`, `Response.bytes` |
 
-Each of the three types has a `to_response` method, which the route constructor calls on the success value. So a success value with no `to_response` is a compile error.
+Each type has a `to_response` method, which the route constructor calls on the success value. So a success value with no `to_response` is a compile error.
 
 <a name="handlers-with-two-outcomes"></a>
 ### Handlers With Two Outcomes
@@ -96,6 +97,8 @@ A record encodes as a JSON object, and each field name becomes a key exactly as 
 store! : Request => Try(Response, Laravel.Error)
 store! = |_request| Ok(Response.text("made").status(201).header("X-Proof", "yes"))
 ```
+
+To send binary data, pass a `List(U8)` and its media type to `Response.bytes`. For example, `Response.bytes(data, "application/cbor")` sends the bytes unchanged. In a feature test, use `Test.post("/echo").bytes(data).send!().assert_bytes!(data)` to compare each byte.
 
 <a name="pages"></a>
 ### Pages

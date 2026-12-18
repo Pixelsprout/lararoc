@@ -23,6 +23,7 @@ fn decode(assertion: HostTestAssertion) -> Assertion {
     let text = |value: &RocStr| value.as_str().to_owned();
     let decoded = unsafe {
         match assertion.tag {
+            Tag::Bytes => Assertion::Bytes(assertion.borrow_payload_bytes_unchecked().as_slice().to_vec()),
             Tag::Ok => Assertion::Ok,
             Tag::Json => Assertion::Json(text(assertion.borrow_payload_json_unchecked())),
             Tag::InertiaPage => Assertion::InertiaPage,
@@ -62,9 +63,11 @@ fn decode(assertion: HostTestAssertion) -> Assertion {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn roc_test_send(call: RocStr) -> u64 {
+pub extern "C" fn roc_test_send(call: RocStr, data: abi::RocListWith<u8, false>) -> u64 {
     let text = take_str(call);
-    let call = serde_json::from_str(&text).unwrap_or_else(|error| panic!("the platform sent a test request the host cannot read: {error}"));
+    let mut call: crate::testing::Call = serde_json::from_str(&text).unwrap_or_else(|error| panic!("the platform sent a test request the host cannot read: {error}"));
+    call.bytes = data.as_slice().to_vec();
+    unsafe { data.decref(roc_host()) };
     crate::testing::send(call)
 }
 

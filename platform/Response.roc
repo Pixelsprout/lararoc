@@ -7,6 +7,8 @@ Response := {
 	body : [
 		JsonBody(Str),
 		TextBody(Str),
+		BytesBody(List(U8)),
+		Asset(Str),
 		InertiaPage({ component : Str, props : Str }),
 		RedirectTo(Str),
 		RedirectRoute({ name : Str, params : Str }),
@@ -23,6 +25,12 @@ Response := {
 
 	json : a -> Response where [a.Json.Encodable([])]
 	json = |value| { status: 200, headers: [], page_flash: [], body: JsonBody(Json.to_str(value)) }
+
+	asset : Str -> Response
+	asset = |path| { status: 200, headers: [], page_flash: [], body: Asset(path) }
+
+	bytes : List(U8), Str -> Response
+	bytes = |body, media_type| { status: 200, headers: [{ name: "Content-Type", value: media_type }], page_flash: [], body: BytesBody(body) }
 
 	text : Str -> Response
 	text = |value| { status: 200, headers: [], page_flash: [], body: TextBody(value) }

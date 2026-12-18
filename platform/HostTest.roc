@@ -4,8 +4,8 @@ HostTest := [].{
 	## Sends a GET request through the application of the running test. Returns a response handle.
 	get! : Str => U64
 
-	## Sends a request from JSON text: `{ path, method, headers: [{ name, value }], cookies_from: [id], body_kind, body, from: [page], follow_redirects, acting_as: [id] }`. `body_kind` is "", "raw", "form", or "json".
-	send! : Str => U64
+	## Sends a request from JSON text: `{ path, method, headers: [{ name, value }], cookies_from: [id], body_kind, body, from: [page], follow_redirects, acting_as: [id] }`. `body_kind` is "", "bytes" (a separate list), "raw", "form", or "json".
+	send! : Str, List(U8) => U64
 
 	assert! : U64, Assertion => {}
 
@@ -27,6 +27,7 @@ HostTest := [].{
 	## A check of `TestResponse`. `Json` and each `value` hold JSON text.
 	Assertion := [
 		Ok,
+		Bytes(List(U8)),
 		Json(Str),
 		InertiaPage,
 		InertiaComponent(Str),

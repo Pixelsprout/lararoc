@@ -26,6 +26,7 @@ Web := [].{
 			Route.get("/users", Users.store!),
 			Route.get("/echo", Users.echo!),
 			Route.post("/echo", Users.echo!),
+			Route.post("/bytes", |request| Ok(Response.bytes(request.bytes!()?, "application/octet-stream"))),
 			Route.get("/links", Links.show!),
 			Route.get("/links/unknown", Links.unknown!),
 			Route.get("/links/missing", Links.missing!),
