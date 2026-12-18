@@ -10,14 +10,15 @@ import pf.Signal
 import pf.Sleep
 import pf.Stderr
 import pf.Stdout
+import pf.Stdin
 import Starter
 
 main! : List(OsStr.OsStr) => Try({}, [Exit(I32)])
 main! = |raw| {
 	outcome = match parse(raw.map(OsStr.display)) {
 		Ok(Help) => Stdout.line!(usage)
-		Ok(New(dir)) => new!(dir, False)
-		Ok(Signals(dir)) => new!(dir, True)
+		Ok(New(dir, id)) => new!(dir, id)
+		Ok(Choose) => choose!()
 		Ok(Dev) => dev!()
 		Ok(Forward(command)) => forward!(command)
 		Err(problem) => Err(problem)
@@ -34,12 +35,14 @@ main! = |raw| {
 	}
 }
 
-parse : List(Str) -> Try([Help, New(Str), Signals(Str), Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
+parse : List(Str) -> Try([Help, New(Str, Str), Choose, Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
 parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
-		["new", dir, "--signals"] if !dir.starts_with("-") => Ok(Signals(dir.drop_suffix("/")))
-		["new", dir] if !dir.starts_with("-") => Ok(New(dir.drop_suffix("/")))
+		["new"] => Ok(Choose)
+		["new", dir, option] if valid_dir(dir) and option.starts_with("--kit=") and option != "--kit=" => Ok(New(dir.drop_suffix("/"), option.drop_prefix("--kit=")))
+		["new", dir, "--kit", id] if valid_dir(dir) and !id.is_empty() => Ok(New(dir.drop_suffix("/"), id))
+		["new", dir] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "inertia-react"))
 		["new", .. as extra] => Err(BadArguments("new", extra))
 		["dev"] => Ok(Dev)
 		["dev", .. as extra] => Err(BadArguments("dev", extra))
@@ -47,23 +50,57 @@ parse = |args|
 		command => Ok(Forward(command))
 	}
 
-new! : Str, Bool => Try({}, _)
-new! = |dir, signals| {
+valid_dir : Str -> Bool
+valid_dir = |dir| !dir.trim().drop_suffix("/").is_empty() and !dir.starts_with("-")
+
+choose! : () => Try({}, _)
+choose! = || {
+	Stdout.line!("Choose a starter kit:")?
+	var $number = 0.U64
+	for kit in Starter.kits {
+		$number = $number + 1
+		Stdout.line!("${$number.to_str()}. ${kit.name} (${kit.id})\n   ${kit.description}")?
+	}
+	Stdout.line!("Kit number?")?
+	input = Stdin.line!()?.trim()
+	number = U64.from_str(input) ?? return Err(InvalidChoice)
+	if number == 0 {
+		return Err(InvalidChoice)
+	}
+	kit = Starter.kits.get(number - 1) ?? return Err(InvalidChoice)
+	Stdout.line!("Destination directory?")?
+	dir = Stdin.line!()?.trim().drop_suffix("/")
+	if !valid_dir(dir) {
+		return Err(InvalidDirectory)
+	}
+	Stdout.line!("Create ${kit.name} in ${dir}? [y/N]")?
+	match Stdin.line!()?.trim() {
+		"y" | "Y" | "yes" | "Yes" => new!(dir, kit.id)
+		_ => Err(Cancelled)
+	}
+}
+
+new! : Str, Str => Try({}, _)
+new! = |dir, id| {
+	kit = Starter.kits.find_first(|item| item.id == id) ?? return Err(UnknownKit(id))
 	if !Cmd.check_available!("roc") {
 		return Err(NoRoc)
 	}
 	if Path.exists!(Path.utf8(dir))? {
 		return Err(DirExists(dir))
 	}
-	files = if signals Starter.signals else Starter.files
-	for file in files {
+	root = Path.utf8(dir)
+	match root.parent() {
+		Ok(parent) if !parent.display().is_empty() => Path.create_all!(parent)?
+		_ => {}
+	}
+	Path.create_dir!(root)?
+	for file in kit.files {
 		target = "${dir}/${file.path}"
 		Path.create_all!(Path.utf8(Str.join_with(target.split_on("/").drop_last(1), "/")))?
 		Path.write_bytes!(Path.utf8(target), file.bytes)?
 	}
-	if signals {
-		Path.write_bytes!(Path.utf8("${dir}/.env"), "APP_ENV=local\nAPP_URL=http://localhost:8000\nAPP_KEY=\nSESSION_DRIVER=cookie\nDB_CONNECTION=sqlite\n".to_utf8())?
-	} else {
+	if kit.files.any(|file| file.path == ".env.example") {
 		Path.copy!(Path.utf8("${dir}/.env.example"), Path.utf8("${dir}/.env"))?
 	}
 	Stdout.line!("Created ${dir} from lararoc ${Starter.version}.\n")?
@@ -73,17 +110,13 @@ new! = |dir, signals| {
 		Stderr.line!("Warning: this release pins Roc ${Starter.roc_version}, and `roc version` gives \"${installed}\". The next steps can fail.\n")?
 	}
 
-	if signals {
-		run_steps!(dir, [["roc", "main.roc", "key:generate"], ["sh", "signals.sh"]])?
-		Stdout.line!("Run `cd ${dir}`, then `roc run lararoc dev`. Open http://localhost:8000.")?
-		return Ok({})
+	needs_npm = kit.setup.contains(["npm", "install"])
+	if needs_npm and !Cmd.check_available!("npm") {
+		Stderr.line!("Warning: npm is not installed. Install Node, then run `npm install` in ${dir}.")?
+		run_steps!(dir, kit.setup.keep_if(|step| step != ["npm", "install"]))?
+	} else {
+		run_steps!(dir, kit.setup)?
 	}
-	npm = Cmd.check_available!("npm")
-	if !npm {
-		Stderr.line!("Warning: npm is not installed, so `npm install` is skipped. Install Node, then run `npm install` in ${dir}.\n")?
-	}
-	steps = [["roc", "main.roc", "key:generate"], ["roc", "main.roc", "migrate", "--seed"]].concat(if (npm) [["npm", "install"]] else [])
-	run_steps!(dir, steps)?
 
 	Stdout.line!(next_steps(dir))?
 	Ok({})
@@ -221,7 +254,7 @@ tick! = |state| {
 	snapshot = snapshot!(state.root)
 	next = { ..state, server, dev_processes: $dev_processes, snapshot, polled: Monotonic.now!() }
 	running = match server.process {
-		Running(_, _) => if state.stale_env Stale else Running
+		Running(_, _) => if (state.stale_env) Stale else Running
 		Stopped => Stopped
 	}
 	match reaction(running, state.snapshot, snapshot) {
@@ -254,7 +287,7 @@ reaction = |server, before, after| {
 		match server {
 			Stopped => Start
 			Stale => Restart
-			Running => if env(before) == env(after) Wait else Restart
+			Running => if (env(before) == env(after)) Wait else Restart
 		}
 	}
 }
@@ -346,11 +379,11 @@ snapshot! = |root| scan!(root, "")
 
 scan! : Path.Path, Str => Snapshot
 scan! = |root, dir| {
-	entries = (if dir.is_empty() root else root.join(dir)).list!() ?? []
+	entries = (if (dir.is_empty()) root else root.join(dir)).list!() ?? []
 	var $found = []
 	for entry in entries {
 		name = (entry.filename() ?? entry).display()
-		path = if dir.is_empty() name else "${dir}/${name}"
+		path = if (dir.is_empty()) name else "${dir}/${name}"
 		if watched(path) {
 			match entry.time_modified!() {
 				Ok(time) => {
@@ -437,7 +470,7 @@ valid_name = |name| {
 next_steps : Str -> Str
 next_steps = |dir|
 	\\
-	\\Start the server and Vite:
+	\\Start the development server:
 	\\
 	\\  cd ${dir}
 	\\  roc run lararoc dev
@@ -449,14 +482,15 @@ usage =
 	\\Create and run lararoc applications.
 	\\
 	\\Usage:
-	\\  roc run lararoc new <DIR> [--signals]
+	\\  roc run lararoc new
+	\\  roc run lararoc new <DIR> [--kit=<ID> | --kit <ID>]
 	\\  roc run lararoc dev
 	\\  roc run lararoc [--] <COMMAND> [ARGS...]
 	\\
-	\\new writes the starter application into DIR, which must not exist. Then it
-	\\creates .env, generates the application key, runs the migrations and the
-	\\seeder, and installs the npm packages.
-	\\With --signals, new builds the Kanban board with Git, Zig and Tailwind CSS instead.
+	\\Run new to choose a starter kit and a new directory. With DIR alone, new
+	\\uses inertia-react.
+	\\Available kits: ${Str.join_with(Starter.kits.map(|kit| kit.id), ", ")}
+
 	\\
 	\\dev starts the server and each process in Procfile.dev, and puts the name of
 	\\each process before its output. Each line of Procfile.dev is `name: command`.
@@ -475,8 +509,12 @@ usage =
 explain : _ -> { code : I32, text : Str }
 explain = |problem|
 	match problem {
-		BadArguments("new", _) => { code: 2, text: "new takes a directory and the optional --signals flag.\n\n${usage}" }
+		BadArguments("new", _) => { code: 2, text: "Invalid arguments for new.\n\n${usage}" }
 		BadArguments(command, _) => { code: 2, text: "${command} takes no arguments.\n\n${usage}" }
+		UnknownKit(id) => { code: 2, text: "Unknown kit '${id}'. Choose from ${Str.join_with(Starter.kits.map(|kit| kit.id), ", ")}." }
+		InvalidChoice => { code: 2, text: "Enter a kit number from the list." }
+		InvalidDirectory => { code: 2, text: "Enter a directory name." }
+		EndOfInput | Cancelled => { code: 1, text: "Cancelled. No files created." }
 		NoApp(dir) => { code: 1, text: "There is no main.roc in ${dir.display()} or in a parent directory. Run this command in a lararoc application." }
 		NoRoc => { code: 1, text: "roc is not on your PATH. new runs `roc main.roc` in the new application, so it needs roc." }
 		DirExists(dir) => { code: 1, text: "${dir} already exists, so new changed nothing. Choose a new directory." }
@@ -498,10 +536,16 @@ explain = |problem|
 		other => { code: 1, text: Str.inspect(other) }
 	}
 
-expect parse(["new", "board", "--signals"]) == Ok(Signals("board"))
 expect parse([]) == Ok(Help)
-expect parse(["new", "my-app/"]) == Ok(New("my-app"))
-expect parse(["new"]) == Err(BadArguments("new", []))
+expect parse(["new", "my-app/"]) == Ok(New("my-app", "inertia-react"))
+expect parse(["new", "my-app/", "--kit=inertia-react"]) == Ok(New("my-app", "inertia-react"))
+expect parse(["new", "app", "--kit=roc-signals"]) == Ok(New("app", "roc-signals"))
+expect parse(["new", "app", "--kit", "roc-signals"]) == Ok(New("app", "roc-signals"))
+expect parse(["new", "app", "--kit="]) == Err(BadArguments("new", ["app", "--kit="]))
+expect parse(["new", "app", "--signals"]) == Err(BadArguments("new", ["app", "--signals"]))
+expect parse(["new", "app", "--inertia"]) == Err(BadArguments("new", ["app", "--inertia"]))
+expect parse(["new"]) == Ok(Choose)
+expect parse(["new", "app", "--kit", "third"]) == Ok(New("app", "third"))
 expect parse(["new", "a", "b"]) == Err(BadArguments("new", ["a", "b"]))
 expect parse(["new", "--force"]) == Err(BadArguments("new", ["--force"]))
 expect parse(["dev"]) == Ok(Dev)

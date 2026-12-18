@@ -1,0 +1,9 @@
+{
+  "name": "Inertia + React",
+  "description": "Build pages with React and pass props from Roc handlers through Inertia.",
+  "setup": [
+    ["roc", "main.roc", "key:generate"],
+    ["roc", "main.roc", "migrate", "--seed"],
+    ["npm", "install"]
+  ]
+}
