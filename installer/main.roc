@@ -40,9 +40,9 @@ parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
 		["new"] => Ok(Choose)
-		["new", dir, "--signals"] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "roc-signals-kit"))
-		["new", dir, "--kit", id] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), id))
-		["new", dir] | ["new", dir, "--inertia"] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "inertia-react-kit"))
+		["new", dir, option] if valid_dir(dir) and option.starts_with("--kit=") and option != "--kit=" => Ok(New(dir.drop_suffix("/"), option.drop_prefix("--kit=")))
+		["new", dir, "--kit", id] if valid_dir(dir) and !id.is_empty() => Ok(New(dir.drop_suffix("/"), id))
+		["new", dir] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "inertia-react"))
 		["new", .. as extra] => Err(BadArguments("new", extra))
 		["dev"] => Ok(Dev)
 		["dev", .. as extra] => Err(BadArguments("dev", extra))
@@ -483,13 +483,12 @@ usage =
 	\\
 	\\Usage:
 	\\  roc run lararoc new
-	\\  roc run lararoc new <DIR> [--kit <ID> | --inertia | --signals]
+	\\  roc run lararoc new <DIR> [--kit=<ID> | --kit <ID>]
 	\\  roc run lararoc dev
 	\\  roc run lararoc [--] <COMMAND> [ARGS...]
 	\\
 	\\Run new to choose a starter kit and a new directory. With DIR alone, new
-	\\uses inertia-react-kit. --inertia selects the same kit explicitly.
-	\\--signals is an alias for --kit roc-signals-kit.
+	\\uses inertia-react.
 	\\Available kits: ${Str.join_with(Starter.kits.map(|kit| kit.id), ", ")}
 
 	\\
@@ -537,10 +536,14 @@ explain = |problem|
 		other => { code: 1, text: Str.inspect(other) }
 	}
 
-expect parse(["new", "board", "--signals"]) == Ok(New("board", "roc-signals-kit"))
 expect parse([]) == Ok(Help)
-expect parse(["new", "my-app/"]) == Ok(New("my-app", "inertia-react-kit"))
-expect parse(["new", "my-app/", "--inertia"]) == Ok(New("my-app", "inertia-react-kit"))
+expect parse(["new", "my-app/"]) == Ok(New("my-app", "inertia-react"))
+expect parse(["new", "my-app/", "--kit=inertia-react"]) == Ok(New("my-app", "inertia-react"))
+expect parse(["new", "app", "--kit=roc-signals"]) == Ok(New("app", "roc-signals"))
+expect parse(["new", "app", "--kit", "roc-signals"]) == Ok(New("app", "roc-signals"))
+expect parse(["new", "app", "--kit="]) == Err(BadArguments("new", ["app", "--kit="]))
+expect parse(["new", "app", "--signals"]) == Err(BadArguments("new", ["app", "--signals"]))
+expect parse(["new", "app", "--inertia"]) == Err(BadArguments("new", ["app", "--inertia"]))
 expect parse(["new"]) == Ok(Choose)
 expect parse(["new", "app", "--kit", "third"]) == Ok(New("app", "third"))
 expect parse(["new", "a", "b"]) == Err(BadArguments("new", ["a", "b"]))

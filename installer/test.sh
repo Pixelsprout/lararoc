@@ -4,10 +4,10 @@ cd "$(dirname "$0")/.."
 git ls-files examples/example-app | while read -r file; do
     rel=${file#examples/example-app/}
     case "$rel" in .env*) continue ;; esac
-    cmp "$file" "starter-kits/inertia-react-kit/$rel"
+    cmp "$file" "starter-kits/inertia-react/$rel"
     case "$rel" in
         config/*|console/*|database/*|events/*|listeners/*|models/*|routes/Api.roc|routes/Channels.roc|tests/Api.roc)
-            cmp "$file" "starter-kits/roc-signals-kit/$rel" ;;
+            cmp "$file" "starter-kits/roc-signals/$rel" ;;
     esac
 done
 
@@ -37,6 +37,8 @@ reject() {
 
 roc installer/main.roc new scripted --kit third </dev/null
 cmp selected/main.roc scripted/main.roc
+roc installer/main.roc new explicit --kit="third" </dev/null
+cmp selected/main.roc explicit/main.roc
 echo keep > scripted/main.roc
 reject roc installer/main.roc new scripted --kit third
 grep -q keep scripted/main.roc

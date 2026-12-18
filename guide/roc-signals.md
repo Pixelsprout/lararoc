@@ -7,12 +7,12 @@
 Install Roc 0.1.0, Git and Zig 0.17.0. With the [installer](installation.md) built from this branch, run these commands.
 
 ```shell
-roc run lararoc new my-app --kit roc-signals-kit
+roc run lararoc new my-app --kit=roc-signals
 cd my-app
 roc run lararoc dev
 ```
 
-Open http://localhost:8000 and enter your name. The greeting changes as you type. Edit `frontend/main.roc`, wait for “Built public/signals” and refresh. The first build downloads the pinned Signals source. The shorter `--signals` flag selects the same kit.
+Open http://localhost:8000 and enter your name. The greeting changes as you type. Edit `frontend/main.roc`, wait for “Built public/signals” and refresh. The first build downloads the pinned Signals source.
 
 ## Run the board
 

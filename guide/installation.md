@@ -57,7 +57,7 @@ roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/0.2
 
 The 0.2.0 installer creates an Inertia application. With an installer built from this branch, you can also run `roc run lararoc new` without a directory. Choose a numbered starter kit, enter a new directory and confirm both choices. Press Enter at the confirmation prompt to cancel.
 
-For scripts, use `roc run lararoc new my-app --kit inertia-react-kit` or `roc run lararoc new my-app --kit roc-signals-kit`. You can shorten `--kit inertia-react-kit` to `--inertia` and `--kit roc-signals-kit` to `--signals`. Both kits include the same migrations, seeder, API and health route. The Signals kit builds a WebAssembly welcome page with Git and Zig in place of the npm step.
+For scripts, use `roc run lararoc new my-app --kit=inertia-react` or `roc run lararoc new my-app --kit=roc-signals`. You can also put a space after `--kit`, as in `--kit roc-signals`. Both kits include the same migrations, seeder, API and health route. The Signals kit builds a WebAssembly welcome page with Git and Zig in place of the npm step.
 
 To use the default Inertia kit with either installer, run this command.
 
