@@ -25,7 +25,7 @@ PLATFORM=$(cd "$OUT" && ls ./*.tar.zst)
 PLATFORM=${PLATFORM#./}
 
 installer/generate.sh "$REPO/releases/download/$VERSION/$PLATFORM" "$VERSION"
-(cd installer && roc bundle --output-dir "../$OUT/installer" --compression 19 main.roc Starter.roc assets/file_*)
+(cd installer && roc bundle --output-dir "../$OUT/installer" --compression 19 main.roc Starter.roc Updater.roc assets/file_*)
 # The install-command workflow finds the installer by this prefix. roc install still checks the hash after it.
 INSTALLER=$(cd "$OUT/installer" && ls ./*.tar.zst)
 mv "$OUT/installer/${INSTALLER#./}" "$OUT/installer-${INSTALLER#./}"

@@ -12,6 +12,7 @@ import pf.Stderr
 import pf.Stdout
 import pf.Stdin
 import Starter
+import Updater
 
 main! : List(OsStr.OsStr) => Try({}, [Exit(I32)])
 main! = |raw| {
@@ -19,6 +20,7 @@ main! = |raw| {
 		Ok(Help) => Stdout.line!(usage)
 		Ok(New(dir, id)) => new!(dir, id)
 		Ok(Choose) => choose!()
+		Ok(Update) => Updater.run!(Starter.roc_version)
 		Ok(Dev) => dev!()
 		Ok(Forward(command)) => forward!(command)
 		Err(problem) => Err(problem)
@@ -35,7 +37,7 @@ main! = |raw| {
 	}
 }
 
-parse : List(Str) -> Try([Help, New(Str, Str), Choose, Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
+parse : List(Str) -> Try([Help, New(Str, Str), Choose, Update, Dev, Forward(List(Str))], [BadArguments(Str, List(Str))])
 parse = |args|
 	match args {
 		[] | ["help"] | ["--help"] | ["-h"] => Ok(Help)
@@ -44,6 +46,8 @@ parse = |args|
 		["new", dir, "--kit", id] if valid_dir(dir) and !id.is_empty() => Ok(New(dir.drop_suffix("/"), id))
 		["new", dir] if valid_dir(dir) => Ok(New(dir.drop_suffix("/"), "inertia-react"))
 		["new", .. as extra] => Err(BadArguments("new", extra))
+		["update"] => Ok(Update)
+		["update", .. as extra] => Err(BadArguments("update", extra))
 		["dev"] => Ok(Dev)
 		["dev", .. as extra] => Err(BadArguments("dev", extra))
 		["--", .. as command] => Ok(Forward(command))
@@ -484,6 +488,7 @@ usage =
 	\\Usage:
 	\\  roc run lararoc new
 	\\  roc run lararoc new <DIR> [--kit=<ID> | --kit <ID>]
+	\\  roc run lararoc update
 	\\  roc run lararoc dev
 	\\  roc run lararoc [--] <COMMAND> [ARGS...]
 	\\
@@ -491,6 +496,8 @@ usage =
 	\\uses inertia-react.
 	\\Available kits: ${Str.join_with(Starter.kits.map(|kit| kit.id), ", ")}
 
+	\\
+	\\update installs the latest stable lararoc CLI. Existing apps keep their platform.
 	\\
 	\\dev starts the server and each process in Procfile.dev, and puts the name of
 	\\each process before its output. Each line of Procfile.dev is `name: command`.
@@ -504,7 +511,7 @@ usage =
 	\\
 	\\Any other command runs `roc main.roc <COMMAND> [ARGS...]` in the application.
 	\\You can run it from any directory of the application. To run an app command
-	\\named dev, new or help, put -- before it.
+	\\named dev, new, update or help, put -- before it.
 
 explain : _ -> { code : I32, text : Str }
 explain = |problem|
@@ -515,6 +522,7 @@ explain = |problem|
 		InvalidChoice => { code: 2, text: "Enter a kit number from the list." }
 		InvalidDirectory => { code: 2, text: "Enter a directory name." }
 		EndOfInput | Cancelled => { code: 1, text: "Cancelled. No files created." }
+		UpdateFailed(text) => { code: 1, text }
 		NoApp(dir) => { code: 1, text: "There is no main.roc in ${dir.display()} or in a parent directory. Run this command in a lararoc application." }
 		NoRoc => { code: 1, text: "roc is not on your PATH. new runs `roc main.roc` in the new application, so it needs roc." }
 		DirExists(dir) => { code: 1, text: "${dir} already exists, so new changed nothing. Choose a new directory." }
@@ -537,6 +545,9 @@ explain = |problem|
 	}
 
 expect parse([]) == Ok(Help)
+expect parse(["update"]) == Ok(Update)
+expect parse(["update", "now"]) == Err(BadArguments("update", ["now"]))
+expect parse(["--", "update"]) == Ok(Forward(["update"]))
 expect parse(["new", "my-app/"]) == Ok(New("my-app", "inertia-react"))
 expect parse(["new", "my-app/", "--kit=inertia-react"]) == Ok(New("my-app", "inertia-react"))
 expect parse(["new", "app", "--kit=roc-signals"]) == Ok(New("app", "roc-signals"))
