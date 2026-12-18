@@ -4,7 +4,7 @@
 
 ## Create an application
 
-Use Roc 0.1.0 and the [lararoc installer](installation.md) built from this branch.
+Use Roc 0.1.0 and the [lararoc installer](installation.md) from release 0.3.0 or later.
 
 The installer includes the browser runtime. On the first build, Roc downloads and caches the matching [Roc Signals platform](https://github.com/lukewilliamboswell/roc-signals/releases/tag/0.10.1) with its precompiled WebAssembly host. You can build the starter without Git or Zig.
 

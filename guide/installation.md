@@ -32,7 +32,7 @@ The application itself is plain data: `main.roc` holds one `Application` record 
 <a name="installing-roc-and-node"></a>
 ### Installing Roc and Node
 
-The default starter uses Inertia and React. If you want Roc in the browser too, follow the [Roc Signals setup](roc-signals.md) for the tools and starter option.
+The default starter uses Inertia and React. If you want Roc in the browser too, follow the [Roc Signals setup](roc-signals.md) to build the frontend with Roc alone.
 
 Each lararoc release pins a Roc version, and this release uses Roc 0.1.0. Follow the [Roc install guide](https://www.roc-lang.org/install) for your operating system, then check the version:
 
@@ -55,22 +55,23 @@ roc install lararoc https://github.com/Pixelsprout/lararoc/releases/download/0.3
 
 `roc install` checks the download against the hash in the URL, then compiles the installer so later runs don't rebuild it. The compiled installer only works with the Roc version that built it, so reinstall it after you upgrade Roc.
 
-The 0.2.0 installer creates an Inertia application. With an installer built from this branch, you can also run `roc run lararoc new` without a directory. Choose a numbered starter kit, enter a new directory and confirm both choices. Press Enter at the confirmation prompt to cancel.
-
-For scripts, use `roc run lararoc new my-app --kit=inertia-react` or `roc run lararoc new my-app --kit=roc-signals`. You can also put a space after `--kit`, as in `--kit roc-signals`. Both kits include the same migrations, seeder, API and health route. The Signals kit uses Roc to build the WebAssembly welcome page.
-
-To use the default Inertia kit with either installer, run this command.
+To choose a starter kit, run the installer without a directory.
 
 ```shell
-roc run lararoc new my-app
+roc run lararoc new
 ```
 
-The `new` command writes the starter application, a copy of the [example app](https://github.com/Pixelsprout/lararoc/tree/main/examples/example-app), into a new `my-app` directory. The directory must not already exist. Then, inside `my-app`, the command:
+Choose **Inertia + React** or **Roc Signals**, enter a new directory such as `my-app` and confirm both choices. Press Enter at the confirmation prompt to cancel. The directory must not already exist.
 
-1. Copies `.env.example` to `.env`.
-2. Generates the application key with `roc main.roc key:generate`.
-3. Runs the migrations and the seeder with `roc main.roc migrate --seed`.
-4. Installs the npm packages with `npm install`.
+For scripts, specify the kit and directory in one command.
+
+```shell
+roc run lararoc new my-app --kit=roc-signals
+```
+
+Use `--kit=inertia-react` for Inertia + React, or omit the option to get the same starter. Both `--kit=roc-signals` and `--kit roc-signals` work.
+
+The installer copies `.env.example` to `.env`, generates the application key and runs the migrations and seeder. It then runs `npm install` for Inertia or builds the [Roc Signals](roc-signals.md) welcome page as WebAssembly.
 
 The seeder adds the user `test@example.com` with the password `password`.
 
@@ -82,14 +83,15 @@ The first line of `main.roc` points to the platform bundle from the same release
 app [application] { pf: platform "https://github.com/Pixelsprout/lararoc/releases/download/..." }
 ```
 
-The installer always starts applications on the release you installed it from. `roc install` won't point a name it has already installed at a new URL, so to start applications on a newer release, install that release's installer under a new name, such as `lararoc_0_2`, and run `roc run lararoc_0_2 new my-app`.
+The installer always starts applications on the release you installed it from. `roc install` won't point a name it has already installed at a new URL, so to start applications on a newer release, install that release's installer under a new name, such as `lararoc_0_3`, and run `roc run lararoc_0_3 new my-app`.
 
 <a name="serving-the-application"></a>
 ### Serving the Application
 
-Start the HTTP server and the Vite development server from any directory of the application:
+Start the HTTP server and the frontend process from the directory you created.
 
 ```shell
+cd my-app
 roc run lararoc dev
 ```
 
@@ -106,7 +108,7 @@ alias lararoc="roc run lararoc"
 <a name="dev-processes"></a>
 ### Dev Processes
 
-`dev` always starts the HTTP server itself, and starts every other process listed in `Procfile.dev` in the application root. Each line is `name: command`, the same format Foreman and Overmind read. The starter's file has one line, which starts Vite:
+`dev` always starts the HTTP server itself, and starts every other process listed in `Procfile.dev` in the application root. Each line is `name: command`, the same format Foreman and Overmind read. The Signals starter runs `sh signals.sh watch`. The Inertia starter starts Vite with this line:
 
 ```
 vite: npm run dev:vite
