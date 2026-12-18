@@ -1,4 +1,4 @@
-export async function request(path, {version, data, headers = {}, type = 'application/json'}) {
+export async function request(path, { version, data, headers = {}, type = 'application/json' }) {
   const binary = type === 'application/cbor'
   const write = data !== undefined
   const fields = new Headers(headers)

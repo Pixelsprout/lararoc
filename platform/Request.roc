@@ -16,7 +16,7 @@ Request := {
 }.{
 	Field : { name : Str, value : Str }
 
-	## The original non-multipart body of the current request.
+	## Read the current body before next.run!. Laravel streams multipart uploads separately (415).
 	bytes! : Request => Try(List(U8), Laravel.Error)
 	bytes! = |_request| HostRequest.bytes!({}).map_err(|handle| Framework(Laravel.Failure.from_host(handle)))
 

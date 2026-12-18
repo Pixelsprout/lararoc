@@ -2,6 +2,27 @@ import pf.Nullable
 import pf.Test
 
 Requests := [].{
+	signals_and_inertia : Test
+	signals_and_inertia = Test.new(
+		"a Signals page and an Inertia page share the web group",
+		|_| {
+			_ = Test.get!("/signals-page").assert_ok!().assert_see!("bridge.mjs").assert_header!("Cache-Control", "private, no-store")
+			_ = Test.request("/plain").header("X-Inertia", "true").send!().assert_ok!().assert_json!({ component: "Plain" })
+			Ok({})
+		},
+	)
+
+	binary_body : Test
+	binary_body = Test.new(
+		"middleware and handler read the same binary body",
+		|_| {
+			_ = Test.post("/bytes").bytes([0, 255, 128]).send!().assert_ok!().assert_header!("Content-Type", "application/octet-stream").assert_header!("X-Length", "3").assert_bytes!([0, 255, 128])
+			_ = Test.post("/bytes").bytes(List.repeat(255.U8, 2097153)).send!().assert_status!(413)
+			_ = Test.post("/bytes").bytes([]).send!().assert_ok!().assert_header!("X-Length", "0").assert_bytes!([])
+			Ok({})
+		},
+	)
+
 	put_and_delete_reach_their_routes : Test
 	put_and_delete_reach_their_routes = Test.new("Test.post, Test.put, and Test.delete reach the routes of their methods", |{}| {
 		_ = Test.post("/items").send!().assert_see!("POST -")

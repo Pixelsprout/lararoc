@@ -25,12 +25,8 @@ import Validation
 Tests := [].{
 	all : List(Test)
 	all = [
-		Test.new("middleware and handler read the same binary body", |_| {
-			_ = Test.post("/bytes").bytes([0, 255, 128]).send!().assert_ok!().assert_header!("Content-Type", "application/octet-stream").assert_header!("X-Length", "3").assert_bytes!([0, 255, 128])
-			_ = Test.post("/bytes").bytes(List.repeat(255.U8, 2097153)).send!().assert_status!(413)
-			_ = Test.post("/bytes").bytes([]).send!().assert_ok!().assert_header!("X-Length", "0").assert_bytes!([])
-			Ok({})
-		}),
+		Requests.binary_body,
+		Requests.signals_and_inertia,
 		Bindings.the_route_parameter_finds_the_model,
 		Bindings.a_key_that_is_not_an_integer_gives_404,
 		Bindings.a_key_with_no_row_gives_404,

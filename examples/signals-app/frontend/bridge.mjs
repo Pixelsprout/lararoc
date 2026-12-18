@@ -14,6 +14,7 @@ function fail(cause) {
 try {
   const initial = await request('/board', options)
   let revision = initial.headers.get('X-Board-Revision')
+  if (!revision) throw Error('Missing board revision.')
   let mounted = false
   let pending = Promise.resolve()
   const ports = {
@@ -33,7 +34,9 @@ try {
           const saved = await request('/board', {
             ...options, data, headers: { 'X-Board-Revision': revision }
           })
-          revision = saved.headers.get('X-Board-Revision')
+          const next = saved.headers.get('X-Board-Revision')
+          if (!next || next === revision || !saved.data.length) throw Error('Incomplete save response.')
+          revision = next
           return saved.data
         })
         try {
@@ -48,7 +51,7 @@ try {
     }
   }
   await mountRocEngineApp({ wasmUrl: '/signals/board.wasm', root, ports, onPortFault: fail })
-  setTimeout(() => {
+  if (!mounted) setTimeout(() => {
     if (!mounted) fail(Error('Could not load the snapshot.'))
   }, 5000)
 } catch (cause) {

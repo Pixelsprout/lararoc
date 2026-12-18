@@ -39,7 +39,7 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 	delete : Str -> Call
 	delete = |path| Test.request(path).method("DELETE")
 
-	## A request that `send!` sends. The last `body`, `form`, or `json` call sets the body.
+	## A request that `send!` sends. The last `body`, `bytes`, `form`, or `json` call sets the body.
 	Call := {
 		path : Str,
 		method : Str,
@@ -61,10 +61,11 @@ Test := { name : Str, env : List({ name : Str, value : Str }), run! : {} => Try(
 		with_token : Call, Str -> Call
 		with_token = |call, token| call.header("Authorization", "Bearer ${token}")
 
-		## Sends the text as the body. Set its `content-type` with `header`.
+		## Set the media type with `header`. The bytes travel separately from the JSON request metadata.
 		bytes : Call, List(U8) -> Call
 		bytes = |call, data| { ..call, body: Bytes(data) }
 
+		## Sends the text as the body. Set its `content-type` with `header`.
 		body : Call, Str -> Call
 		body = |call, text| { ..call, body: Raw(text) }
 
